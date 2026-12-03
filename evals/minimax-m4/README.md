@@ -38,4 +38,4 @@ Judges are LLMs (GPT-6.2 Sol with Grok 4.7 or Gemini 4 Argon). Each comparison's
 - `data/results.json`: one row per launched task, including ones that did not deliver.
 - `report/`: the final write-up (Markdown, HTML, PDF).
 
-Costs are at list price: $0.80 input, $0.05 cached input, $3.10 output per million tokens. Original-quality videos are in the [`minimax-m4` release](https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4).
+Costs are at list price: $0.80 input, $0.05 cached input, $3.10 output per million tokens. Original-quality videos: each work's `info.json` has an `original_video` link on `static.sandbase.ai`; the full list is in `data/original-videos.json`.

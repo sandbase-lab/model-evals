@@ -14,5 +14,6 @@
   "reasoning": 21512
  },
  "video": "model-rendered film",
- "skill_page": "https://www.sandbase.ai/skills/motion/painterly-stroke-film"
+ "skill_page": "https://www.sandbase.ai/skills/motion/painterly-stroke-film",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/painterly-stroke-film/default/film.mp4"
 }

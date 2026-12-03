@@ -6,5 +6,6 @@
  "minutes": 9.4,
  "cost_is_estimate": true,
  "video": "screen recording",
- "skill_page": "https://www.sandbase.ai/skills/interactive-3d/raked-gravel-court"
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/raked-gravel-court",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/raked-gravel-court/recording.mp4"
 }

@@ -14,5 +14,6 @@
   "reasoning": 18145
  },
  "video": "model-rendered film",
- "skill_page": "https://www.sandbase.ai/skills/interactive-3d/collatz-kelp-forest"
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/collatz-kelp-forest",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/collatz-kelp-forest/default/film.mp4"
 }

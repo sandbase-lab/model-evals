@@ -1,0 +1,1230 @@
+[
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/collatz-kelp-forest",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/collatz-kelp-forest/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/conch-cabinet",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/conch-cabinet/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/drum-seismograph",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/drum-seismograph/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/fuego-cards",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/fuego-cards/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/koi-basin",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/koi-basin/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/pendulum-choir",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/pendulum-choir/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/raked-gravel-court",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/raked-gravel-court/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/starling-marsh",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/starling-marsh/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/suminagashi-tray",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/suminagashi-tray/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/claude-opus-5.5/winter-core",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/winter-core/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/collatz-kelp-forest",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/collatz-kelp-forest/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/conch-cabinet",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/conch-cabinet/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/drum-seismograph",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/drum-seismograph/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/fuego-cards",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/fuego-cards/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/koi-basin",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/koi-basin/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/pendulum-choir",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/pendulum-choir/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/raked-gravel-court",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/raked-gravel-court/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/suminagashi-tray",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/suminagashi-tray/recording.mp4"
+ },
+ {
+  "work": "comparisons/3d-head-to-head/works/gemini-4-argon/winter-core",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/gemini-4-argon/winter-core/recording.mp4"
+ },
+ {
+  "work": "works/branding/chrome-blob-spit-type/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/chrome-blob-spit-type/default/film.mp4"
+ },
+ {
+  "work": "works/branding/chrome-blob-spit-type/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/chrome-blob-spit-type/max/film.mp4"
+ },
+ {
+  "work": "works/branding/connected-technique-reel/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/connected-technique-reel/default/film.mp4"
+ },
+ {
+  "work": "works/branding/ebru-paper-marbling/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/ebru-paper-marbling/default/film.mp4"
+ },
+ {
+  "work": "works/branding/inkwalk-community-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/inkwalk-community-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/lattebench-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/lattebench-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/ledgerpress-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/ledgerpress-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/nail-thread-string-art/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/nail-thread-string-art/default/film.mp4"
+ },
+ {
+  "work": "works/branding/nail-thread-string-art/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/nail-thread-string-art/max/film.mp4"
+ },
+ {
+  "work": "works/branding/nail-thread-string-art/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/nail-thread-string-art/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/branding/nail-thread-string-art/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/nail-thread-string-art/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/branding/one-time-bundle/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/one-time-bundle/default/film.mp4"
+ },
+ {
+  "work": "works/branding/peachwin-club-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/peachwin-club-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/redtilt-manifesto-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/redtilt-manifesto-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/rhythmic-type-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/rhythmic-type-film/default/film.mp4"
+ },
+ {
+  "work": "works/branding/rubber-hose-mascot/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/rubber-hose-mascot/default/film.mp4"
+ },
+ {
+  "work": "works/branding/self-planning-calendar/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/self-planning-calendar/default/film.mp4"
+ },
+ {
+  "work": "works/branding/softdesk-studio-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/softdesk-studio-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/starburst-fair-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/starburst-fair-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/starfield-observatory-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/starfield-observatory-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/storybook-press-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/storybook-press-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/sunbaked-craft-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/sunbaked-craft-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/triform-school-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/triform-school-site/default/recording.mp4"
+ },
+ {
+  "work": "works/branding/yellowline-studio-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/branding/yellowline-studio-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/code2video/route-trace-map/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/code2video/route-trace-map/max/film.mp4"
+ },
+ {
+  "work": "works/code2video/route-trace-map/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/code2video/route-trace-map/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/code2video/route-trace-map/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/code2video/route-trace-map/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/education/cam-mechanism-iso/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/cam-mechanism-iso/default/film.mp4"
+ },
+ {
+  "work": "works/education/concept-transformation-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/concept-transformation-film/default/film.mp4"
+ },
+ {
+  "work": "works/education/crayon-storybook-boil/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/crayon-storybook-boil/default/film.mp4"
+ },
+ {
+  "work": "works/education/doc-to-drawn-diagram/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/doc-to-drawn-diagram/default/film.mp4"
+ },
+ {
+  "work": "works/education/drawn-reasoning-board/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/drawn-reasoning-board/default/drawn-board-phantom-jam.mp4"
+ },
+ {
+  "work": "works/education/epicycle-studio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/epicycle-studio/default/shots/demo.mp4"
+ },
+ {
+  "work": "works/education/field-lines/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/field-lines/default/demo.mp4"
+ },
+ {
+  "work": "works/education/harvest-map/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/harvest-map/default/demo.mp4"
+ },
+ {
+  "work": "works/education/iron-filings-desk/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/iron-filings-desk/default/film.mp4"
+ },
+ {
+  "work": "works/education/iron-filings-desk/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/iron-filings-desk/max/recording.mp4"
+ },
+ {
+  "work": "works/education/iron-filings-desk/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/iron-filings-desk/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/education/iron-filings-desk/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/iron-filings-desk/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/education/limited-toon-classroom/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/limited-toon-classroom/default/film.mp4"
+ },
+ {
+  "work": "works/education/litho-wafer-reel/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/litho-wafer-reel/default/film.mp4"
+ },
+ {
+  "work": "works/education/newsreel-card-explainer/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/newsreel-card-explainer/default/film.mp4"
+ },
+ {
+  "work": "works/education/onion-skin-principles/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/onion-skin-principles/default/film.mp4"
+ },
+ {
+  "work": "works/education/orbital-atlas/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/orbital-atlas/default/demo.mp4"
+ },
+ {
+  "work": "works/education/process-flow-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/process-flow-film/default/film.mp4"
+ },
+ {
+  "work": "works/education/ribbon-apsara-mural/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/ribbon-apsara-mural/default/film.mp4"
+ },
+ {
+  "work": "works/education/rose-glazing/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/rose-glazing/default/film.mp4"
+ },
+ {
+  "work": "works/education/snow-bridge/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/snow-bridge/default/recording.mp4"
+ },
+ {
+  "work": "works/education/ulam-folio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/ulam-folio/default/film.mp4"
+ },
+ {
+  "work": "works/education/wheat-before-rain/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/education/wheat-before-rain/default/film.mp4"
+ },
+ {
+  "work": "works/games/beam-reach/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/beam-reach/default/recording.mp4"
+ },
+ {
+  "work": "works/games/civ-hex/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/civ-hex/default/recording.mp4"
+ },
+ {
+  "work": "works/games/crane-stack/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/crane-stack/default/recording.mp4"
+ },
+ {
+  "work": "works/games/crate-courier/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/crate-courier/default/recording.mp4"
+ },
+ {
+  "work": "works/games/crosswind-isles/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/crosswind-isles/default/recording.mp4"
+ },
+ {
+  "work": "works/games/dino-nursery/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/dino-nursery/default/recording.mp4"
+ },
+ {
+  "work": "works/games/dojo-octave/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/dojo-octave/default/recording.mp4"
+ },
+ {
+  "work": "works/games/felt-solitaire/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/felt-solitaire/default/recording.mp4"
+ },
+ {
+  "work": "works/games/glide-gates/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/glide-gates/default/demo.mp4"
+ },
+ {
+  "work": "works/games/grave-rite/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/grave-rite/default/recording.mp4"
+ },
+ {
+  "work": "works/games/guild-ladder/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/guild-ladder/default/recording.mp4"
+ },
+ {
+  "work": "works/games/hopper-cross/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/hopper-cross/default/recording.mp4"
+ },
+ {
+  "work": "works/games/iso-borough/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/iso-borough/default/recording.mp4"
+ },
+ {
+  "work": "works/games/jetpack-ridge/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/jetpack-ridge/default/recording.mp4"
+ },
+ {
+  "work": "works/games/meadow-isle/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/meadow-isle/default/recording.mp4"
+ },
+ {
+  "work": "works/games/mykonos-isle/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/mykonos-isle/default/recording.mp4"
+ },
+ {
+  "work": "works/games/runway-routes/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/runway-routes/default/demo.mp4"
+ },
+ {
+  "work": "works/games/swish-shots/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/swish-shots/default/recording.mp4"
+ },
+ {
+  "work": "works/games/switchback-defense/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/switchback-defense/default/recording.mp4"
+ },
+ {
+  "work": "works/games/synth-clash/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/synth-clash/default/recording.mp4"
+ },
+ {
+  "work": "works/games/void-tiles/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/void-tiles/default/recording.mp4"
+ },
+ {
+  "work": "works/games/wyrmkeep-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/games/wyrmkeep-site/default/recording.mp4"
+ },
+ {
+  "work": "works/illustration/coastal-cycle/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/illustration/coastal-cycle/default/demo.mp4"
+ },
+ {
+  "work": "works/interactive-3d/attractor-plate-book/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/attractor-plate-book/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/attractor-plate-book/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/attractor-plate-book/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/city-map-poster/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/city-map-poster/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/collatz-kelp-forest/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/collatz-kelp-forest/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/conch-cabinet/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/conch-cabinet/default/cover.mp4"
+ },
+ {
+  "work": "works/interactive-3d/conch-cabinet/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/conch-cabinet/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/conch-cabinet/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/conch-cabinet/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/conch-cabinet/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/conch-cabinet/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/daylight-ledger/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/daylight-ledger/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/drawloom-cloth/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/drawloom-cloth/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/drum-seismograph/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/drum-seismograph/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/drum-seismograph/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/drum-seismograph/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/drum-seismograph/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/drum-seismograph/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/drum-seismograph/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/drum-seismograph/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/fuego-cards/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/fuego-cards/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/fuego-cards/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/fuego-cards/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/fuego-cards/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/fuego-cards/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/fuego-cards/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/fuego-cards/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/gale-wren-parasols/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/gale-wren-parasols/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/gale-wren-parasols/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/gale-wren-parasols/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/gale-wren-parasols/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/gale-wren-parasols/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/gale-wren-parasols/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/gale-wren-parasols/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/gunship-flight/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/gunship-flight/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/horti-console/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/horti-console/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/ink-river/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/ink-river/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/jelly-alphabet-soft/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/jelly-alphabet-soft/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/koi-basin/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/koi-basin/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/lamina-folio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/lamina-folio/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/lamina-folio/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/lamina-folio/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/lamina-folio/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/lamina-folio/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/lamina-folio/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/lamina-folio/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/log-rule/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/log-rule/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/log-rule/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/log-rule/max/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/log-rule/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/log-rule/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/log-rule/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/log-rule/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/lumen-grid/launch-brief",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/lumen-grid/launch-brief/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/mirror-wedge-tumbler/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/mirror-wedge-tumbler/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/mirror-wedge-tumbler/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/mirror-wedge-tumbler/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/mirror-wedge-tumbler/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/mirror-wedge-tumbler/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/mirror-wedge-tumbler/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/mirror-wedge-tumbler/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/pendulum-choir/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/pendulum-choir/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/pendulum-choir/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/pendulum-choir/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/pendulum-choir/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/pendulum-choir/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/pinscreen-relief/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/pinscreen-relief/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/pinscreen-relief/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/pinscreen-relief/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/raked-gravel-court/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/raked-gravel-court/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/raked-gravel-court/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/raked-gravel-court/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/raked-gravel-court/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/raked-gravel-court/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/raked-gravel-court/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/raked-gravel-court/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/sandpile-folio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/sandpile-folio/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/slate-lichen/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/slate-lichen/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/slate-lichen/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/slate-lichen/max/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/slate-lichen/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/slate-lichen/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/slate-lichen/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/slate-lichen/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/starling-marsh/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/starling-marsh/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/suminagashi-tray/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/suminagashi-tray/default/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/suminagashi-tray/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/suminagashi-tray/max/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/suminagashi-tray/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/suminagashi-tray/max-example-1/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/suminagashi-tray/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/suminagashi-tray/max-example-2/recording.mp4"
+ },
+ {
+  "work": "works/interactive-3d/thread-maze/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/thread-maze/default/film.mp4"
+ },
+ {
+  "work": "works/interactive-3d/winter-core/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/interactive-3d/winter-core/default/cover-film.mp4"
+ },
+ {
+  "work": "works/motion/accelerating-microgames/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/accelerating-microgames/default/film.mp4"
+ },
+ {
+  "work": "works/motion/burin-plate-engrave/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/burin-plate-engrave/default/film.mp4"
+ },
+ {
+  "work": "works/motion/clipping-dossier/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/clipping-dossier/default/film.mp4"
+ },
+ {
+  "work": "works/motion/clipping-dossier/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/clipping-dossier/max/film.mp4"
+ },
+ {
+  "work": "works/motion/clipping-dossier/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/clipping-dossier/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/motion/clipping-dossier/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/clipping-dossier/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/motion/cyanotype-draft-machine/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/cyanotype-draft-machine/default/film.mp4"
+ },
+ {
+  "work": "works/motion/ice-shatter-orbit/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/ice-shatter-orbit/default/film.mp4"
+ },
+ {
+  "work": "works/motion/lamp-lit-hide-puppets/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/lamp-lit-hide-puppets/default/the-last-lamp.mp4"
+ },
+ {
+  "work": "works/motion/lamp-lit-hide-puppets/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/lamp-lit-hide-puppets/max/film.mp4"
+ },
+ {
+  "work": "works/motion/living-screencast-mascot/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/living-screencast-mascot/default/film.mp4"
+ },
+ {
+  "work": "works/motion/pictogram-grid-flashcards/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/pictogram-grid-flashcards/default/film.mp4"
+ },
+ {
+  "work": "works/motion/popup-book-fold/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/popup-book-fold/default/owl-hill.mp4"
+ },
+ {
+  "work": "works/motion/rhythm-lane-judgement/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/rhythm-lane-judgement/default/film.mp4"
+ },
+ {
+  "work": "works/motion/rpg-dialogue-story/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/rpg-dialogue-story/default/film.mp4"
+ },
+ {
+  "work": "works/motion/rpg-dialogue-story/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/rpg-dialogue-story/max/film.mp4"
+ },
+ {
+  "work": "works/motion/rpg-dialogue-story/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/rpg-dialogue-story/max-example-1/the-snow-line.mp4"
+ },
+ {
+  "work": "works/motion/rpg-dialogue-story/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/rpg-dialogue-story/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/motion/swiss-grid-snap/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/swiss-grid-snap/default/film.mp4"
+ },
+ {
+  "work": "works/motion/symmetric-dollhouse-whip/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/symmetric-dollhouse-whip/default/cloud-taxidermist.mp4"
+ },
+ {
+  "work": "works/motion/window-papercut-light/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/window-papercut-light/default/film.mp4"
+ },
+ {
+  "work": "works/motion/wireframe-portal-type/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/motion/wireframe-portal-type/default/field-note-07.mp4"
+ },
+ {
+  "work": "works/product-marketing/colorway-campaign-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/colorway-campaign-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/confetti-club-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/confetti-club-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/facet-shard-logo-assemble/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/facet-shard-logo-assemble/default/saltwake-sails.mp4"
+ },
+ {
+  "work": "works/product-marketing/frosted-glass-explode/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/frosted-glass-explode/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/gearworks-watch/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/gearworks-watch/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/glowfield-studio-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/glowfield-studio-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/indigo-ledger/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/indigo-ledger/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/lyric-pv/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/lyric-pv/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/lyric-pv/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/lyric-pv/max/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/lyric-pv/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/lyric-pv/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/magnetic-lattice-hero/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/magnetic-lattice-hero/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/milestone-track/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/milestone-track/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/mint-noir-saas-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/mint-noir-saas-site/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/neon-street-title/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/neon-street-title/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/notch-widget-bloom/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/notch-widget-bloom/default/tansy-notch-bloom.mp4"
+ },
+ {
+  "work": "works/product-marketing/orbital-launch-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/orbital-launch-film/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/particle-morph-scroll/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/particle-morph-scroll/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/publish-everywhere/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/publish-everywhere/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/ribbon-sculpture-scroll/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/ribbon-sculpture-scroll/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/sketchnote-pricing/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/sketchnote-pricing/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/split-flap-board/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/split-flap-board/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/split-flap-board/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/split-flap-board/max/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/split-flap-board/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/split-flap-board/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/split-flap-board/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/split-flap-board/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/synthwave-outrun-drive/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/synthwave-outrun-drive/default/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/vaultic-fintech/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/vaultic-fintech/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/waver-poster-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/waver-poster-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/product-marketing/workflow-dispatch-en/launch-brief",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/workflow-dispatch-en/launch-brief/film.mp4"
+ },
+ {
+  "work": "works/product-marketing/workflow-dispatch/launch-brief",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/product-marketing/workflow-dispatch/launch-brief/film.mp4"
+ },
+ {
+  "work": "works/reporting/axis-layer-teardown/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/axis-layer-teardown/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/benefit-card-sequence/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/benefit-card-sequence/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/benefit-card-sequence/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/benefit-card-sequence/max/fernpost-benefit-cards.mp4"
+ },
+ {
+  "work": "works/reporting/bioluminescent-deep-sea/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/bioluminescent-deep-sea/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/bioluminescent-deep-sea/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/bioluminescent-deep-sea/max/film.mp4"
+ },
+ {
+  "work": "works/reporting/bioluminescent-deep-sea/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/bioluminescent-deep-sea/max-example-1/the-seamount-rises.mp4"
+ },
+ {
+  "work": "works/reporting/bioluminescent-deep-sea/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/bioluminescent-deep-sea/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/reporting/candlestick-chart-build/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/candlestick-chart-build/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/cover-loop-gif/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/cover-loop-gif/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/document-collage-story/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/document-collage-story/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/felt-tabletop-miniature/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/felt-tabletop-miniature/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/gridterm-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/gridterm-site/default/recording.mp4"
+ },
+ {
+  "work": "works/reporting/illustrated-scale-journey/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/illustrated-scale-journey/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/live-architecture-panel/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/live-architecture-panel/default/greenhouse-night-loop.mp4"
+ },
+ {
+  "work": "works/reporting/loupe-lighttable-dive/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/loupe-lighttable-dive/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/misty-valley-journey/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/misty-valley-journey/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/opsdeck-admin-kit/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/opsdeck-admin-kit/default/recording.mp4"
+ },
+ {
+  "work": "works/reporting/pointcloud-scan-condense/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/pointcloud-scan-condense/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/printed-strand-curtain/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/printed-strand-curtain/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/printed-strand-curtain/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/printed-strand-curtain/max/film.mp4"
+ },
+ {
+  "work": "works/reporting/printed-strand-curtain/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/printed-strand-curtain/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/reporting/research-project-homepage/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/research-project-homepage/default/recording.mp4"
+ },
+ {
+  "work": "works/reporting/slate-admin-console/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/slate-admin-console/default/recording.mp4"
+ },
+ {
+  "work": "works/reporting/spatial-interface-tour/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/spatial-interface-tour/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/year-recap-stats/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/year-recap-stats/default/film.mp4"
+ },
+ {
+  "work": "works/reporting/year-recap-stats/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/year-recap-stats/max/film.mp4"
+ },
+ {
+  "work": "works/reporting/year-recap-stats/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/year-recap-stats/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/reporting/year-recap-stats/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/year-recap-stats/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/research/broadsheet-wire-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/broadsheet-wire-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/research/emerald-review-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/emerald-review-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/research/evidence-chart-story/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/evidence-chart-story/default/night-bus-evidence-chart-story.mp4"
+ },
+ {
+  "work": "works/research/forest-quarterly-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/forest-quarterly-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/research/mothmark-ledger-slides/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/mothmark-ledger-slides/default/recording.mp4"
+ },
+ {
+  "work": "works/research/pencil-chart-annotate/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/research/pencil-chart-annotate/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/archival-pan-zoom/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/archival-pan-zoom/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/cell-grid-story/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/cell-grid-story/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/credit-cutout-titles/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/credit-cutout-titles/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/firefly-hollow/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/firefly-hollow/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/fur-plushie/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/fur-plushie/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/jelly-candy/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/jelly-candy/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/linkedin-inbox-triage/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/linkedin-inbox-triage/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/linkedin-style-check/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/linkedin-style-check/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/painterly-stroke-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/painterly-stroke-film/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/painterly-stroke-film/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/painterly-stroke-film/max/film.mp4"
+ },
+ {
+  "work": "works/social-media/painterly-stroke-film/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/painterly-stroke-film/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/social-media/persistent-board-short/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/persistent-board-short/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-16bit-rpg/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-16bit-rpg/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-16bit-rpg/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-16bit-rpg/max/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-16bit-rpg/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-16bit-rpg/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-16bit-rpg/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-16bit-rpg/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-iso-city/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-iso-city/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-iso-city/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-iso-city/max/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-iso-city/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-iso-city/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/social-media/pixel-iso-city/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/pixel-iso-city/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/social-media/procedural-fish-swim/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/procedural-fish-swim/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/procedural-terrain-flythrough/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/procedural-terrain-flythrough/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/procedural-terrain-flythrough/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/procedural-terrain-flythrough/max/film.mp4"
+ },
+ {
+  "work": "works/social-media/procedural-terrain-flythrough/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/procedural-terrain-flythrough/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/social-media/sprite-diorama-tiltshift/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/sprite-diorama-tiltshift/default/market-row.mp4"
+ },
+ {
+  "work": "works/social-media/step-print-light-trails/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/step-print-light-trails/default/night-kettle.mp4"
+ },
+ {
+  "work": "works/social-media/voxel-temple-flight/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/voxel-temple-flight/default/recording.mp4"
+ },
+ {
+  "work": "works/social-media/wave-cuboid-carousel/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/wave-cuboid-carousel/default/night-bake-en.mp4"
+ },
+ {
+  "work": "works/social-media/waveform-audiogram/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/waveform-audiogram/default/film.mp4"
+ },
+ {
+  "work": "works/social-media/waveform-audiogram/max",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/waveform-audiogram/max/film.mp4"
+ },
+ {
+  "work": "works/social-media/waveform-audiogram/max-example-1",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/waveform-audiogram/max-example-1/film.mp4"
+ },
+ {
+  "work": "works/social-media/waveform-audiogram/max-example-2",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/waveform-audiogram/max-example-2/film.mp4"
+ },
+ {
+  "work": "works/social-media/wechat-article-format/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/wechat-article-format/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/ashstage-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/ashstage-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/ateliergrain-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/ateliergrain-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/claybud-toybox-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/claybud-toybox-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/cobalt-serif-freelancer-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/cobalt-serif-freelancer-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/coinhaven-crypto/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/coinhaven-crypto/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/contexa-cms/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/contexa-cms/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/cursor-workflow-film/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/cursor-workflow-film/default/film.mp4"
+ },
+ {
+  "work": "works/web-design/dither-term-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/dither-term-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/doodle-developer-portfolio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/doodle-developer-portfolio/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/finora-banking/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/finora-banking/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/glass-orb-cursor/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/glass-orb-cursor/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/glasshouse-garden-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/glasshouse-garden-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/grainpress-cafe-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/grainpress-cafe-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/harbor-saas-suite/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/harbor-saas-suite/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/hardink-press-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/hardink-press-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/headline-motion/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/headline-motion/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/leaflettery-books-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/leaflettery-books-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/lime-frame-designer-portfolio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/lime-frame-designer-portfolio/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/linked-shape-morph/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/linked-shape-morph/default/evidence/superseded-renders/project-v4.mp4"
+ },
+ {
+  "work": "works/web-design/lumen-agency/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/lumen-agency/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/marker-doodle-brand-studio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/marker-doodle-brand-studio/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/modular-signal-motion/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/modular-signal-motion/default/night-bench.mp4"
+ },
+ {
+  "work": "works/web-design/paper-texture-resume-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/paper-texture-resume-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/pulse-ledger-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/pulse-ledger-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/quartz-saas/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/quartz-saas/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/royal-blue-pet-store/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/royal-blue-pet-store/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/sage-sneaker-store/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/sage-sneaker-store/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/scattered-cards-magazine/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/scattered-cards-magazine/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/scrapbook-resume-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/scrapbook-resume-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/silver-robot-product-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/silver-robot-product-site/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/spider-cursor/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/spider-cursor/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/split-frame-portfolio/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/split-frame-portfolio/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/sticker-gifting-app/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/sticker-gifting-app/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/taskmuse-ai/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/taskmuse-ai/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/ui-finishes/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/ui-finishes/default/recording.mp4"
+ },
+ {
+  "work": "works/web-design/velvetline-estate-site/default",
+  "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/web-design/velvetline-estate-site/default/recording.mp4"
+ }
+]

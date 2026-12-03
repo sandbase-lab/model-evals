@@ -14,5 +14,6 @@
   "reasoning": 47272
  },
  "video": "model-rendered film",
- "skill_page": "https://www.sandbase.ai/skills/motion/archival-pan-zoom"
+ "skill_page": "https://www.sandbase.ai/skills/motion/archival-pan-zoom",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/social-media/archival-pan-zoom/default/film.mp4"
 }

@@ -38,4 +38,4 @@
 - `data/results.json`：每个启动的任务一行，没交付的也在里面。
 - `report/`：最终版评测文章（Markdown、HTML、PDF）。
 
-费用按标价计算：每百万 token 输入 $0.80、缓存输入 $0.05、输出 $3.10。原画质视频在 [`minimax-m4` Release](https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4) 里。
+费用按标价计算：每百万 token 输入 $0.80、缓存输入 $0.05、输出 $3.10。原画质视频：每件作品的 `info.json` 里有 `original_video` 链接，放在 `static.sandbase.ai`；完整清单见 `data/original-videos.json`。

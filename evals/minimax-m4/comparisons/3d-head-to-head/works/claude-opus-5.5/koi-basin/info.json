@@ -6,5 +6,6 @@
  "minutes": 15.0,
  "cost_is_estimate": true,
  "video": "screen recording",
- "skill_page": "https://www.sandbase.ai/skills/interactive-3d/koi-basin"
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/koi-basin",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/comparisons/3d-head-to-head/works/claude-opus-5.5/koi-basin/recording.mp4"
 }

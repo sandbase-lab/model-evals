@@ -27,7 +27,7 @@ showcase/<model>/                   browsable picker page (GitHub Pages)
 ## Rules
 
 - Every doc has an English and a Chinese version (`README.md`, `README.zh-CN.md`). Works stay as the model made them.
-- Only the deliverable and files it loads go into git. Original-quality videos go into one GitHub Release per model, tagged `<model>`.
+- Only the deliverable and files it loads go into git. Original-quality videos go to the SandBase CDN under `static.sandbase.ai/model-evals/<model>/` with the same paths as in the repo; link them from `info.json` → `original_video`.
 - Never publish Skill source, build tools, raw judge records, process notes, API keys or platform internals.
 - Costs are at the model's list price, stated in its README.
 
@@ -36,4 +36,4 @@ showcase/<model>/                   browsable picker page (GitHub Pages)
 1. Create `evals/<model>/` with the folders above.
 2. Write its README in both languages: test month, settings, results table, caveats.
 3. Add a row to the tables in the top-level `README.md` and `README.zh-CN.md`.
-4. Upload original videos as the `<model>` release.
+4. Upload original videos to the CDN and write `data/original-videos.json`.

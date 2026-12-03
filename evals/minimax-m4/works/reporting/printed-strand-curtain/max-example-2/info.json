@@ -15,5 +15,6 @@
   "reasoning": 100660
  },
  "video": "model-rendered film",
- "skill_page": "https://www.sandbase.ai/skills/motion/printed-strand-curtain"
+ "skill_page": "https://www.sandbase.ai/skills/motion/printed-strand-curtain",
+ "original_video": "https://static.sandbase.ai/model-evals/minimax-m4/works/reporting/printed-strand-curtain/max-example-2/film.mp4"
 }
