@@ -99,7 +99,7 @@ const T = {
        min: m => `${m} min`, score: s => `score ${s}`, select: 'Select', selected: 'Selected ✓', copied: n => `Copied ${n}`, copyFail: 'Copy failed; use Export',
        exported: n => `Exported ${n}`, confirmClear: n => `Clear all ${n} selected?`, other: '中文'}
 };
-let LANG = localStorage.getItem('model-evals-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+let LANG = localStorage.getItem('model-evals-lang') || 'en';
 const t = () => T[LANG];
 const G = it => LANG === 'zh' ? it.group : it.group_en, TT = it => LANG === 'zh' ? it.title : it.title_en, BD = it => LANG === 'zh' ? it.badge : it.badge_en;
 function applyStatic() {

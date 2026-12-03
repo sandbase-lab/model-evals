@@ -3,66 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SandBase model evals · 模型评测</title>
+<title>SandBase model evals</title>
+<meta name="description" content="What new models actually produce on SandBase: finished works from published Skills, single-file creative tasks and head-to-head comparisons.">
 <style>
-:root{--bg:#101114;--panel:#1a1c21;--line:#2c2f36;--ink:#eef0f3;--mute:#8d939d;--pick:#c8f031;--zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+:root{--canvas:#111113;--sheet:#1c1c1f;--surface-alt:#262629;--line:#36363a;--ink:#f4f4f5;--ink-muted:#b4b4bc;--ink-subtle:#9898a2;--lime:#d9ff43;--violet:#8b6fff;--tint-fg:#0e0b1a;
+  --body:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'PingFang SC','Microsoft YaHei',sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Helvetica Neue",var(--zh),sans-serif;-webkit-font-smoothing:antialiased}
-main{max-width:960px;margin:0 auto;padding:72px 28px 80px}
-.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-h1{font-size:clamp(32px,5vw,52px);line-height:1.1;font-weight:700}
-#lang{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px;color:var(--ink);font:500 14px var(--zh);cursor:pointer}
-#lang:focus-visible,a:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
-p.lead{margin-top:20px;font-size:17px;line-height:1.75;color:#c6cbd3;max-width:62ch}
-h2{margin-top:48px;font-size:20px;font-weight:600}
-.links{margin-top:16px;display:grid;gap:10px}
-.links a{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none}
-.links a:hover{border-color:#4a4f59}
-.links b{display:block;font-size:16px;font-weight:600}
-.links span{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
-.links a.main{border-color:var(--pick)}
-footer{margin-top:56px;font-size:13px;color:var(--mute);line-height:1.8}
+html,body{background:var(--canvas);color:var(--ink);font-family:var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.shell{display:grid;grid-template-columns:5.5rem minmax(0,1fr);min-height:100vh}
+.rail{background:var(--sheet);border-right:1px solid var(--line)}
+.rail nav{position:sticky;top:0;display:grid;gap:.5rem;max-height:100dvh;overflow-y:auto;padding:.875rem .375rem 1rem;scrollbar-width:none}
+.rail .brand{display:grid;justify-items:center;padding:.25rem 0 .75rem;border-bottom:1px solid var(--line);margin-bottom:.25rem;text-decoration:none}
+.rail .brand span{font:700 .6875rem/1 var(--mono);letter-spacing:.06em;color:var(--lime)}
+.group{display:grid;--tile:color-mix(in srgb,var(--violet) 35%,var(--sheet));--mark:#fff}
+.group[data-tone=build]{--tile:var(--lime);--mark:var(--tint-fg)}
+.group[data-tone=explore]{--tile:var(--surface-alt);--mark:var(--ink)}
+.group+.group{padding-top:.5rem;border-top:1px solid var(--line)}
+.group p{margin:0 0 .25rem;color:var(--ink-subtle);font:700 .6875rem/1 var(--mono);letter-spacing:.06em;text-align:center;text-transform:uppercase}
+.rail a{display:grid;justify-items:center;gap:.3125rem;padding:.4375rem 0;color:var(--ink-muted);font:500 .75rem/1.15 var(--body);text-align:center;text-decoration:none;white-space:nowrap}
+.glyph{display:inline-flex;width:2rem;height:2rem;padding:.4375rem;background:var(--tile);color:var(--mark);transition:box-shadow .08s steps(2,end)}
+.glyph svg{width:100%;height:100%}
+.rail a:hover{color:var(--ink)}
+.rail a:hover .glyph{box-shadow:2px 2px 0 var(--ink)}
+.rail [data-active] a{color:var(--ink);font-weight:700}
+.rail [data-active] .glyph{background:var(--violet);color:#fff;box-shadow:2px 2px 0 var(--lime)}
+.rail a:focus-visible,.btn:focus-visible,.work:focus-visible,#lang:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}
+main{min-width:0;padding:0 clamp(20px,4vw,56px) 72px}
+.top{display:flex;justify-content:flex-end;padding:18px 0}
+#lang{background:var(--sheet);border:1px solid var(--line);color:var(--ink);font:600 13px var(--mono);padding:7px 12px;cursor:pointer}
+.hero{position:relative;background:var(--sheet);border:1px solid var(--line);padding:clamp(28px,5vw,64px);overflow:hidden;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:16px 16px;background-position:-1px -1px}
+.hero::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 80% at 0% 0%,var(--sheet) 35%,color-mix(in srgb,var(--sheet) 70%,transparent) 100%)}
+.hero>*{position:relative}
+.corner{position:absolute;width:10px;height:10px;background:var(--lime)}
+.c1{top:0;left:0}.c2{top:0;right:0}.c3{bottom:0;left:0}.c4{bottom:0;right:0}
+.eyebrow{display:inline-block;font:700 12px/1 var(--mono);letter-spacing:.08em;color:var(--tint-fg);background:var(--lime);padding:6px 8px}
+h1{margin-top:20px;font-size:clamp(38px,6vw,76px);line-height:1;letter-spacing:-.03em;font-weight:800;max-width:13ch}
+.lead{margin-top:20px;max-width:58ch;font-size:17px;line-height:1.7;color:var(--ink-muted)}
+.stats{margin-top:32px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);background:var(--canvas)}
+.stats div{padding:16px 18px}
+.stats div+div{border-left:1px solid var(--line)}
+.stats b{display:block;font:700 clamp(22px,2.6vw,32px)/1.1 var(--mono);letter-spacing:-.02em}
+.stats span{display:block;margin-top:6px;font-size:13px;color:var(--ink-subtle)}
+.cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 16px;font:600 14px/1 var(--body);text-decoration:none;border:1px solid var(--line);background:var(--canvas);color:var(--ink)}
+.btn.primary{background:var(--lime);border-color:var(--lime);color:var(--tint-fg);box-shadow:3px 3px 0 var(--violet)}
+.btn:hover{box-shadow:3px 3px 0 var(--ink)}
+section{margin-top:48px}
+.head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;border-bottom:1px solid var(--line);padding-bottom:10px}
+h2{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.head a{font:600 13px var(--mono);color:var(--lime);text-decoration:none}
+.works{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.work{text-decoration:none;display:block}
+.plate{position:relative;display:block;aspect-ratio:16/10;background:var(--sheet);border:1px solid var(--line);overflow:hidden}
+.plate img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .2s steps(4,end)}
+.work:hover .plate{box-shadow:3px 3px 0 var(--lime)}
+.work b{display:block;margin-top:8px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.work>span:last-child{display:block;margin-top:2px;font:12px var(--mono);color:var(--ink-subtle)}
+table{width:100%;margin-top:16px;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:700 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-subtle)}
+td.n{font-family:var(--mono);white-space:nowrap}
+td a{color:var(--ink);text-decoration-color:var(--lime);text-underline-offset:3px}
+.note{margin-top:12px;font-size:13px;line-height:1.7;color:var(--ink-subtle);max-width:80ch}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font:12px/1.8 var(--mono);color:var(--ink-subtle)}
+@media (max-width:900px){.works{grid-template-columns:repeat(2,minmax(0,1fr))}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){border-left:0}.stats div:nth-child(n+3){border-top:1px solid var(--line)}}
+@media (max-width:680px){.shell{grid-template-columns:minmax(0,1fr)}.rail{border-right:0;border-bottom:1px solid var(--line)}
+  .rail nav{position:static;display:flex;gap:.25rem;max-height:none;overflow-x:auto;padding:.375rem .5rem}.rail .brand{display:none}
+  .group{display:contents}.group+.group{padding-top:0;border-top:0}.group p{display:none}.rail a{flex:none;width:3.25rem;padding:.25rem 0}
+  .glyph{width:1.5rem;height:1.5rem;padding:.25rem}table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}}
+@media (prefers-reduced-motion:reduce){.glyph,.plate img{transition:none}}
 </style>
 </head>
-<body>
+<body id="top">
+<div class="shell">
+<aside class="rail"><nav aria-label="Site">
+  <a class="brand" href="https://www.sandbase.ai" target="_blank" rel="noopener"><span>SANDBASE</span></a>
+  <div class="group" data-tone="create" role="group"><p data-en="Browse" data-zh="浏览">Browse</p><div data-active><a href="#top" aria-current="page" data-href-zh="#top"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="3" y="6" width="1" height="1"/><rect x="5" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="1" y="8" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="7" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></span><span data-en="Home" data-zh="首页">Home</span></a></div><div><a href="showcase/minimax-m4/" data-href-zh="showcase/minimax-m4/"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/></svg></span><span data-en="Works" data-zh="作品">Works</span></a></div></div><div class="group" data-tone="build" role="group"><p data-en="Results" data-zh="结果">Results</p><div><a href="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/README.md" target="_blank" rel="noopener" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/README.zh-CN.md"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="7" y="1" width="1" height="1"/><rect x="7" y="2" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="7" y="4" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/></svg></span><span data-en="Summary" data-zh="结论">Summary</span></a></div><div><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons" target="_blank" rel="noopener" data-href-zh="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="3" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="1" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="7" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></span><span data-en="Compare" data-zh="对比">Compare</span></a></div><div><a href="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/report/MiniMax-M4-评测.md" target="_blank" rel="noopener" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/report/MiniMax-M4-评测.md"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="1" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/></svg></span><span data-en="Report" data-zh="文章">Report</span></a></div></div><div class="group" data-tone="explore" role="group"><p data-en="Files" data-zh="文件">Files</p><div><a href="https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4" target="_blank" rel="noopener" data-href-zh="https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="2" y="2" width="1" height="1"/><rect x="6" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="2" y="4" width="1" height="1"/><rect x="6" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="1" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="7" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="2" y="6" width="1" height="1"/><rect x="6" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/><rect x="0" y="8" width="1" height="1"/><rect x="2" y="8" width="1" height="1"/><rect x="3" y="8" width="1" height="1"/><rect x="4" y="8" width="1" height="1"/><rect x="5" y="8" width="1" height="1"/><rect x="6" y="8" width="1" height="1"/><rect x="8" y="8" width="1" height="1"/></svg></span><span data-en="Videos" data-zh="视频">Videos</span></a></div><div><a href="https://github.com/sandbase-lab/model-evals" target="_blank" rel="noopener" data-href-zh="https://github.com/sandbase-lab/model-evals"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="0" y="0" width="1" height="1"/><rect x="1" y="0" width="1" height="1"/><rect x="2" y="0" width="1" height="1"/><rect x="3" y="0" width="1" height="1"/><rect x="4" y="0" width="1" height="1"/><rect x="5" y="0" width="1" height="1"/><rect x="6" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="8" y="0" width="1" height="1"/><rect x="0" y="1" width="1" height="1"/><rect x="1" y="1" width="1" height="1"/><rect x="2" y="1" width="1" height="1"/><rect x="3" y="1" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="5" y="1" width="1" height="1"/><rect x="6" y="1" width="1" height="1"/><rect x="7" y="1" width="1" height="1"/><rect x="8" y="1" width="1" height="1"/><rect x="0" y="2" width="1" height="1"/><rect x="8" y="2" width="1" height="1"/><rect x="0" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="8" y="3" width="1" height="1"/><rect x="0" y="4" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="8" y="4" width="1" height="1"/><rect x="0" y="5" width="1" height="1"/><rect x="2" y="5" width="1" height="1"/><rect x="5" y="5" width="1" height="1"/><rect x="6" y="5" width="1" height="1"/><rect x="8" y="5" width="1" height="1"/><rect x="0" y="6" width="1" height="1"/><rect x="8" y="6" width="1" height="1"/><rect x="0" y="7" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/><rect x="2" y="7" width="1" height="1"/><rect x="3" y="7" width="1" height="1"/><rect x="4" y="7" width="1" height="1"/><rect x="5" y="7" width="1" height="1"/><rect x="6" y="7" width="1" height="1"/><rect x="7" y="7" width="1" height="1"/><rect x="8" y="7" width="1" height="1"/></svg></span><span data-en="Repo" data-zh="仓库">Repo</span></a></div><div><a href="https://www.sandbase.ai/skills" target="_blank" rel="noopener" data-href-zh="https://www.sandbase.ai/skills"><span class="glyph" aria-hidden="true"><svg viewBox="0 0 9 9" shape-rendering="crispEdges" fill="currentColor"><rect x="4" y="0" width="1" height="1"/><rect x="7" y="0" width="1" height="1"/><rect x="4" y="1" width="1" height="1"/><rect x="3" y="2" width="1" height="1"/><rect x="4" y="2" width="1" height="1"/><rect x="5" y="2" width="1" height="1"/><rect x="1" y="3" width="1" height="1"/><rect x="2" y="3" width="1" height="1"/><rect x="3" y="3" width="1" height="1"/><rect x="4" y="3" width="1" height="1"/><rect x="5" y="3" width="1" height="1"/><rect x="6" y="3" width="1" height="1"/><rect x="7" y="3" width="1" height="1"/><rect x="3" y="4" width="1" height="1"/><rect x="4" y="4" width="1" height="1"/><rect x="5" y="4" width="1" height="1"/><rect x="4" y="5" width="1" height="1"/><rect x="4" y="6" width="1" height="1"/><rect x="1" y="7" width="1" height="1"/></svg></span><span data-en="Skills" data-zh="Skills">Skills</span></a></div></div>
+</nav></aside>
 <main>
-  <div class="top"><h1 data-t="h1"></h1><button type="button" id="lang" aria-label="Language / 语言"></button></div>
-  <p class="lead" data-t="lead"></p>
-  <h2 data-t="h2a"></h2>
-  <div class="links">
-    <a class="main" href="showcase/minimax-m4/"><b data-t="pickT"></b><span data-t="pickD"></span></a>
+  <div class="top"><button type="button" id="lang" aria-label="Language / 语言">中文</button></div>
+  <div class="hero">
+    <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+    <span class="eyebrow" data-en="MODEL EVALS" data-zh="模型评测">MODEL EVALS</span>
+    <h1 data-en="What new models actually make." data-zh="新模型真正能做出什么。">What new models actually make.</h1>
+    <p class="lead" data-en="We run new models on SandBase with published Skills and keep what they deliver: playable games, 3D scenes, sites, films and drawings, each with its time and cost. Nothing is edited by hand." data-zh="我们在 SandBase 上用已发布的 Skill 跑新模型，把它们交付的东西原样留下：能玩的游戏、3D 场景、网站、短片和绘画，每件都附上耗时和费用，不做任何人工修改。">We run new models on SandBase with published Skills and keep what they deliver: playable games, 3D scenes, sites, films and drawings, each with its time and cost. Nothing is edited by hand.</p>
+    <div class="stats">
+      <div><b>304</b><span data-en="works by MiniMax M4" data-zh="件 MiniMax M4 作品">works by MiniMax M4</span></div>
+      <div><b>14</b><span data-en="categories" data-zh="个方向">categories</span></div>
+      <div><b>$0.43</b><span data-en="median cost per Skill work" data-zh="每件 Skill 作品费用中位数">median cost per Skill work</span></div>
+      <div><b>23 min</b><span data-en="median time per Skill work" data-zh="每件 Skill 作品耗时中位数">median time per Skill work</span></div>
+    </div>
+    <div class="cta">
+      <a class="btn primary" href="showcase/minimax-m4/" data-en="Browse all works" data-zh="浏览全部作品">Browse all works</a>
+      <a class="btn" href="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/README.md" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/README.zh-CN.md" target="_blank" rel="noopener" data-en="Read the results" data-zh="看评测结论">Read the results</a>
+    </div>
   </div>
-  <h2 data-t="h2b"></h2>
-  <div class="links">
-    <a href="https://github.com/sandbase-lab/model-evals" id="repo"><b data-t="repoT"></b><span data-t="repoD"></span></a>
-    <a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons" id="cmp"><b data-t="cmpT"></b><span data-t="cmpD"></span></a>
-    <a href="https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4"><b data-t="relT"></b><span data-t="relD"></span></a>
-  </div>
-  <footer data-t="foot"></footer>
+
+  <section>
+    <div class="head"><h2 data-en="MiniMax M4 · December 2026" data-zh="MiniMax M4 · 2026 年 12 月">MiniMax M4 · December 2026</h2><a href="showcase/minimax-m4/" data-en="All 304 works →" data-zh="全部 304 件 →">All 304 works →</a></div>
+    <div class="works">
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/interactive-3d/lamina-folio/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Lamina Folio" data-zh="Lamina Folio">Lamina Folio</b><span data-en="3D interactive" data-zh="3D 交互">3D interactive</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/games/beam-reach/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Beam Reach: A Windsurfing Physics Display" data-zh="Beam Reach: A Windsurfing Physics Display">Beam Reach: A Windsurfing Physics Display</b><span data-en="Games" data-zh="游戏">Games</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/education/field-lines/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Field Lines: Charge Bench" data-zh="Field Lines: Charge Bench">Field Lines: Charge Bench</b><span data-en="Education" data-zh="教育">Education</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/social-media/procedural-terrain-flythrough/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Procedural Terrain Flythrough" data-zh="Procedural Terrain Flythrough">Procedural Terrain Flythrough</b><span data-en="Social media" data-zh="社交媒体">Social media</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/svg/octopus-dj/max-128k/poster.jpg" alt="" loading="lazy"></span><b data-en="Octopus DJ on four decks" data-zh="四台碟的章鱼 DJ">Octopus DJ on four decks</b><span data-en="SVG drawing" data-zh="SVG 绘画">SVG drawing</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/webdev/web-aquarium/max-128k/poster.jpg" alt="" loading="lazy"></span><b data-en="Bioluminescent deep-sea aquarium" data-zh="深海发光水族箱">Bioluminescent deep-sea aquarium</b><span data-en="Single-file web apps" data-zh="单文件网页应用">Single-file web apps</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/research/evidence-chart-story/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Evidence Chart Story" data-zh="Evidence Chart Story">Evidence Chart Story</b><span data-en="Research" data-zh="研究">Research</span></a>
+      <a class="work" href="showcase/minimax-m4/"><span class="plate"><img src="evals/minimax-m4/works/product-marketing/milestone-track/default/poster.jpg" alt="" loading="lazy"></span><b data-en="Milestone Track" data-zh="Milestone Track">Milestone Track</b><span data-en="Product marketing" data-zh="产品营销">Product marketing</span></a>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2 data-en="Results" data-zh="结果">Results</h2><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons" target="_blank" rel="noopener" data-en="All comparisons →" data-zh="全部对比 →">All comparisons →</a></div>
+    <table>
+      <thead><tr><th data-en="Test" data-zh="测试">Test</th><th data-en="Result" data-zh="结果">Result</th><th data-en="Detail" data-zh="说明">Detail</th></tr></thead>
+      <tbody>
+        <tr><td data-en="Skills, default effort" data-zh="Skill，默认推理强度">Skills, default effort</td><td class="n">206 / 291</td><td data-en="delivered; $0.43 and 23 min median per work" data-zh="交付；每件费用中位数 $0.43，耗时 23 分钟">delivered; $0.43 and 23 min median per work</td></tr>
+        <tr><td data-en="Skills, max effort" data-zh="Skill，max 推理强度">Skills, max effort</td><td class="n">33 / 40</td><td data-en="delivered; plus 48 examples with assigned subjects" data-zh="交付；另有 48 个指定主题的例子">delivered; plus 48 examples with assigned subjects</td></tr>
+        <tr><td><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons/3d-head-to-head" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/comparisons/3d-head-to-head/README.zh-CN.md" target="_blank" rel="noopener" data-en="3D head-to-head" data-zh="3D 同题对比">3D head-to-head</a></td><td class="n">24 – 7 – 9</td><td data-en="vs Claude Opus 5.5 on the same 10 Skills, at about 1/11 of the cost; 18 – 5 – 13 vs Gemini 4 Argon" data-zh="对 Claude Opus 5.5（同样 10 个 Skill），费用约为其 1/11；对 Gemini 4 Argon 为 18 – 5 – 13">vs Claude Opus 5.5 on the same 10 Skills, at about 1/11 of the cost; 18 – 5 – 13 vs Gemini 4 Argon</td></tr>
+        <tr><td><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons/vs-reference" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/comparisons/vs-reference/README.zh-CN.md" target="_blank" rel="noopener" data-en="Versus official references" data-zh="与官方参考作品对比">Versus official references</a></td><td class="n">131 / 195</td><td data-en="Skills where M4's work was judged better than the published demo; 15 ties" data-zh="M4 作品被评委认为好于官方示例的 Skill 数；另有 15 个打平">Skills where M4's work was judged better than the published demo; 15 ties</td></tr>
+        <tr><td><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons/single-file" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/comparisons/single-file/README.zh-CN.md" target="_blank" rel="noopener" data-en="Single-file creative" data-zh="单文件创作">Single-file creative</a></td><td class="n">8 / 8</td><td data-en="SVGs and web apps delivered at max effort with 128K output; 0 / 8 at a 32K cap" data-zh="max 推理强度、128K 输出下 SVG 和网页应用全部交付；32K 上限时 0 / 8">SVGs and web apps delivered at max effort with 128K output; 0 / 8 at a 32K cap</td></tr>
+        <tr><td><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons/core-evals" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/comparisons/core-evals/README.zh-CN.md" target="_blank" rel="noopener" data-en="Core evals" data-zh="核心补测">Core evals</a></td><td class="n">26 / 26</td><td data-en="tool calling; all 4 needles found at 700K input tokens; high effort matches max with 73% of the tokens" data-zh="工具调用全对；70 万 token 输入下 4 个针全部找到；high 推理强度和 max 正确率相同，token 只用 73%">tool calling; all 4 needles found at 700K input tokens; high effort matches max with 73% of the tokens</td></tr>
+        <tr><td><a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons/speed" data-href-zh="https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/comparisons/speed/README.zh-CN.md" target="_blank" rel="noopener" data-en="Speed" data-zh="速度">Speed</a></td><td class="n">2.2 s</td><td data-en="median first token; 87 output tokens per second" data-zh="首字延迟中位数；输出 87 token/秒">median first token; 87 output tokens per second</td></tr>
+      </tbody>
+    </table>
+    <p class="note" data-en="Tested before release. Judges are LLMs (GPT-6.2 Sol with Grok 4.7 or Gemini 4 Argon); each comparison gives judge agreement and noise controls. Costs at list price: $0.80 input, $0.05 cached input, $3.10 output per million tokens." data-zh="发布前测试。评委是大模型（GPT-6.2 Sol，加上 Grok 4.7 或 Gemini 4 Argon），各对比都写了评委一致率和噪声对照。费用按标价：每百万 token 输入 $0.80、缓存输入 $0.05、输出 $3.10。">Tested before release. Judges are LLMs (GPT-6.2 Sol with Grok 4.7 or Gemini 4 Argon); each comparison gives judge agreement and noise controls. Costs at list price: $0.80 input, $0.05 cached input, $3.10 output per million tokens.</p>
+  </section>
+  <footer>SandBase · <a href="https://github.com/sandbase-lab/model-evals" target="_blank" rel="noopener">github.com/sandbase-lab/model-evals</a></footer>
 </main>
+</div>
 <script>
-const T = {
-  en: {h1: 'SandBase model evals', other: '中文',
-       lead: 'Real outputs from testing new models on SandBase: Skill runs on SandBase Agents, direct-API creative tasks, and head-to-head comparisons. Every artifact is the model\'s original output, not edited by hand.',
-       h2a: 'Browse outputs', pickT: 'MiniMax M4: all 304 works', pickD: 'Grouped by direction, with previews, cost and time. Tick the ones you want and export the list.',
-       h2b: 'Data', repoT: 'MiniMax M4 results', repoD: 'Results tables, settings and caveats, plus data/results.json with every launched task.',
-       cmpT: 'Comparisons', cmpD: '3D head-to-head, versus official references, single-file tasks, core evals, text arena, speed.',
-       relT: 'Original videos', relD: 'Full-quality videos for every work, in one GitHub Release.',
-       foot: 'Tested in December 2026, before release. Judges are LLMs; each comparison\'s README gives judge agreement and noise controls.'},
-  zh: {h1: 'SandBase 模型评测', other: 'EN',
-       lead: '在 SandBase 上测试新模型的真实产出，包括在 SandBase Agents 上跑的 Skill 成品、直接调用 API 的创作任务，以及多模型对比。所有成品都是模型原始输出，未经人工修改。',
-       h2a: '浏览作品', pickT: 'MiniMax M4：全部 304 件作品', pickD: '按方向分组，带预览、费用和耗时。勾选想要的作品后可以导出清单。',
-       h2b: '数据', repoT: 'MiniMax M4 评测结果', repoD: '结果表、测试配置和注意事项；data/results.json 里有每一个启动的任务。',
-       cmpT: '对比评测', cmpD: '3D 同题对比、与官方参考作品对比、单文件创作、核心补测、文本竞技场、速度。',
-       relT: '原画质视频', relD: '所有作品的原画质视频，放在一个 GitHub Release 里。',
-       foot: '2026 年 12 月发布前测试。评委是大模型，各对比的 README 里写了评委一致率和噪声对照。'}
-};
-let LANG = localStorage.getItem('model-evals-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+let LANG = localStorage.getItem('model-evals-lang') || 'en';
 function render() {
   document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
-  document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[LANG][el.dataset.t]);
-  document.getElementById('lang').textContent = T[LANG].other;
-  document.getElementById('repo').href = 'https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/' + (LANG === 'zh' ? 'README.zh-CN.md' : 'README.md');
+  document.querySelectorAll('[data-en]').forEach(el => el.textContent = el.dataset[LANG]);
+  document.querySelectorAll('[data-href-zh]').forEach(el => { el.dataset.hrefEn ??= el.getAttribute('href'); el.setAttribute('href', LANG === 'zh' ? el.dataset.hrefZh : el.dataset.hrefEn); });
+  document.getElementById('lang').textContent = LANG === 'zh' ? 'EN' : '中文';
 }
 document.getElementById('lang').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; localStorage.setItem('model-evals-lang', LANG); render(); };
 render();
