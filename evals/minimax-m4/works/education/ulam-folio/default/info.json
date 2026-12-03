@@ -1,0 +1,18 @@
+{
+ "skill": "ulam-folio",
+ "title": "Ulam Folio",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.5,
+ "cost_usd": 0.266,
+ "tokens": {
+  "input": 2579577,
+  "cached_input": 2536456,
+  "output": 33754,
+  "reasoning": 17830
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/ulam-folio"
+}

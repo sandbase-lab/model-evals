@@ -1,0 +1,17 @@
+{
+ "skill": "document-collage-story",
+ "title": "Document Collage Story",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 32.0,
+ "cost_usd": 0.526,
+ "tokens": {
+  "input": 5593077,
+  "cached_input": 5486480,
+  "output": 53684,
+  "reasoning": 35575
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/document-collage-story"
+}

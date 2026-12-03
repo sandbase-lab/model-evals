@@ -1,0 +1,19 @@
+{
+ "skill": "bioluminescent-deep-sea",
+ "title": "Bioluminescent Deep Sea",
+ "category": "reporting",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a volcanic island forming in the Pacific (geology)",
+ "entry": "index.html",
+ "minutes": 41.3,
+ "cost_usd": 0.6048,
+ "tokens": {
+  "input": 5828019,
+  "cached_input": 5765276,
+  "output": 85914,
+  "reasoning": 70687
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/bioluminescent-deep-sea"
+}

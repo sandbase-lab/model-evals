@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slate Lichen — Tide Stone</title>
+<style>
+:root{--paper:#ebe3cc;--paper-edge:#cdbf9c;--ink:#2a2823;--ink-soft:#5b5546;--rust:#9c4f26;--brass:#c49a4a;--felt:#191c1e;--ground:#0d0f10}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--ground);color:var(--paper)}
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;-webkit-font-smoothing:antialiased}
+#stage{position:fixed;inset:0;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#wet{position:absolute;inset:0;background:radial-gradient(120% 90% at 30% 20%,rgba(20,30,40,.18),rgba(6,10,14,.46));opacity:0;transition:opacity 2.4s ease;pointer-events:none}
+#wet.on{opacity:1}
+#fx{cursor:crosshair}
+.sheet{position:absolute;left:clamp(16px,2.4vw,30px);top:clamp(16px,3vh,30px);width:258px;z-index:4;
+  background:linear-gradient(transparent 0 33px,rgba(120,96,60,.18) 33px 34px,transparent 34px) 0 0/100% 21px,linear-gradient(170deg,#efe8d3,var(--paper) 55%,#e2d7bb);
+  color:var(--ink);padding:16px 16px 14px;border-radius:3px 3px 5px 2px;
+  box-shadow:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 var(--paper-edge) inset,3px 5px 0 -1px rgba(0,0,0,.28),0 18px 40px rgba(0,0,0,.45);
+  transform:rotate(-.6deg);animation:slidein .9s cubic-bezier(.2,.8,.25,1) both}
+.sheet::before{content:"";position:absolute;top:-9px;left:30px;width:62px;height:20px;background:rgba(214,204,170,.72);transform:rotate(-3deg);box-shadow:0 1px 2px rgba(0,0,0,.2)}
+@keyframes slidein{from{opacity:0;transform:translate(-22px,10px) rotate(-2deg)}}
+.kick{font:600 9.5px/1.2 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--rust)}
+h1{font-weight:400;font-style:italic;font-size:22px;line-height:1.12;margin:5px 0 4px}
+.yearrow{display:flex;align-items:baseline;gap:8px;margin:6px 0 2px}
+.yearrow b{font:600 30px/1 "SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.yearrow span{font:10px/1.2 "SF Mono",Menlo,Consolas,monospace;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.1em}
+.memo{font-size:12px;font-style:italic;color:var(--ink-soft);line-height:1.35;margin:4px 0 10px}
+.tally{list-style:none;display:grid;gap:5px;margin-bottom:12px}
+.tally li{display:grid;grid-template-columns:12px 1fr 36px;align-items:center;gap:7px;font-size:11.5px}
+.tally .chip{width:12px;height:12px;border-radius:50% 46% 52% 40%;box-shadow:0 0 0 1px rgba(0,0,0,.35) inset}
+.tally .nm{font-style:italic;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative;padding-bottom:3px}
+.tally .nm i{position:absolute;left:0;bottom:0;height:2px;background:currentColor;opacity:.55;width:0;transition:width .5s}
+.tally .pc{font:10.5px "SF Mono",Menlo,Consolas,monospace;text-align:right;font-variant-numeric:tabular-nums}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;border-top:1px dashed rgba(60,50,30,.35);padding-top:10px}
+.lbl{font:9.5px "SF Mono",Menlo,Consolas,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);display:block;margin-bottom:4px}
+.switch{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;font-style:italic}
+.switch .tk{width:30px;height:16px;border-radius:9px;background:#b9ad8d;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.3) inset;transition:background .3s}
+.switch .tk::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#f7f1e0;box-shadow:0 1px 2px rgba(0,0,0,.4);transition:transform .3s}
+.switch[aria-checked=true] .tk{background:#4f6b7c}
+.switch[aria-checked=true] .tk::after{transform:translateX(14px)}
+.switch:focus-visible,.stamp:focus-visible,.slide:focus-visible,.cell:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+.pace{grid-column:2}
+.slide{position:relative;height:16px;cursor:ew-resize;touch-action:none}
+.slide .rail{position:absolute;left:0;right:0;top:7px;height:2px;background:repeating-linear-gradient(90deg,var(--ink) 0 1px,transparent 1px 9px),rgba(60,50,30,.25)}
+.slide .knob{position:absolute;top:1px;width:10px;height:14px;margin-left:-5px;background:var(--rust);border-radius:2px;box-shadow:0 1px 2px rgba(0,0,0,.4)}
+.paceval{font:10px "SF Mono",Menlo,Consolas,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.stamp{all:unset;cursor:pointer;text-align:center;font:600 10px/1 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.08em;text-transform:uppercase;padding:8px 6px;border:1.5px solid var(--ink);border-radius:2px;color:var(--ink);transition:background .2s,color .2s}
+.stamp:hover{background:var(--ink);color:var(--paper)}
+.stamp[aria-busy=true]{background:var(--rust);border-color:var(--rust);color:var(--paper)}
+.case{position:absolute;left:50%;bottom:clamp(14px,2.6vh,26px);transform:translateX(-50%);z-index:4;
+  display:flex;gap:6px;padding:10px 10px 8px;border-radius:7px;
+  background:linear-gradient(#2a2622,#1c1916);box-shadow:0 1px 0 rgba(255,240,210,.12) inset,0 -2px 0 rgba(0,0,0,.4) inset,0 14px 34px rgba(0,0,0,.55);
+  animation:rise 1s .2s cubic-bezier(.2,.8,.25,1) both}
+@keyframes rise{from{opacity:0;transform:translate(-50%,24px)}}
+.case h2{position:absolute;left:12px;top:-19px;font:600 9.5px "SF Mono",Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:#d8cdb2;text-shadow:0 1px 3px #000}
+.cell{all:unset;cursor:pointer;width:132px;border-radius:4px;padding:5px 5px 6px;background:var(--felt);box-shadow:0 2px 5px rgba(0,0,0,.7) inset;text-align:center;transition:box-shadow .25s,transform .25s}
+.cell canvas{display:block;width:122px;height:58px;border-radius:3px;margin:0 auto 5px}
+.cell .la{display:block;font-style:italic;font-size:11px;color:#eae1c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell .co{display:block;font:9px "SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em;color:#9c9380;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cell[aria-checked=true]{box-shadow:0 0 0 2px var(--brass),0 2px 5px rgba(0,0,0,.7) inset;transform:translateY(-3px)}
+.hint{position:absolute;right:clamp(16px,2.4vw,30px);top:clamp(16px,3vh,30px);z-index:3;width:max-content;max-width:min(380px,calc(100vw - 340px));
+  text-align:left;font-style:italic;font-size:13px;line-height:1.45;color:#f4eedc;padding:6px 16px;border-radius:14px;background:rgba(8,10,12,.72);pointer-events:none;transition:opacity 1.2s}
+.hint.dim{opacity:.6}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:700px){
+  .sheet{left:16px;right:16px;top:16px;width:auto;padding:12px 12px 10px;transform:none;animation:none}
+  h1{font-size:18px;margin:3px 0}
+  .memo{display:none}
+  .yearrow{position:absolute;right:12px;top:10px;margin:0}
+  .yearrow b{font-size:22px}
+  .tally{grid-template-columns:1fr 1fr;gap:3px 10px;margin-bottom:8px}
+  .tally li{font-size:10.5px;grid-template-columns:10px 1fr 30px;gap:5px}
+  .ctl{grid-template-columns:auto 1fr 1fr 1fr;gap:6px 8px;align-items:end;padding-top:8px}
+  .pace{grid-column:auto}
+  .stamp{padding:7px 4px;font-size:9px}
+  .case{left:16px;right:16px;transform:none;padding:8px 6px 6px;gap:4px;justify-content:space-between;animation:none}
+  .cell{width:auto;flex:1;min-width:0;padding:4px 3px 5px}
+  .cell canvas{width:100%;height:40px}
+  .cell .la{font-size:10px}
+  .cell .co{display:none}
+  .hint{top:auto;right:auto;left:16px;bottom:calc(clamp(14px,2.6vh,26px) + 92px);max-width:calc(100vw - 32px);text-align:center;font-size:12px}
+}
+@media (max-height:640px) and (min-width:701px){.memo{display:none}.cell canvas{height:44px}}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="stone"></canvas>
+  <div id="wet"></div>
+  <canvas id="crust"></canvas>
+  <canvas id="fx" role="img"></canvas>
+</div>
+<aside class="sheet" id="sheet">
+  <div class="kick" id="kick"></div>
+  <h1 id="ttl"></h1>
+  <div class="yearrow"><span id="yrlab"></span><b id="yr">0</b></div>
+  <p class="memo" id="memo"></p>
+  <ul class="tally" id="tally"></ul>
+  <div class="ctl">
+    <div><span class="lbl" id="rainlab"></span><button class="switch" id="rain" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="rainstate"></span></button></div>
+    <div class="pace"><span class="lbl"><span id="pacelab"></span> · <span class="paceval" id="paceval"></span></span><div class="slide" id="pace" role="slider" tabindex="0" aria-valuemin="10" aria-valuemax="300" aria-valuenow="60"><div class="rail"></div><div class="knob" id="knob"></div></div></div>
+    <button class="stamp" id="scrape" type="button"></button>
+    <button class="stamp" id="century" type="button"></button>
+  </div>
+</aside>
+<div class="case" id="case" role="radiogroup"><h2 id="casettl"></h2></div>
+<p class="hint" id="hint"></p>
+<div class="sr" id="live" role="status"></div>
+<script type="module">
+/* lichen.js — Gray-Scott reaction–diffusion on a slab, with a species-id
+ * channel so different colonies carry different feed/kill parameters.
+ * Bare stone is claimed by the strongest neighbouring colony; claimed
+ * stone never diffuses across the border, so territories meet and hold
+ * a dark contact line — as real lichens do.
+ *
+ * Mechanism (multi-species reaction–diffusion):
+ *   Two chemicals U,V per texel on a coarse grid (~240 long side) plus
+ *   ID (species 0..4) and BT (colonisation time). Each species owns its
+ *   own (F, k, Du, rate, claim kick, re-seed) tuple in the labyrinth band
+ *   with a low diffusion ratio, so colonies fold into winding lobes.
+ *   Inoculum is speckled, living lobes settle after MATURE steps and
+ *   dead interior keeps reacting, so the centre fills instead of emptying.
+ *   Per step (8-neighbour Laplacian, orthogonal .2 / diagonal .05):
+ *     - an empty texel next to a living colony is *claimed* by the
+ *       strongest neighbour (highest V) — ID + BT written at claim;
+ *       dry stone claims less often, rain lowers the claim floor.
+ *     - reaction r = u·v·v; species rate scales by the moisture field
+ *       MO[i] (+ rain boost). U feeds at Du·lu − r + F(1−u);
+ *       V decays at Dv·lv + r − (F+k)v. Claimed texels never diffuse
+ *       chemicals *into* a different species — the frontier holds.
+ *   Shading reads the field: alpha from V (+ age fill), pseudo-relief
+ *   from the V gradient (lit upper-left), pale young margin for
+ *   age<.1, darkening areoles for age>.3, hashed apothecia discs in
+ *   old crust, a near-black line wherever two different IDs touch.
+ *   The slab mask MK (edge erosion + corner chips + conchoidal notch)
+ *   is built once per resize from fbm height noise; stone itself is a
+ *   baked offline canvas layered from a height field.
+ *
+ *   Step(dt, rain, wipeX) integrates one frame of years; the wipe is a
+ *   scraping blade that resets everything to its left.
+ */
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+/* lattice gradient noise: a shuffled byte table picks one of eight unit
+ * gradients per lattice corner; quintic fade between corners. */
+const PERM = (() => {
+  const r = mulberry(4242), a = Array.from({ length: 256 }, (_, i) => i), p = new Uint8Array(512)
+  for (let i = 255; i > 0; i--) { const j = (r() * (i + 1)) | 0, t = a[i]; a[i] = a[j]; a[j] = t }
+  for (let i = 0; i < 512; i++) p[i] = a[i & 255]
+  return p
+})()
+const GDX = new Float32Array([1, -1, 0, 0, .7071, -.7071, .7071, -.7071])
+const GDY = new Float32Array([0, 0, 1, -1, .7071, .7071, -.7071, -.7071])
+function gnoise(x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), dx = x - xi, dy = y - yi
+  const X = xi & 255, Y = yi & 255
+  const h00 = PERM[PERM[X] + Y] & 7, h10 = PERM[PERM[X + 1] + Y] & 7
+  const h01 = PERM[PERM[X] + Y + 1] & 7, h11 = PERM[PERM[X + 1] + Y + 1] & 7
+  const n00 = GDX[h00] * dx + GDY[h00] * dy, n10 = GDX[h10] * (dx - 1) + GDY[h10] * dy
+  const n01 = GDX[h01] * dx + GDY[h01] * (dy - 1), n11 = GDX[h11] * (dx - 1) + GDY[h11] * (dy - 1)
+  const sx = dx * dx * dx * (dx * (dx * 6 - 15) + 10), sy = dy * dy * dy * (dy * (dy * 6 - 15) + 10)
+  const top = n00 + (n10 - n00) * sx, bot = n01 + (n11 - n01) * sx
+  return top + (bot - top) * sy            /* roughly -0.7 .. 0.7 */
+}
+/* octave sum; each octave is rotated ~37 degrees and shifted so lattice rows never line up */
+function fbm(x, y, oct = 3) {
+  let sum = 0, amp = .55, px = x, py = y
+  for (let o = 0; o < oct; o++) {
+    sum += amp * gnoise(px, py)
+    const nx = px * 1.6 - py * 1.2 + 19.3, ny = px * 1.2 + py * 1.6 - 7.7
+    px = nx; py = ny; amp *= .5
+  }
+  return sum
+}
+/* signed distance (grid cells) inside the slab outline: worn edge, two
+ * clipped corners and a shell-shaped notch out of the lower edge. */
+function slabEdge(x, y, gw, gh) {
+  const inset = Math.max(3, Math.round(gh * .035))
+  const worn = Math.min(x, y, gw - 1 - x, gh - 1 - y) + fbm(x * .085 + 4, y * .085 - 2, 3) * 3.4 - inset
+  const cutA = ((gw - x) + y * 1.1 - gh * .16) / 1.487
+  const cutB = (x * .7 + (gh - y) - gh * .1) / 1.221
+  const notch = Math.hypot(x - gw * .63, (y - gh * 1.0) * 1.35) - gh * .085
+  return Math.min(worn, cutA, cutB, notch)
+}
+
+/* species table: [F feed, k kill, Du, rate, claim kick, inward re-seed chance] — index 0 unused.
+ * All four sit in the labyrinth band of Gray-Scott, so a colony grows as winding lobes with
+ * bare channels; the kick and re-seed keep its centre from emptying into a ring. */
+const MATURE = 420   /* steps until a claimed cell has settled */
+
+const SPECIES = [
+  null,
+  [0.0360, 0.0595, 0.14, 0.95, 0.30, 0.010],   /* 1 Xanthoria parietina — dense coral maze */
+  [0.0290, 0.0570, 0.13, 0.95, 0.30, 0.010],   /* 2 Parmelia saxatilis — open net of ridges */
+  [0.0420, 0.0600, 0.18, 0.90, 0.30, 0.010],   /* 3 Rhizocarpon geographicum — packed blotches */
+  [0.0460, 0.0610, 0.24, 0.75, 0.30, 0.010],   /* 4 Ochrolechia parella — slow, near-solid crust */
+]
+const COL = [null, [233, 163, 38], [146, 160, 156], [176, 188, 72], [226, 218, 196]]
+
+class Slab {
+  /* gw × gh reaction grid; slabN counts colonisable texels. */
+  constructor(gw, gh, R) {
+    this.gw = gw; this.gh = gh
+    const N = gw * gh
+    this.R = R || mulberry(7)
+    this.U = new Float32Array(N).fill(1)
+    this.V = new Float32Array(N)
+    this.U2 = new Float32Array(N)
+    this.V2 = new Float32Array(N)
+    this.ID = new Uint8Array(N)
+    this.BT = new Float32Array(N)
+    this.BS = new Uint32Array(N)   /* step index at colonisation, for maturing */
+    this.steps = 0
+    this.MO = new Float32Array(N)
+    this.MK = new Uint8Array(N)
+    this.queue = []
+    this.T = 0            /* years */
+    this.Tmax = .3        /* one step() call integrates this many years */
+    this.slabN = 0
+    this.buildMask()
+  }
+  buildMask() {
+    const { gw, gh } = this
+    for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+      const i = y * gw + x
+      this.MK[i] = slabEdge(x, y, gw, gh) > 0 ? 1 : 0
+      this.slabN += this.MK[i]
+      this.MO[i] = .45 + .55 * clamp(fbm(x / gh * 2.1 + 3, y / gh * 2.1 + 7, 2) * 1.6 + .5, 0, 1)
+    }
+  }
+  clear() {
+    this.U.fill(1); this.V.fill(0); this.ID.fill(0); this.BT.fill(0); this.BS.fill(0)
+    this.queue.length = 0
+  }
+  /* sow spores at grid coords (u,v in 0..1); takes only on bare stone. */
+  brush(u, v, big, id) {
+    this.queue.push([u * this.gw, v * this.gh, big ? 3.4 : 2.3, id])
+  }
+  pending() { return this.queue.length > 0 }
+  /* integrate one step. rain∈[0,1], wipe∈[0,1] or −1 off. */
+  step(dt, rain, wipe) {
+    const { gw, gh, U, V, U2, V2, ID, BT, BS, MO, MK } = this
+    const T = this.T, NS = this.steps
+    /* sow queued spores */
+    for (const [bx, by, br, id] of this.queue.splice(0, 8)) {
+      for (let y = Math.max(1, by - br | 0); y <= Math.min(gh - 2, by + br); y++)
+        for (let x = Math.max(1, bx - br | 0); x <= Math.min(gw - 2, bx + br); x++) {
+          const i = y * gw + x
+          if (MK[i] && !ID[i] && (x - bx) * (x - bx) + (y - by) * (y - by) < br * br) {
+            /* speckled inoculum: a uniform disc grows into a symmetric ring, scattered
+             * spores break that symmetry so the colony folds into lobes behind its front */
+            ID[i] = id; BT[i] = T; BS[i] = NS
+            if (this.R() < .3) { V[i] = .5 + .45 * this.R(); U[i] = .42 } else { V[i] = 0; U[i] = 1 }
+          }
+        }
+    }
+    const wx = wipe > -.5 ? wipe * gw : -1
+    for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+      const i = y * gw + x
+      if (!MK[i] || x < wx) { U2[i] = 1; V2[i] = 0; if (x < wx) { ID[i] = 0; BT[i] = 0 } continue }
+      let id = ID[i]
+      let u = U[i]
+      const v = V[i]
+      let lu = 0, lv = 0, best = .02 - .012 * rain, bid = 0   /* wet stone takes spores more readily */
+      for (let k = 0; k < 8; k++) {
+        const j = i + (k === 0 ? 1 : k === 1 ? -1 : k === 2 ? gw : k === 3 ? -gw
+                    : k === 4 ? gw + 1 : k === 5 ? gw - 1 : k === 6 ? 1 - gw : -gw - 1)
+        const w = k < 4 ? .2 : .05, nj = ID[j]
+        if (nj && V[j] > best) { best = V[j]; bid = nj }
+        if (id && nj && nj !== id) continue   /* claimed: no cross-species flux */
+        lu += w * (U[j] - u); lv += w * (V[j] - v)
+      }
+      const wet = MO[i] + .75 * rain          /* rain lifts the damp ceiling: up to ~1.75× faster */
+      if (!id && bid && this.R() < wet * wet) {  /* bare claimed by strongest neighbour; dry stone slows the front */
+        id = ID[i] = bid; BT[i] = T; BS[i] = NS
+        /* a random dip in U where the front lands breaks the radial symmetry, so it splits into lobes */
+        u -= (SPECIES[bid][4] || 0) * this.R()
+      } else if (id && v < .06 && this.R() < (SPECIES[id][5] || 0)) {
+        /* spores re-take bare patches inside the colony when a living lobe is near */
+        if (best > .15 && bid === id) { V2[i] = .25 + .25 * this.R(); U2[i] = .5; continue }
+      }
+      const p = SPECIES[id || 4]
+      const r = u * v * v
+      /* a thallus is busy while young and settles as it matures, so the lobes laid down
+       * behind the front keep their shape instead of drifting forever */
+      const age = NS - BS[i]
+      const rate = wet * p[3] * (id && v > .12 ? Math.max(0, 1 - age / MATURE) : 1)
+      U2[i] = clamp(u + rate * (p[2] * lu - r + p[0] * (1 - u)), 0, 1)
+      V2[i] = clamp(v + rate * (p[2] * .5 * lv + r - (p[0] + p[1]) * v), 0, 1)
+    }
+    this.U = U2; this.U2 = U; this.V = V2; this.V2 = V
+    this.T += dt; this.steps++
+  }
+  coverage() {
+    const s = [0, 0, 0, 0]
+    for (let i = 0; i < this.ID.length; i++) if (this.ID[i]) s[this.ID[i] - 1]++
+    return s.map(x => x / this.slabN)
+  }
+  /* render the field into an ImageData (w=gw,h=gh), one px per texel. */
+  paint(img) {
+    const { gw, gh, V, ID, BT } = this, d = img.data, T = this.T
+    for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+      const i = y * gw + x, o = i * 4, id = ID[i]
+      if (!id) { d[o + 3] = 0; continue }
+      const v = V[i], age = T - BT[i]
+      const fill = (id === 2 ? 0 : .3) * clamp((age - .1) / .4, 0, 1)
+      const a = clamp((v + fill - .11) / .09, 0, 1)
+      const nb = (ID[i + 1] !== id && ID[i + 1]) || (ID[i + gw] !== id && ID[i + gw])
+      const c = COL[id]
+      const lit = .86 + (V[i - 1] - V[i + 1] + V[i - gw] - V[i + gw]) * 1.5
+      const yg = Math.max(0, 1 - age / .1)
+      const old = 1 - .28 * clamp(age - .3, 0, 1)
+      const tone = (.72 + .36 * Math.min(1, v / .4)) * lit * old * (.93 + .08 * Math.sin(BT[i] * 104))
+      if (nb) { d[o] = 18; d[o + 1] = 20; d[o + 2] = 22; d[o + 3] = 235; continue }
+      d[o]     = (c[0] + (245 - c[0]) * yg * .45) * tone
+      d[o + 1] = (c[1] + (242 - c[1]) * yg * .45) * tone
+      d[o + 2] = (c[2] + (222 - c[2]) * yg * .45) * tone
+      d[o + 3] = a * 255
+      if (age > .35 && ((x * 73856093 ^ y * 19349663) >>> 0) % 100 > 93 && a > .5) {
+        const k = id === 1 ? [214, 117, 51] : [22, 23, 24]
+        d[o] = k[0]; d[o + 1] = k[1]; d[o + 2] = k[2]
+      }
+    }
+  }
+  state() {
+    let claimed = 0
+    for (let i = 0; i < this.ID.length; i++) if (this.ID[i]) claimed++
+    return { T: this.T, claimed, slabN: this.slabN, coverage: this.coverage() }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Slate Lichen — Tide Stone",
+  "kicker": "Harbour wall · capstone 3",
+  "title": "Four thalli on the tide stone",
+  "year": "Year",
+  "memo": "Salt spray and a century of rain feed these crusts. On the wall a colony spreads about a millimetre a year; here one second stands for a year.",
+  "rain": "Rain",
+  "wet": "soaking",
+  "dry": "dry spell",
+  "pace": "Pace",
+  "paceUnit": "yr/min",
+  "paceAria": "Years of growth per minute",
+  "scrape": "Scrape stone",
+  "century": "Skip 100 yr",
+  "caseTitle": "Spore case",
+  "species": [
+   {
+    "latin": "Xanthoria parietina",
+    "common": "sunburst lichen"
+   },
+   {
+    "latin": "Parmelia saxatilis",
+    "common": "salt-shield lichen"
+   },
+   {
+    "latin": "Rhizocarpon geographicum",
+    "common": "map lichen"
+   },
+   {
+    "latin": "Ochrolechia parella",
+    "common": "crab's-eye lichen"
+   }
+  ],
+  "hint": "Choose a lichen from the case, then tap bare stone to sow it. Drag to scatter a trail; press and hold to lift the hand lens.",
+  "aria": "Close view of a weathered slate capstone from a harbour sea wall, veined with iron and crossed by hairline cracks, slowly taken over by four lichens that stop where their edges touch.",
+  "say": {
+   "lens": "Hand lens raised.",
+   "rain": "Rain on the stone.",
+   "scrape": "The blade crosses the stone.",
+   "century": "A hundred years go by."
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "docTitle": "石板上的地衣 · 潮线石",
+  "kicker": "海港堤墙 · 第三块压顶石",
+  "title": "潮线石上的四种地衣",
+  "year": "第几年",
+  "memo": "盐雾和上百年的雨水养着这些壳状地衣。在堤墙上它们一年只长一毫米左右；这里一秒钟就算一年。",
+  "rain": "下雨",
+  "wet": "淋透了",
+  "dry": "久旱",
+  "pace": "速度",
+  "paceUnit": "年/分",
+  "paceAria": "每分钟生长的年数",
+  "scrape": "刮净石面",
+  "century": "跳过百年",
+  "caseTitle": "孢子盒",
+  "species": [
+   {
+    "latin": "Xanthoria parietina",
+    "common": "石黄衣"
+   },
+   {
+    "latin": "Parmelia saxatilis",
+    "common": "石梅衣"
+   },
+   {
+    "latin": "Rhizocarpon geographicum",
+    "common": "地图衣"
+   },
+   {
+    "latin": "Ochrolechia parella",
+    "common": "厚顶盘衣"
+   }
+  ],
+  "hint": "先从孢子盒里挑一种地衣，再点一下空白石面播下去。拖动会撒出一串；按住不动就会举起放大镜。",
+  "aria": "近看一块从海港堤墙上取下的风化板岩压顶石：铁锈色的纹脉、细细的裂缝，四种地衣慢慢长满石面，边缘相碰就停下。",
+  "say": {
+   "lens": "举起了放大镜。",
+   "rain": "雨落在石面上。",
+   "scrape": "刮刀划过石面。",
+   "century": "一百年过去了。"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (s) => document.querySelector(s)
+const say = (k) => { const t = BRIEF.say && BRIEF.say[k]; if (t) $('#live').textContent = t }
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = BRIEF.docTitle || ''
+$('#kick').textContent = BRIEF.kicker || ''
+$('#ttl').textContent = BRIEF.title || ''
+$('#yrlab').textContent = BRIEF.year || ''
+$('#memo').textContent = BRIEF.memo || ''
+$('#rainlab').textContent = BRIEF.rain || ''
+$('#pacelab').textContent = BRIEF.pace || ''
+$('#scrape').textContent = BRIEF.scrape || ''
+$('#century').textContent = BRIEF.century || ''
+$('#casettl').textContent = BRIEF.caseTitle || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#fx').setAttribute('aria-label', BRIEF.aria || '')
+$('#pace').setAttribute('aria-label', BRIEF.paceAria || BRIEF.pace || '')
+$('#rain').setAttribute('aria-label', BRIEF.rain || '')
+$('#case').setAttribute('aria-label', BRIEF.caseTitle || '')
+const SPN = BRIEF.species || []
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- small helpers ---------- */
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+const sheet = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, w | 0), height: Math.max(1, h | 0) })
+const ihash = (a, b, c) => { let h = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647); h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296 }
+
+/* ---------- tileable detail textures (256², wrap) ---------- */
+const TS = 256, TM = 255
+function blurWrap(src, r, passes) {
+  let a = src, b = new Float32Array(TS * TS)
+  for (let p = 0; p < passes; p++) {
+    for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { let s = 0; for (let k = -r; k <= r; k++) s += a[y * TS + ((x + k) & TM)]; b[y * TS + x] = s / (2 * r + 1) }
+    for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { let s = 0; for (let k = -r; k <= r; k++) s += b[((y + k) & TM) * TS + x]; a[y * TS + x] = s / (2 * r + 1) }
+  }
+  let lo = 1e9, hi = -1e9; for (const v of a) { if (v < lo) lo = v; if (v > hi) hi = v }
+  for (let i = 0; i < a.length; i++) a[i] = (a[i] - lo) / (hi - lo)
+  return a
+}
+const TR = mulberry(901)
+const white = () => Float32Array.from({ length: TS * TS }, () => TR())
+const GRAIN = blurWrap(white(), 1, 1)      /* pixel-scale speckle */
+const CURD = blurWrap(white(), 2, 2)       /* granules, ~5 px */
+/* cell edges (second minus first nearest point) on a wrapping 16×16 jittered lattice */
+const CELLS = (() => {
+  const n = 16, sz = TS / n, pts = []
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) pts.push([(i + .15 + .7 * TR()) * sz, (j + .15 + .7 * TR()) * sz])
+  const out = new Float32Array(TS * TS)
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) {
+    const ci = (x / sz) | 0, cj = (y / sz) | 0
+    let d1 = 1e9, d2 = 1e9
+    for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) {
+      const ii = (ci + a + n) % n, jj = (cj + b + n) % n, p = pts[jj * n + ii]
+      let dx = p[0] - x, dy = p[1] - y
+      if (dx > TS / 2) dx -= TS; if (dx < -TS / 2) dx += TS; if (dy > TS / 2) dy -= TS; if (dy < -TS / 2) dy += TS
+      const d = dx * dx + dy * dy
+      if (d < d1) { d2 = d1; d1 = d } else if (d < d2) d2 = d
+    }
+    out[y * TS + x] = (Math.sqrt(d2) - Math.sqrt(d1)) / sz
+  }
+  return out
+})()
+const tex = (T, x, y) => T[((y | 0) & TM) * TS + ((x | 0) & TM)]
+function texB(T, x, y) {
+  const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi
+  const a = T[(yi & TM) * TS + (xi & TM)], b = T[(yi & TM) * TS + ((xi + 1) & TM)]
+  const c = T[((yi + 1) & TM) * TS + (xi & TM)], d = T[((yi + 1) & TM) * TS + ((xi + 1) & TM)]
+  return (a + (b - a) * fx) + ((c + (d - c) * fx) - (a + (b - a) * fx)) * fy
+}
+
+/* ---------- palette (our own): slate, iron stain, four thalli ---------- */
+const SL = { deep: [28, 40, 52], mid: [58, 76, 92], pale: [118, 134, 142], plum: [54, 58, 84], green: [48, 80, 76], rust: [120, 78, 44], rustPale: [190, 130, 62], ground: [10, 13, 17] }
+const LOOK = [null,
+  { edge: [244, 198, 84], body: [222, 142, 40], deep: [178, 88, 26], disc: [200, 96, 26], discRim: [240, 170, 62], fill: .04, lobe: 1.0 },
+  { edge: [196, 206, 200], body: [140, 154, 150], deep: [92, 104, 102], disc: [112, 70, 44], discRim: [160, 150, 136], fill: 0, lobe: 1.25 },
+  { edge: [18, 18, 16], body: [156, 168, 66], deep: [108, 124, 44], disc: [20, 20, 18], discRim: [44, 44, 40], fill: .22, lobe: .9 },
+  { edge: [238, 234, 220], body: [222, 214, 190], deep: [190, 180, 156], disc: [206, 178, 150], discRim: [242, 238, 226], fill: .75, lobe: 1.1 },
+]
+const DISC_DENS = [0, .5, .1, .32, .42]
+/* V below which a cell reads as a bare channel between lobes: high for the coral Xanthoria maze */
+const CH_LO = [0, .2, .13, .1, .09]
+const TH = .15                   /* presence threshold of a thallus */
+
+/* ---------- canvases and the slab ---------- */
+const stage = $('#stage'), cvS = $('#stone'), cvC = $('#crust'), cvF = $('#fx')
+const gS = cvS.getContext('2d'), gC = cvC.getContext('2d'), gF = cvF.getContext('2d')
+const R = mulberry(209)
+let CW = 0, CH = 0, Q = 1, PW = 0, PH = 0, slab = null, sxp = 1, syp = 1
+let SD = null                   /* per-pixel slab distance in css px, clamped */
+let FC = null                   /* per-cell presence (V + age fill) */
+let cracks = []
+let pace = 60, rain = 0, wiping = -1, sel = 1, ffLeft = 0, acc = 0, booting = 2.4
+let frameNo = 0
+
+function fieldOf() { return { gw: slab.gw, gh: slab.gh, ID: slab.ID, BT: slab.BT, F: FC, T: slab.T, sx: sxp, sy: syp } }
+
+/* ----- stone: low fields on a 4 px lattice, detail per pixel, then cracks as strokes ----- */
+function bakeStone() {
+  const W = PW, H = PH, step = 4, lw = Math.ceil(W / step) + 2, lh = Math.ceil(H / step) + 2
+  const L = { warp: new Float32Array(lw * lh), mot: new Float32Array(lw * lh), vein: new Float32Array(lw * lh), tint: new Float32Array(lw * lh), sd: new Float32Array(lw * lh) }
+  const ang = -.27, ca = Math.cos(ang), sa = Math.sin(ang), va = .58, vca = Math.cos(va), vsa = Math.sin(va)
+  const vr = mulberry(467), VL = Array.from({ length: 4 }, () => [(vr() - .5) * Math.hypot(CW, CH) * .9, .4 + vr() * .8, vr() * 50])
+  for (let j = 0; j < lh; j++) for (let i = 0; i < lw; i++) {
+    const x = i * step / Q, y = j * step / Q, k = j * lw + i
+    const al = x * ca + y * sa, ac = -x * sa + y * ca
+    L.warp[k] = fbm(al * .0035, ac * .009, 3) * 34
+    L.mot[k] = fbm(x * .0052 + 11, y * .0052 - 5, 4)
+    { const vx = (x - CW / 2) * vsa - (y - CH / 2) * vca, vy = (x - CW / 2) * vca + (y - CH / 2) * vsa; let dm = 1e9
+      for (const [c, w, o] of VL) { const dd = Math.abs(vx - c - fbm(vy * .004 + o, o, 3) * 70 * w) / w; if (dd < dm) dm = dd }
+      L.vein[k] = dm }
+    L.tint[k] = fbm(x * .0017 - 40, y * .0017 + 9, 2)
+    L.sd[k] = slabEdge(i * step / sxp, j * step / syp, slab.gw, slab.gh) * sxp / Q
+  }
+  const lerpL = (A, x, y) => { const fx = x / step, fy = y / step, i = fx | 0, j = fy | 0, u = fx - i, v = fy - j, k = j * lw + i
+    return (A[k] * (1 - u) + A[k + 1] * u) * (1 - v) + (A[k + lw] * (1 - u) + A[k + lw + 1] * u) * v }
+  const hgt = new Float32Array(W * H), col = new Float32Array(W * H * 3)
+  SD = new Int8Array(W * H)
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x, cx = x / Q, cy = y / Q
+    const sd = lerpL(L.sd, x, y); SD[p] = clamp(Math.round(sd), -120, 120)
+    const warp = lerpL(L.warp, x, y), mot = lerpL(L.mot, x, y), vein = lerpL(L.vein, x, y), tint = lerpL(L.tint, x, y)
+    const ac = -cx * sa + cy * ca + warp
+    const lamF = Math.sin(ac * .42 + mot * 3) * .5 + .5, lamB = Math.sin(ac * .07 + 1.3) * .5 + .5
+    const gr = tex(GRAIN, cx * 1.0, cy * 1.0), cu = tex(CURD, cx * .5 + 37, cy * .5 + 11)
+    hgt[p] = mot * .9 + lamF * .008 + lamB * .018 + (cu - .5) * .045 + (gr - .5) * .03
+    const pit = gr < .12 ? (.12 - gr) * 2.2 : 0
+    let t = clamp(.4 + mot * .8 + (lamB - .5) * .07 + (lamF - .5) * .025 + (gr - .5) * .26 + (cu - .5) * .12 - pit, 0, 1)
+    let r = SL.deep[0] + (SL.pale[0] - SL.deep[0]) * t, g = SL.deep[1] + (SL.pale[1] - SL.deep[1]) * t, b = SL.deep[2] + (SL.pale[2] - SL.deep[2]) * t
+    const pl = sstep(.05, .3, tint), gn = sstep(.05, .3, -tint)
+    r += (SL.plum[0] - SL.mid[0]) * pl * .5 + (SL.green[0] - SL.mid[0]) * gn * .45
+    g += (SL.plum[1] - SL.mid[1]) * pl * .5 + (SL.green[1] - SL.mid[1]) * gn * .45
+    b += (SL.plum[2] - SL.mid[2]) * pl * .5 + (SL.green[2] - SL.mid[2]) * gn * .45
+    /* iron veins: a thin crisp core along the cleavage plus a diffuse stain that bleeds downward */
+    const vd = vein + (gr - .5) * .9
+    const vc = (1 - sstep(.6, 2.1, vd)) * .9
+    const stain = (1 - sstep(0, 16, vein)) * .4 * (.5 + .9 * cu)
+    const rv = Math.max(vc * .9, stain)
+    const rc = vc > stain ? SL.rustPale : SL.rust
+    r += (rc[0] * (.8 + .4 * cu) - r) * rv; g += (rc[1] * (.8 + .4 * cu) - g) * rv; b += (rc[2] * (.8 + .4 * cu) - b) * rv
+    hgt[p] += vc * .02
+    col[p * 3] = r; col[p * 3 + 1] = g; col[p * 3 + 2] = b
+  }
+  const im = gS.createImageData(W, H), d = im.data
+  const kL = 7 * Q
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const p = y * W + x, o = p * 4, sd = SD[p]
+    if (sd < -1) {
+      /* ground under the slab: almost black, with the slab's shadow thrown down-right */
+      const gr = tex(GRAIN, x / Q * .7, y / Q * .7), sh = sstep(-26, 2, lerpL(L.sd, Math.max(0, x - 12 * Q), Math.max(0, y - 14 * Q)))
+      const v = (.8 + .35 * gr) * (1 - .7 * sh)
+      d[o] = SL.ground[0] * v; d[o + 1] = SL.ground[1] * v; d[o + 2] = SL.ground[2] * v; d[o + 3] = 255; continue
+    }
+    const hx = hgt[p + (x < W - 1 ? 1 : 0)] - hgt[p - (x > 0 ? 1 : 0)], hy = hgt[p + (y < H - 1 ? W : 0)] - hgt[p - (y > 0 ? W : 0)]
+    let lit = .88 + (hx + hy) * kL * 1.5
+    /* worn bevel: the edge rounds over, catching light on its upper-left run */
+    if (sd < 7) {
+      const e = 1 - sd / 7, ex = lerpL(L.sd, Math.min(W - 1, x + 2), y) - lerpL(L.sd, Math.max(0, x - 2), y), ey = lerpL(L.sd, x, Math.min(H - 1, y + 2)) - lerpL(L.sd, x, Math.max(0, y - 2))
+      lit += e * e * (ex + ey) * .22
+      lit *= 1 - .25 * e * e
+    }
+    lit = clamp(lit, .45, 1.45)
+    const aa = clamp(sd + 1, 0, 1)
+    d[o] = col[p * 3] * lit * aa + SL.ground[0] * (1 - aa); d[o + 1] = col[p * 3 + 1] * lit * aa + SL.ground[1] * (1 - aa); d[o + 2] = col[p * 3 + 2] * lit * aa + SL.ground[2] * (1 - aa); d[o + 3] = 255
+  }
+  gS.putImageData(im, 0, 0)
+  buildCracks(L, lerpL)
+  drawCracks(gS, 1, 0, 0)
+  /* pyrite pin-heads and a few pale quartz hairlines */
+  const rr = mulberry(91)
+  for (let n = 0; n < 70; n++) {
+    const x = rr() * W, y = rr() * H
+    if (SD[(y | 0) * W + (x | 0)] < 6) continue
+    const s = (.6 + rr() * 1.1) * Q
+    gS.fillStyle = 'rgba(214,180,96,.75)'; gS.fillRect(x, y, s, s)
+    gS.fillStyle = 'rgba(255,236,170,.6)'; gS.fillRect(x, y, s * .5, s * .5)
+  }
+}
+function buildCracks(L, lerpL) {
+  const rr = mulberry(823), W = PW, H = PH
+  cracks = []
+  const walk = (x, y, dir, n, w) => {
+    const pts = [[x, y]]
+    for (let k = 0; k < n; k++) {
+      dir += (rr() - .5) * .7 + Math.sin(k * .7 + x * .01) * .08
+      const len = (5 + rr() * 9) * Q
+      x += Math.cos(dir) * len; y += Math.sin(dir) * len
+      if (x < 0 || y < 0 || x >= W || y >= H || SD[(y | 0) * W + (x | 0)] < 2) break
+      pts.push([x, y])
+      if (rr() < .06 && w > .7) walk(x, y, dir + (rr() < .5 ? -1 : 1) * (.6 + rr() * .6), (n - k) * .5 | 0, w * .6)
+    }
+    if (pts.length > 2) cracks.push({ pts, w })
+  }
+  for (let c = 0; c < 9; c++) {
+    let x, y, tries = 0
+    do { x = rr() * W; y = rr() * H; tries++ } while (SD[(y | 0) * W + (x | 0)] < 30 && tries < 50)
+    walk(x, y, (rr() < .5 ? 1.45 : -1.7) + (rr() - .5) * .8, 18 + rr() * 40 | 0, .7 + rr() * .9)
+  }
+  /* two long cracks that run in from the slab edge */
+  for (const [x, y, dir] of [[W * .78, H * .04, 1.9], [W * .05, H * .7, -.25]]) walk(x, y + 30 * Q, dir, 70, 1.6)
+}
+function drawCracks(g, k, ox, oy) {
+  g.save(); g.lineJoin = 'round'; g.lineCap = 'round'
+  for (const pass of [0, 1, 2]) {
+    for (const c of cracks) {
+      g.beginPath()
+      const dx = pass === 1 ? .9 * Q * k : pass === 2 ? -.6 * Q * k : 0
+      c.pts.forEach(([x, y], i) => { const X = (x - ox) * k + dx, Y = (y - oy) * k + dx; i ? g.lineTo(X, Y) : g.moveTo(X, Y) })
+      g.lineWidth = (pass === 0 ? 1.7 * c.w : pass === 1 ? .8 : .7 * c.w) * Q * k
+      g.strokeStyle = pass === 0 ? 'rgba(6,8,10,.9)' : pass === 1 ? 'rgba(170,182,190,.42)' : 'rgba(24,28,32,.5)'
+      g.stroke()
+    }
+  }
+  g.restore()
+}
+
+/* ---------- lichen shading: one pixel at crust coordinates (x, y) ----------
+ * f = bilinear presence; the margin is thresholded against fine grain so it frays into
+ * crisp lobes; relief from the presence slope; species texture; hashed apothecia;
+ * a dark contact line where two species share a corner; a shadow down-right. */
+const OUT = new Float32Array(4)
+function bil(F, gw, gh, gx, gy) {
+  const i = clamp(Math.floor(gx), 0, gw - 2), j = clamp(Math.floor(gy), 0, gh - 2), u = clamp(gx - i, 0, 1), v = clamp(gy - j, 0, 1), k = j * gw + i
+  return (F[k] * (1 - u) + F[k + 1] * u) * (1 - v) + (F[k + gw] * (1 - u) + F[k + gw + 1] * u) * v
+}
+function shade(fd, x, y, tx, ty, fine, lx = 0, ly = 0) {
+  const { gw, gh, ID, F, BT, T, sx, sy } = fd
+  const gx = x / sx - .5, gy = y / sy - .5
+  let i0 = Math.floor(gx), j0 = Math.floor(gy)
+  const u = gx - i0, v = gy - j0
+  if (i0 < 0) i0 = 0; if (j0 < 0) j0 = 0; if (i0 > gw - 2) i0 = gw - 2; if (j0 > gh - 2) j0 = gh - 2
+  const ia = j0 * gw + i0, ib = ia + 1, ic = ia + gw, id = ic + 1
+  const A = ID[ia], B = ID[ib], C = ID[ic], D = ID[id]
+  OUT[3] = 0
+  /* shadow probe up-left (the light comes from there) */
+  const so = 2.6 * Q
+  const shadowAt = () => {
+    const qx = (x - so) / sx - .5, qy = (y - so) / sy - .5, qi = clamp(Math.floor(qx), 0, gw - 2), qj = clamp(Math.floor(qy), 0, gh - 2), qu = qx - qi, qv = qy - qj, q = qj * gw + qi
+    return (F[q] * (1 - qu) + F[q + 1] * qu) * (1 - qv) + (F[q + gw] * (1 - qu) + F[q + gw + 1] * qu) * qv
+  }
+  if (!(A | B | C | D)) {
+    const fs = shadowAt()
+    if (fs > .05) { OUT[0] = 6; OUT[1] = 8; OUT[2] = 10; OUT[3] = .42 * sstep(.05, TH + .08, fs) }
+    return OUT
+  }
+  const wa = (1 - u) * (1 - v), wb = u * (1 - v), wc = (1 - u) * v, wd = u * v
+  /* dominant species: the claimed corner with the most weight */
+  let sp = A, best = A ? wa : -1
+  if (B && wb > best) { best = wb; sp = B } if (C && wc > best) { best = wc; sp = C } if (D && wd > best) { best = wd; sp = D }
+  const other = (A && A !== sp ? wa : 0) + (B && B !== sp ? wb : 0) + (C && C !== sp ? wc : 0) + (D && D !== sp ? wd : 0)
+  const fa = F[ia], fb = F[ib], fc = F[ic], fdd = F[id]
+  const f = (fa * (1 - u) + fb * u) * (1 - v) + (fc * (1 - u) + fdd * u) * v
+  const L = LOOK[sp]
+  let gr = tex(GRAIN, tx, ty), cu = texB(CURD, tx * .55 * L.lobe, ty * .55 * L.lobe)
+  if (fine) { gr = tex(GRAIN, lx, ly); cu = cu * .55 + texB(CURD, lx * .5 * L.lobe, ly * .5 * L.lobe) * .45 }
+  const grf = gr
+  /* ragged margin: noise only bites near the threshold */
+  const nearEdge = 1 - sstep(TH, TH + .2, f)
+  const lobe = texB(CURD, tx * .16 / L.lobe + 50, ty * .16 / L.lobe + 20)
+  const fe = f + ((lobe - .5) * .34 + (cu - .5) * .14 + (grf - .5) * .06) * nearEdge + (cu - .5) * .03
+  let body = sstep(TH - .006, TH + .012, fe)
+  /* claimed-corner BT for rings and age */
+  const ws = (A === sp ? wa : 0) + (B === sp ? wb : 0) + (C === sp ? wc : 0) + (D === sp ? wd : 0)
+  const bt = ((A === sp ? wa * BT[ia] : 0) + (B === sp ? wb * BT[ib] : 0) + (C === sp ? wc * BT[ic] : 0) + (D === sp ? wd * BT[id] : 0)) / (ws || 1)
+  const age = T - bt
+  /* relief: slope of f, lit from the upper left */
+  const hx = sx * .75, hy = sy * .75
+  const dfx = (bil(F, gw, gh, (x + hx) / sx - .5, gy) - bil(F, gw, gh, (x - hx) / sx - .5, gy)) / (2 * hx)
+  const dfy = (bil(F, gw, gh, gx, (y + hy) / sy - .5) - bil(F, gw, gh, gx, (y - hy) / sy - .5)) / (2 * hy)
+  let lit = .8 + (dfx + dfy) * 11 * Q + (cu - .5) * .3 + (gr - .5) * .12
+  lit *= .8 + .32 * sstep(TH, TH + .22, f)      /* lobes dome up from their edges */
+  const band = 1 - sstep(TH, TH + .085, fe)        /* the growing margin */
+  const lip = sstep(TH - .006, TH + .006, fe) * (1 - sstep(TH + .01, TH + .03, fe))   /* raised rim */
+  const mature = sstep(.8, 4, age)
+  let r = L.body[0] + (L.deep[0] - L.body[0]) * mature * .7, g = L.body[1] + (L.deep[1] - L.body[1]) * mature * .7, b = L.body[2] + (L.deep[2] - L.body[2]) * mature * .7
+  if (sp === 1) {          /* coral lobes: furrowed tops, warmer deep orange in the furrows */
+    const groove = sstep(.4, .18, cu) * .34
+    lit *= 1 - groove
+    r += 14 * groove; g -= 24 * groove; b -= 10 * groove
+  } else if (sp === 2) {   /* reticulate white ridges, dark isidia in old centres */
+    const ce = texB(CELLS, tx * 1.7 + cu * 6, ty * 1.7)
+    const ridge = (1 - sstep(.02, .07, ce)) * (.4 + .6 * cu)
+    r += (226 - r) * ridge * .32; g += (232 - g) * ridge * .32; b += (224 - b) * ridge * .32
+    lit *= .88 + .24 * sstep(.1, .5, ce)
+    if (gr > .72 && mature > .4) { const k = .5 * mature; r *= 1 - k; g *= 1 - k; b *= 1 - k }
+    r += -14 * rain; g += 10 * rain; b += -12 * rain
+  } else if (sp === 3) {   /* areoles split by black prothallus */
+    const ce = texB(CELLS, tx * 2.1 + 40 + cu * 5, ty * 2.1 + 9)
+    const gap = (1 - sstep(.012 + .03 * (1 - mature) + (cu - .5) * .02, .045, ce)) * .9
+    lit *= 1 + (ce - .3) * .5
+    r += (20 - r) * gap; g += (20 - g) * gap; b += (18 - b) * gap
+  } else {                 /* zoned crust: rings laid down as the colony spread */
+    const ring = Math.sin(bt * 26 + cu * 2) * .5 + .5
+    lit *= .9 + .14 * ring
+    const crack = (1 - sstep(.02, .07, texB(CELLS, tx * .7 + 13, ty * .7 + 70))) * mature
+    lit *= 1 - .3 * crack
+  }
+  /* pale (or black) growing margin and the raised rim line */
+  const ek = sp === 3 ? .9 : .55
+  r += (L.edge[0] - r) * band * ek; g += (L.edge[1] - g) * band * ek; b += (L.edge[2] - b) * band * ek
+  lit *= 1 - lip * .32
+  lit += band * .12 * (sp === 3 ? 0 : 1)
+  /* apothecia on a hashed 11 px lattice, only in mature crust of the same species */
+  const G = 11 * Q, ci = Math.floor(x / G), cj = Math.floor(y / G)
+  const h1 = ihash(ci, cj, 1), h2 = ihash(ci, cj, 2), h3 = ihash(ci, cj, 3), h4 = ihash(ci, cj, 4)
+  if (h4 < DISC_DENS[sp] && body > .5) {
+    const cx = (ci + .28 + .44 * h1) * G, cy = (cj + .28 + .44 * h2) * G
+    const ki = clamp((cy / sy) | 0, 0, gh - 1) * gw + clamp((cx / sx) | 0, 0, gw - 1)
+    if (ID[ki] === sp && F[ki] > TH + .04) {
+      const m = sstep(0, 1, T - BT[ki] - (1.2 + 2.4 * h3))
+      if (m > 0) {
+        const Rd = G * (.16 + .2 * h3) * m * (sp === 4 ? 1.25 : sp === 3 ? .55 : 1)
+        const dx = x - cx, dy = y - cy, dd = Math.sqrt(dx * dx + dy * dy)
+        if (dd < Rd + 1) {
+          const inDisc = clamp(Rd + .5 - dd, 0, 1), rimz = sstep(Rd * .52, Rd * .8, dd)
+          const cup = (dx + dy) / (Rd + .01) * .7
+          const dc = rimz > .5 ? L.discRim : L.disc
+          const lk = rimz > .5 ? 1 - cup * .3 : 1 + cup * .35
+          r += (dc[0] * lk - r * lit) * inDisc / lit; g += (dc[1] * lk - g * lit) * inDisc / lit; b += (dc[2] * lk - b * lit) * inDisc / lit
+          const ol = (1 - sstep(.4, 1.4, Math.abs(dd - Rd))) * .5
+          lit *= 1 - ol * inDisc
+        }
+      }
+    }
+  }
+  lit = clamp(lit, .35, 1.5)
+  r *= lit; g *= lit; b *= lit
+  /* contact line between territories */
+  const line = sstep(.2, .36, other + (gr - .5) * .06)
+  if (line > 0) { const k = line * .92; r += (14 - r) * k; g += (15 - g) * k; b += (14 - b) * k; body = Math.max(body, line * sstep(.06, TH, f)) }
+  if (body < 1) {
+    const fs = shadowAt(), sa = (fs > .05 ? .42 * sstep(.05, TH + .08, fs) : 0) + .12 * sstep(.03, TH, f)
+    const a = body + Math.min(.6, sa) * (1 - body)
+    if (a <= 0) return OUT
+    const kb = body / a
+    OUT[0] = r * kb + 6 * (1 - kb); OUT[1] = g * kb + 8 * (1 - kb); OUT[2] = b * kb + 10 * (1 - kb); OUT[3] = a
+    return OUT
+  }
+  OUT[0] = r; OUT[1] = g; OUT[2] = b; OUT[3] = 1
+  return OUT
+}
+
+/* ---------- crust layer: dirty 32 px tiles, repainted under a per-frame budget ---------- */
+const TP = 32
+let tilesX = 0, tilesY = 0, tileSig = null, tileDone = null, tileT = null, tileRect = null
+const tileImg = new ImageData(TP, TP)
+function setupTiles() {
+  tilesX = Math.ceil(PW / TP); tilesY = Math.ceil(PH / TP)
+  const n = tilesX * tilesY
+  tileSig = new Float32Array(n); tileDone = new Float32Array(n).fill(0); tileT = new Float32Array(n)
+  tileRect = new Int16Array(n * 4)
+  for (let ty = 0; ty < tilesY; ty++) for (let tx = 0; tx < tilesX; tx++) {
+    const t = ty * tilesX + tx
+    tileRect[t * 4] = clamp(Math.floor(tx * TP / sxp) - 1, 0, slab.gw - 1)
+    tileRect[t * 4 + 1] = clamp(Math.floor(ty * TP / syp) - 1, 0, slab.gh - 1)
+    tileRect[t * 4 + 2] = clamp(Math.ceil((tx + 1) * TP / sxp) + 1, 0, slab.gw - 1)
+    tileRect[t * 4 + 3] = clamp(Math.ceil((ty + 1) * TP / syp) + 1, 0, slab.gh - 1)
+  }
+}
+let FR = null
+function refreshPresence() {
+  const { V, ID, BT, T, gw, gh } = slab, n = ID.length
+  if (!FR || FR.length !== n) FR = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const s = ID[i]
+    /* troughs of the pattern (low V) stay bare stone, so the lobes read as a maze with channels;
+     * a species' fill knits those channels shut as the thallus ages */
+    FR[i] = s ? sstep(CH_LO[s], CH_LO[s] + .06, V[i]) * (.42 + V[i] * 1.2) + LOOK[s].fill * sstep(.4, 2.6, T - BT[i]) * .6 : 0
+  }
+  /* soften with a plus-shaped kernel; unclaimed cells stay empty so territories keep their outline */
+  for (let y = 1; y < gh - 1; y++) for (let x = 1; x < gw - 1; x++) {
+    const i = y * gw + x
+    FC[i] = FR[i] * .6 + (FR[i - 1] + FR[i + 1] + FR[i - gw] + FR[i + gw]) * .1
+  }
+}
+function renderTile(t, fd) {
+  const tx = t % tilesX, ty = (t / tilesX) | 0, x0 = tx * TP, y0 = ty * TP, d = tileImg.data
+  for (let y = 0; y < TP; y++) for (let x = 0; x < TP; x++) {
+    const X = x0 + x, Y = y0 + y, o = (y * TP + x) * 4
+    if (X >= PW || Y >= PH || SD[Y * PW + X] < 0) { d[o + 3] = 0; continue }
+    const c = shade(fd, X + .5, Y + .5, X / Q, Y / Q, false)
+    const edge = clamp(SD[Y * PW + X] / 1.5, 0, 1)
+    d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = c[3] * edge * 255
+  }
+  gC.putImageData(tileImg, x0, y0)
+}
+let cand = []
+function updateCrust(budget) {
+  refreshPresence()
+  const fd = fieldOf(), { ID, BT, T } = slab, gw = slab.gw
+  cand.length = 0
+  for (let t = 0; t < tileSig.length; t++) {
+    const x0 = tileRect[t * 4], y0 = tileRect[t * 4 + 1], x1 = tileRect[t * 4 + 2], y1 = tileRect[t * 4 + 3]
+    let s = 0, young = 0
+    for (let y = y0; y <= y1; y++) { let i = y * gw + x0; for (let x = x0; x <= x1; x++, i++) { const v = FC[i]; if (v) { s += v * (1 + (i * 7 & 15) * .25) + ID[i] * 3.7; if (T - BT[i] < 7) young = 1 } } }
+    const score = Math.abs(s - tileSig[t]) + (young ? (T - tileT[t]) * 2.2 : 0) + (s ? (T - tileT[t]) * .045 : 0)
+    if (score > .08) cand.push(t, score)
+  }
+  if (!cand.length) return 0
+  const idx = []; for (let k = 0; k < cand.length; k += 2) idx.push(k)
+  idx.sort((a, b) => cand[b + 1] - cand[a + 1])
+  const n = Math.min(budget, idx.length)
+  for (let k = 0; k < n; k++) {
+    const t = cand[idx[k]]
+    renderTile(t, fd)
+    const x0 = tileRect[t * 4], y0 = tileRect[t * 4 + 1], x1 = tileRect[t * 4 + 2], y1 = tileRect[t * 4 + 3]
+    let s = 0
+    for (let y = y0; y <= y1; y++) { let i = y * gw + x0; for (let x = x0; x <= x1; x++, i++) { const v = FC[i]; if (v) s += v * (1 + (i * 7 & 15) * .25) + ID[i] * 3.7 } }
+    tileSig[t] = s; tileT[t] = T
+  }
+  return idx.length - n
+}
+
+/* ---------- hand lens: brass ring sprite + a re-shaded close-up ---------- */
+const LENS = { on: false, x: 0, y: 0, r: 92, mag: 2.6, a: 0, cv: null, ring: null, last: '' }
+function buildLens() {
+  const r = Math.round(LENS.r * Q), pad = Math.round(20 * Q), s = (r + pad) * 2
+  LENS.cv = sheet(r * 2, r * 2)
+  const ring = LENS.ring = sheet(s + 70 * Q, s + 70 * Q), g = ring.getContext('2d'), c = r + pad
+  /* handle */
+  g.save(); g.translate(c, c); g.rotate(.78)
+  const hg = g.createLinearGradient(0, -9 * Q, 0, 9 * Q)
+  hg.addColorStop(0, '#3b2414'); hg.addColorStop(.45, '#7a4a28'); hg.addColorStop(1, '#2a180c')
+  g.fillStyle = hg; g.beginPath(); g.roundRect(r + 6 * Q, -8 * Q, 78 * Q, 16 * Q, 6 * Q); g.fill()
+  g.fillStyle = '#b48a42'; g.fillRect(r + 2 * Q, -9 * Q, 12 * Q, 18 * Q)
+  g.restore()
+  /* drop shadow */
+  g.beginPath(); g.arc(c + 6 * Q, c + 9 * Q, r + 9 * Q, 0, TAU); g.arc(c + 6 * Q, c + 9 * Q, r - 2 * Q, 0, TAU, true)
+  g.fillStyle = 'rgba(0,0,0,.35)'; g.fill()
+  /* brass bezel */
+  const bg = g.createLinearGradient(c - r, c - r, c + r, c + r)
+  bg.addColorStop(0, '#f4d892'); bg.addColorStop(.3, '#c69a48'); bg.addColorStop(.62, '#7c5a24'); bg.addColorStop(.85, '#b8893e'); bg.addColorStop(1, '#5a3e16')
+  g.beginPath(); g.arc(c, c, r + 9 * Q, 0, TAU); g.arc(c, c, r, 0, TAU, true); g.fillStyle = bg; g.fill()
+  g.strokeStyle = 'rgba(40,26,8,.8)'; g.lineWidth = 1.2 * Q
+  g.beginPath(); g.arc(c, c, r + 9 * Q, 0, TAU); g.stroke(); g.beginPath(); g.arc(c, c, r + .5, 0, TAU); g.stroke()
+  /* knurled outer band */
+  for (let k = 0; k < 120; k++) {
+    const a = k / 120 * TAU
+    g.strokeStyle = k % 2 ? 'rgba(255,236,180,.35)' : 'rgba(50,32,10,.45)'; g.lineWidth = 1 * Q
+    g.beginPath(); g.moveTo(c + Math.cos(a) * (r + 6 * Q), c + Math.sin(a) * (r + 6 * Q)); g.lineTo(c + Math.cos(a) * (r + 9 * Q), c + Math.sin(a) * (r + 9 * Q)); g.stroke()
+  }
+  LENS.c = c
+}
+function lensContent() {
+  const r = Math.round(LENS.r * Q), lc = LENS.cv, lg = lc.getContext('2d'), mag = LENS.mag
+  const ox = LENS.x * Q - r / mag, oy = LENS.y * Q - r / mag
+  lg.save(); lg.clearRect(0, 0, r * 2, r * 2)
+  lg.beginPath(); lg.arc(r, r, r, 0, TAU); lg.clip()
+  lg.imageSmoothingEnabled = true; lg.imageSmoothingQuality = 'high'
+  lg.drawImage(cvS, ox, oy, r * 2 / mag, r * 2 / mag, 0, 0, r * 2, r * 2)
+  /* finer grain than the base bake shows, at lens pixel scale */
+  const im = lg.getImageData(0, 0, r * 2, r * 2), d = im.data, fd = fieldOf()
+  for (let y = 0; y < r * 2; y++) for (let x = 0; x < r * 2; x++) {
+    const dx = x - r, dy = y - r
+    if (dx * dx + dy * dy > r * r) continue
+    const o = (y * r * 2 + x) * 4, sx = ox + x / mag, sy = oy + y / mag
+    const k = .82 + .55 * tex(GRAIN, x + 13, y + 7) + .3 * (texB(CURD, x * .3, y * .3) - .5)
+    let R0 = d[o] * k, G0 = d[o + 1] * k, B0 = d[o + 2] * k
+    const sxi = clamp(sx | 0, 0, PW - 1), syi = clamp(sy | 0, 0, PH - 1)
+    if (SD[syi * PW + sxi] >= 0) {
+      const c = shade(fd, sx, sy, sx / Q, sy / Q, true, x, y), a = c[3]
+      R0 += (c[0] * (.92 + .16 * tex(GRAIN, x * 1.7, y * 1.7)) - R0) * a; G0 += (c[1] - G0) * a; B0 += (c[2] - B0) * a
+    }
+    d[o] = R0; d[o + 1] = G0; d[o + 2] = B0
+  }
+  lg.putImageData(im, 0, 0)
+  drawCracks(lg, mag, ox, oy)
+  /* glass: vignette at the rim and a soft highlight */
+  const vg = lg.createRadialGradient(r, r, r * .55, r, r, r)
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.26)')
+  lg.fillStyle = vg; lg.fillRect(0, 0, r * 2, r * 2)
+  const hl = lg.createRadialGradient(r * .62, r * .52, 2, r * .62, r * .52, r * .55)
+  hl.addColorStop(0, 'rgba(255,255,255,.16)'); hl.addColorStop(1, 'rgba(255,255,255,0)')
+  lg.fillStyle = hl; lg.fillRect(0, 0, r * 2, r * 2)
+  lg.restore()
+}
+
+/* ---------- particles: spores, raindrops, scrape dust ---------- */
+const spores = [], drops = [], dust = []
+function puff(x, y, id, n) {
+  const c = COL[id]
+  for (let k = 0; k < n; k++) {
+    const a = R() * TAU, v = 20 + R() * 90
+    spores.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, life: 0, max: .6 + R() * .7, c, s: .8 + R() * 1.6 })
+  }
+}
+
+/* ---------- interaction ---------- */
+const ptr = { down: false, x: 0, y: 0, t0: 0, sx: 0, sy: 0, moved: 0, touched: false, lastSow: 0 }
+function touched() { if (!ptr.touched) { ptr.touched = true; setTimeout(() => $('#hint').classList.add('dim'), 1200) } }
+function sowAt(x, y, big) {
+  slab.brush(x / CW, y / CH, big, sel)
+  if (!calm) puff(x, y, sel, big ? 26 : 9)
+  look.sown++
+}
+const look = { sown: 0, smears: 0, lensOpened: 0 }
+function press(x, y) { ptr.down = true; ptr.x = ptr.sx = x; ptr.y = ptr.sy = y; ptr.t0 = performance.now(); ptr.moved = 0; ptr.smeared = false; touched() }
+function move(x, y) {
+  if (!ptr.down) { ptr.x = x; ptr.y = y; return }
+  const d = Math.hypot(x - ptr.x, y - ptr.y); ptr.moved += d; ptr.x = x; ptr.y = y
+  if (LENS.on) { LENS.x = x; LENS.y = y; return }
+  const now = performance.now()
+  if (ptr.moved > 10 && now - ptr.lastSow > 30) { if (!ptr.smeared) sowAt(ptr.sx, ptr.sy, false); ptr.smeared = true; ptr.lastSow = now; sowAt(x, y, false); look.smears++ }
+}
+function release() { if (ptr.down && !LENS.on && !ptr.smeared) sowAt(ptr.x, ptr.y, true); ptr.down = false; LENS.on = false }
+function openLens(x, y) { LENS.on = true; LENS.x = x; LENS.y = y; LENS.last = ''; look.lensOpened++; say('lens') }
+cvF.addEventListener('pointerdown', (e) => { cvF.setPointerCapture(e.pointerId); press(e.clientX, e.clientY) })
+cvF.addEventListener('pointermove', (e) => move(e.clientX, e.clientY))
+cvF.addEventListener('pointerup', release); cvF.addEventListener('pointercancel', release)
+
+/* controls */
+const rainBtn = $('#rain')
+function setRain(on) { rain = on ? 1 : 0; rainBtn.setAttribute('aria-checked', String(!!on)); $('#rainstate').textContent = on ? BRIEF.wet : BRIEF.dry; $('#wet').classList.toggle('on', !!on); if (on) say('rain') }
+rainBtn.addEventListener('click', () => setRain(!rain))
+const paceEl = $('#pace'), knob = $('#knob')
+function setPace(v) { pace = clamp(Math.round(v), 10, 300); knob.style.left = ((pace - 10) / 290 * 100) + '%'; paceEl.setAttribute('aria-valuenow', pace); $('#paceval').textContent = pace + ' ' + (BRIEF.paceUnit || '') }
+const paceFrom = (e) => { const r = paceEl.getBoundingClientRect(); setPace(10 + clamp((e.clientX - r.left) / r.width, 0, 1) * 290) }
+paceEl.addEventListener('pointerdown', (e) => { paceEl.setPointerCapture(e.pointerId); paceFrom(e); paceEl.onpointermove = paceFrom })
+paceEl.addEventListener('pointerup', () => { paceEl.onpointermove = null })
+paceEl.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowUp') setPace(pace + 10); else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') setPace(pace - 10); else return; e.preventDefault() })
+function scrape() { if (wiping < -.5) { wiping = 0; say('scrape') } }
+function century() { ffLeft += Math.round(100 * 60); $('#century').setAttribute('aria-busy', 'true'); say('century') }
+$('#scrape').addEventListener('click', scrape)
+$('#century').addEventListener('click', century)
+
+/* specimen case: swatches rendered by the same shader on a little synthetic field */
+const caseEl = $('#case'), tallyEl = $('#tally'), cells = []
+function swatch(cv, id) {
+  const w = cv.width, h = cv.height, gw = 26, gh = 15, n = gw * gh
+  const fd = { gw, gh, ID: new Uint8Array(n), F: new Float32Array(n), BT: new Float32Array(n), T: 12, sx: w / gw, sy: h / gh }
+  const rr = mulberry(30 + id)
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) {
+    const i = y * gw + x, dx = (x - gw * .5) / (gh * .62), dy = (y - gh * .5) / (gh * .5), d = Math.hypot(dx, dy)
+    const wob = gnoise(x * .45 + id * 7, y * .45) * .35
+    if (d + wob < .82) { fd.ID[i] = id; fd.BT[i] = d * 6; fd.F[i] = .3 + .25 * (1 - d) + (id === 2 ? Math.sin(x * 1.1 + y * .7) * .12 : 0) + rr() * .04 }
+  }
+  const g = cv.getContext('2d'), im = g.createImageData(w, h), d = im.data, q0 = Q
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const o = (y * w + x) * 4
+    const st = .55 + .25 * tex(CURD, x * .6, y * .6) + .1 * tex(GRAIN, x, y)
+    let r = SL.mid[0] * st, gg = SL.mid[1] * st, b = SL.mid[2] * st
+    const c = shade(fd, x + .5, y + .5, x * 1.2, y * 1.2, false), a = c[3]
+    r += (c[0] - r) * a; gg += (c[1] - gg) * a; b += (c[2] - b) * a
+    d[o] = r; d[o + 1] = gg; d[o + 2] = b; d[o + 3] = 255
+  }
+  g.putImageData(im, 0, 0)
+}
+function choose(i) { sel = i; cells.forEach((c, j) => c.setAttribute('aria-checked', String(j === i - 1))) }
+for (let i = 1; i <= 4; i++) {
+  const s = SPN[i - 1] || {}
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'cell'; b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', String(i === sel))
+  b.setAttribute('aria-label', (s.common || '') + (s.latin ? ', ' + s.latin : ''))
+  const cv = sheet(244, 116); cv.setAttribute('aria-hidden', 'true'); b.appendChild(cv)
+  const la = document.createElement('span'); la.className = 'la'; la.textContent = s.latin || ''; b.appendChild(la)
+  const co = document.createElement('span'); co.className = 'co'; co.textContent = s.common || ''; b.appendChild(co)
+  b.addEventListener('click', () => choose(i))
+  caseEl.appendChild(b); cells.push(b)
+  const li = document.createElement('li'), c = COL[i]
+  li.innerHTML = '<span class="chip"></span><span class="nm"></span><span class="pc">0%</span>'
+  li.querySelector('.chip').style.background = `radial-gradient(circle at 35% 30%, rgb(${c[0]},${c[1]},${c[2]}), rgb(${c[0] * .55 | 0},${c[1] * .55 | 0},${c[2] * .55 | 0}))`
+  li.querySelector('.nm').textContent = s.latin || ''
+  li.querySelector('.nm').insertAdjacentHTML('beforeend', '<i></i>')
+  tallyEl.appendChild(li)
+}
+const tallyBars = [...tallyEl.querySelectorAll('.nm i')], tallyPc = [...tallyEl.querySelectorAll('.pc')]
+
+/* ---------- build / resize ---------- */
+function sizeAll() {
+  CW = stage.clientWidth; CH = stage.clientHeight
+  Q = Math.min(1.5, devicePixelRatio || 1)
+  PW = Math.round(CW * Q); PH = Math.round(CH * Q)
+  for (const c of [cvS, cvC, cvF]) { c.width = PW; c.height = PH }
+  if (!slab) {
+    const k = 240 / Math.max(CW, CH)
+    slab = new Slab(Math.max(24, Math.round(CW * k)), Math.max(24, Math.round(CH * k)), R)
+    FC = new Float32Array(slab.gw * slab.gh)
+  }
+  sxp = PW / slab.gw; syp = PH / slab.gh
+  bakeStone(); setupTiles(); buildLens()
+  gC.clearRect(0, 0, PW, PH)
+}
+let resizeT = 0
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { sizeAll(); updateCrust(1e9) }, 180) })
+function seedOpening() {
+  /* three colonies placed clear of the field sheet and the case */
+  const wide = CW > 700
+  const P = wide ? [[.5, .27, 3], [.85, .33, 1], [.67, .6, 2]] : [[.5, .42, 3], [.74, .3, 1], [.32, .58, 2]]
+  for (const [u, v, id] of P) { slab.brush(u, v, true, id); if (!calm) puff(u * CW, v * CH, id, 22) }
+}
+
+/* ---------- per-frame ---------- */
+function tick(dt) {
+  frameNo++
+  const boost = booting > 0 ? 2.5 : 1; booting -= dt
+  if (!look.fourth && booting < -1.2) { look.fourth = true; const [u, v] = CW > 700 ? [.38, .5] : [.7, .62]; slab.brush(u, v, true, 4); if (!calm) puff(u * CW, v * CH, 4, 22) }
+  acc += dt * pace * boost * .45   /* each step spans more years, so the front creeps */
+  let n = Math.min(CAPTURING ? 12 : 4, Math.floor(acc)); acc -= n; if (acc > 4) acc = 0
+  if (ffLeft > 0) { const k = Math.min(ffLeft, 14); ffLeft -= k; n += k; if (ffLeft <= 0) $('#century').removeAttribute('aria-busy') }
+  if (slab.pending() && n === 0) n = 1
+  for (let k = 0; k < n; k++) slab.step(slab.Tmax / 27, rain, wiping)
+  if (wiping > -.5) {
+    wiping += dt * .55
+    if (!calm) for (let k = 0; k < 3; k++) dust.push({ x: wiping * CW + (R() - .5) * 6, y: R() * CH, vx: -10 - R() * 30, vy: 20 + R() * 40, life: 0, max: .6 + R() * .5 })
+    if (wiping > 1.08) wiping = -1
+  }
+  /* hold still to lift the lens */
+  if (ptr.down && !LENS.on && ptr.moved < 12 && performance.now() - ptr.t0 > 240) openLens(ptr.x, ptr.y)
+  LENS.a += ((LENS.on ? 1 : 0) - LENS.a) * Math.min(1, dt * 12)
+  for (const s of spores) { s.life += dt; s.vx *= 1 - dt * 3.2; s.vy = s.vy * (1 - dt * 3.2) + 26 * dt; s.x += s.vx * dt; s.y += s.vy * dt }
+  for (let k = spores.length - 1; k >= 0; k--) if (spores[k].life > spores[k].max) spores.splice(k, 1)
+  if (rain && !calm && R() < dt * 14) drops.push({ x: R() * CW, y: R() * CH, life: 0, max: .9 + R() * .6, r: 6 + R() * 10 })
+  for (const p of drops) p.life += dt
+  for (let k = drops.length - 1; k >= 0; k--) if (drops[k].life > drops[k].max) drops.splice(k, 1)
+  for (const p of dust) { p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt }
+  for (let k = dust.length - 1; k >= 0; k--) if (dust[k].life > dust[k].max) dust.splice(k, 1)
+}
+let budget = 48, fxDirty = true
+function render() {
+  updateCrust(CAPTURING ? 1e9 : budget)
+  /* fx layer */
+  const busy = spores.length || drops.length || dust.length || wiping > -.5 || LENS.a > .01
+  if (busy || fxDirty) {
+    gF.setTransform(1, 0, 0, 1, 0, 0); gF.clearRect(0, 0, PW, PH); gF.setTransform(Q, 0, 0, Q, 0, 0)
+    fxDirty = !!busy
+    for (const p of drops) {
+      const t = p.life / p.max
+      gF.strokeStyle = `rgba(200,214,224,${.35 * (1 - t)})`; gF.lineWidth = 1
+      gF.beginPath(); gF.ellipse(p.x, p.y, p.r * t, p.r * t * .7, 0, 0, TAU); gF.stroke()
+      gF.fillStyle = `rgba(4,8,12,${.18 * (1 - t)})`; gF.beginPath(); gF.ellipse(p.x, p.y, 3 + p.r * .3, 2 + p.r * .22, 0, 0, TAU); gF.fill()
+    }
+    for (const s of spores) {
+      const t = s.life / s.max, c = s.c
+      gF.fillStyle = `rgba(${c[0]},${c[1]},${c[2]},${(1 - t) * .9})`
+      gF.fillRect(s.x - s.s / 2, s.y - s.s / 2, s.s, s.s)
+    }
+    if (wiping > -.5) {
+      const x = wiping * CW
+      gF.fillStyle = 'rgba(230,226,210,.10)'; gF.fillRect(x - 60, 0, 60, CH)
+      const bl = gF.createLinearGradient(x, 0, x + 14, 0)
+      bl.addColorStop(0, '#dfe3e6'); bl.addColorStop(.25, '#8d959c'); bl.addColorStop(1, 'rgba(30,34,38,0)')
+      gF.fillStyle = bl; gF.fillRect(x, 0, 14, CH)
+      gF.fillStyle = '#f4f6f7'; gF.fillRect(x, 0, 1.2, CH)
+      for (const p of dust) { gF.fillStyle = `rgba(214,210,196,${.7 * (1 - p.life / p.max)})`; gF.fillRect(p.x, p.y, 1.6, 1.6) }
+    }
+    if (LENS.a > .01) {
+      const key = (LENS.x | 0) + ',' + (LENS.y | 0) + ',' + (frameNo >> 3)
+      if (key !== LENS.last) { lensContent(); LENS.last = key }
+      const r = LENS.r * Q, s = .82 + .18 * LENS.a
+      gF.save(); gF.setTransform(Q * s, 0, 0, Q * s, LENS.x * Q, LENS.y * Q); gF.globalAlpha = LENS.a
+      gF.drawImage(LENS.ring, -LENS.c / Q, -LENS.c / Q, LENS.ring.width / Q, LENS.ring.height / Q)
+      gF.drawImage(LENS.cv, -r / Q, -r / Q, r * 2 / Q, r * 2 / Q)
+      gF.restore()
+    }
+  }
+  if (frameNo % 6 === 0 || CAPTURING) {
+    const st = slab.state()
+    $('#yr').textContent = Math.floor(st.T / slab.Tmax)
+    for (let i = 0; i < 4; i++) { tallyBars[i].style.width = Math.min(100, st.coverage[i] * 250).toFixed(1) + '%'; tallyPc[i].textContent = (st.coverage[i] * 100).toFixed(1) + '%' }
+  }
+}
+let last = 0, slowN = 0
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000 || 1 / 60); last = now
+  if (dt > 1 / 36) { if (++slowN > 5) { budget = Math.max(8, budget - 4); slowN = 0 } } else if (budget < 48 && frameNo % 30 === 0) budget += 2
+  tick(dt); render()
+  requestAnimationFrame(frame)
+}
+
+sizeAll()
+setPace(60); setRain(false); choose(1)
+for (const c of cells) swatch(c.querySelector('canvas'), cells.indexOf(c) + 1)
+seedOpening()
+cvF.setAttribute('aria-label', BRIEF.aria || '')
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+window.__scene = {
+  slug: 'slate-lichen',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 8.5 },
+  slab: () => slab, mulberry,
+  /* step(n, dt): advance n whole frames and draw. step(dt) with one fractional argument advances the engine only. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { slab.step(a, rain, wiping); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render()
+  },
+  /* the engine alone, as the mechanism checks drive it */
+  engineStep: (dt, r, w) => slab.step(dt, r, w),
+  script(t) {
+    const P = (u, v) => [u * CW, v * CH]
+    once('sow1', t >= 1.2, () => { choose(4); press(...P(.3, .72)); release() })
+    if (t >= 2.4 && t <= 4.4) {
+      const u = (t - 2.4) / 2, [x, y] = P(.52 + .22 * u, .76 - .1 * Math.sin(u * Math.PI))
+      if (!ptr.down) { choose(2); press(x, y) } else move(x, y)
+    }
+    once('up1', t > 4.4, () => release())
+    once('ff', t >= 4.8, () => { ffLeft += 1400 })
+    if (t >= 6.2 && t <= 10.6) {
+      const u = (t - 6.2) / 4.4, [x, y] = P(.48 + .16 * u, .4 + .08 * Math.sin(u * 3))
+      if (!LENS.on) { ptr.down = true; ptr.moved = 0; ptr.x = x; ptr.y = y; openLens(x, y) } else { LENS.x = x; LENS.y = y; ptr.x = x; ptr.y = y }
+    }
+    once('lensoff', t > 10.6, () => release())
+    once('rain', t >= 11.2, () => setRain(true))
+    once('sow2', t >= 12.4, () => { choose(1); press(...P(.8, .5)); release() })
+    once('dry', t >= 15.2, () => setRain(false))
+  },
+  brush: (u, v, b, id) => slab.brush(u, v, b, id),
+  coverage: () => slab.coverage(),
+  state: () => ({ ...slab.state(), year: Math.floor(slab.T / slab.Tmax), lens: LENS.on, rain, wiping, pace, sel, spores: spores.length, sown: look.sown, smears: look.smears, lensOpened: look.lensOpened, ffLeft }),
+  scrape, rain: (v) => setRain(!!v), century, choose, press, move, release,
+  paint: () => updateCrust(1e9),
+  inspect: () => ({ errors: errs.length }),
+}
+if (CAPTURING) { tick(1 / 60); render() } else { render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

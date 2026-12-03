@@ -1,0 +1,18 @@
+{
+ "skill": "firefly-hollow",
+ "title": "3D Firefly Terrariums",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.7,
+ "cost_usd": 0.424,
+ "tokens": {
+  "input": 3017609,
+  "cached_input": 2964220,
+  "output": 75188,
+  "reasoning": 47245
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/firefly-hollow"
+}

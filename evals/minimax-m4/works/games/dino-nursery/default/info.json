@@ -1,0 +1,18 @@
+{
+ "skill": "dino-nursery",
+ "title": "Dino Nursery: Raise Long-Neck Drakes at Dusk",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.3,
+ "cost_usd": 0.5123,
+ "tokens": {
+  "input": 5732198,
+  "cached_input": 5672308,
+  "output": 58298,
+  "reasoning": 35436
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/dino-nursery"
+}

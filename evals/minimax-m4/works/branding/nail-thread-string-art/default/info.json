@@ -1,0 +1,18 @@
+{
+ "skill": "nail-thread-string-art",
+ "title": "Nail & Thread String Art",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 45.0,
+ "cost_usd": 0.5843,
+ "tokens": {
+  "input": 6028124,
+  "cached_input": 5944348,
+  "output": 70992,
+  "reasoning": 55325
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/nail-thread-string-art"
+}

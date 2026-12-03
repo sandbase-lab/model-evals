@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the sandpile automaton,
+field rendering, census, slide histogram and folio layout are code authored for this Skill.
+Runs fully offline.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Snowpack Folio</title>
+<style>
+  :root{
+    --paper:#F5F0E6; --ink:#111111; --orange:#F25C05; --blue:#0E79B2; --yellow:#F2C80F;
+    --edge:#111111; --bg:#E9E2D2; --card:#FBF7EC; --line:rgba(17,17,17,.14);
+    --geo:"Gill Sans","Gill Sans MT","Century Gothic",Futura,"Avenir Next",system-ui,sans-serif;
+    --mono:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:var(--geo);min-height:100vh;display:flex;flex-direction:column;
+    -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+  /* ---------- folio header ---------- */
+  header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:10px 16px;padding:16px 22px 10px;border-bottom:2px solid var(--ink);background:var(--paper)}
+  .plate{font-weight:900;font-size:12px;letter-spacing:.22em;text-transform:uppercase}
+  h1{margin:0;font-weight:900;font-size:26px;letter-spacing:-.03em;line-height:1}
+  .tally{margin-left:auto;display:flex;gap:18px;font-variant-numeric:tabular-nums}
+  .tally b{display:block;font-size:18px;font-weight:900}
+  .tally span{font-size:10px;letter-spacing:.14em;text-transform:uppercase;opacity:.66}
+  /* ---------- layout ---------- */
+  main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0;min-height:0}
+  .stage{position:relative;display:flex;align-items:center;justify-content:center;padding:22px 22px 34px;background:
+    radial-gradient(1200px 700px at 40% 20%,rgba(255,255,255,.5),transparent 60%),var(--bg)}
+  .frame{position:relative;background:var(--paper);border:2px solid var(--ink);box-shadow:8px 8px 0 rgba(17,17,17,.18);padding:10px}
+  canvas#field{display:block;image-rendering:pixelated;width:min(72vmin,640px);height:min(72vmin,640px);cursor:crosshair;background:var(--paper);touch-action:none}
+  .cursor{position:absolute;pointer-events:none;border:2px solid var(--ink);background:rgba(242,200,15,.28);display:none}
+  .status{position:absolute;left:12px;right:0;bottom:-26px;font-size:11px;font-weight:700;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status b{color:var(--orange)}
+  /* ---------- right rail ---------- */
+  aside{border-left:2px solid var(--ink);background:var(--paper);padding:12px 16px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+  .card{border:2px solid var(--ink);background:var(--card);box-shadow:4px 4px 0 rgba(17,17,17,.15)}
+  .card h2{margin:0;padding:8px 10px;border-bottom:2px solid var(--ink);font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:900}
+  .card .body{padding:10px}
+  /* mode chips */
+  .modes{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+  button{color:var(--ink)}
+  button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+  .chip{position:relative;padding:9px 6px;border:2px solid var(--ink);background:var(--paper);font:800 12px/1 var(--geo);letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:3px 3px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+  .chip[aria-pressed="true"]{background:var(--yellow);transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+  .chip:active{transform:translate(3px,3px);box-shadow:0 0 0 var(--ink)}
+  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .mini{flex:1;min-width:64px;padding:7px 4px;border:2px solid var(--ink);background:var(--paper);font:800 11px/1 var(--geo);cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-transform:uppercase;letter-spacing:.04em}
+  .mini[aria-pressed="true"]{background:var(--orange);color:var(--paper)}
+  /* cell census: one row per grain count */
+  .legend{display:grid;gap:3px;font-size:11px;font-weight:700}
+  .legend .li{display:grid;grid-template-columns:14px minmax(0,1fr) 64px 50px 34px;align-items:center;gap:7px;padding:2px 0;border-bottom:1px solid var(--line)}
+  .legend i{width:14px;height:14px;border:2px solid var(--ink)}
+  .legend .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .legend .bar{height:8px;border-left:2px solid var(--ink);position:relative;background:repeating-linear-gradient(90deg,transparent 0 7px,rgba(17,17,17,.1) 7px 8px)}
+  .legend .bar u{position:absolute;left:0;top:0;bottom:0;background:var(--ink)}
+  .legend .n,.legend .pc{text-align:right;font:600 10.5px/1 var(--mono);font-variant-numeric:tabular-nums}
+  .legend .pc{opacity:.6}
+  .legend .tot{display:flex;justify-content:space-between;padding-top:3px;font:600 10.5px/1 var(--mono);opacity:.7}
+  /* histogram */
+  .hist svg{display:block;width:100%;height:auto}
+  .hist .ax{stroke:var(--ink);stroke-width:1.5;fill:none}
+  .hist .tk{stroke:var(--ink);stroke-width:1}
+  .hist .gr{stroke:var(--line);stroke-width:1}
+  .hist text{font-family:var(--geo);font-size:8px;font-weight:700;fill:var(--ink)}
+  .hist text.m{font-family:var(--mono);font-weight:600;font-size:7.5px}
+  .hist circle{fill:var(--orange);stroke:var(--ink);stroke-width:1}
+  .hist .fit{stroke:var(--blue);stroke-width:1.5;stroke-dasharray:4 3}
+  .hist text.fl{fill:var(--blue)}
+  /* event log */
+  .log{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:11px;font-weight:600}
+  .log li{padding-left:12px;position:relative}
+  .log li::before{content:"";position:absolute;left:0;top:5px;width:6px;height:6px;background:var(--orange);border:1px solid var(--ink)}
+  .hint{font-size:11px;line-height:1.5;opacity:.78;margin:0 0 8px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+  @media (min-width:901px){body{height:100vh}aside{min-height:0}}
+  @media (max-width:900px){main{grid-template-columns:1fr}aside{border-left:0;border-top:2px solid var(--ink)}}
+  @media (max-width:600px){
+    header{padding:12px 14px 10px}
+    .tally{margin-left:0;width:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+    .tally b{font-size:15px}
+    .tally span{font-size:9px;letter-spacing:.08em;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .stage{padding:16px 12px 34px}
+  }
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <div class="plate" id="eyebrow"></div>
+    <h1 id="title"></h1>
+  </div>
+  <div class="tally" id="tally">
+    <div><b id="cAdd">0</b><span id="lAdd"></span></div>
+    <div><b id="cTop">0</b><span id="lTop"></span></div>
+    <div><b id="cMax">0</b><span id="lMax"></span></div>
+    <div><b id="cOn">0</b><span id="lOn"></span></div>
+  </div>
+</header>
+<main>
+  <section class="stage">
+    <div class="frame">
+      <canvas id="field" width="249" height="249"></canvas>
+      <div class="cursor" id="cursor"></div>
+      <div class="status" id="status"><b id="stMode"></b> <span id="stText"></span></div>
+    </div>
+  </section>
+  <aside>
+    <div class="card">
+      <h2></h2>
+      <div class="body">
+        <div class="modes">
+          <button type="button" class="chip" id="mPour" aria-pressed="true"></button>
+          <button type="button" class="chip" id="mId" aria-pressed="false"></button>
+          <button type="button" class="chip" id="mRain" aria-pressed="false"></button>
+        </div>
+        <div class="row">
+          <button type="button" class="mini" id="speedBtn"></button>
+          <button type="button" class="mini" id="symBtn" aria-pressed="false"></button>
+          <button type="button" class="mini" id="sweepBtn"></button>
+        </div>
+        <div class="row">
+          <button type="button" class="mini" id="handfulBtn"></button>
+          <button type="button" class="mini" id="saveBtn"></button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h2></h2>
+      <div class="body legend" id="legend"></div>
+    </div>
+    <div class="card hist">
+      <h2></h2>
+      <div class="body"><svg id="hist" viewBox="0 0 300 150" role="img"></svg></div>
+    </div>
+    <div class="card">
+      <h2></h2>
+      <div class="body">
+        <p class="hint" id="hint"></p>
+        <ul class="log" id="log"></ul>
+      </div>
+    </div>
+  </aside>
+</main>
+<script type="module">
+/* pile.js — mechanism for sandpile-folio.
+ * Abelian sandpile: a typed-array grid where any cell ≥4 topples one grain
+ * to each of four neighbours, off an open border. The "body" is the grid;
+ * the seam is the active-list wave() + the avalanche bookkeeping.
+ *
+ * Three modes on one grid: pour (streams + pinned taps + an intro
+ * medallion), identity (fill 6 → stabilise → 6−G → stabilise), rain
+ * (load to critical density, then single grains, each avalanche measured
+ * into a log-log histogram).
+ *
+ * Time is injected: step(dtMs) advances sources and runs waves under a
+ * per-call wave cap; no wall clock inside. Deterministic given `rnd`. */
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/* PAL: paper / ink / orange / blue / yellow — brief overrides accents. */
+const PAL_DEFAULT = [0xf5f0e6, 0x111111, 0xf25c05, 0x0e79b2, 0xf2c80f]
+/* critical-state cell shares (0,1,2 grains) used to pre-load for rain */
+const CRIT = [0.0736, 0.2475, 0.5538]
+const WAVES = [1, 4, 16, 64, 1e9]
+const BUDGET = 8 /* ms of toppling per simulate() call */
+
+class Pile {
+  /* size0 ~ field px; cell ≈ 3 css px. Odd N, 61..301. */
+  constructor(size0 = 750, seed = 1) {
+    let N = Math.floor(size0 / 3)
+    if (N % 2 === 0) N--
+    this.N = clamp(N, 61, 301)
+    const W = this.W = this.N + 2
+    this.C = (this.N - 1) / 2
+    this.G = new Int32Array(W * W)
+    this.inq = new Uint8Array(W * W)
+    this.heat = new Uint8Array(W * W)
+    this.seen = new Uint32Array(W * W)
+    this.cur = new Int32Array(this.N * this.N + 8)
+    this.nxt = new Int32Array(this.N * this.N + 8)
+    this.cnt = 0
+    this.rand = mulberry(seed)
+    this._seal()
+
+    this.mode = 'pour'; this.speed = 2; this.sym = false
+    this.added = 0; this.topplings = 0; this.largest = 0; this.onTable = 0
+    this.avOpen = false; this.avTop = 0; this.avCells = 0; this.avId = 1
+    this.lastAv = null
+    this.counts = [0, 0, 0, 0, 0]
+    this.taps = []; this.stream = null
+    this.intro = null; this.idStage = 0; this.idPause = 0
+    this.wipe = null; this.rainOn = false; this.userDrops = []
+    this.heatFrames = 0; this.settle = 0
+    this.auto = true          /* false = no unattended grains (reduced motion) */
+    this.streamed = 0         /* grains laid by the pointer stream */
+    this.now = 0
+    this.hist = []            /* {s, c} avalanche-size samples (rain) */
+    this.events = []          /* narrated mechanism events for the log */
+    this.INTROW = Math.round(this.N / 4)
+  }
+  _seal() {
+    const W = this.W, q = this.inq
+    for (let k = 0; k < W; k++) {
+      q[k] = 1; q[(W - 1) * W + k] = 1; q[k * W] = 1; q[k * W + W - 1] = 1
+    }
+  }
+  IX(x, y) { return (y + 1) * this.W + x + 1 }
+
+  /* ---------- sandpile core ---------- */
+  _openAv() { if (!this.avOpen) { this.avOpen = true; this.avTop = 0; this.avCells = 0; this.avId++ } }
+  add(x, y, n) {
+    if (x < 0 || y < 0 || x >= this.N || y >= this.N) return
+    const i = this.IX(x, y), v = this.G[i] + n
+    this.G[i] = v; this.added += n
+    if (v >= 4 && !this.inq[i]) { this.inq[i] = 1; this.cur[this.cnt++] = i; this._openAv() }
+  }
+  drop(x, y, n) {
+    this.add(x, y, n)
+    if (this.sym) {
+      const mx = this.N - 1 - x, my = this.N - 1 - y
+      if (mx !== x) this.add(mx, y, n)
+      if (my !== y) this.add(x, my, n)
+      if (mx !== x && my !== y) this.add(mx, my, n)
+    }
+  }
+  wave(multi, mark, life) {
+    let n = this.cnt, m = 0, top = 0
+    const g = this.G, q = this.inq, c = this.cur, o = this.nxt, w = this.W, seen = this.seen, id = this.avId
+    for (let k = 0; k < n; k++) {
+      const i = c[k], v = g[i]
+      if (v < 4) { q[i] = 0; continue }
+      const t = multi ? v >> 2 : (v >= 32 ? v >> 3 : 1), r = v - (t << 2)
+      g[i] = r; top += t
+      if (r >= 4) o[m++] = i; else q[i] = 0
+      if (mark) { if (seen[i] !== id) { seen[i] = id; this.avCells++ } this.heat[i] = life }
+      let j = i - 1, u = g[j] + t; g[j] = u; if (u >= 4 && !q[j]) { q[j] = 1; o[m++] = j }
+      j = i + 1; u = g[j] + t; g[j] = u; if (u >= 4 && !q[j]) { q[j] = 1; o[m++] = j }
+      j = i - w; u = g[j] + t; g[j] = u; if (u >= 4 && !q[j]) { q[j] = 1; o[m++] = j }
+      j = i + w; u = g[j] + t; g[j] = u; if (u >= 4 && !q[j]) { q[j] = 1; o[m++] = j }
+    }
+    this.cur = o; this.nxt = c; this.cnt = m
+    this.topplings += top; this.avTop += top
+  }
+  _closeAv() {
+    this.avOpen = false
+    if (this.avTop > this.largest) this.largest = this.avTop
+    if (this.rainOn && this.avTop > 0) {
+      this.hist.push({ s: this.avTop, c: this.avCells })
+      this.lastAv = { s: this.avTop, c: this.avCells }
+    }
+  }
+  _requeue() {
+    this.cnt = 0; this.inq.fill(0); this._seal()
+    for (let y = 0; y < this.N; y++) {
+      const i0 = this.IX(0, y)
+      for (let x = 0; x < this.N; x++) { const i = i0 + x; if (this.G[i] >= 4) { this.inq[i] = 1; this.cur[this.cnt++] = i } }
+    }
+    if (this.cnt) this._openAv()
+  }
+  tableSum() {
+    let s = 0
+    for (let y = 0; y < this.N; y++) { const i0 = this.IX(0, y); for (let x = 0; x < this.N; x++) s += this.G[i0 + x] }
+    return s
+  }
+
+  /* ---------- sources (per injected dt) ---------- */
+  sources(dt) {
+    const now = this.now
+    if (this.idStage || this.wipe || (this.rainOn && !this.stream)) return
+    if (this.intro) {
+      const e = now - this.intro.t0
+      if (e >= 0 && this.intro.given < this.intro.total) {
+        if (!this.intro.tap) { this.intro.tap = this.addTap(this.C, this.C, true); this.events.push('a spout starts dripping mid-tray') }
+        let k = Math.min(1, e / 2300); k = k * k * (3 - 2 * k)
+        const want = Math.round(this.intro.total * k), n = want - this.intro.given
+        if (n > 0) { this.add(this.C, this.C, n); this.intro.given = want }
+        if (this.intro.given >= this.intro.total) {
+          this.intro = null; this.settle = now + 5000
+          this.events.push('the medallion settles into a slow drip')
+        }
+      }
+    }
+    if (this.auto) for (const t of this.taps) {
+      t.acc += t.rate * dt / 1000; const m = t.acc | 0
+      if (m > 0) { t.acc -= m; this.add(t.x, t.y, m) }
+    }
+    if (this.stream && !this.rainOn) {
+      this.stream.acc += 1500 * dt / 1000; const s = this.stream.acc | 0
+      if (s > 0) { this.stream.acc -= s; this.drop(this.stream.x, this.stream.y, s); this.streamed += s }
+    }
+  }
+
+  /* ---------- simulation step (called by step() after now+sources) ---------- */
+  /* waves are capped per call so big avalanches play as a spreading front
+   * rather than a jump. budget ms bounds the loop. */
+  _simulate() {
+    const now = this.now
+    let lvl = (this.intro || this.settle > now) ? 4 : this.speed
+    let maxW = WAVES[lvl], multi = lvl === 4
+    if (lvl === 4 && (this.intro || this.settle > now) && this.speed < 4) { maxW = this.INTROW; multi = false }
+    const budget = BUDGET
+    let waves = 0, it = 0
+    const t0 = now
+
+    if (this.idStage) {
+      if (this.idPause) { if (now < this.idPause) return; this.idPause = 0; if (this.idStage === 1.5) this._identitySecond(); else if (this.idStage === 2.5) { this.idStage = 0 } return }
+      if (lvl < 4) { maxW = Math.max(1, Math.round(Math.max(6, this.N * this.N / 1300) * [0.12, 0.35, 1, 3][lvl])); multi = false }
+      while (this.cnt > 0 && waves < maxW) { this.wave(multi, false, 0); waves++; if (now - t0 > budget) break }
+      if (this.cnt === 0) {
+        this.avOpen = false; if (this.avTop > this.largest) this.largest = this.avTop
+        this.idPause = now + 900; this.idStage += 0.5
+        this.events.push(this.idStage < 2 ? 'stage one settles' : 'stage two settles — the identity pile')
+      }
+      return
+    }
+
+    if (this.rainOn) {
+      const maxD = [1, 1, 2, 12, 1e9][lvl], life = [46, 34, 22, 7, 0][lvl]
+      let drops = 0
+      for (;;) {
+        if (this.cnt === 0) {
+          if (this.avOpen) this._closeAv()
+          if (drops >= maxD) break
+          let x, y
+          if (this.userDrops.length) { const ud = this.userDrops.shift(); x = ud[0]; y = ud[1] }
+          else if (!this.auto) break
+          else { x = (this.rand() * this.N) | 0; y = (this.rand() * this.N) | 0 }
+          this.add(x, y, 1); drops++
+          if (this.cnt) { this._openAv(); if (life) this.heat[this.IX(x, y)] = life }
+        } else {
+          if (waves >= maxW) break
+          this.wave(multi, true, life); waves++
+        }
+        if (((++it & 15) === 0 || this.cnt > 1200) && now - t0 > budget) break
+      }
+      if (life) this.heatFrames = life + 2
+      return
+    }
+
+    while (this.cnt > 0 && waves < maxW) {
+      this.wave(multi, false, 0); waves++
+      if (((++it & 15) === 0 || this.cnt > 1200) && now - t0 > budget) break
+    }
+    if (this.settle && (this.cnt === 0 || now > this.settle)) this.settle = 0
+    if (this.cnt === 0 && this.avOpen) this._closeAv()
+  }
+
+  /* ---------- taps / streams / wipes ---------- */
+  addTap(x, y, centre) {
+    const t = { x, y, rate: 260, acc: 0, centre: !!centre }
+    this.taps.push(t); return t
+  }
+  toggleTap(x, y) {
+    const i = this.taps.findIndex(t => Math.abs(t.x - x) <= 2 && Math.abs(t.y - y) <= 2)
+    if (i >= 0) this.taps.splice(i, 1); else this.addTap(x, y)
+  }
+  startIntro(total) {
+    this.intro = { t0: this.now, total: total || (this.N * this.N * 2.2) | 0, given: 0, tap: null }
+    this.mode = 'pour'
+  }
+  _startWipe(fn, done, rev) {
+    this.wipe = { t0: this.now, dur: 760, d: 0, fn, done, rev: !!rev }
+  }
+  _stepWipe() {
+    const w = this.wipe, now = this.now
+    let k = Math.min(1, (now - w.t0) / w.dur); k = k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2
+    const d = Math.round(k * (2 * this.N + 2))
+    for (let s = w.d; s < d && s < 2 * this.N - 1; s++) {
+      for (let y = Math.max(0, s - this.N + 1), ye = Math.min(this.N - 1, s); y <= ye; y++) {
+        w.fn(this.IX(w.rev ? this.N - 1 - (s - y) : s - y, y))
+      }
+    }
+    w.d = d
+    if (k >= 1) { const f = w.done; this.wipe = null; f() }
+  }
+  sweep() {
+    if (this.wipe) return
+    this.intro = null; this.idStage = 0; this.idPause = 0; this.rainOn = false
+    this.stream = null; this.userDrops.length = 0; this.taps.length = 0
+    this.cnt = 0; this.inq.fill(0); this._seal(); this.avOpen = false
+    this.added = this.tableSum(); this.topplings = 0; this.largest = 0
+    this.lastAv = null; this.hist.length = 0
+    this.mode = 'pour'
+    this.events.push('tray emptied, every cell back to zero')
+    this._startWipe(i => { this.added -= this.G[i]; this.G[i] = 0; this.heat[i] = 0 }, () => { this.added = 0 })
+  }
+
+  /* ---------- identity ---------- */
+  startIdentity() {
+    this.intro = null; this.rainOn = false; this.stream = null; this.wipe = null
+    this.taps.length = 0; this.userDrops.length = 0
+    for (let y = 0; y < this.N; y++) { const i0 = this.IX(0, y); for (let x = 0; x < this.N; x++) this.G[i0 + x] = 6 }
+    this.heat.fill(0); this._requeue(); this.avOpen = true; this.avTop = 0
+    this.added = 6 * this.N * this.N; this.topplings = 0; this.largest = 0
+    this.idStage = 1; this.idPause = 0; this.mode = 'identity'
+    this.events.push('stage one — six grains dropped everywhere')
+  }
+  _identitySecond() {
+    const lost = this.added - this.tableSum(); let s = 0
+    for (let y = 0; y < this.N; y++) { const i0 = this.IX(0, y); for (let x = 0; x < this.N; x++) { const i = i0 + x; this.G[i] = 6 - this.G[i]; s += this.G[i] } }
+    this.added = lost + s; this._requeue(); this.avOpen = true; this.avTop = 0
+    this.idStage = 2
+    this.events.push('stage two — the settled pile subtracted from six')
+  }
+
+  /* ---------- rain ---------- */
+  startRain() {
+    this.idStage = 0; this.idPause = 0; this.intro = null; this.stream = null
+    this.taps.length = 0
+    this.mode = 'rain'
+    const dens = this.tableSum() / (this.N * this.N)
+    /* a sparse tray, or one still toppling from a pour, is re-laid at
+     * critical density so the first measured slide starts from rest */
+    if (dens < 1.9 || this.cnt > 0) {
+      this.cnt = 0; this.inq.fill(0); this._seal(); this.avOpen = false
+      this.events.push('priming the tray at density 2.125 before the rain')
+      this._startWipe(i => {
+        const r = this.rand()
+        const v = r < CRIT[0] ? 0 : r < CRIT[1] ? 1 : r < CRIT[2] ? 2 : 3
+        this.added += v - this.G[i]; this.G[i] = v
+      }, () => { this.rainOn = true }, true)
+    } else this.rainOn = true
+  }
+  setMode(m) {
+    if (this.wipe) return
+    if (m === 'identity') { this.startIdentity(); return }
+    if (m === 'rain') { if (this.mode !== 'rain') this.startRain(); return }
+    if (this.idStage) { this.idStage = 0; this.idPause = 0; this._requeue() }
+    this.rainOn = false; this.userDrops.length = 0; this.mode = 'pour'
+  }
+
+  /* ---------- frame ---------- */
+  /* one step: advance clock + sources + run waves + step the wipe. */
+  step(dt) {
+    this.now += dt
+    this.sources(dt)
+    this._simulate()
+    if (this.wipe) this._stepWipe()
+  }
+
+  /* ---------- render ---------- */
+  /* write the field into a Uint32 ImageData buffer (ABGR). pal = [5] 0xRRGGBB. */
+  render(px, pal) {
+    const N = this.N, g = this.G, p = px
+    const P0 = pal[0], P1 = pal[1], P2 = pal[2], P3 = pal[3], P4 = pal[4]
+    let c0 = 0, c1 = 0, c2 = 0, c3 = 0, c4 = 0, sum = 0
+    const useHeat = this.heatFrames > 0
+    if (useHeat) this.heatFrames--
+    const abgr = v => (0xff000000 | ((v & 0xff) << 16) | (v & 0xff00) | (v >>> 16)) >>> 0
+    const P = [abgr(P0), abgr(P1), abgr(P2), abgr(P3), abgr(P4)]
+    /* avalanche heat tint = one step lighter per bucket */
+    const TINT = [abgr(P1), abgr(P2), abgr(P3), abgr(P4)]
+    for (let y = 0; y < N; y++) {
+      let i = (y + 1) * this.W + 1, o = y * N
+      for (let x = 0; x < N; x++, i++, o++) {
+        const v = g[i]; sum += v
+        if (v === 0) { p[o] = P[0]; c0++ } else if (v === 1) { p[o] = P[1]; c1++ }
+        else if (v === 2) { p[o] = P[2]; c2++ } else if (v === 3) { p[o] = P[3]; c3++ }
+        else { p[o] = P[4]; c4++ }
+        if (useHeat) { const h = this.heat[i]; if (h) { this.heat[i] = h - 1; if (v < 4) p[o] = TINT[v] } }
+      }
+    }
+    this.counts[0] = c0; this.counts[1] = c1; this.counts[2] = c2
+    this.counts[3] = c3; this.counts[4] = c4; this.onTable = sum
+    if (this.wipe) {
+      const Pi = P[1]
+      for (let k = 0; k < 3; k++) {
+        const s = this.wipe.d + k
+        for (let yy = Math.max(0, s - N + 1), ye = Math.min(N - 1, s); yy <= ye; yy++) {
+          p[yy * N + (this.wipe.rev ? N - 1 - (s - yy) : s - yy)] = Pi
+        }
+      }
+    }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Snowpack Folio",
+  "eyebrow": "Field plate 12 · self-organised snowpack",
+  "title": "Snowpack",
+  "hint": "Press and drag to spill snow · double-click dumps ten thousand grains · Space sets a drip under the cursor · arrow keys move it",
+  "ui": {
+   "grainsIn": "snow in",
+   "topplings": "slumps",
+   "biggest": "biggest slump",
+   "held": "pack held",
+   "pour": "Spill",
+   "identity": "Neutral",
+   "rain": "Flurry",
+   "mirror": "4-way",
+   "sweep": "sweep",
+   "drop10k": "dump 10k",
+   "poster": "save plate",
+   "cards": [
+    "Mode",
+    "Pack census",
+    "Avalanche sizes · log–log",
+    "Field notes"
+   ],
+   "legend": [
+    "bare",
+    "1 grain",
+    "2 grains",
+    "3 grains",
+    "slumping"
+   ],
+   "censusTotal": "cells",
+   "titles": {
+    "speed": "Slump passes per frame",
+    "symmetry": "Mirror every spill four ways",
+    "empty": "Sweep the whole pack",
+    "dump": "Dump ten thousand grains in the middle",
+    "save": "Save the plate as a PNG image"
+   },
+   "aria": {
+    "field": "Snowpack seen from above. Press and drag to spill snow, double-click to dump ten thousand grains, Space sets a drip.",
+    "hist": "Log-log plot of avalanche sizes measured in flurry mode"
+   },
+   "histEmpty": "switch to flurry to measure avalanches",
+   "size": "slumps per avalanche",
+   "count": "avalanches",
+   "slope": "slope {s}",
+   "samples": "{n} avalanches",
+   "cell": "{n} grains here",
+   "speeds": [
+    "1 pass",
+    "4 passes",
+    "16 passes",
+    "64 passes",
+    "no limit"
+   ],
+   "status": {
+    "rain": "single grains fall and every avalanche is measured.",
+    "stage": "neutral pack, stage {n} of 2.",
+    "intro": "a crown of drift is spreading from the middle.",
+    "pour": "press and drag to spill snow."
+   }
+  },
+  "events": {
+   "ten thousand grains flung in one go": "ten thousand grains flung at once",
+   "a spout is planted": "a drip is set",
+   "the spout is pulled": "the drip is pulled",
+   "ten thousand grains dumped mid-tray": "ten thousand grains dumped in the middle",
+   "a spout starts dripping mid-tray": "a drip starts in the middle",
+   "the medallion settles into a slow drip": "the crown has settled; the drip keeps going",
+   "stage one settles": "stage one is stable",
+   "stage two settles — the identity pile": "stage two is stable: the neutral pack",
+   "tray emptied, every cell back to zero": "pack swept clean, every cell back to zero",
+   "stage one — six grains dropped everywhere": "stage one: six grains on every cell",
+   "stage two — the settled pile subtracted from six": "stage two: six minus the settled pack",
+   "priming the tray at density 2.125 before the rain": "loading the pack to about 2.1 grains per cell"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+document.title = BRIEF.docTitle || BRIEF.title || ''
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+addEventListener('unhandledrejection', (e) => errs.push(String(e.reason)))
+
+const $ = (s) => document.querySelector(s)
+const UI = BRIEF.ui || {}
+const fill = (tpl, k, v) => String(tpl || '').replace('{' + k + '}', v)
+
+/* ---------- copy (every visible string comes from the brief) ---------- */
+$('#eyebrow').textContent = BRIEF.eyebrow || ''
+$('#title').textContent = BRIEF.title || ''
+$('#hint').textContent = BRIEF.hint || ''
+for (const [sel, k] of [['#lAdd', 'grainsIn'], ['#lTop', 'topplings'], ['#lMax', 'biggest'], ['#lOn', 'held'],
+  ['#mPour', 'pour'], ['#mId', 'identity'], ['#mRain', 'rain'], ['#symBtn', 'mirror'], ['#sweepBtn', 'sweep'], ['#handfulBtn', 'drop10k'], ['#saveBtn', 'poster']])
+  $(sel).textContent = UI[k] || ''
+document.querySelectorAll('aside .card > h2').forEach((h, i) => { h.textContent = (UI.cards || [])[i] || '' })
+const TT = UI.titles || {}
+for (const [sel, k] of Object.entries({ '#speedBtn': 'speed', '#symBtn': 'symmetry', '#sweepBtn': 'empty', '#handfulBtn': 'dump', '#saveBtn': 'save' }))
+  if (TT[k]) { $(sel).title = TT[k]; $(sel).setAttribute('aria-label', ($(sel).textContent ? $(sel).textContent + ' · ' : '') + TT[k]) }
+$('#field').setAttribute('aria-label', (UI.aria || {}).field || '')
+$('#hist').setAttribute('aria-label', (UI.aria || {}).hist || '')
+/* engine events stay English keys (the checks read them); the log shows the brief's wording */
+const EV = BRIEF.events || {}
+
+/* ---------- reduced motion: no unattended grains (spouts, rain); your own pours still land ---------- */
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+
+/* ---------- pile + field (seeded, so a capture repeats exactly) ---------- */
+const size0 = Math.min(720, Math.floor(Math.min(innerWidth, innerHeight) * .9))
+const pile = new Pile(size0, (Number(QS.get('seed')) || 1907) >>> 0)
+const N = pile.N
+const field = $('#field')
+field.width = field.height = N
+const fctx = field.getContext('2d')
+const img = fctx.createImageData(N, N)
+const px = new Uint32Array(img.data.buffer)
+const PAL = PAL_DEFAULT
+const hex = (v) => '#' + v.toString(16).padStart(6, '0')
+
+function applyCalm() { pile.auto = !calm }
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches; applyCalm() })
+
+/* ---------- census legend (built once, updated in place) ---------- */
+const legendEl = $('#legend'), LEG = []
+for (let i = 0; i < 5; i++) {
+  const li = document.createElement('div'); li.className = 'li'
+  const sw = document.createElement('i'); sw.style.background = hex(PAL[i])
+  const lb = document.createElement('span'); lb.className = 'lb'; lb.textContent = (UI.legend || [])[i] || ''
+  const bar = document.createElement('div'); bar.className = 'bar'; const u = document.createElement('u'); bar.append(u)
+  const n = document.createElement('span'); n.className = 'n'; n.textContent = '0'
+  const pc = document.createElement('span'); pc.className = 'pc'; pc.textContent = '0%'
+  li.append(sw, lb, bar, n, pc); legendEl.append(li); LEG.push({ u, n, pc })
+}
+const totEl = document.createElement('div'); totEl.className = 'tot'
+const totL = document.createElement('span'), totR = document.createElement('span')
+totEl.append(totL, totR); legendEl.append(totEl)
+totL.textContent = (N * N).toLocaleString() + ' ' + (UI.censusTotal || '')
+totR.textContent = N + ' × ' + N
+
+/* ---------- log: read new engine events by index ---------- */
+const logEl = $('#log')
+let evRead = 0
+function drainLog() {
+  if (pile.events.length < evRead) evRead = 0
+  for (; evRead < pile.events.length; evRead++) {
+    const e = pile.events[evRead]
+    const li = document.createElement('li'); li.textContent = EV[e] || ''
+    logEl.prepend(li); while (logEl.children.length > 6) logEl.lastChild.remove()
+  }
+}
+
+/* ---------- slide sizes: log2 bins, density per bin, least-squares slope ---------- */
+const histEl = $('#hist'), NB = 21, bins = new Float64Array(NB)
+let binned = 0, binFirst = null
+const X0 = 30, X1 = 290, Y0 = 18, Y1 = 124, DEC = 6
+const sx = (lg) => X0 + (lg / DEC) * (X1 - X0)
+const TICKS = ['1', '10', '100', '1k', '10k', '100k', '1M']
+function drawHist() {
+  const H = pile.hist
+  if (H.length < binned || (H.length && H[0] !== binFirst)) { bins.fill(0); binned = 0 }
+  binFirst = H.length ? H[0] : null
+  for (; binned < H.length; binned++) bins[Math.min(NB - 1, Math.log2(Math.max(1, H[binned].s)) | 0)]++
+  let svg = `<line class="ax" x1="${X0}" y1="${Y0 - 6}" x2="${X0}" y2="${Y1}"/><line class="ax" x1="${X0}" y1="${Y1}" x2="${X1}" y2="${Y1}"/>`
+  for (let d = 0; d <= DEC; d++) {
+    const x = sx(d).toFixed(1)
+    svg += `<line class="tk" x1="${x}" y1="${Y1}" x2="${x}" y2="${Y1 + 3}"/><text class="m" x="${x}" y="${Y1 + 11}" text-anchor="middle">${TICKS[d]}</text>`
+  }
+  svg += `<text x="${X1}" y="${Y1 + 22}" text-anchor="end">${UI.size || ''}</text><text x="${X0 - 4}" y="${Y0 - 9}">${UI.count || ''}</text>`
+  if (!H.length) {
+    histEl.innerHTML = svg + `<text x="${(X0 + X1) / 2}" y="${(Y0 + Y1) / 2 + 3}" text-anchor="middle">${UI.histEmpty || ''}</text>`
+    return
+  }
+  /* points: x = log10 of the bin's geometric centre, y = log10(slides per unit size) */
+  const pts = []
+  for (let b = 0; b < NB; b++) if (bins[b] > 0) pts.push({ x: Math.log10(Math.pow(2, b + .5)), y: Math.log10(bins[b] / Math.pow(2, b)), n: bins[b] })
+  let yHi = -Infinity, yLo = Infinity
+  for (const p of pts) { if (p.y > yHi) yHi = p.y; if (p.y < yLo) yLo = p.y }
+  yHi = Math.ceil(yHi + .05); yLo = Math.min(yHi - 1, Math.floor(yLo - .05))
+  const sy = (v) => Y1 - (v - yLo) / (yHi - yLo) * (Y1 - Y0)
+  for (let v = yLo + 1; v < yHi; v++) svg += `<line class="gr" x1="${X0}" y1="${sy(v).toFixed(1)}" x2="${X1}" y2="${sy(v).toFixed(1)}"/>`
+  /* fit only bins with enough slides to be stable */
+  const fp = pts.filter((p) => p.n >= 4)
+  if (fp.length >= 3) {
+    let mx = 0, my = 0
+    for (const p of fp) { mx += p.x; my += p.y }
+    mx /= fp.length; my /= fp.length
+    let sxy = 0, sxx = 0
+    for (const p of fp) { sxy += (p.x - mx) * (p.y - my); sxx += (p.x - mx) * (p.x - mx) }
+    const k = sxx > 0 ? sxy / sxx : 0, xa = fp[0].x, xb = fp[fp.length - 1].x
+    const ya = my + k * (xa - mx), yb = my + k * (xb - mx)
+    svg += `<line class="fit" x1="${sx(xa).toFixed(1)}" y1="${sy(ya).toFixed(1)}" x2="${sx(xb).toFixed(1)}" y2="${sy(yb).toFixed(1)}"/>`
+    svg += `<text class="fl" x="${X1}" y="${Y0 + 4}" text-anchor="end">${fill(UI.slope, 's', (k < 0 ? '−' : '') + Math.abs(k).toFixed(2))}</text>`
+  }
+  for (const p of pts) svg += `<circle cx="${sx(p.x).toFixed(1)}" cy="${sy(p.y).toFixed(1)}" r="2.6"/>`
+  svg += `<text class="m" x="${X1}" y="${Y0 + 14}" text-anchor="end">${fill(UI.samples, 'n', H.length.toLocaleString())}</text>`
+  histEl.innerHTML = svg
+}
+
+/* ---------- counters / census (DOM writes only when a value changes) ---------- */
+/* long tallies switch to a compact form so the header never outgrows a phone */
+const NUM = new Intl.NumberFormat(BRIEF.lang || 'en'), NUMC = new Intl.NumberFormat(BRIEF.lang || 'en', { notation: 'compact', maximumFractionDigits: 1 })
+const fmt = (v) => (v >= 1e6 ? NUMC : NUM).format(v)
+const HUD = { cAdd: $('#cAdd'), cTop: $('#cTop'), cMax: $('#cMax'), cOn: $('#cOn') }, hudLast = {}
+const put = (key, el, v) => { if (hudLast[key] !== v) { hudLast[key] = v; el.textContent = v } }
+function drawHud() {
+  put('a', HUD.cAdd, fmt(pile.added))
+  put('t', HUD.cTop, fmt(pile.topplings))
+  put('m', HUD.cMax, fmt(pile.largest))
+  put('o', HUD.cOn, fmt(pile.onTable))
+  const tot = Math.max(1, N * N)
+  for (let i = 0; i < 5; i++) {
+    const share = pile.counts[i] / tot * 100
+    const w = share.toFixed(1) + '%'
+    if (hudLast['w' + i] !== w) { hudLast['w' + i] = w; LEG[i].u.style.width = w }
+    put('n' + i, LEG[i].n, NUM.format(pile.counts[i]))
+    put('p' + i, LEG[i].pc, share.toFixed(share < 10 ? 1 : 0) + '%')
+  }
+}
+
+/* ---------- pointer ---------- */
+const cursorEl = $('#cursor')
+let cellC = null
+function toCell(ev) {
+  const r = field.getBoundingClientRect()
+  const x = Math.floor((ev.clientX - r.left) / r.width * N)
+  const y = Math.floor((ev.clientY - r.top) / r.height * N)
+  return (x < 0 || y < 0 || x >= N || y >= N) ? null : [x, y]
+}
+function placeCursor(c) {
+  const r = field.getBoundingClientRect(), fr = field.parentElement.getBoundingClientRect()
+  const w = r.width / N
+  cursorEl.style.display = 'block'
+  cursorEl.style.width = cursorEl.style.height = Math.max(4, w) + 'px'
+  cursorEl.style.left = (c[0] * w + r.left - fr.left) + 'px'
+  cursorEl.style.top = (c[1] * w + r.top - fr.top) + 'px'
+  cursorEl.title = fill(UI.cell, 'n', pile.G[pile.IX(c[0], c[1])])
+}
+field.addEventListener('pointerdown', (ev) => {
+  const c = toCell(ev); if (!c) return
+  field.setPointerCapture(ev.pointerId)
+  if (pile.mode === 'rain') { pile.userDrops.push(c); return }
+  pile.stream = { x: c[0], y: c[1], acc: 0 }
+})
+field.addEventListener('pointermove', (ev) => {
+  const c = toCell(ev)
+  if (!c) { cursorEl.style.display = 'none'; return }
+  cellC = c
+  placeCursor(c)
+  if (pile.stream) { pile.stream.x = c[0]; pile.stream.y = c[1] }
+})
+const endStream = () => { pile.stream = null }
+field.addEventListener('pointerup', endStream)
+field.addEventListener('pointercancel', endStream)
+field.addEventListener('dblclick', (ev) => {
+  const c = toCell(ev) || [pile.C, pile.C]
+  pile.drop(c[0], c[1], 10000)
+  pile.events.push('ten thousand grains flung in one go')
+})
+field.addEventListener('mouseleave', () => { cursorEl.style.display = 'none' })
+
+/* ---------- controls ---------- */
+const SPN = UI.speeds && UI.speeds.length === 5 ? UI.speeds : ['1', '4', '16', '64', '∞']
+const syncChips = () => {
+  const m = pile.idStage ? 'identity' : pile.mode
+  $('#mPour').setAttribute('aria-pressed', m === 'pour')
+  $('#mId').setAttribute('aria-pressed', m === 'identity')
+  $('#mRain').setAttribute('aria-pressed', m === 'rain')
+  $('#symBtn').setAttribute('aria-pressed', pile.sym)
+  $('#speedBtn').textContent = SPN[pile.speed]
+}
+function spoutAt(c) {
+  const n0 = pile.taps.length
+  pile.toggleTap(c[0], c[1])
+  pile.events.push(pile.taps.length > n0 ? 'a spout is planted' : 'the spout is pulled')
+}
+function handful() { pile.drop(pile.C, pile.C, 10000); pile.events.push('ten thousand grains dumped mid-tray') }
+$('#mPour').onclick = () => pile.setMode('pour')
+$('#mId').onclick = () => pile.setMode('identity')
+$('#mRain').onclick = () => pile.setMode('rain')
+$('#speedBtn').onclick = () => { pile.speed = (pile.speed + 1) % 5 }
+$('#symBtn').onclick = () => { pile.sym = !pile.sym }
+$('#sweepBtn').onclick = () => pile.sweep()
+$('#handfulBtn').onclick = handful
+$('#saveBtn').onclick = () => {
+  const c = document.createElement('canvas'); c.width = c.height = N * 3
+  const x = c.getContext('2d'); x.imageSmoothingEnabled = false
+  x.drawImage(field, 0, 0, N * 3, N * 3)
+  const a = document.createElement('a'); a.href = c.toDataURL('image/png'); a.download = 'sandpile.png'; a.click()
+}
+const modeName = () => (pile.idStage || pile.mode === 'identity') ? (UI.identity || '') : pile.mode === 'rain' ? (UI.rain || '') : (UI.pour || '')
+const ST = UI.status || {}
+const statusText = () => pile.mode === 'rain' ? ST.rain : pile.idStage ? fill(ST.stage, 'n', Math.ceil(pile.idStage)) : pile.intro ? ST.intro : ST.pour
+
+addEventListener('keydown', (ev) => {
+  const tag = ev.target && ev.target.tagName
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'BUTTON') return
+  if (ev.code === 'Space') { ev.preventDefault(); spoutAt(cellC || [pile.C, pile.C]) }
+  if (ev.key.startsWith('Arrow')) {
+    ev.preventDefault()
+    if (!cellC) cellC = [pile.C, pile.C]
+    if (ev.key === 'ArrowRight') cellC[0] = Math.min(N - 1, cellC[0] + 1)
+    if (ev.key === 'ArrowLeft') cellC[0] = Math.max(0, cellC[0] - 1)
+    if (ev.key === 'ArrowDown') cellC[1] = Math.min(N - 1, cellC[1] + 1)
+    if (ev.key === 'ArrowUp') cellC[1] = Math.max(0, cellC[1] - 1)
+    placeCursor(cellC)
+  }
+  if (cellC && ev.key === 'Enter') {
+    if (ev.shiftKey) { pile.drop(cellC[0], cellC[1], 10000); pile.events.push('ten thousand grains flung in one go') } else spoutAt(cellC)
+  }
+})
+
+/* ---------- frame ---------- */
+let histT = 1e9, lastStatus = ''
+function tick(ms) { pile.step(ms); histT += ms }
+function render() {
+  pile.render(px, PAL)
+  fctx.putImageData(img, 0, 0)
+  drainLog(); drawHud(); syncChips()
+  if (histT > 500) { histT = 0; drawHist() }
+  const sm = modeName(), st = statusText() || ''
+  if (sm + st !== lastStatus) { lastStatus = sm + st; $('#stMode').textContent = sm; $('#stText').textContent = st }
+}
+let last = 0
+function frame(now) {
+  const ms = last ? Math.min(50, now - last) : 1000 / 60; last = now
+  tick(ms); render()
+  requestAnimationFrame(frame)
+}
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+/* advance by seconds in ticks no longer than a 60 Hz frame, so a 24 fps capture paces like the live page */
+const advance = (sec) => { const k = Math.max(1, Math.ceil(sec * 60 - 1e-6)); for (let i = 0; i < k; i++) tick(sec * 1000 / k) }
+window.__scene = {
+  slug: 'sandpile-folio',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 9.6 },
+  pile,
+  /* step(n, dt): advance n whole frames of dt seconds and draw.
+   * step(dt) with a single fractional argument advances by dt seconds. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { advance(a); render(); return }
+    for (let k = 0; k < a; k++) advance(b || 1 / 60)
+    render()
+  },
+  /* the engine alone in milliseconds, as the mechanism checks drive it */
+  engineStep: (ms) => pile.step(ms),
+  scrubTo: (ms) => { pile.now = ms },
+  /* cover: the centre medallion opens, four mirrored pours draw rosettes,
+   * four handfuls slump outward, then single grains rain onto the
+   * patterned tray and every slide is overprinted and measured. */
+  script(t) {
+    const C = pile.C, R = N * .26
+    once('mirror', t >= 4.2, () => { pile.sym = true })
+    if (t >= 4.4 && t < 8.6) {
+      const u = (t - 4.4) / 4.2, a = u * Math.PI * 2
+      pile.stream = pile.stream || { x: 0, y: 0, acc: 0 }
+      pile.stream.x = clamp(Math.round(C + R * Math.cos(a) * .9), 0, N - 1)
+      pile.stream.y = clamp(Math.round(C + R * Math.sin(a * 2) * .55), 0, N - 1)
+    }
+    once('lift', t >= 8.6, () => { pile.stream = null })
+    once('handful', t >= 9.2, () => { pile.drop(Math.round(C - R * 1.15), Math.round(C - R * 1.15), 10000); pile.events.push('ten thousand grains flung in one go') })
+    once('rain', t >= 10.8, () => { pile.speed = 3; pile.setMode('rain') })
+  },
+  inspect: () => ({ errors: errs.length }),
+  state: () => ({
+    N: pile.N, mode: pile.mode, added: pile.added, topplings: pile.topplings,
+    largest: pile.largest, onTable: pile.tableSum(), cnt: pile.cnt,
+    hist: pile.hist.length, events: pile.events.slice(), counts: pile.counts.slice(),
+    rainOn: pile.rainOn, idStage: pile.idStage, taps: pile.taps.length, centre: pile.G[pile.IX(pile.C, pile.C)],
+    streamed: pile.streamed, sym: pile.sym, intro: !!pile.intro, auto: pile.auto,
+  }),
+}
+
+pile.startIntro()
+applyCalm()
+syncChips()
+if (CAPTURING) { tick(1000 / 60); render() } else { render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

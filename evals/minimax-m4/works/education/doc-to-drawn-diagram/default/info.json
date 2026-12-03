@@ -1,0 +1,18 @@
+{
+ "skill": "doc-to-drawn-diagram",
+ "title": "Doc → drawn diagram",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.9,
+ "cost_usd": 0.4574,
+ "tokens": {
+  "input": 4759399,
+  "cached_input": 4692536,
+  "output": 54597,
+  "reasoning": 36428
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/doc-to-drawn-diagram"
+}

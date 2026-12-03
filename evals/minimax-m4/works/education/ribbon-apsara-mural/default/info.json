@@ -1,0 +1,18 @@
+{
+ "skill": "ribbon-apsara-mural",
+ "title": "Ribbon Apsara Mural",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.3,
+ "cost_usd": 0.257,
+ "tokens": {
+  "input": 2278219,
+  "cached_input": 2225732,
+  "output": 33474,
+  "reasoning": 25210
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/ribbon-apsara-mural"
+}

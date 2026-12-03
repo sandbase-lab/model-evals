@@ -1,0 +1,18 @@
+{
+ "skill": "lumen-agency",
+ "title": "Lumen web agency",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.9,
+ "cost_usd": 0.9244,
+ "tokens": {
+  "input": 10347021,
+  "cached_input": 10255176,
+  "output": 109078,
+  "reasoning": 74931
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/lumen-agency"
+}

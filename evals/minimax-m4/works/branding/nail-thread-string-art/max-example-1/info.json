@@ -1,0 +1,19 @@
+{
+ "skill": "nail-thread-string-art",
+ "title": "Nail & Thread String Art",
+ "category": "branding",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a cocoa bean’s journey from Ghana farm to chocolate bar",
+ "entry": "cocoa-journey/index.html",
+ "minutes": 34.1,
+ "cost_usd": 0.7655,
+ "tokens": {
+  "input": 8012242,
+  "cached_input": 7936032,
+  "output": 99271,
+  "reasoning": 73000
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/nail-thread-string-art"
+}

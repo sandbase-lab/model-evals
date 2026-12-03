@@ -1,0 +1,18 @@
+{
+ "skill": "loupe-lighttable-dive",
+ "title": "Loupe Light-table Dive",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 87.4,
+ "cost_usd": 0.3702,
+ "tokens": {
+  "input": 3130795,
+  "cached_input": 3067952,
+  "output": 53722,
+  "reasoning": 41540
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/loupe-lighttable-dive"
+}

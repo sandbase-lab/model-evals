@@ -1,0 +1,18 @@
+{
+ "skill": "harvest-map",
+ "title": "Harvest Map: Valley Harvest",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.4,
+ "cost_usd": 0.3949,
+ "tokens": {
+  "input": 4072773,
+  "cached_input": 4020176,
+  "output": 48959,
+  "reasoning": 33677
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/harvest-map"
+}

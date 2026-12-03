@@ -1,0 +1,18 @@
+{
+ "skill": "newsreel-card-explainer",
+ "title": "Newsreel Card Explainer",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.1,
+ "cost_usd": 0.3907,
+ "tokens": {
+  "input": 3884640,
+  "cached_input": 3812976,
+  "output": 46033,
+  "reasoning": 31966
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/newsreel-card-explainer"
+}

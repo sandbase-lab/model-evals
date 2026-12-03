@@ -1,0 +1,19 @@
+{
+ "skill": "raked-gravel-court",
+ "title": "Raked Gravel Court",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a ferry-free mountain cable car commute in La Paz",
+ "entry": "index.html",
+ "minutes": 15.1,
+ "cost_usd": 0.4527,
+ "tokens": {
+  "input": 4405057,
+  "cached_input": 4344868,
+  "output": 60406,
+  "reasoning": 44328
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/raked-gravel-court"
+}

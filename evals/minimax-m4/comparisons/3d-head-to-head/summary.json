@@ -1,0 +1,134 @@
+{
+ "skills": [
+  "koi-basin",
+  "pendulum-choir",
+  "conch-cabinet",
+  "raked-gravel-court",
+  "starling-marsh",
+  "winter-core",
+  "drum-seismograph",
+  "collatz-kelp-forest",
+  "fuego-cards",
+  "suminagashi-tray"
+ ],
+ "delivered": {
+  "mm": {
+   "delivered": 10,
+   "launched": 10,
+   "rate": 1.0
+  },
+  "opus": {
+   "delivered": 10,
+   "launched": 10,
+   "rate": 1.0
+  },
+  "argon": {
+   "delivered": 9,
+   "launched": 10,
+   "rate": 0.9
+  }
+ },
+ "pairs": {
+  "mm-vs-opus": {
+   "verdicts": 40,
+   "mm_wins": 24,
+   "opus_wins": 9,
+   "ties": 7,
+   "by_judge": {
+    "openai/gpt-6.2-sol": {
+     "mm": 14,
+     "opus": 4,
+     "tie": 2
+    },
+    "x-ai/grok-4.7": {
+     "mm": 10,
+     "opus": 5,
+     "tie": 5
+    }
+   }
+  },
+  "mm-vs-argon": {
+   "verdicts": 36,
+   "mm_wins": 18,
+   "argon_wins": 13,
+   "ties": 5,
+   "by_judge": {
+    "openai/gpt-6.2-sol": {
+     "mm": 8,
+     "argon": 8,
+     "tie": 2
+    },
+    "x-ai/grok-4.7": {
+     "mm": 10,
+     "argon": 5,
+     "tie": 3
+    }
+   }
+  },
+  "opus-vs-argon": {
+   "verdicts": 36,
+   "opus_wins": 9,
+   "argon_wins": 18,
+   "ties": 9,
+   "by_judge": {
+    "openai/gpt-6.2-sol": {
+     "opus": 7,
+     "argon": 8,
+     "tie": 3
+    },
+    "x-ai/grok-4.7": {
+     "opus": 2,
+     "argon": 10,
+     "tie": 6
+    }
+   }
+  }
+ },
+ "mean_scores": {
+  "mm": {
+   "completeness": 8.74,
+   "visual_craft": 8.46,
+   "motion": 7.28,
+   "skill_fit": 8.26
+  },
+  "opus": {
+   "completeness": 8.54,
+   "visual_craft": 8.17,
+   "motion": 7.29,
+   "skill_fit": 7.99
+  },
+  "argon": {
+   "completeness": 8.51,
+   "visual_craft": 8.31,
+   "motion": 7.01,
+   "skill_fit": 8.11
+  }
+ },
+ "judge_agreement": 0.54,
+ "same_winner_both_orders": 0.73,
+ "noise_controls": {
+  "verdicts": 8,
+  "ties": 7
+ },
+ "cost_time": {
+  "mm": {
+   "usd_total": 2.94,
+   "min_median": 14.25,
+   "usd_per_launch": 0.29
+  },
+  "opus": {
+   "usd_total": 31.78,
+   "min_median": 14.3,
+   "usd_per_launch": 3.18
+  },
+  "argon": {
+   "usd_total": 18.17,
+   "min_median": 4.75,
+   "usd_per_launch": 1.65
+  }
+ },
+ "judges": [
+  "openai/gpt-6.2-sol",
+  "x-ai/grok-4.7"
+ ]
+}

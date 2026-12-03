@@ -1,0 +1,19 @@
+{
+ "skill": "lamina-folio",
+ "title": "Lamina Folio",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a chess tournament final in a Lagos community hall",
+ "entry": "index.html",
+ "minutes": 16.7,
+ "cost_usd": 0.4997,
+ "tokens": {
+  "input": 4159744,
+  "cached_input": 4105524,
+  "output": 80977,
+  "reasoning": 55425
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/lamina-folio"
+}

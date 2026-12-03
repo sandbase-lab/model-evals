@@ -1,0 +1,18 @@
+{
+ "skill": "swiss-grid-snap",
+ "title": "Swiss Grid Snap",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 22.3,
+ "cost_usd": 0.5792,
+ "tokens": {
+  "input": 5893790,
+  "cached_input": 5809656,
+  "output": 71429,
+  "reasoning": 55854
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/swiss-grid-snap"
+}

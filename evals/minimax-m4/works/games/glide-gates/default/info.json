@@ -1,0 +1,18 @@
+{
+ "skill": "glide-gates",
+ "title": "Glide Gates: Lagoon Run",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.9,
+ "cost_usd": 0.2805,
+ "tokens": {
+  "input": 2934016,
+  "cached_input": 2893356,
+  "output": 33319,
+  "reasoning": 19691
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/games/glide-gates"
+}

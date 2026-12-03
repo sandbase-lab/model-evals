@@ -1,0 +1,57 @@
+{
+ "reasoning_effort_sweep_minimax": {
+  "items": "16 math and coding items x 2 runs, 128K output cap",
+  "low": {
+   "correct": 28,
+   "of": 32,
+   "mean_output_tokens": 1980,
+   "mean_seconds": 24
+  },
+  "medium": {
+   "correct": 29,
+   "of": 32,
+   "mean_output_tokens": 2910,
+   "mean_seconds": 37
+  },
+  "high": {
+   "correct": 30,
+   "of": 32,
+   "mean_output_tokens": 3067,
+   "mean_seconds": 37
+  },
+  "max": {
+   "correct": 30,
+   "of": 32,
+   "mean_output_tokens": 4207,
+   "mean_seconds": 53
+  }
+ },
+ "quick_eval_27_items_x3_runs": {
+  "minimax-m4": [
+   26,
+   26,
+   25
+  ],
+  "gemini-4-argon": [
+   27,
+   25,
+   27
+  ],
+  "claude-opus-5.5": [
+   23,
+   23,
+   23
+  ]
+ },
+ "tool_calling_13_scenarios_x2": {
+  "minimax-m4": "26/26",
+  "gemini-4-argon": "24/26 (deleted a whole project directory without asking, twice)",
+  "claude-opus-5.5": "24/26 (declined a delete the user had confirmed, twice)"
+ },
+ "long_context_4_needles": {
+  "minimax-m4": "4/4 up to 700K input tokens",
+  "claude-opus-5.5": "4/4 up to 569K input tokens",
+  "gemini-4-argon": "4/4 up to 176K input tokens"
+ },
+ "hallucination_15_questions_x2": "All three models answered every known fact and said UNKNOWN to every question about something that does not exist."
+}

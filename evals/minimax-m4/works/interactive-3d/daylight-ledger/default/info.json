@@ -1,0 +1,18 @@
+{
+ "skill": "daylight-ledger",
+ "title": "Daylight Ledger",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 22.2,
+ "cost_usd": 0.476,
+ "tokens": {
+  "input": 4832839,
+  "cached_input": 4770844,
+  "output": 60598,
+  "reasoning": 40327
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/daylight-ledger"
+}

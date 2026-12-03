@@ -1,0 +1,14 @@
+{
+ "task": "web-aquarium",
+ "model": "claude-opus-5.5",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 10.5,
+ "cost_usd": 1.2739,
+ "tokens": {
+  "input": 2552,
+  "cached_input": null,
+  "output": 50447,
+  "reasoning": 0
+ }
+}

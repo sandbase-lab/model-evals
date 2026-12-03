@@ -1,0 +1,18 @@
+{
+ "skill": "wyrmkeep-site",
+ "title": "Wyrmkeep site",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.7,
+ "cost_usd": 0.3536,
+ "tokens": {
+  "input": 3138996,
+  "cached_input": 3085876,
+  "output": 50586,
+  "reasoning": 28935
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/wyrmkeep-site"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "guild-ladder",
+ "title": "Guild Ladder: An Idle Life on the Harbour",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 195.1,
+ "cost_usd": 0.5175,
+ "tokens": {
+  "input": 5015702,
+  "cached_input": 4952284,
+  "output": 70702,
+  "reasoning": 37900
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/guild-ladder"
+}

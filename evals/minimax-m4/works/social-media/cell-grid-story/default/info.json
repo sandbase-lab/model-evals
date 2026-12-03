@@ -1,0 +1,18 @@
+{
+ "skill": "cell-grid-story",
+ "title": "Cell Grid Story",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 14.6,
+ "cost_usd": 0.2643,
+ "tokens": {
+  "input": 2260067,
+  "cached_input": 2186672,
+  "output": 31046,
+  "reasoning": 21213
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/cell-grid-story"
+}

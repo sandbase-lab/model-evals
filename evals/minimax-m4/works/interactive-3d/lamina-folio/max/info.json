@@ -1,0 +1,18 @@
+{
+ "skill": "lamina-folio",
+ "title": "Lamina Folio",
+ "category": "interactive-3d",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 15.5,
+ "cost_usd": 0.4027,
+ "tokens": {
+  "input": 4455768,
+  "cached_input": 4392420,
+  "output": 42712,
+  "reasoning": 24928
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/lamina-folio"
+}

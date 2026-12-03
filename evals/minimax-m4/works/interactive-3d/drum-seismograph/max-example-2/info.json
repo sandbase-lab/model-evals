@@ -1,0 +1,19 @@
+{
+ "skill": "drum-seismograph",
+ "title": "Drum Seismograph",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Brazilian samba school preparing its carnival float",
+ "entry": "index.html",
+ "minutes": 28.1,
+ "cost_usd": 0.5711,
+ "tokens": {
+  "input": 5913506,
+  "cached_input": 5848440,
+  "output": 73098,
+  "reasoning": 51594
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/drum-seismograph"
+}

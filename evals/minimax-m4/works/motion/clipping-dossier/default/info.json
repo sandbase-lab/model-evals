@@ -1,0 +1,18 @@
+{
+ "skill": "clipping-dossier",
+ "title": "Clipping Dossier",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 37.1,
+ "cost_usd": 0.5895,
+ "tokens": {
+  "input": 6329015,
+  "cached_input": 6223900,
+  "output": 62651,
+  "reasoning": 41549
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/clipping-dossier"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "sunbaked-craft-site",
+ "title": "Sun-baked craft-workshop site",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.4,
+ "cost_usd": 0.4683,
+ "tokens": {
+  "input": 4322856,
+  "cached_input": 4248032,
+  "output": 63246,
+  "reasoning": 41839
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/sunbaked-craft-site"
+}

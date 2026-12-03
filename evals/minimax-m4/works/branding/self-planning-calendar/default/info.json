@@ -1,0 +1,18 @@
+{
+ "skill": "self-planning-calendar",
+ "title": "Self-Planning Calendar",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 30.6,
+ "cost_usd": 0.5248,
+ "tokens": {
+  "input": 5713715,
+  "cached_input": 5638640,
+  "output": 58959,
+  "reasoning": 43444
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/self-planning-calendar"
+}

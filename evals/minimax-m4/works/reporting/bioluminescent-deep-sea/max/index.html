@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>The Lamplighters</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #020509; }
+  #world { position: absolute; inset: 0; display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28"
+     data-width="1920" data-height="1080" data-fps="24">
+  <canvas id="world" class="clip" data-start="0" data-duration="28" data-track-index="0"
+          width="1920" height="1080"></canvas>
+</div>
+<script>window.__SHEET__ = {"id":"lamplighters","width":1920,"height":1080,"fps":24,"seed":1207,"lang":"en","duration":28,"worldW":1920,"worldH":1600,"depthFrom":1010,"depthTo":1340,"tempFrom":4.2,"tempTo":2.7,"rays":0.85,"snow":1.1,"title":{"en":"The Lamplighters"},"cam":[{"t":0,"x":960,"y":470,"z":1.04},{"t":6,"x":1010,"y":560,"z":1.08},{"t":12,"x":1140,"y":720,"z":1.12},{"t":18,"x":900,"y":900,"z":1.08},{"t":24,"x":960,"y":1000,"z":1},{"t":27.8,"x":960,"y":1050,"z":0.96}],"creatures":[{"kind":"jelly","x":1080,"y":300,"s":125,"on":1.2,"dur":2.2,"tent":9,"tl":240,"col":"#50e8ff","drift":[3,2]},{"kind":"siphon","x":1700,"y":520,"s":70,"on":4.6,"dur":3,"segments":18,"len":440,"sway":70,"col":"#9678ff","colB":"#5080ff","drift":[0,5]},{"kind":"jelly","x":380,"y":250,"s":58,"on":6.6,"dur":1.6,"tent":5,"tl":130,"col":"#28e6c3","drift":[4,5]},{"kind":"comb","x":420,"y":760,"s":64,"on":8.2,"dur":1.6,"col":"#befaff","drift":[-4,6]},{"kind":"jelly","x":1180,"y":930,"s":74,"on":10.8,"dur":1.8,"tent":6,"tl":170,"col":"#ff50cd","drift":[-5,4]},{"kind":"siphon","x":760,"y":1180,"s":64,"on":13.2,"dur":2.8,"segments":14,"len":420,"sway":60,"col":"#28e6c3","colB":"#9678ff","drift":[2,4]},{"kind":"angler","x":460,"y":1230,"s":140,"on":15.6,"dur":1.6,"col":"#ffac46","drift":[3,0]},{"kind":"comb","x":1400,"y":1280,"s":54,"on":17.4,"dur":1.5,"col":"#befaff","drift":[-3,-2]}],"texts":[{"text":"The Lamplighters","x":960,"y":780,"size":124,"weight":"700","t0":19.6,"dur":2.6,"col":"#befaff","seed":31},{"text":"one by one the dark answers","x":960,"y":888,"size":50,"weight":"600","t0":21,"dur":2.2,"col":"#8fd8f0","seed":77}],"audio":"synthetic"};</script>
+<script src="vendor/gsap.min.js"></script>
+<script>// bioluminescent-deep-sea — sheet-driven midnight-zone short-film engine (window.BDS).
+// Near-black water, parallax marine snow, and living light: a jellyfish whose
+// nerve-net flickers alight, a siphonophore lighting segment by segment, a
+// rainbow-rippling comb jelly and an anglerfish lure — then words gather out
+// of plankton. Deterministic for (sheet, seed). Canvas2D, additive glow, no
+// external media.
+(function () {
+  'use strict';
+  var TAU = Math.PI * 2;
+
+  // ---------- utils ----------
+  function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+  function rng(seed) {
+    var a = (typeof seed === 'string' ? hashStr(seed) : (seed >>> 0)) || 1;
+    var r = function () {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+    r.range = function (lo, hi) { return lo + r() * (hi - lo); };
+    r.int = function (lo, hi) { return Math.floor(lo + r() * (hi - lo + 1)); };
+    r.pick = function (arr) { return arr[Math.floor(r() * arr.length)]; };
+    r.chance = function (p) { return r() < p; };
+    r.gauss = function () { var u = 0, v = 0; while (!u) u = r(); while (!v) v = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+    return r;
+  }
+  function makeNoise(seed) {
+    var r = rng(seed), p = new Uint8Array(512), perm = [];
+    for (var i = 0; i < 256; i++) perm[i] = i;
+    for (i = 255; i > 0; i--) { var j = Math.floor(r() * (i + 1)); var t = perm[i]; perm[i] = perm[j]; perm[j] = t; }
+    for (i = 0; i < 512; i++) p[i] = perm[i & 255];
+    var fade = function (t) { return t * t * t * (t * (t * 6 - 15) + 10); };
+    var lerp = function (a, b, t) { return a + (b - a) * t; };
+    function g3(h, x, y, z) { h &= 15; var u = h < 8 ? x : y, v = h < 4 ? y : h === 12 || h === 14 ? x : z; return ((h & 1) ? -u : u) + ((h & 2) ? -v : v); }
+    function n3(x, y, z) {
+      var X = Math.floor(x) & 255, Y = Math.floor(y) & 255, Z = Math.floor(z) & 255;
+      x -= Math.floor(x); y -= Math.floor(y); z -= Math.floor(z);
+      var u = fade(x), v = fade(y), w = fade(z);
+      var A = p[X] + Y, AA = p[A] + Z, AB = p[A + 1] + Z, B = p[X + 1] + Y, BA = p[B + 1] + Z, BB = p[B + 1] + Z;
+      return lerp(lerp(lerp(g3(p[AA], x, y, z), g3(p[BA], x - 1, y, z), u), lerp(g3(p[AB], x, y - 1, z), g3(p[BB], x - 1, y - 1, z), u), v),
+        lerp(lerp(g3(p[AA + 1], x, y, z - 1), g3(p[BA + 1], x - 1, y, z - 1), u), lerp(g3(p[AB + 1], x, y - 1, z - 1), g3(p[BB + 1], x - 1, y - 1, z - 1), u), v), w);
+    }
+    return { n2: function (x, y) { return n3(x, y, 0.5); }, n3: n3, fbm2: function (x, y, oct) { oct = oct || 4; var s = 0, a = 0.5, f = 1, norm = 0; for (var i = 0; i < oct; i++) { s += a * n3(x * f, y * f, 0.5); norm += a; a *= 0.5; f *= 2; } return s / norm; } };
+  }
+  var clamp = function (v, lo, hi) { return Math.max(lo == null ? 0 : lo, Math.min(hi == null ? 1 : hi, v)); };
+  var lerp = function (a, b, t) { return a + (b - a) * t; };
+  var ease = {
+    out: function (t) { return 1 - Math.pow(1 - clamp(t), 3); },
+    inOut: function (t) { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; },
+    back: function (t) { var c = 1.70158; t = clamp(t); return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); },
+    smooth: function (a, b, t) { var k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); },
+  };
+  function layer(W, H) { var c = document.createElement('canvas'); c.width = W; c.height = H; return c; }
+  function hex(h) { h = h.replace('#', ''); if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join(''); var n = parseInt(h, 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix(c1, c2, t) { var a = Array.isArray(c1) ? c1 : hex(c1), b = Array.isArray(c2) ? c2 : hex(c2); return [0, 1, 2].map(function (i) { return a[i] + (b[i] - a[i]) * t; }); }
+  function rgba(c, a) { if (a === undefined) a = 1; var v = Array.isArray(c) ? c : hex(c); return 'rgba(' + (v[0] | 0) + ',' + (v[1] | 0) + ',' + (v[2] | 0) + ',' + a + ')'; }
+  function hsl(h, s, l) {
+    h = (((h % 360) + 360) % 360) / 360;
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s, p = 2 * l - q;
+    function f(t) { t = (t + 1) % 1; return t < 1 / 6 ? p + (q - p) * 6 * t : t < 0.5 ? q : t < 2 / 3 ? p + (q - p) * (2 / 3 - t) * 6 : p; }
+    return [f(h + 1 / 3) * 255, f(h) * 255, f(h - 1 / 3) * 255];
+  }
+
+  // Palette: additive cyan/teal/electric blue, magenta + amber accents.
+  var C = {
+    cyan: [80, 232, 255], teal: [40, 230, 195], blue: [70, 140, 255], violet: [150, 120, 255],
+    mag: [255, 80, 205], amber: [255, 172, 70], red: [255, 74, 60], snow: [178, 206, 228],
+    green: [110, 255, 190], ice: [190, 250, 255], white: [255, 255, 255],
+  };
+
+  // ---------- glow sprites ----------
+  var SPR = {};
+  function spr(rgb, kind) {
+    var key = kind + rgb.map(function (v) { return v | 0; }).join(',');
+    if (SPR[key]) return SPR[key];
+    var S = 64, c = layer(S, S), x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+    var hot = mix(rgb, C.white, 0.6);
+    if (kind === 'core') {
+      g.addColorStop(0, rgba(C.white, 1)); g.addColorStop(0.1, rgba(hot, 0.9)); g.addColorStop(0.3, rgba(rgb, 0.35));
+      g.addColorStop(0.6, rgba(rgb, 0.08)); g.addColorStop(1, rgba(rgb, 0));
+    } else if (kind === 'bokeh') {
+      g.addColorStop(0, rgba(rgb, 0.45)); g.addColorStop(0.7, rgba(rgb, 0.55)); g.addColorStop(0.88, rgba(rgb, 0.8)); g.addColorStop(1, rgba(rgb, 0));
+    } else {
+      g.addColorStop(0, rgba(hot, 1)); g.addColorStop(0.12, rgba(rgb, 0.75)); g.addColorStop(0.35, rgba(rgb, 0.22));
+      g.addColorStop(0.65, rgba(rgb, 0.05)); g.addColorStop(1, rgba(rgb, 0));
+    }
+    x.fillStyle = g; x.fillRect(0, 0, S, S);
+    return (SPR[key] = c);
+  }
+  function dot(ctx, x, y, r, rgb, a, kind) {
+    if (a <= 0.004 || r <= 0.2) return;
+    var ga = ctx.globalAlpha;
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.drawImage(spr(rgb, kind || 'soft'), x - r, y - r, 2 * r, 2 * r);
+    ctx.globalAlpha = ga;
+  }
+  // additive glowing stroke along a point list
+  function glowLine(ctx, pts, rgb, w, a) {
+    if (a <= 0.004 || pts.length < 2) return;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (var pass = 0; pass < 2; pass++) {
+      ctx.globalAlpha = pass === 0 ? a * 0.4 : a;
+      ctx.strokeStyle = pass === 0 ? rgba(rgb, 1) : rgba(mix(rgb, C.white, 0.4), 1);
+      ctx.lineWidth = pass === 0 ? w * 3 : w;
+      ctx.shadowColor = rgba(rgb, a); ctx.shadowBlur = pass === 0 ? w * 5 : w * 2;
+      ctx.beginPath();
+      pts.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); });
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  // ---------- camera keyframes ----------
+  function camAt(cam, t) {
+    if (!cam || !cam.length) return { x: 0, y: 0, z: 1 };
+    if (t <= cam[0].t) return { x: cam[0].x, y: cam[0].y, z: cam[0].z };
+    for (var i = 0; i < cam.length - 1; i++) {
+      var a = cam[i], b = cam[i + 1];
+      if (t >= a.t && t <= b.t) {
+        var k = ease.inOut((t - a.t) / (b.t - a.t || 1));
+        return { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k) };
+      }
+    }
+    var e = cam[cam.length - 1]; return { x: e.x, y: e.y, z: e.z };
+  }
+
+  // ---------- water ----------
+  var HAZE = null;
+  function haze() {
+    if (HAZE) return HAZE;
+    var w = 160, h = 90, c = layer(w, h), x = c.getContext('2d'), nz = makeNoise(5150), img = x.createImageData(w, h);
+    for (var j = 0; j < h; j++) for (var i = 0; i < w; i++) {
+      var v = clamp(nz.fbm2(i * 0.025, j * 0.04, 4) * 0.7 + 0.45), k = (j * w + i) * 4;
+      img.data[k] = 20; img.data[k + 1] = 70; img.data[k + 2] = 105; img.data[k + 3] = 255 * v * v;
+    }
+    x.putImageData(img, 0, 0);
+    return (HAZE = c);
+  }
+  function water(ctx, W, Hh, t, depth, rays) {
+    var top = mix([12, 44, 74], [3, 12, 26], depth), mid = mix([4, 20, 40], [1, 6, 15], depth);
+    var g = ctx.createLinearGradient(0, 0, 0, Hh);
+    g.addColorStop(0, rgba(top)); g.addColorStop(0.5, rgba(mid)); g.addColorStop(1, 'rgb(0,2,6)');
+    ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh);
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalAlpha = Math.max(0.11, 0.16 * (1 - depth * 0.55));
+    ctx.drawImage(haze(), -60 + Math.sin(t * 0.13) * 40, -30 + Math.cos(t * 0.1) * 20, W + 120, Hh + 60);
+    ctx.globalAlpha = 1;
+    var vf = ctx.createLinearGradient(0, 0, 0, Hh * 0.55);
+    vf.addColorStop(0, 'rgba(14,52,84,0.2)'); vf.addColorStop(0.45, 'rgba(10,40,70,0.07)'); vf.addColorStop(1, 'rgba(10,40,70,0)');
+    ctx.fillStyle = vf; ctx.fillRect(0, 0, W, Hh * 0.55);
+    if (rays > 0.01) {
+      for (var i = 0; i < 7; i++) {
+        var xc = 90 + i * 190 + Math.sin(t * 0.35 + i * 2.1) * 35, wt = 18 + (i % 3) * 16, len = 360 + (i % 2) * 120;
+        var fl = 0.55 + 0.45 * Math.sin(t * 0.9 + i * 1.7);
+        var gr = ctx.createLinearGradient(0, 0, 0, len);
+        gr.addColorStop(0, 'rgba(110,195,225,' + (0.075 * rays * fl) + ')'); gr.addColorStop(1, 'rgba(110,195,225,0)');
+        ctx.globalAlpha = 1; ctx.fillStyle = gr; ctx.beginPath();
+        ctx.moveTo(xc - wt, -5); ctx.lineTo(xc + wt, -5); ctx.lineTo(xc + wt * 2.6 + len * 0.22, len); ctx.lineTo(xc - wt * 1.4 + len * 0.22, len); ctx.fill();
+      }
+      ctx.lineWidth = 1.2;
+      for (var k = 0; k < 4; k++) {
+        ctx.strokeStyle = 'rgba(140,215,240,' + (0.05 * rays) + ')'; ctx.beginPath();
+        for (var x = 0; x <= W; x += 16) ctx.lineTo(x, 8 + k * 7 + Math.sin(x * 0.02 + t * 1.3 + k * 2) * 3 + Math.sin(x * 0.051 - t * 0.9) * 2);
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+  }
+
+  // ---------- marine snow (parallax layers) ----------
+  var SNOW = null;
+  function snowData() {
+    if (SNOW) return SNOW;
+    var R = rng(4242);
+    var spec = [
+      { n: 260, z: 0.3, r: [0.5, 1.1], a: [0.14, 0.38], v: [3, 8] },
+      { n: 110, z: 0.65, r: [0.9, 1.9], a: [0.28, 0.58], v: [6, 13] },
+      { n: 16, z: 1.6, r: [7, 22], a: [0.035, 0.09], v: [10, 22], bokeh: true },
+    ];
+    SNOW = spec.map(function (L) {
+      return { n: L.n, z: L.z, r: L.r, a: L.a, v: L.v, bokeh: L.bokeh, ps: Array.from({ length: L.n }, function () {
+        return { x: R() * 1400, y: R() * 840, r: R.range(L.r[0], L.r[1]), a: R.range(L.a[0], L.a[1]), v: R.range(L.v[0], L.v[1]), ph: R() * TAU, f: R.range(0.2, 0.7), sw: R.range(2, 9) };
+      }) };
+    });
+    return SNOW;
+  }
+  function snow(ctx, W, Hh, t, camY, camX, vel, lights, amt) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.lineCap = 'round';
+    var spanY = Hh + 120, spanX = W + 120;
+    snowData().forEach(function (L) {
+      L.ps.forEach(function (p) {
+        var y = (((p.y + t * p.v - camY * L.z) % spanY) + spanY) % spanY - 60;
+        var x = (((p.x + Math.sin(t * p.f + p.ph) * p.sw - camX * L.z) % spanX) + spanX) % spanX - 60;
+        var a = p.a * amt, lit = 0, lc = null;
+        if (lights) lights.forEach(function (l) { var d = Math.hypot(x - l.x, y - l.y); if (d < l.r) { var v = l.k * (1 - d / l.r) * (1 - d / l.r); if (v > lit) { lit = v; lc = l.col; } } });
+        var st = vel * L.z * 0.045;
+        if (L.bokeh) { dot(ctx, x, y, p.r * (1 + Math.min(2, Math.abs(st) * 0.01)), lc && lit > 0.05 ? lc : C.snow, a + lit * 0.12, 'bokeh'); return; }
+        if (Math.abs(st) > 2.5) {
+          ctx.globalAlpha = clamp((a + lit) * 1.4 / (1 + Math.abs(st) * 0.03));
+          ctx.strokeStyle = 'rgb(178,206,228)'; ctx.lineWidth = p.r * 1.3;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + st); ctx.stroke();
+        } else {
+          dot(ctx, x, y, p.r * 2.8, C.snow, a);
+          if (lit > 0.02) dot(ctx, x, y, p.r * 3.5, lc, lit);
+        }
+      });
+    });
+    ctx.restore();
+  }
+
+  // ---------- plankton sparkles (twinkle where something moves) ----------
+  function sparkles(ctx, cx, cy, rx, ry, t, seed, n, a, col, rate) {
+    if (a <= 0.01) return;
+    var R = rng(seed);
+    for (var i = 0; i < n; i++) {
+      var ang = R() * TAU, rr = Math.sqrt(R()), ph = R() * TAU, sp = (rate || 3) * (0.6 + R()), sz = R.range(3, 7);
+      var fl = Math.pow(Math.max(0, Math.sin(t * sp + ph)), 6);
+      if (fl < 0.02) continue;
+      dot(ctx, cx + Math.cos(ang) * rr * rx, cy + Math.sin(ang) * rr * ry, sz, col || C.cyan, a * fl, 'core');
+    }
+  }
+
+  // ---------- nerve-net inside a jellyfish bell ----------
+  // nodes on concentric arcs + edges between neighbours; weights flicker alight
+  function nerveNet(seed) {
+    var R = rng(seed), nodes = [], edges = [];
+    [[0.3, 3], [0.56, 5], [0.8, 7]].forEach(function (spec, li) {
+      var rr = spec[0], n = spec[1];
+      for (var i = 0; i < n; i++) {
+        var a = lerp(0.3, Math.PI - 0.3, i / (n - 1)) + R.range(-0.06, 0.06);
+        nodes.push({ u: Math.cos(a) * rr, v: Math.sin(a) * rr * 0.98 + 0.04, L: li });
+      }
+    });
+    nodes.push({ u: 0, v: 0.12, L: -1 });
+    var hub = nodes.length - 1;
+    nodes.forEach(function (n, i) {
+      if (n.L < 0) return;
+      if (n.L === 0) edges.push({ a: hub, b: i });
+      var next = nodes.map(function (m, j) { return { j: j, m: m }; }).filter(function (o) { return o.m.L === n.L + 1; })
+        .sort(function (p, q) { return Math.hypot(p.m.u - n.u, p.m.v - n.v) - Math.hypot(q.m.u - n.u, q.m.v - n.v); }).slice(0, 2);
+      next.forEach(function (o) { edges.push({ a: i, b: o.j }); });
+      var same = nodes.map(function (m, j) { return { j: j, m: m }; }).filter(function (o) { return o.m.L === n.L && o.j > i; }).sort(function (p, q) { return Math.abs(p.m.u - n.u) - Math.abs(q.m.u - n.u); });
+      if (same.length && R() < 0.5) edges.push({ a: i, b: same[0].j });
+    });
+    edges.forEach(function (e) { e.w0 = R.range(0.15, 1); e.w1 = clamp(e.w0 + R.range(-0.7, 0.7), 0.12, 1); });
+    return { nodes: nodes, edges: edges, hub: hub };
+  }
+
+  // ---------- jellyfish ----------
+  function jelly(ctx, o) {
+    var x = o.x, y = o.y, s = o.s, t = o.t, ph = o.ph || 0, on = o.on == null ? 1 : o.on, col = o.col || C.cyan;
+    var tent = o.tent || 7, tl = o.tl || 80, tilt = o.tilt || 0, drift = o.dr || 0.15, net = o.net;
+    var pulse = 0.5 + 0.5 * Math.sin(t * 2.4 + ph);
+    var bellRx = s * (1 + 0.06 * pulse), bellRy = s * (0.62 - 0.04 * pulse);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt + Math.sin(t * 0.5 + ph) * 0.04);
+    // body glow
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, 0, 0, s * 2.8, col, on * (0.16 + 0.08 * pulse), 'soft');
+    // bell dome
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.beginPath(); ctx.ellipse(0, 0, bellRx, bellRy, 0, Math.PI, 0);
+    var bg = ctx.createRadialGradient(0, -bellRy * 0.2, 2, 0, 0, bellRx);
+    bg.addColorStop(0, rgba(mix(col, C.white, 0.4), 0.20 * on)); bg.addColorStop(0.6, rgba(col, 0.10 * on)); bg.addColorStop(1, rgba(col, 0.03 * on));
+    ctx.fillStyle = bg; ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = rgba(mix(col, C.white, 0.3), 0.5 * on); ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath(); ctx.ellipse(0, 0, bellRx, bellRy, 0, Math.PI, 0); ctx.stroke();
+    // rim lip
+    ctx.beginPath(); ctx.ellipse(0, 0, bellRx, bellRy * 0.28, 0, 0, Math.PI);
+    ctx.strokeStyle = rgba(col, 0.45 * on); ctx.lineWidth = Math.max(1, s * 0.05); ctx.stroke();
+    // gonad ring
+    ctx.beginPath(); ctx.ellipse(0, -bellRy * 0.18, bellRx * 0.45, bellRy * 0.24, 0, 0, TAU);
+    ctx.strokeStyle = rgba(mix(col, C.amber, 0.4), 0.4 * on); ctx.lineWidth = s * 0.05; ctx.stroke();
+    // nerve net
+    if (net) {
+      net.edges.forEach(function (e) {
+        var wgt = lerp(e.w0, e.w1, clamp(on * 1.2 - 0.1 + Math.sin(t * 3 + e.a) * 0.15));
+        var na = net.nodes[e.a], nb = net.nodes[e.b];
+        var ax = na.u * bellRx, ay = -Math.abs(na.v) * bellRy, bx = nb.u * bellRx, by = -Math.abs(nb.v) * bellRy;
+        glowLine(ctx, [[ax, ay], [bx, by]], e.b === net.hub || na.L === 0 ? C.mag : col, Math.max(0.6, s * 0.018), on * wgt * 0.8);
+      });
+      net.nodes.forEach(function (n, i) {
+        var fl = Math.pow(Math.max(0, Math.sin(t * 5 + i * 1.3)), 4);
+        dot(ctx, n.u * bellRx, -Math.abs(n.v) * bellRy, s * 0.06, n.L === 0 ? C.mag : C.ice, on * (0.4 + 0.6 * fl), 'core');
+      });
+    }
+    // tentacles
+    for (var i = 0; i < tent; i++) {
+      var fx = lerp(-bellRx * 0.7, bellRx * 0.7, tent === 1 ? 0.5 : i / (tent - 1));
+      var sway = Math.sin(t * 1.4 + ph + i * 0.9) * drift * s;
+      var pts = [];
+      for (var sgi = 0; sgi <= 7; sgi++) {
+        var yy = bellRy * 0.9 + (tl * sgi) / 7;
+        pts.push([fx + Math.sin(t * 1.4 + ph + i * 0.9 + sgi * 0.6) * sway * (sgi / 7), yy]);
+      }
+      glowLine(ctx, pts, col, Math.max(0.6, s * 0.02), on * 0.5);
+    }
+    // trailing dots of fresh light at bell edge
+    sparkles(ctx, 0, bellRy * 0.6, bellRx * 0.9, s * 0.3, t + ph, (x | 0) + (y | 0), 14, on * 0.5, C.ice, 4);
+    ctx.restore();
+  }
+
+  // ---------- siphonophore: a chain of lit segments ----------
+  function siphon(ctx, o) {
+    var chain = o.chain, t = o.t, on = o.on == null ? 1 : o.on, k = o.k || 0.5, litK = o.litK == null ? 1 : o.litK;
+    var colA = o.colA || C.violet, colB = o.colB || C.blue;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var n = chain.length;
+    // a faint living stem running through all segments
+    var stem = chain.map(function (p, i) { return [p[0] + Math.sin(t * 1.2 + i * 0.55) * 3, p[1]]; });
+    ctx.globalAlpha = on * 0.25; ctx.strokeStyle = rgba(colB, 1); ctx.lineWidth = 1.4;
+    ctx.beginPath(); stem.forEach(function (p, i) { i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1]); }); ctx.stroke();
+    ctx.globalAlpha = 1;
+    for (var i = 0; i < n - 1; i++) {
+      var f = i / (n - 1);
+      var segOn = clamp((litK * (n + 2)) - i) * on;
+      var wob = Math.sin(t * 1.2 + i * 0.55) * 3;
+      var x = chain[i][0] + wob, y = chain[i][1];
+      var nx = chain[i + 1][0] + Math.sin(t * 1.2 + (i + 1) * 0.55) * 3, ny = chain[i + 1][1];
+      var col = mix(colA, colB, f);
+      if (segOn > 0.01) {
+        glowLine(ctx, [[x, y], [nx, ny]], col, 3.2, segOn * 0.95);
+        dot(ctx, x, y, 11, mix(col, C.white, 0.3), segOn * 0.85, 'core');
+        dot(ctx, x, y, 5, C.white, segOn * 0.9, 'core');
+        // swimming bell frill on some segments
+        if (i % 3 === 0) {
+          var r = 9 + 5 * Math.sin(t * 3 + i);
+          ctx.strokeStyle = rgba(mix(col, C.white, 0.3), segOn * 0.6); ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(x, y - 5, r, Math.PI * 0.9, Math.PI * 2.1); ctx.stroke();
+        }
+      } else {
+        dot(ctx, x, y, 4, col, on * 0.18, 'soft');
+      }
+    }
+    ctx.restore();
+  }
+
+  // ---------- comb jelly: rainbow bands rippling over a glassy oval ----------
+  function comb(ctx, o) {
+    var x = o.x, y = o.y, s = o.s, t = o.t, ph = o.ph || 0, on = o.on == null ? 1 : o.on;
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 0.4 + ph) * 0.15);
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, 0, 0, s * 3.0, C.ice, on * 0.16, 'soft');
+    ctx.globalCompositeOperation = 'source-over';
+    var bg = ctx.createRadialGradient(-s * 0.2, -s * 0.2, 2, 0, 0, s);
+    bg.addColorStop(0, rgba(C.ice, 0.18 * on)); bg.addColorStop(0.7, rgba(C.blue, 0.07 * on)); bg.addColorStop(1, rgba(C.violet, 0.03 * on));
+    ctx.fillStyle = bg; ctx.beginPath(); ctx.ellipse(0, 0, s * 0.82, s, 0, 0, TAU); ctx.fill();
+    ctx.globalCompositeOperation = 'lighter';
+    ctx.strokeStyle = rgba(C.ice, 0.4 * on); ctx.lineWidth = Math.max(1, s * 0.03);
+    ctx.beginPath(); ctx.ellipse(0, 0, s * 0.82, s, 0, 0, TAU); ctx.stroke();
+    // eight ctene comb rows, each a shifting rainbow band
+    for (var i = 0; i < 8; i++) {
+      var fx = lerp(-s * 0.62, s * 0.62, i / 7);
+      var hue = (t * 90 + i * 45 + ph * 60) % 360;
+      var col = hsl(hue, 0.85, 0.62);
+      var pts = [];
+      for (var k = 0; k <= 8; k++) { var yy = lerp(-s * 0.92, s * 0.92, k / 8); pts.push([fx * Math.sqrt(Math.max(0, 1 - (yy / s) * (yy / s))), yy]); }
+      glowLine(ctx, pts, col, Math.max(0.7, s * 0.05), on * 0.6);
+    }
+    // mouth cilia
+    sparkles(ctx, 0, s * 0.9, s * 0.3, s * 0.16, t + ph, (x | 0) * 7, 8, on * 0.6, C.mag, 5);
+    ctx.restore();
+  }
+
+  // ---------- anglerfish: silhouette + a lure that switches on ----------
+  function angler(ctx, o) {
+    var x = o.x, y = o.y, s = o.s, t = o.t, ph = o.ph || 0, on = o.on == null ? 1 : o.on, col = o.col || C.amber;
+    var flicker = Math.max(0, Math.sin(t * 9 + ph)) * Math.max(0, Math.sin(t * 3.7 + ph * 2));
+    var lit = on * clamp(0.25 + 0.75 * flicker);
+    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 0.3 + ph) * 0.05);
+    // body silhouette
+    ctx.globalCompositeOperation = 'source-over';
+    var bg = ctx.createLinearGradient(-s, -s * 0.5, s * 0.7, s * 0.6);
+    bg.addColorStop(0, '#0a141d'); bg.addColorStop(0.55, '#0d1b28'); bg.addColorStop(1, '#070f16');
+    ctx.fillStyle = bg;
+    ctx.beginPath(); ctx.moveTo(-s, 0);
+    ctx.quadraticCurveTo(-s * 0.3, -s * 0.9, s * 0.25, -s * 0.55);
+    ctx.quadraticCurveTo(s * 0.7, -s * 0.3, s * 0.75, s * 0.1);
+    ctx.quadraticCurveTo(s * 0.8, s * 0.5, s * 0.2, s * 0.55);
+    ctx.quadraticCurveTo(-s * 0.5, s * 0.6, -s, s * 0.18); ctx.closePath(); ctx.fill();
+    // jaw teeth (catching the lure light)
+    ctx.fillStyle = rgba(C.ice, 0.5 * lit);
+    for (var i = 0; i < 7; i++) { var tx = -s * 0.62 + i * s * 0.16; ctx.beginPath(); ctx.moveTo(tx, s * 0.18); ctx.lineTo(tx + s * 0.05, s * 0.34); ctx.lineTo(tx + s * 0.1, s * 0.18); ctx.fill(); }
+    // eye
+    dot(ctx, -s * 0.28, -s * 0.2, s * 0.07, C.ice, on * 0.7, 'core');
+    // lure stalk + bulb
+    var lx = -s * 0.75, ly = -s * 0.95;
+    ctx.strokeStyle = rgba(C.ice, 0.3 * lit); ctx.lineWidth = Math.max(1, s * 0.02);
+    ctx.beginPath(); ctx.moveTo(-s * 0.15, -s * 0.62); ctx.quadraticCurveTo(-s * 0.55, -s * 1.15, lx, ly); ctx.stroke();
+    ctx.globalCompositeOperation = 'lighter';
+    dot(ctx, lx, ly, s * 0.22, col, lit, 'soft');
+    dot(ctx, lx, ly, s * 0.09, C.white, lit * 1.2, 'core');
+    sparkles(ctx, lx, ly, s * 0.4, s * 0.4, t + ph, 99, 10, lit * 0.8, col, 6);
+    ctx.restore();
+  }
+
+  // ---------- words gathering out of plankton ----------
+  function gatherText(ctx, o) {
+    var t = o.t, on = o.on == null ? 1 : o.on, text = o.text, x = o.x, y = o.y, size = o.size || 90;
+    var col = o.col || C.ice, font = o.font || '600 ' + size + 'px Georgia, serif';
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    var pts = o.pts || (o.pts = sampleText(ctx, text, x, y, font, size));
+    var n = pts.length;
+    var R = rng(o.seed || 7);
+    for (var i = 0; i < n; i++) {
+      var p = pts[i], d = (R() * 0.55);
+      var pr = clamp(on * 1.35 - d);
+      var fl = Math.pow(Math.max(0, Math.sin(t * 6 + i * 0.7)), 5);
+      if (pr <= 0) continue;
+      var jx = (R() - 0.5) * (1 - pr) * 90, jy = (R() - 0.5) * (1 - pr) * 90;
+      dot(ctx, p[0] + jx, p[1] + jy, (p[2] || 3) * 1.5, col, pr * (0.6 + 0.6 * fl), 'core');
+      if (pr > 0.5) dot(ctx, p[0] + jx, p[1] + jy, (p[2] || 3) * 0.8, C.white, pr * 0.5 * fl, 'core');
+    }
+    ctx.restore();
+  }
+  function sampleText(ctx, text, x, y, font, size) {
+    var c = layer(ctx.canvas.width, ctx.canvas.height), g = c.getContext('2d');
+    g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#fff';
+    g.fillText(text, x, y);
+    var img = g.getImageData(0, 0, c.width, c.height).data, pts = [], step = Math.max(3, Math.round(size / 18));
+    for (var j = 0; j < c.height; j += step) for (var i = 0; i < c.width; i += step) {
+      if (img[(j * c.width + i) * 4 + 3] > 110) pts.push([i, j, 2.4]);
+    }
+    return pts;
+  }
+
+  // ---------- depth/telemetry HUD ----------
+  function hud(ctx, o) {
+    var t = o.t, on = o.on == null ? 1 : o.on, depth = o.depth, temp = o.temp;
+    ctx.save(); ctx.globalAlpha = on * 0.8; ctx.globalCompositeOperation = 'source-over';
+    ctx.font = '400 ' + (o.size || 15) + 'px "IBM Plex Mono", Menlo, monospace'; ctx.textAlign = o.align || 'right'; ctx.fillStyle = 'rgba(150,205,230,0.85)';
+    var x = o.x, y = o.y;
+    if (depth != null) ctx.fillText('DEPTH ' + Math.round(depth) + ' m', x, y);
+    if (temp != null) ctx.fillText('TEMP ' + temp.toFixed(1) + ' °C', x, y + (o.size || 15) * 1.4);
+    // depth tick rail on the far edge
+    ctx.strokeStyle = 'rgba(150,205,230,0.4)'; ctx.lineWidth = 1;
+    for (var k = 0; k < 5; k++) { var yy = y + 24 + k * 16; ctx.beginPath(); ctx.moveTo(x - (o.align === 'right' ? 60 : 0), yy); ctx.lineTo(x - (o.align === 'right' ? 50 : -10), yy); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  // =========================================================================
+  // init: build the deterministic world from a sheet, return { paint }
+  // =========================================================================
+  function init(sheet, canvas) {
+    var ctx = canvas.getContext('2d');
+    var W = sheet.width, Hh = sheet.height;
+    var seed = sheet.seed || 7;
+    var R = rng(seed);
+    var D = sheet.duration;
+
+    // world-space layout (frame space is world × camera zoom)
+    var worldW = sheet.worldW || W, worldH = sheet.worldH || Hh;
+    var depth0 = sheet.depthFrom != null ? sheet.depthFrom : 950;
+    var depth1 = sheet.depthTo != null ? sheet.depthTo : 1150;
+
+    // cast of creatures in world space; each lights at `on` over `dur`
+    var creatures = (sheet.creatures || []).map(function (cr, i) {
+      var s = cr.s || 60;
+      return {
+        kind: cr.kind, x: cr.x, y: cr.y, s: s, col: cr.col ? hex(cr.col) : (cr.kind === 'comb' ? C.ice : cr.kind === 'angler' ? C.amber : C.cyan),
+        on: cr.on, dur: cr.dur || 1.4, ph: cr.ph != null ? cr.ph : R() * TAU,
+        tent: cr.tent, tl: cr.tl, tilt: cr.tilt, net: cr.net !== false && cr.kind === 'jelly' ? nerveNet(seed + i * 131) : null,
+        chain: cr.kind === 'siphon' ? siphonChain(cr, R) : null,
+        drift: cr.drift || [0, 0], litK: cr.litK,
+      };
+    });
+    function siphonChain(cr, R) {
+      var n = cr.segments || 14, len = cr.len || 520, sway = cr.sway || 60;
+      var pts = [];
+      for (var i = 0; i < n; i++) {
+        var f = i / (n - 1);
+        pts.push([cr.x + Math.sin(f * 2.6 + (cr.ph || 0)) * sway * f, cr.y + (f - 0.5) * len]);
+      }
+      return pts;
+    }
+
+    var texts = sheet.texts || [];
+    texts.forEach(function (tx) { if (!tx.pts) tx._font = (tx.weight || '600') + ' ' + (tx.size || 90) + 'px ' + (tx.family || 'Georgia, serif'); });
+
+    var cam = sheet.cam || [{ t: 0, x: worldW / 2, y: worldH / 2, z: 1 }];
+    var rays = sheet.rays != null ? sheet.rays : 0.8;
+    var snowAmt = sheet.snow != null ? sheet.snow : 1;
+
+    function paint(t) {
+      var u = clamp(t / D);
+      var depth = lerp(depth0, depth1, u);
+      var cm = camAt(cam, t);
+      // water column behind everything (screen space, camera-invariant depth)
+      water(ctx, W, Hh, t, clamp((depth - 900) / 400), rays * (1 - u * 0.4));
+      // near-dark underlayer of falling snow far behind
+      snow(ctx, W, Hh, t, cm.y * 0.3, cm.x * 0.3, 24, null, snowAmt * 0.5);
+      // camera transform into world space
+      ctx.save();
+      ctx.translate(W / 2, Hh / 2); ctx.scale(cm.z, cm.z); ctx.translate(-cm.x, -cm.y);
+      // lights each creature throws onto nearby snow
+      var lights = creatures.filter(function (c) { return c.on <= t; }).map(function (c) {
+        return { x: c.x + c.drift[0] * t, y: c.y + c.drift[1] * t, r: c.s * 3, k: 0.5, col: c.col };
+      });
+      // draw each creature at its world position with a small swim drift
+      creatures.forEach(function (c) {
+        var cx = c.x + Math.sin(t * 0.4 + c.ph) * 8 + c.drift[0] * t;
+        var cy = c.y + Math.sin(t * 0.3 + c.ph * 1.7) * 6 + c.drift[1] * t;
+        var on = ease.smooth(c.on, c.on + c.dur, t);
+        if (on <= 0.003) return;
+        if (c.kind === 'jelly') jelly(ctx, { x: cx, y: cy, s: c.s, t: t, ph: c.ph, on: on, col: c.col, tent: c.tent || 7, tl: c.tl || c.s * 2.2, tilt: c.tilt, dr: c.dr, net: c.net });
+        else if (c.kind === 'siphon') siphon(ctx, { chain: c.chain.map(function (p) { return [p[0] + (cx - c.x), p[1] + (cy - c.y)]; }), t: t, on: on, litK: ease.smooth(c.on, c.on + c.dur * 1.6, t) * 1.2, colA: c.col, colB: c.colB ? hex(c.colB) : C.blue });
+        else if (c.kind === 'comb') comb(ctx, { x: cx, y: cy, s: c.s, t: t, ph: c.ph, on: on });
+        else if (c.kind === 'angler') angler(ctx, { x: cx, y: cy, s: c.s, t: t, ph: c.ph, on: on, col: c.col });
+      });
+      // words gathering out of plankton (hidden until t0)
+      texts.forEach(function (tx) {
+        var t0 = tx.t0 || 0;
+        var on = ease.smooth(t0, t0 + (tx.dur || 2), t);
+        var out = tx.out == null ? 1 : 1 - ease.smooth(tx.out, tx.out + 0.6, t);
+        var a = Math.min(on, out); if (a <= 0.003) return;
+        gatherText(ctx, { text: tx.text, x: tx.x, y: tx.y, size: tx.size || 90, font: tx._font, col: tx.col ? hex(tx.col) : C.ice, t: t, on: a, seed: tx.seed, pts: tx.pts });
+      });
+      ctx.restore();
+      // foreground snow lit by each creature (screen space, lights in world->screen)
+      var sLights = lights.map(function (l) {
+        return { x: (l.x - cm.x) * cm.z + W / 2, y: (l.y - cm.y) * cm.z + Hh / 2, r: l.r * cm.z, k: l.k, col: l.col };
+      });
+      snow(ctx, W, Hh, t, cm.y, cm.x, 60, sLights, snowAmt);
+      // HUD
+      hud(ctx, { t: t, on: ease.smooth(0.4, 1.4, t), depth: depth, temp: lerp(sheet.tempFrom != null ? sheet.tempFrom : 4.2, sheet.tempTo != null ? sheet.tempTo : 3.1, u), x: W - 40, y: 40, align: 'right' });
+      // vignette + grain
+      var g = ctx.createRadialGradient(W / 2, Hh / 2, Math.min(W, Hh) * 0.3, W / 2, Hh / 2, Math.hypot(W, Hh) * 0.62);
+      g.addColorStop(0, 'rgba(0,4,10,0)'); g.addColorStop(1, 'rgba(0,4,10,0.6)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, Hh);
+      var img = ctx.getImageData(0, 0, W, Hh), d2 = img.data, gr2 = rng(4 + Math.floor(t * 12));
+      for (var i = 0; i < d2.length; i += 4) { var n2 = (gr2() - 0.5) * 4; d2[i] += n2; d2[i + 1] += n2; d2[i + 2] += n2; }
+      ctx.putImageData(img, 0, 0);
+    }
+    return { paint: paint };
+  }
+
+  // ---------- cues ----------
+  function cues(S) {
+    var out = [];
+    (S.creatures || []).forEach(function (c, i) {
+      var base = { jelly: 'pad', siphon: 'marimba', comb: 'xylo', angler: 'thump' }[c.kind] || 'pad';
+      out.push({ t: (c.on || 0) + 0.05, sfx: 'air', vel: 0.3, pan: ((i % 3) - 1) * 0.4, dur: 1.2 });
+      out.push({ t: (c.on || 0) + 0.2, kind: base === 'pad' ? 'strings' : base, midis: base === 'strings' ? [57, 64] : [64 + i * 3], midi: base === 'strings' ? undefined : 64 + i * 3, vel: 0.3, pan: ((i % 3) - 1) * 0.4, dur: 2.2 });
+      if (c.kind === 'angler') out.push({ t: (c.on || 0) + 0.1, sfx: 'thump', vel: 0.4, pan: 0, dur: 0.5 });
+    });
+    (S.texts || []).forEach(function (tx) { out.push({ t: (tx.t0 || 0) + 0.1, sfx: 'shimmer', vel: 0.4, pan: 0, dur: 1.6 }); });
+    out.push({ t: Math.max(0, (S.duration || 24) - 0.7), sfx: 'thump', vel: 0.4, pan: 0, dur: 0.6 });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  window.BDS = { init: init, cues: cues };
+})();
+</script>
+<script>
+(function () {
+  var S = window.__SHEET__;
+  window.__CUES__ = window.BDS.cues(S);
+  var inst = window.BDS.init(S, document.getElementById('world'));
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+  var proxy = { k: 0 };
+  tl.to(proxy, { k: 1, duration: S.duration, onUpdate: function () { inst.paint(tl.time()); } });
+  var ready = function () { inst.paint(tl.time()); window.__READY__ = true; };
+  if (document.fonts && document.fonts.ready) {
+    Promise.all([document.fonts.load('600 90px Georgia'), document.fonts.load('400 15px "IBM Plex Mono"')].map(function (p) { return p.catch(function () {}); }))
+      .then(function () { return document.fonts.ready; }).then(ready, ready);
+    setTimeout(ready, 6000);
+  } else ready();
+})();
+</script>
+</body>
+</html>

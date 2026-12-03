@@ -1,0 +1,18 @@
+{
+ "skill": "opsdeck-admin-kit",
+ "title": "Opsdeck operations admin kit",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.0,
+ "cost_usd": 0.4228,
+ "tokens": {
+  "input": 3968071,
+  "cached_input": 3888428,
+  "output": 53113,
+  "reasoning": 30028
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/opsdeck-admin-kit"
+}

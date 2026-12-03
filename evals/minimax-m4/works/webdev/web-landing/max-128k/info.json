@@ -1,0 +1,17 @@
+{
+ "task": "web-landing",
+ "category": "webdev",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Create a single self-contained HTML file: a striking launch landing page for a fictional AI note-taking ring called \"Halo\". Include a hero with an animated CSS/SVG product render, feature grid, pricing table, FAQ accordion and responsive layout. No external resources or images. Return only the HTML in one code block.",
+ "entry": "index.html",
+ "minutes": 15.8,
+ "cost_usd": 0.3376,
+ "tokens": {
+  "input": 262,
+  "cached_input": null,
+  "output": 108833,
+  "reasoning": 81006
+ }
+}

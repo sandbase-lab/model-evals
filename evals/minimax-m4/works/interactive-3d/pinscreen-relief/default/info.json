@@ -1,0 +1,18 @@
+{
+ "skill": "pinscreen-relief",
+ "title": "Pinscreen Relief",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 35.3,
+ "cost_usd": 0.4769,
+ "tokens": {
+  "input": 4786767,
+  "cached_input": 4731760,
+  "output": 63329,
+  "reasoning": 42336
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/pinscreen-relief"
+}

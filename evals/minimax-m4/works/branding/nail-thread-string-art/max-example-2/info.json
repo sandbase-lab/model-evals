@@ -1,0 +1,19 @@
+{
+ "skill": "nail-thread-string-art",
+ "title": "Nail & Thread String Art",
+ "category": "branding",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a deep-forest mushroom ecology walk",
+ "entry": "index.html",
+ "minutes": 29.9,
+ "cost_usd": 0.4264,
+ "tokens": {
+  "input": 3737201,
+  "cached_input": 3683284,
+  "output": 64240,
+  "reasoning": 44398
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/nail-thread-string-art"
+}

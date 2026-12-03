@@ -1,0 +1,18 @@
+{
+ "skill": "lamp-lit-hide-puppets",
+ "title": "Lamp-lit Hide Puppets",
+ "category": "motion",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "build/index.html",
+ "minutes": 334.0,
+ "cost_usd": 0.6011,
+ "tokens": {
+  "input": 6025478,
+  "cached_input": 5931728,
+  "output": 74027,
+  "reasoning": 56328
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/lamp-lit-hide-puppets"
+}

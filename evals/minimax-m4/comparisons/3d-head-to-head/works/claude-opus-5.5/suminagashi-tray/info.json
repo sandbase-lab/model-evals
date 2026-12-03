@@ -1,0 +1,10 @@
+{
+ "skill": "suminagashi-tray",
+ "title": "Suminagashi Tray",
+ "model": "claude-opus-5.5",
+ "entry": "index.html",
+ "minutes": 20.4,
+ "cost_is_estimate": true,
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/suminagashi-tray"
+}

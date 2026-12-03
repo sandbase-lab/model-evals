@@ -1,0 +1,19 @@
+{
+ "skill": "fuego-cards",
+ "title": "Fuego Cards",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Kenyan long-distance runners’ training camp",
+ "entry": "index.html",
+ "minutes": 17.2,
+ "cost_usd": 0.4859,
+ "tokens": {
+  "input": 4863073,
+  "cached_input": 4800340,
+  "output": 63117,
+  "reasoning": 41823
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/fuego-cards"
+}

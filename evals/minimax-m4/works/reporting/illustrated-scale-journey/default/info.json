@@ -1,0 +1,17 @@
+{
+ "skill": "illustrated-scale-journey",
+ "title": "Illustrated Scale Journey",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 41.0,
+ "cost_usd": 0.9428,
+ "tokens": {
+  "input": 11205029,
+  "cached_input": 11126268,
+  "output": 104363,
+  "reasoning": 74581
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/illustrated-scale-journey"
+}

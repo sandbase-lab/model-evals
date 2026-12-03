@@ -1,0 +1,14 @@
+{
+ "task": "otter-balloon",
+ "model": "claude-opus-5.5",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 5.8,
+ "cost_usd": 0.6333,
+ "tokens": {
+  "input": 2573,
+  "cached_input": null,
+  "output": 24818,
+  "reasoning": 0
+ }
+}

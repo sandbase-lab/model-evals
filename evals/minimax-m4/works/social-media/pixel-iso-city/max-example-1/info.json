@@ -1,0 +1,19 @@
+{
+ "skill": "pixel-iso-city",
+ "title": "Pixel Iso City",
+ "category": "social-media",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Mars rover’s first sol after landing (fictional mission)",
+ "entry": "index.html",
+ "minutes": 51.8,
+ "cost_usd": 1.6288,
+ "tokens": {
+  "input": 14980664,
+  "cached_input": 14565528,
+  "output": 183353,
+  "reasoning": 142062
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/pixel-iso-city"
+}

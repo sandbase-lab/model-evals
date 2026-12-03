@@ -1,0 +1,14 @@
+{
+ "task": "pelican-animated",
+ "model": "claude-opus-5.5",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 4.5,
+ "cost_usd": 0.5118,
+ "tokens": {
+  "input": 2632,
+  "cached_input": null,
+  "output": 19946,
+  "reasoning": 0
+ }
+}

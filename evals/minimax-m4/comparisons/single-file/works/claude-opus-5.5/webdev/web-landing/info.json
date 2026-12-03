@@ -1,0 +1,14 @@
+{
+ "task": "web-landing",
+ "model": "claude-opus-5.5",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 3.4,
+ "cost_usd": 0.4274,
+ "tokens": {
+  "input": 2570,
+  "cached_input": null,
+  "output": 16582,
+  "reasoning": 0
+ }
+}

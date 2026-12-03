@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the field solver,
+filings and all artwork are authored for this Skill. Runs fully offline.
+
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Iron Filings</title>
+<style>
+  :root{
+    --paper:#EDEBE4; --card:#F8F6F0; --ink:#1B1B1B; --red:#D02E2E; --blue:#20508F;
+    --pencil:#3E6BB0; --soft:#575650; --rail:#DEDBD2; --well:#CFCBC0;
+    --type:"American Typewriter","Courier New",monospace;
+    --mono:"Courier New",Menlo,Consolas,monospace;
+    --hand:"Segoe Print","Bradley Hand","Noteworthy",Georgia,serif;
+    --sans:"Helvetica Neue",Helvetica,Arial,sans-serif;
+  }
+  html{box-sizing:border-box}
+  *,::before,::after{box-sizing:inherit}
+  html,body{height:100%}
+  body,h1,p{margin:0}
+  body{overflow:hidden;font-family:var(--mono)}
+  #stage{position:fixed;inset:0;overflow:hidden;background:var(--paper);color:var(--ink);
+    touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  canvas{display:block}
+  #bg,#top{position:absolute;inset:0;width:100%;height:100%}
+  #top{z-index:3}
+
+  /* ---------- taped bench card, upper left ---------- */
+  header{position:absolute;z-index:4;left:clamp(12px,2.4vw,36px);top:clamp(12px,3vh,32px);pointer-events:none;
+    max-width:min(calc(100vw - 24px),420px);padding:12px 17px 11px 15px;background:var(--card);
+    transform:rotate(-.8deg);transform-origin:8% 0;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.85),0 0 0 1px rgba(27,27,27,.06),1px 3px 4px rgba(30,32,42,.15),6px 14px 24px -10px rgba(30,32,42,.3);
+    animation:cardIn .85s cubic-bezier(.16,.84,.24,1) both}
+  header::before{content:"";position:absolute;left:50%;top:-10px;width:70px;height:20px;margin-left:-35px;transform:rotate(2deg);
+    background:linear-gradient(180deg,rgba(228,224,208,.85),rgba(216,212,196,.78));
+    box-shadow:0 1px 2px rgba(30,32,42,.2),inset 0 0 0 1px rgba(255,255,255,.22);
+    clip-path:polygon(2% 0,0 20%,4% 40%,0 60%,4% 80%,0 100%,98% 100%,100% 80%,96% 60%,100% 40%,96% 20%,98% 0)}
+  @keyframes cardIn{from{opacity:0;transform:translateY(-16px) rotate(-3deg)}to{opacity:1;transform:rotate(-.8deg)}}
+  .plate{font-family:var(--type);font-size:clamp(12px,1vw,14.5px);letter-spacing:.04em;line-height:1.3;font-weight:400;
+    display:block;padding-bottom:6px;border-bottom:1px solid rgba(27,27,27,.5);white-space:nowrap;
+    animation:stampOn .9s steps(24,end) .2s both}
+  .plate b{font-weight:400;display:inline-block;margin-right:.65em;padding:1px 6px 0;border:1.2px solid rgba(27,27,27,.6);
+    font-size:.76em;letter-spacing:.18em;text-transform:uppercase;vertical-align:.06em}
+  .note{font-family:var(--hand);font-style:italic;font-size:clamp(13px,1.1vw,15.5px);line-height:1.45;color:var(--soft);
+    margin-top:8px;transform:rotate(-.6deg);opacity:.92;animation:inkOn 1.4s cubic-bezier(.16,.84,.24,1) 1s both}
+  .note span{display:block}
+  .note .sub{font-size:.85em;opacity:.78}
+  @keyframes stampOn{from{clip-path:inset(0 103% 0 0)}to{clip-path:inset(0 -3% 0 0)}}
+  @keyframes inkOn{from{clip-path:inset(0 104% -14% 0);opacity:0}to{clip-path:inset(0 -5% -14% 0);opacity:.9}}
+
+  #readout{position:absolute;z-index:4;left:clamp(12px,2.4vw,36px);bottom:clamp(12px,2.8vh,28px);pointer-events:none;
+    font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:rgba(27,27,27,.6);white-space:nowrap;
+    padding:7px 12px 6px;background:var(--card);
+    box-shadow:0 0 0 1px rgba(27,27,27,.06),1px 2px 4px rgba(30,32,42,.13),4px 10px 18px -9px rgba(30,32,42,.26);
+    animation:fadeUp 1s ease 1.5s both}
+  #readout b{font-weight:400;color:var(--ink)}
+  #readout i{font-style:normal;margin:0 .55em;opacity:.35}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+  /* ---------- magnet rail, right side on wide screens ---------- */
+  #tray{position:absolute;z-index:5;right:0;top:0;bottom:0;width:158px;display:flex;flex-direction:column;gap:8px;
+    padding:clamp(12px,2.5vh,20px) 13px clamp(12px,2.2vh,18px);
+    background:linear-gradient(90deg,#D5D2C9,#E1DED6 12px,var(--rail));
+    border-left:1.5px solid rgba(27,27,27,.18);
+    box-shadow:inset 1px 0 0 rgba(255,255,255,.7),-16px 0 28px -18px rgba(40,42,52,.35);
+    animation:railIn .9s cubic-bezier(.16,.84,.24,1) .25s both}
+  @keyframes railIn{from{transform:translateX(102%)}to{transform:none}}
+  .cap{font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;color:rgba(27,27,27,.55);
+    display:flex;justify-content:space-between;padding:0 2px 3px;border-bottom:1px dashed rgba(27,27,27,.2)}
+  .slots{flex:auto;min-height:0;display:flex;flex-direction:column;gap:10px}
+  button{padding:0;font:inherit;color:inherit;background:none;border:0;cursor:pointer;appearance:none;-webkit-appearance:none}
+  .tool{position:relative;flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0;
+    border-radius:10px;background:var(--well);padding:6px 4px 7px;touch-action:none;
+    box-shadow:inset 0 3px 7px rgba(40,42,52,.3),inset 0 -1px 0 rgba(255,255,255,.7)}
+  .tool svg{width:92px;height:auto;max-height:calc(100% - 18px);overflow:visible;
+    filter:drop-shadow(0 2px 2px rgba(30,32,40,.3));
+    transition:transform .45s cubic-bezier(.22,1.45,.42,1),filter .35s,opacity .3s}
+  .tool:hover svg{transform:translateY(-3px) rotate(-4deg);filter:drop-shadow(0 6px 5px rgba(30,32,40,.26))}
+  .tool:active svg{transform:scale(.96)}
+  .tool[aria-pressed="true"] svg{opacity:.22;filter:grayscale(1);transform:scale(.88)}
+  .tool .lb{font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;line-height:1;white-space:nowrap}
+  .tool .pip{position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:50%;
+    box-shadow:inset 0 0 0 1.2px rgba(27,27,27,.45);transition:background .3s}
+  .tool[aria-pressed="true"] .pip{background:var(--red);box-shadow:none}
+  .tool.shook svg{animation:jug .6s cubic-bezier(.16,.84,.24,1)}
+  @keyframes jug{0%{transform:none}20%{transform:translateY(-6px) rotate(-20deg)}40%{transform:translateY(-2px) rotate(15deg)}
+    60%{transform:translateY(-4px) rotate(-10deg)}80%{transform:rotate(5deg)}100%{transform:none}}
+  .ctl{display:grid;gap:5px;padding-top:8px;border-top:1px solid rgba(27,27,27,.15)}
+  .sw{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;border-radius:7px;
+    font-size:9.5px;letter-spacing:.13em;text-transform:uppercase;line-height:1;white-space:nowrap;transition:background .2s}
+  .sw:hover{background:rgba(255,255,255,.45)}
+  .sw .short{display:none}
+  .sw i{flex:none;position:relative;width:30px;height:14px;border-radius:8px;background:#B4B0A5;
+    box-shadow:inset 0 1.5px 3px rgba(27,27,27,.35);transition:background .28s}
+  .sw i::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:#F8F6F1;
+    box-shadow:0 1px 2px rgba(27,27,27,.5);transition:left .34s cubic-bezier(.22,1.45,.42,1)}
+  .sw[aria-pressed="true"] i{background:var(--pencil)}
+  .sw[aria-pressed="true"] i::after{left:18px}
+  .sw .pb{flex:none;width:14px;height:14px;border-radius:50%;background:var(--red);
+    box-shadow:0 2px 0 #8A1E1E,0 3px 4px rgba(27,27,27,.35);transition:transform .15s,box-shadow .15s}
+  .sw.push:active .pb{transform:translateY(2px);box-shadow:0 0 0 #8A1E1E,0 1px 1px rgba(27,27,27,.3)}
+  .keys{font-size:9.5px;letter-spacing:.11em;text-transform:uppercase;line-height:1.9;color:rgba(27,27,27,.5);padding:4px 2px 0}
+  .keys kbd{font:inherit;color:var(--ink);display:inline-block;min-width:4.4em;margin-right:.7em}
+  .keys .kv{white-space:nowrap}
+
+  /* the rail folds to the bottom edge on narrow or tall screens */
+  @media (max-width:840px),(max-aspect-ratio:9/10){
+    #tray{top:auto;left:0;width:auto;border-left:0;border-top:1.5px solid rgba(27,27,27,.18);gap:6px;
+      padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));
+      background:linear-gradient(180deg,#D5D2C9,#E1DED6 12px,var(--rail));
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 -16px 28px -18px rgba(40,42,52,.35)}
+    @keyframes railIn{from{transform:translateY(102%)}to{transform:none}}
+    .cap,.keys{display:none}
+    header{padding:10px 12px 9px 12px}
+    .plate{font-size:11px;letter-spacing:.02em}
+    .note{font-size:12.5px;line-height:1.35}
+    .slots{flex-direction:row;gap:8px}
+    .tool{height:62px;gap:5px;padding:4px 2px 5px}
+    .tool svg{width:50px}
+    .tool .lb{letter-spacing:.07em}
+    .tool .pip{display:none}
+    .ctl{grid-template-columns:repeat(3,minmax(0,1fr));padding-top:5px;gap:4px}
+    .sw{padding:7px 6px}
+    .sw .long{display:none}
+    .sw .short{display:inline-block}
+    #readout{display:none}
+  }
+  @media (min-width:841px) and (max-height:620px){.keys{display:none}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main id="stage" aria-label="A paper sheet covered in iron filings, with toy magnets on it">
+  <canvas id="bg"></canvas>
+  <canvas id="top"></canvas>
+
+  <aside id="tray" aria-label="Magnet rail">
+    <div class="cap"><span id="capL">Bench set</span><span id="capR">rail B</span></div>
+    <div class="slots">
+      <button class="tool" data-kind="bar2" aria-pressed="true" aria-label="Bar magnet">
+        <svg viewBox="0 0 74 24" aria-hidden="true"><rect x="2" y="3" width="35" height="18" rx="2.5" fill="#20508F"/><rect x="37" y="3" width="35" height="18" rx="2.5" fill="#D02E2E"/><rect x="2" y="3" width="70" height="7" rx="2.5" fill="#fff" opacity=".22"/><rect x="36" y="3" width="2" height="18" fill="rgba(0,0,0,.25)"/><text x="19" y="16.5" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="11" fill="#fff">S</text><text x="54" y="16.5" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="11" fill="#fff">N</text></svg>
+        <i class="pip" aria-hidden="true"></i><span class="lb" data-lb="bar">Bar magnet</span></button>
+      <button class="tool" data-kind="shoe" aria-pressed="true" aria-label="U-shaped magnet">
+        <svg viewBox="0 0 72 46" aria-hidden="true"><path d="M58 9H25a13 13 0 0 0-13 13v13h33" fill="none" stroke="#D02E2E" stroke-width="10"/><path d="M12 35h46" fill="none" stroke="#20508F" stroke-width="10"/><path d="M58 7H25a15 15 0 0 0-15 15" fill="none" stroke="#fff" stroke-width="2" opacity=".3"/><text x="52" y="13" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="9" fill="#fff">N</text><text x="52" y="39" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="9" fill="#fff">S</text></svg>
+        <i class="pip" aria-hidden="true"></i><span class="lb" data-lb="shoe">Horseshoe</span></button>
+      <button class="tool" data-kind="disc" aria-pressed="true" aria-label="Disc magnet">
+        <svg viewBox="0 0 72 36" aria-hidden="true"><circle cx="36" cy="18" r="15" fill="#D02E2E"/><path d="M25 11a14 14 0 0 1 20 -3" fill="none" stroke="#fff" stroke-width="2.4" opacity=".35" stroke-linecap="round"/><circle cx="36" cy="18" r="10" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1"/><text x="36" y="22.4" text-anchor="middle" font-family="Helvetica,Arial" font-weight="700" font-size="12" fill="#fff">N</text></svg>
+        <i class="pip" aria-hidden="true"></i><span class="lb" data-lb="disc">Disc</span></button>
+      <button class="tool" data-kind="shaker" aria-label="Fresh shake of filings">
+        <svg viewBox="0 0 72 40" aria-hidden="true"><circle cx="36" cy="20" r="16" fill="#93938F"/><circle cx="36" cy="19" r="15" fill="#D8D6CF"/><circle cx="36" cy="19" r="11" fill="#BFBCB4"/><g fill="#1B1B1B"><circle cx="36" cy="19" r="1.7"/><circle cx="36" cy="12" r="1.5"/><circle cx="36" cy="26" r="1.5"/><circle cx="30" cy="15.5" r="1.5"/><circle cx="42" cy="15.5" r="1.5"/><circle cx="30" cy="22.5" r="1.5"/><circle cx="42" cy="22.5" r="1.5"/></g></svg>
+        <span class="lb" data-lb="shaker">Fresh shake</span></button>
+    </div>
+    <div class="ctl">
+      <button class="sw" id="linesBtn" aria-pressed="false"><span><span class="long" data-lb="lines">Field lines</span><span class="short">Lines</span></span><i></i></button>
+      <button class="sw push" id="tapBtn"><span><span class="long" data-lb="tap">Tap paper</span><span class="short">Tap</span></span><b class="pb" aria-hidden="true"></b></button>
+      <button class="sw" id="shakeBtn2"><span><span class="long" data-lb="reshake">Re-shake</span><span class="short">Shake</span></span><i></i></button>
+    </div>
+    <p class="keys" aria-hidden="true"><span class="kv"><kbd>scroll</kbd><span data-k1>turn</span></span><br><span class="kv"><kbd>dbl-click</kbd><span data-k2>flip poles</span></span><br><span class="kv"><kbd>click</kbd><span data-k3>tap sheet</span></span></p>
+  </aside>
+
+  <header>
+    <h1 class="plate"><b id="figTag">Fig.</b><span id="figTitle">The field made visible</span></h1>
+    <p class="note"><span id="noteTxt">slide the magnets around; tap the sheet to settle the filings.</span>
+      <span class="sub hint" id="noteSub">scroll over a magnet to rotate it; double-click flips its poles.</span></p>
+  </header>
+  <p id="readout" role="status"></p>
+</main>
+<script type="module">
+/* filings.js — mechanism for iron-filings-desk.
+ * Field-particle scene: up to ~14k iron filings, each a short line segment
+ * with a position and an angle, easing toward the local direction of a
+ * summed softened-monopole field. A third of them creep up the field
+ * gradient into tufts; a tap ring jitters them into cleaner lines.
+ *
+ * The "body" is a crowd of passive slivers; the seam is the field function
+ * (Σ softened poles) + the per-filing align/creep rule. Agents read a
+ * shared continuous field — they never read each other or write it.
+ *
+ * Time is injected: step(dt) advances taps + object tweens + the filing
+ * align/creep loop. Deterministic given mulberry(seed). */
+
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+const outQuint = t => 1 - Math.pow(1 - t, 5)
+const outBack = t => { const c = 1.7; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) }
+
+const MAXN = 16000
+class Filings {
+  /* pw,ph = paper px; u = unit scale; N filings; poles built per frame. */
+  constructor(pw = 1400, ph = 900, seed = 1) {
+    this.pw = pw; this.ph = ph; this.seed = seed
+    this.rand = mulberry(seed)
+    this.u = clamp(Math.min(pw, ph) / 820, .6, 1.2)
+    this.U = 100 * this.u
+    this.N = clamp(Math.round(pw * ph / 80), 4800, MAXN)
+    const r = this.rand
+    this.fx = new Float32Array(MAXN); this.fy = new Float32Array(MAXN)
+    this.fa = new Float32Array(MAXN)
+    this.fvx = new Float32Array(MAXN); this.fvy = new Float32Array(MAXN)
+    this.flen = new Float32Array(MAXN); this.flag = new Float32Array(MAXN)
+    this.foff = new Float32Array(MAXN); this.fstop = new Float32Array(MAXN)
+    this.fage = new Float32Array(MAXN); this.fgv = new Uint8Array(MAXN)
+    for (let i = 0; i < this.N; i++) this._seed(i, 4 + r() * (pw - 8), 4 + r() * (ph - 8), 1)
+    /* render buckets: brightness band 0/2/4 + fgv variant → 6 segment arrays */
+    this.NB = 6
+    this.seg = []; for (let b = 0; b < this.NB; b++) this.seg.push(new Float32Array(MAXN * 4))
+    this.cnt = new Int32Array(this.NB)
+    /* poles */
+    this.PX = new Float32Array(16); this.PY = new Float32Array(16)
+    this.PQ = new Float32Array(16); this.PM = new Int8Array(16)
+    this.np = 0; this.fieldDirty = true
+    this.EPS2 = 0.16 * 0.16
+    this.bh = 1.1; this.gmin = 8
+    /* objects (magnets) */
+    this.objs = []; this.byId = {}
+    this.taps = []                 /* {x,y,r0,r1,sp} jitters rings */
+    this.frameNo = 0
+    this.events = []
+    this.BAR_L = 190; this.SH_A = 76; this.SH_G = 36; this.DISC_R = 25; this.COMP_R = 33
+  }
+  _seed(i, x, y, age) {
+    const r = this.rand
+    this.fx[i] = x; this.fy[i] = y; this.fa[i] = r() * PI
+    this.fvx[i] = this.fvy[i] = 0
+    this.flen[i] = 4 + 5 * Math.pow(r(), 1.4)
+    this.flag[i] = .035 + .2 * r() * r()
+    this.foff[i] = (r() - .5) * .3
+    this.fstop[i] = r() < .7 ? 0 : 3.5 + 9.5 * Math.pow(r(), 1.4)
+    this.fgv[i] = r() < .36 ? 1 : 0
+    this.fage[i] = age
+  }
+  /* ---------- objects ---------- */
+  makeObj(id, kind, name, returnable) {
+    const o = { id, kind, name, returnable, x: 0, y: 0, tx: 0, ty: 0, a: 0, ta: 0, pol: 1, flip: -1, lift: 0, out: false, tw: null, scale: 1, na: 0, nw: 0 }
+    this.objs.push(o); this.byId[id] = o; return o
+  }
+  setOut(o, v) { o.out = v }
+  homeOf(id) {
+    const { pw, ph, u } = this, cx = pw / 2; let cy = ph / 2
+    const wide = pw >= ph
+    if (!wide) cy += 14 * u
+    const off = (this.BAR_L / 2 + 44) * u
+    const spots = wide
+      ? { bar1: [cx - off, cy, 0], bar2: [cx + off, cy, 0], shoe: [pw * .26, ph * .77, -.5], disc: [pw * .74, ph * .2, 0] }
+      : { bar1: [cx, cy - off, PI / 2], bar2: [cx, cy + off, PI / 2], shoe: [pw * .3, ph * .86, -PI / 2], disc: [pw * .2, ph * .4, 0] }
+    const [x, y, a] = spots[id] || (wide ? [pw * .5, ph * .2, 0] : [pw * .8, ph * .52, 0])
+    return { x, y, a }
+  }
+  entrance(reduce) {
+    const land = this.pw >= this.ph, span = this.BAR_L * this.u, { pw, ph } = this
+    for (const id of ['bar1', 'bar2']) {
+      const o = this.byId[id], h = this.homeOf(id); this.setOut(o, true); o.a = o.ta = h.a
+      if (reduce) { o.x = o.tx = h.x; o.y = o.ty = h.y; continue }
+      const k = id === 'bar2' ? 1 : 0
+      /* start off-screen but ease-target the landing spot — otherwise the
+       * drag-target easing in step() pulls the bar back off the paper once
+       * the fly-in tween ends. */
+      o.x = land ? (k ? pw + span : -span) : h.x
+      o.y = land ? h.y : (k ? ph + span : -span)
+      o.tx = h.x; o.ty = h.y
+      o.lift = 1
+      o.tw = { x0: o.x, y0: o.y, x1: h.x, y1: h.y, s0: 1, s1: 1, t: 0, delay: .34 + k * .14, dur: 1.05, ease: outQuint, lift: 1 }
+    }
+    const c = this.byId.compass, h = this.homeOf('compass'); this.setOut(c, true)
+    c.x = c.tx = h.x; c.y = c.ty = h.y; c.na = -PI / 2
+    if (!reduce) { c.scale = 0; c.tw = { x0: h.x, y0: h.y, x1: h.x, y1: h.y, s0: 0, s1: 1, t: 0, delay: 1.4, dur: .55, ease: outBack } }
+    this.fieldDirty = true
+  }
+  flipObj(o) {
+    if (o.kind === 'compass' || o.flip >= 0) return
+    o.pol = -o.pol; this.fieldDirty = true
+  }
+  flipScale(o) { return o.flip < 0 ? 1 : Math.max(.03, Math.abs(Math.cos(PI * o.flip))) }
+  /* ---------- poles & field ---------- */
+  _addPole(x, y, q, m) { this.PX[this.np] = x; this.PY[this.np] = y; this.PQ[this.np] = q; this.PM[this.np] = m; this.np++ }
+  buildPoles() {
+    this.np = 0; const u = this.u
+    for (let k = 0; k < this.objs.length; k++) {
+      const m = this.objs[k]
+      if (!m.out || m.kind === 'compass') continue
+      const f = m.pol * this.flipScale(m) * clamp(m.scale, 0, 1)
+      const c = Math.cos(m.a), s = Math.sin(m.a)
+      switch (m.kind) {
+        case 'bar': {
+          const d = .41 * this.BAR_L * u
+          this._addPole(m.x + c * d, m.y + s * d, f, k); this._addPole(m.x - c * d, m.y - s * d, -f, k)
+          break
+        }
+        case 'shoe': {
+          const lx = (this.SH_A - 9) * u, g = this.SH_G * u
+          this._addPole(m.x + c * lx + s * g, m.y + s * lx - c * g, .9 * f, k)
+          this._addPole(m.x + c * lx - s * g, m.y + s * lx + c * g, -.9 * f, k)
+          break
+        }
+        default:
+          this._addPole(m.x, m.y, .9 * f, k)
+      }
+    }
+  }
+  /* field at (x,y): sum of softened monopoles. returns [bx,by] via out arr.
+   * Walks the whole pole table — empty slots carry charge 0 and add nothing. */
+  field(x, y, out) {
+    const inv = 1 / this.U; let bx = 0, by = 0
+    const { PX, PY, PQ, EPS2 } = this
+    for (let p = 0, cap = PX.length; p < cap; p++) {
+      const dx = (x - PX[p]) * inv, dy = (y - PY[p]) * inv, d2 = dx * dx + dy * dy + EPS2
+      const f = PQ[p] / (d2 * Math.sqrt(d2)); bx += dx * f; by += dy * f
+    }
+    out[0] = bx; out[1] = by
+  }
+  /* ---------- taps ---------- */
+  tap(x, y) { this.taps.push({ x, y, r0: 0, r1: 26 * this.u, sp: 320 * this.u }) ; this.events.push('a tap settles the filings') }
+
+  /* ---------- step: objects' tweens + filing align/creep ---------- */
+  /* dt in seconds; k = sub-step count so rate stays frame-rate independent. */
+  step(dt) {
+    this.frameNo++
+    /* object tweens */
+    for (const o of this.objs) {
+      if (o.tw) {
+        const t = o.tw
+        if (o.tw.delay > 0) { o.tw.delay -= dt; }
+        else {
+          t.t += dt / t.dur
+          const e = t.ease(clamp(t.t, 0, 1))
+          o.x = t.x0 + (t.x1 - t.x0) * e; o.y = t.y0 + (t.y1 - t.y0) * e
+          o.scale = t.s0 + (t.s1 - t.s0) * e; o.lift = (t.lift || 0) * (1 - e)
+          if (t.t >= 1) { o.tw = null; o.lift = 0; this.fieldDirty = true }
+        }
+      }
+      if (o.flip >= 0) { o.flip = Math.min(1, o.flip + dt * 2.4); if (o.flip >= 1) { o.flip = -1; } this.fieldDirty = true }
+      /* ease toward drag target */
+      const k = 1 - Math.pow(.82, dt * 60)
+      if (Math.abs(o.tx - o.x) > .01 || Math.abs(o.ty - o.y) > .01 || Math.abs(o.ta - o.a) > .001) {
+        o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.a += (o.ta - o.a) * k
+        this.fieldDirty = true
+      }
+    }
+    if (this.fieldDirty) { this.buildPoles(); this.fieldDirty = false }
+    /* taps expand + retire */
+    for (let i = this.taps.length - 1; i >= 0; i--) {
+      const tp = this.taps[i]; tp.r0 = tp.r1; tp.r1 += tp.sp * dt
+      if (tp.r0 > Math.hypot(this.pw, this.ph)) this.taps.splice(i, 1)
+    }
+    /* filings */
+    const k = Math.max(1, Math.round(dt * 120))
+    this._filings(dt, k, false)
+  }
+  _filings(dt, k, snapAll) {
+    const { N, fx, fy, fa, fvx, fvy, flen, flag, foff, fstop, fage, fgv, seg, cnt } = this
+    const { pw, ph, u, U, PX, PY, PQ, np, EPS2, bh, gmin } = this
+    const inv = 1 / U, creep = true, jit = 3.2 * u
+    const xmax = pw - 3, ymax = ph - 3, snap = snapAll
+    const ease = 1 - Math.pow(.8, k), lenK = clamp(u, .78, 1.12)
+    const kc = k * .5, rnd = this.rand
+    let mot = 0
+    cnt.fill(0)
+    for (let i = 0, n = N; i < n; i++) {
+      if (fage[i] < 1) { fage[i] += dt * 2.6; if (fage[i] <= 0) continue }
+      let x = fx[i], y = fy[i]
+      for (const tp of this.taps) {
+        const ddx = x - tp.x, ddy = y - tp.y, d = Math.sqrt(ddx * ddx + ddy * ddy)
+        if (d >= tp.r0 && d < tp.r1) { fa[i] += (rnd() - .5) * 1.7; x += (rnd() - .5) * jit; y += (rnd() - .5) * jit; mot += .3 }
+      }
+      let bx = 0, by = 0
+      for (let p = 0, nPl = np; p < nPl; p++) {
+        const dx = (x - PX[p]) * inv, dy = (y - PY[p]) * inv, d2 = dx * dx + dy * dy + EPS2
+        const f = PQ[p] / (d2 * Math.sqrt(d2)); bx += dx * f; by += dy * f
+      }
+      const B = Math.sqrt(bx * bx + by * by), sd = B / (B + .4)
+      if (B > 1e-6) {
+        let d = Math.atan2(by, bx) + foff[i] * (1 - sd) - fa[i]
+        d -= PI * Math.round(d / PI)
+        const rate = snap ? 1 : Math.min(1, flag[i] * Math.sqrt(B / (B + bh)) * k)
+        fa[i] += d * rate; mot += Math.abs(d) * rate
+      }
+      let tvx = 0, tvy = 0
+      if (creep && B > 1.6 && B < fstop[i]) {
+        let gx = 0, gy = 0
+        for (let p = np - 1; p >= 0; p--) {
+          const dx = (x - PX[p]) * inv, dy = (y - PY[p]) * inv, d2 = dx * dx + dy * dy + EPS2
+          const f = PQ[p] / (d2 * Math.sqrt(d2)), c = 3 * (dx * bx + dy * by) / d2
+          gx += f * (bx - c * dx); gy += f * (by - c * dy)
+        }
+        const gl = Math.sqrt(gx * gx + gy * gy)
+        if (gl > gmin) { const sp = Math.min(2.3, .35 + (gl - gmin) * .012) * u / gl; tvx = gx * sp; tvy = gy * sp }
+      }
+      const vx = fvx[i] += (tvx - fvx[i]) * ease, vy = fvy[i] += (tvy - fvy[i]) * ease
+      if (vx * vx + vy * vy > 1e-4) { x += vx * kc; y += vy * kc; mot += .02 }
+      x = x < 3 ? 3 : x > xmax ? xmax : x; y = y < 3 ? 3 : y > ymax ? ymax : y
+      fx[i] = x; fy[i] = y
+      const sq = sd + foff[i] * .9, b = (sq < .1 ? 0 : sq < .5 ? 2 : 4) + fgv[i]
+      const l = flen[i] * (.5 + .46 * sd) * (fage[i] < 1 ? fage[i] : 1) * lenK
+      const hx = Math.cos(fa[i]) * l, hy = Math.sin(fa[i]) * l, s = seg[b], n = cnt[b]++ * 4
+      s[n] = x - hx; s[n + 1] = y - hy; s[n + 2] = x + hx; s[n + 3] = y + hy
+    }
+    this.mot = mot
+  }
+  /* a field-line trace for the "field lines" overlay — RK mid-step */
+  trace(x0, y0, dir, h, maxSteps, out) {
+    const o = this._fo = this._fo || new Float32Array(2)
+    let x = x0, y = y0, n = 0
+    out.push(x * this.U, y * this.U)
+    for (let i = 0; i < maxSteps; i++) {
+      this.field(x * this.U, y * this.U, o); let m = Math.hypot(o[0], o[1]); if (m < 1e-7) break
+      const mx = x + dir * o[0] / m * h * .5, my = y + dir * o[1] / m * h * .5
+      this.field(mx * this.U, my * this.U, o); m = Math.hypot(o[0], o[1]); if (m < 1e-7) break
+      x += dir * o[0] / m * h; y += dir * o[1] / m * h
+      out.push(x * this.U, y * this.U); n++
+    }
+    return n
+  }
+}
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "copy": {
+   "en": {
+    "docTitle": "Needle Survey — iron filings on a bench sheet",
+    "figTag": "Sheet 4",
+    "title": "The needle's survey",
+    "note": "four magnets, one sheet of filings: drag a magnet and the whole pattern turns to follow it.",
+    "note2": "scroll over a magnet to turn it, double-click to swap its poles, click the paper to tap it flat.",
+    "cap": "Bench tray",
+    "labels": {
+     "bar": "Bar",
+     "shoe": "Horseshoe",
+     "disc": "Disc",
+     "shaker": "New shake",
+     "lines": "Field lines",
+     "tap": "Tap sheet",
+     "reshake": "Re-shake"
+    },
+    "keys": [
+     "turn",
+     "swap poles",
+     "tap sheet"
+    ],
+    "kbd": [
+     "scroll",
+     "dbl-click",
+     "click"
+    ],
+    "rail": "set B",
+    "short": {
+     "linesBtn": "Lines",
+     "tapBtn": "Tap",
+     "shakeBtn2": "Shake"
+    },
+    "aria": {
+     "stage": "A bench sheet of paper dusted with iron filings, with four toy magnets and a compass on it",
+     "tray": "Magnet tray",
+     "bar2": "Bar magnet",
+     "shoe": "U-shaped magnet",
+     "disc": "Disc magnet",
+     "shaker": "Sprinkle a fresh layer of filings"
+    },
+    "readout": {
+     "filings": "Filings",
+     "poles": "Poles",
+     "field": "Field at the needle",
+     "bearing": "Bearing"
+    },
+    "events": {
+     "placed": "{name} set on the sheet",
+     "a tap settles the filings": "a tap knocks the filings into cleaner lines",
+     "a fresh shake of filings": "a fresh layer of filings"
+    },
+    "objNames": {
+     "bar": "Bar magnet",
+     "shoe": "Horseshoe",
+     "disc": "Disc",
+     "compass": "Compass"
+    }
+   }
+  }
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = BRIEFS[LANGQ] || BRIEFS['zh-CN'] || BRIEFS.en || Object.values(BRIEFS)[0] || { copy: {} }
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const $ = s => document.querySelector(s)
+const copy = (BRIEF.copy && (BRIEF.copy[LANGQ] || BRIEF.copy[BRIEF.lang] || BRIEF.copy.en || BRIEF.copy[Object.keys(BRIEF.copy)[0]])) || {}
+document.documentElement.lang = BRIEF.lang || (copy.lang) || LANGQ
+document.title = copy.docTitle || 'Iron Filings'
+if (copy.figTag) $('#figTag').textContent = copy.figTag
+if (copy.title) $('#figTitle').textContent = copy.title
+if (copy.note) $('#noteTxt').textContent = copy.note
+if (copy.hint || copy.note2) $('#noteSub').textContent = copy.hint || copy.note2
+if (copy.cap) $('#capL').textContent = copy.cap
+if (copy.labels) for (const [k, v] of Object.entries(copy.labels)) {
+  const el = document.querySelector(`[data-lb="${k}"]`); if (el) el.textContent = v
+}
+if (copy.keys) { const [a, b, c] = copy.keys; $('[data-k1]').textContent = a; $('[data-k2]').textContent = b; $('[data-k3]').textContent = c }
+if (copy.kbd) document.querySelectorAll('.keys kbd').forEach((k, i) => { if (copy.kbd[i]) k.textContent = copy.kbd[i] })
+if (copy.rail) $('#capR').textContent = copy.rail
+if (copy.short) for (const [id, v] of Object.entries(copy.short)) { const el = document.querySelector(`#${id} .short`); if (el) el.textContent = v }
+if (copy.aria) {
+  const A = copy.aria
+  if (A.stage) $('#stage').setAttribute('aria-label', A.stage)
+  if (A.tray) $('#tray').setAttribute('aria-label', A.tray)
+  for (const k of ['bar2', 'shoe', 'disc', 'shaker']) { const b = document.querySelector(`.tool[data-kind="${k}"]`); if (b && A[k]) b.setAttribute('aria-label', A[k]) }
+}
+/* engine events stay English; the note shows the brief's wording */
+function eventText(e) {
+  const ev = copy.events || {}, m = / on the paper$/.exec(e)
+  if (m) { const id = Object.keys(F.byId).find(k => F.byId[k].name + ' on the paper' === e), o = id && F.byId[id]
+    const nm = o && copy.objNames && copy.objNames[o.kind]
+    return nm && ev.placed ? ev.placed.replace('{name}', nm) : e }
+  return ev[e] || e
+}
+const RO = Object.assign({ filings: 'Filings', poles: 'Poles', field: 'Field at compass', bearing: 'Bearing' }, copy.readout)
+
+const bgC = $('#bg'), topC = $('#top'), g = bgC.getContext('2d'), ctx = topC.getContext('2d')
+const tray = $('#tray')
+let W = 0, H = 0, pw = 0, ph = 0, dpr = 1
+let F
+/* the engine is deterministic given a seed, so this sheet pins one and the
+ * artifact repeats exactly (?seed=123 re-rolls the filings). */
+const QS = new URLSearchParams(location.search)
+const SEED = QS.has('seed') ? ((parseInt(QS.get('seed'), 10) || 1) >>> 0) : 20260417
+const rand = mulberry(SEED ^ 0x5bd1e995)
+
+function layout() {
+  const opw = pw, oph = ph
+  W = innerWidth; H = innerHeight; dpr = Math.min(2, devicePixelRatio || 1)
+  for (const c of [bgC, topC]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr) }
+  const side = tray.offsetHeight >= H * .9
+  if (side) { pw = tray.offsetLeft; ph = H } else { pw = W; ph = tray.offsetTop }
+  if (!F) {
+    F = new Filings(pw, ph, SEED)
+    F.makeObj('bar1', 'bar', 'Bar magnet', false)
+    F.makeObj('bar2', 'bar', 'Bar magnet', true)
+    F.makeObj('shoe', 'shoe', 'Horseshoe', true)
+    F.makeObj('disc', 'disc', 'Disc', true)
+    F.makeObj('compass', 'compass', 'Compass', false)
+    F.homeOf = id => { const [x, y, a] = sheetSpots(id); return { x, y, a } }
+    F.entrance(RM || new URLSearchParams(location.search).has('capture'))
+    placeOnSheet('shoe', .95); placeOnSheet('disc', 1.15)
+  } else {
+    const sx = pw / opw, sy = ph / oph
+    for (let i = 0; i < F.N; i++) { F.fx[i] *= sx; F.fy[i] *= sy }
+    for (const o of F.objs) { o.x *= sx; o.y *= sy; o.tx *= sx; o.ty *= sy; if (o.tw) { o.tw.x1 *= sx; o.tw.y1 *= sy } }
+    F.pw = pw; F.ph = ph; F.u = clamp(Math.min(pw, ph) / 820, .6, 1.2); F.U = 100 * F.u
+    F.fieldDirty = true
+  }
+  paintPaper()
+}
+addEventListener('resize', layout)
+/* ---------- this sheet's arrangement ---------- */
+/* A staggered pair of bars with a bridge between their facing poles, a
+ * horseshoe opening up at the pair from the lower left, a disc in the far
+ * upper corner, and the compass parked low right where it reads the pair. */
+function sheetSpots(id) {
+  const u = F.u, cx = pw / 2, cy = ph / 2, off = (F.BAR_L / 2 + 44) * u
+  const spots = pw >= ph
+    ? { bar1: [cx - off * 1.02, cy - 34 * u, -.16], bar2: [cx + off * .98, cy + 26 * u, .34],
+        shoe: [pw * .24, ph * .79, -1.15], disc: [pw * .8, ph * .19, 0], compass: [pw * .74, ph * .8, 0] }
+    : { bar1: [cx - 18 * u, cy - off, PI / 2 + .14], bar2: [cx + 16 * u, cy + off, PI / 2 - .3],
+        shoe: [pw * .3, ph * .86, -PI / 2], disc: [pw * .2, ph * .34, 0], compass: [pw * .78, ph * .52, 0] }
+  return spots[id] || [cx, cy * .4, 0]
+}
+/* fly a magnet in from its tray slot, or drop it straight down when motion is off */
+function placeOnSheet(id, delay) {
+  const o = F.byId[id], h = F.homeOf(id), reduce = RM || new URLSearchParams(location.search).has('capture')
+  const btn = document.querySelector(`.tool[data-kind="${id}"]`)
+  if (btn) btn.setAttribute('aria-pressed', 'true')
+  o.out = true; o.a = o.ta = h.a
+  if (reduce) { o.x = o.tx = h.x; o.y = o.ty = h.y; o.scale = 1; o.lift = 0; F.fieldDirty = true; return }
+  const r = btn ? btn.getBoundingClientRect() : { left: pw, top: ph * .5, width: 60, height: 60 }
+  o.x = r.left + r.width / 2; o.y = r.top + r.height * .42; o.scale = .4; o.lift = 1
+  o.tx = h.x; o.ty = h.y
+  o.tw = { x0: o.x, y0: o.y, x1: h.x, y1: h.y, s0: .4, s1: 1, t: 0, delay, dur: .8, ease: v => 1 - Math.pow(1 - v, 5), lift: 1 }
+  F.fieldDirty = true
+}
+
+/* ---------- the sheet of paper ---------- */
+/* One off-screen canvas pass per layout: warm base, a daylight wash angled
+ * from the upper left, a few thousand tiny curved fibre strokes, a stipple
+ * grain tile, an edge vignette, printed corner ticks and a 5 cm rule. */
+function paintPaper() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  g.fillStyle = '#EDEBE4'; g.fillRect(0, 0, W, H)
+  const lg = g.createLinearGradient(0, 0, pw * .85, ph * .95)
+  lg.addColorStop(0, 'rgba(255,255,255,.6)'); lg.addColorStop(.5, 'rgba(255,255,255,.1)'); lg.addColorStop(1, 'rgba(110,102,86,.09)')
+  g.fillStyle = lg; g.fillRect(0, 0, pw, ph)
+  // fibres: seeded LCG so the sheet is identical every layout
+  let seed = 0x9E3779B9
+  const rr = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+  const nf = Math.min(5600, Math.round(pw * ph / 260))
+  g.lineCap = 'round'
+  for (let f = nf; f-- > 0;) {
+    const x = rr() * pw, y = rr() * ph, a = rr() * TAU, l = 4 + rr() * 22, bend = (rr() - .5) * 10
+    const midx = x + Math.cos(a) * l * .5 + Math.cos(a + PI / 2) * bend
+    const midy = y + Math.sin(a) * l * .5 + Math.sin(a + PI / 2) * bend
+    g.strokeStyle = rr() < .58 ? `rgba(255,255,255,${.28 + rr() * .42})` : `rgba(112,102,86,${.03 + rr() * .075})`
+    g.lineWidth = .45 + rr() * .75
+    g.beginPath(); g.moveTo(x, y)
+    g.quadraticCurveTo(midx, midy, x + Math.cos(a) * l, y + Math.sin(a) * l)
+    g.stroke()
+  }
+  // stipple grain: tiny random dots on a repeating tile
+  const tile = document.createElement('canvas'); tile.width = tile.height = 96
+  const tg = tile.getContext('2d')
+  for (let i = 0; i < 900; i++) {
+    const x = rr() * 96, y = rr() * 96
+    tg.fillStyle = rr() < .5 ? `rgba(255,255,255,${.05 + rr() * .12})` : `rgba(60,54,44,${.03 + rr() * .05})`
+    tg.fillRect(x, y, rr() < .85 ? 1 : 1.6, 1)
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.fillStyle = g.createPattern(tile, 'repeat'); g.fillRect(0, 0, pw * dpr, ph * dpr)
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  // gentle warm vignette
+  const dg = Math.hypot(pw, ph)
+  const vg = g.createRadialGradient(pw * .48, ph * .44, dg * .28, pw * .5, ph * .52, dg * .7)
+  vg.addColorStop(0, 'rgba(80,70,54,0)'); vg.addColorStop(1, 'rgba(80,70,54,.18)')
+  g.fillStyle = vg; g.fillRect(0, 0, pw, ph)
+  // printed registration ticks in the corners
+  const m = Math.max(14, Math.min(pw, ph) * .024), t = 12
+  g.strokeStyle = 'rgba(27,27,27,.4)'; g.lineWidth = 1; g.lineCap = 'butt'
+  g.beginPath()
+  for (const [x, y, dx, dy] of [[m, m, 1, 1], [pw - m, m, -1, 1], [m, ph - m, 1, -1], [pw - m, ph - m, -1, -1]]) {
+    g.moveTo(x + .5, y + dy * t); g.lineTo(x + .5, y + .5); g.lineTo(x + dx * t, y + .5)
+    g.arc(x + dx * 8, y + dy * 8, 2.8, 0, TAU)
+  }
+  g.stroke()
+  // small printed scale rule, bottom right
+  const sbw = F.U, sx = pw - m - 14 - sbw, sy = ph - m - 13
+  g.strokeStyle = 'rgba(27,27,27,.6)'; g.fillStyle = 'rgba(27,27,27,.6)'
+  g.lineWidth = 1.1
+  g.beginPath(); g.moveTo(sx, sy + .5); g.lineTo(sx + sbw, sy + .5)
+  for (let i = 0; i <= 5; i++) { const x = Math.round(sx + sbw * i / 5) + .5; g.moveTo(x, sy - (i === 0 || i === 5 ? 6 : 3)); g.lineTo(x, sy + .5) }
+  g.stroke()
+  g.font = '9px "Courier New",monospace'; g.textBaseline = 'alphabetic'
+  g.textAlign = 'left'; g.fillText('0', sx - 1, sy - 8)
+  g.textAlign = 'right'; g.fillText('5 CM', sx + sbw + 4, sy - 8)
+}
+
+/* ---------- the magnets ---------- */
+/* Enamel toy magnets: rounded bar split S|N with a gloss band and centre
+ * seam, a two-tone horseshoe with an edge highlight, a glossy disc, and a
+ * metal-rimmed compass with tick dial and a red/white needle. */
+const RED = '#D02E2E', BLUE = '#20508F', INK = '#1B1B1B'
+function pill(c, x, y, w, h, r) {
+  c.beginPath(); c.moveTo(x + r, y)
+  c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r)
+  c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath()
+}
+function liftShadow(c, lift, s) {
+  c.shadowColor = `rgba(30,32,42,${.34 - .1 * lift})`
+  c.shadowBlur = (6 + 18 * lift) * s
+  c.shadowOffsetX = (2 + 7 * lift) * s; c.shadowOffsetY = (3 + 12 * lift) * s
+}
+function flatShadow(c) { c.shadowColor = 'rgba(0,0,0,0)'; c.shadowBlur = 0; c.shadowOffsetX = c.shadowOffsetY = 0 }
+/* the enamel letters use the page's own sans stack */
+const SANS = getComputedStyle(document.documentElement).getPropertyValue('--sans').trim() || 'sans-serif'
+function enamelLetter(c, ch, x, y, size) {
+  c.font = `700 ${size}px ${SANS}`
+  c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.fillStyle = 'rgba(0,0,0,.3)'; c.fillText(ch, x + .8, y + size * .06 + 1)
+  c.fillStyle = '#F4F3EE'; c.fillText(ch, x, y + size * .04)
+}
+function drawMagnet(c, m) {
+  const u = F.u, fs = F.flipScale(m), lift = (m.lift || 0) + (m.flip >= 0 ? Math.sin(PI * m.flip) * .8 : 0)
+  const sc = (m.scale || 1) * (1 + .04 * lift)
+  if (sc <= .01) return
+  c.save(); c.translate(m.x, m.y - lift * 2.5); c.rotate(m.a)
+  switch (m.kind) {
+   case 'bar': {
+    c.scale(sc * fs, sc)
+    const L = F.BAR_L * u, T = 46 * u, r = 5 * u
+    // body: south half tinted blue, north half red (swaps when flipped)
+    liftShadow(c, lift, m.scale)
+    pill(c, -L / 2, -T / 2, L, T, r); c.fillStyle = m.pol > 0 ? BLUE : RED; c.fill()
+    flatShadow(c)
+    c.save(); pill(c, -L / 2, -T / 2, L, T, r); c.clip()
+    c.fillStyle = m.pol > 0 ? RED : BLUE; c.fillRect(0, -T / 2, L / 2, T)
+    // enamel shine: bright top band, soft lower shade
+    const gg = c.createLinearGradient(0, -T / 2, 0, T / 2)
+    gg.addColorStop(0, 'rgba(255,255,255,.4)'); gg.addColorStop(.2, 'rgba(255,255,255,.14)')
+    gg.addColorStop(.55, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(0,0,0,.26)')
+    c.fillStyle = gg; c.fillRect(-L / 2, -T / 2, L, T)
+    // centre seam
+    c.fillStyle = 'rgba(0,0,0,.32)'; c.fillRect(-1, -T / 2, 2, T)
+    c.fillStyle = 'rgba(255,255,255,.22)'; c.fillRect(1, -T / 2, .9, T)
+    c.restore()
+    pill(c, -L / 2 + .5, -T / 2 + .5, L - 1, T - 1, r)
+    c.strokeStyle = 'rgba(0,0,0,.3)'; c.lineWidth = 1; c.stroke()
+    enamelLetter(c, m.pol > 0 ? 'N' : 'S', L * .17, 0, T * .62)
+    enamelLetter(c, m.pol > 0 ? 'S' : 'N', -L * .17, 0, T * .62)
+    break
+   }
+   case 'shoe': {
+    c.scale(sc, sc * fs)
+    const A = F.SH_A * u, gv = F.SH_G * u, T = 28 * u
+    c.lineCap = 'butt'; c.lineJoin = 'round'
+    const path = (w) => { c.beginPath(); c.moveTo(A, -gv); c.lineTo(2, -gv); c.arc(0, 0, gv, -PI / 2, PI / 2, true); c.lineTo(A, gv); c.lineWidth = w }
+    const arm = (top) => {
+      c.beginPath()
+      if (top) { c.moveTo(A, -gv); c.lineTo(2, -gv); c.arc(0, 0, gv, -PI / 2, -PI, true) }
+      else { c.arc(0, 0, gv, PI, PI / 2, true); c.lineTo(A, gv) }
+      c.lineWidth = T; c.stroke()
+    }
+    liftShadow(c, lift, m.scale); path(T); c.strokeStyle = m.pol > 0 ? RED : BLUE; c.stroke(); flatShadow(c)
+    arm(false); c.strokeStyle = m.pol > 0 ? BLUE : RED; c.stroke()
+    arm(true); c.strokeStyle = m.pol > 0 ? RED : BLUE; c.stroke()
+    // inner edge shade + offset sheen
+    path(T - 1); c.strokeStyle = 'rgba(0,0,0,.22)'; c.stroke()
+    c.save(); c.translate(-T * .07, -T * .09)
+    arm(true); c.lineWidth = T * .8; c.strokeStyle = m.pol > 0 ? RED : BLUE; c.stroke()
+    arm(false); c.lineWidth = T * .8; c.strokeStyle = m.pol > 0 ? BLUE : RED; c.stroke()
+    path(T * .45); c.strokeStyle = 'rgba(255,255,255,.12)'; c.stroke()
+    path(T * .14); c.strokeStyle = 'rgba(255,255,255,.22)'; c.stroke()
+    c.restore()
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.fillRect(-gv - T / 2, -1, T, 2)
+    enamelLetter(c, m.pol > 0 ? 'N' : 'S', A * .58, -gv, T * .64)
+    enamelLetter(c, m.pol > 0 ? 'S' : 'N', A * .58, gv, T * .64)
+    break
+   }
+   case 'disc': {
+    c.scale(sc * fs, sc)
+    const R = F.DISC_R * u
+    liftShadow(c, lift, m.scale); c.beginPath(); c.arc(0, 0, R, 0, TAU)
+    c.fillStyle = m.pol > 0 ? RED : BLUE; c.fill(); flatShadow(c)
+    c.rotate(-m.a)
+    const gg = c.createRadialGradient(-R * .38, -R * .42, R * .08, 0, 0, R)
+    gg.addColorStop(0, 'rgba(255,255,255,.34)'); gg.addColorStop(.5, 'rgba(255,255,255,0)'); gg.addColorStop(1, 'rgba(0,0,0,.3)')
+    c.fillStyle = gg; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fill()
+    c.beginPath(); c.arc(0, 0, R * .7, 0, TAU); c.strokeStyle = 'rgba(255,255,255,.32)'; c.lineWidth = 1; c.stroke()
+    c.beginPath(); c.arc(0, 0, R - .5, 0, TAU); c.strokeStyle = 'rgba(0,0,0,.3)'; c.stroke()
+    enamelLetter(c, m.pol > 0 ? 'N' : 'S', 0, 0, R * .9)
+    break
+   }
+  }
+  c.restore()
+}
+function paintCompass(c, m) {
+  const u = F.u, R = F.COMP_R * u, sc = (m.scale || 1) * (1 + .05 * (m.lift || 0))
+  if (sc <= .01) return
+  c.save(); c.translate(m.x, m.y - (m.lift || 0) * 3); c.scale(sc, sc)
+  // metal rim: concentric bands rather than a flat disc
+  liftShadow(c, .4 + (m.lift || 0) * .6, m.scale)
+  c.beginPath(); c.arc(0, 0, R, 0, TAU); c.fillStyle = '#8E8E8B'; c.fill(); flatShadow(c)
+  let gg = c.createLinearGradient(-R, -R, R, R)
+  gg.addColorStop(0, '#F0F0EC'); gg.addColorStop(.5, '#B9B9B4'); gg.addColorStop(1, '#6E6E70')
+  c.beginPath(); c.arc(0, 0, R * .97, 0, TAU); c.fillStyle = gg; c.fill()
+  // dial face with a faint inner dish
+  c.beginPath(); c.arc(0, 0, R * .84, 0, TAU); c.fillStyle = '#F7F6F1'; c.fill()
+  c.strokeStyle = 'rgba(27,27,27,.3)'; c.lineWidth = 1; c.stroke()
+  gg = c.createRadialGradient(0, -R * .2, R * .1, 0, 0, R * .84)
+  gg.addColorStop(0, 'rgba(255,255,255,.25)'); gg.addColorStop(.6, 'rgba(0,0,0,0)'); gg.addColorStop(1, 'rgba(45,45,55,.14)')
+  c.fillStyle = gg; c.beginPath(); c.arc(0, 0, R * .84, 0, TAU); c.fill()
+  // ticks: long cardinals, medium ordinals, short rest
+  c.beginPath()
+  for (let i = 0; i < 36; i++) {
+    const a = i * TAU / 36, len = i % 9 === 0 ? R * .2 : i % 3 === 0 ? R * .11 : R * .06
+    const r1 = R * .79
+    c.moveTo(Math.cos(a) * r1, Math.sin(a) * r1); c.lineTo(Math.cos(a) * (r1 - len), Math.sin(a) * (r1 - len))
+  }
+  c.strokeStyle = 'rgba(27,27,27,.72)'; c.lineWidth = Math.max(.7, .9 * u); c.stroke()
+  c.font = `700 ${R * .24}px "Courier New",monospace`; c.textAlign = 'center'; c.textBaseline = 'middle'
+  c.fillStyle = RED; c.fillText('N', 0, -R * .44)
+  c.fillStyle = 'rgba(27,27,27,.68)'; c.fillText('S', 0, R * .46); c.fillText('E', R * .46, .4); c.fillText('W', -R * .46, .4)
+  // needle, swung by the summed field (m.na integrated in the frame loop)
+  c.save(); c.rotate(m.na)
+  c.shadowColor = 'rgba(27,27,27,.35)'; c.shadowBlur = 3; c.shadowOffsetY = 2
+  c.beginPath(); c.moveTo(R * .68, 0); c.lineTo(0, R * .1); c.lineTo(0, -R * .1); c.closePath(); c.fillStyle = RED; c.fill()
+  c.beginPath(); c.moveTo(-R * .68, 0); c.lineTo(0, R * .1); c.lineTo(0, -R * .1); c.closePath(); c.fillStyle = '#FBFAF6'; c.fill()
+  flatShadow(c); c.strokeStyle = 'rgba(27,27,27,.65)'; c.lineWidth = .8; c.stroke()
+  c.restore()
+  // pin and a curved glass glare
+  c.beginPath(); c.arc(0, 0, R * .07, 0, TAU); c.fillStyle = INK; c.fill()
+  c.beginPath(); c.arc(-R * .02, -R * .02, R * .026, 0, TAU); c.fillStyle = 'rgba(255,255,255,.75)'; c.fill()
+  c.beginPath(); c.arc(0, 0, R * .68, -2.6, -1.6); c.strokeStyle = 'rgba(255,255,255,.8)'; c.lineWidth = R * .06; c.lineCap = 'round'; c.stroke()
+  c.beginPath(); c.arc(0, 0, R * .6, -2.9, -2.2); c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = R * .05; c.stroke()
+  c.restore()
+}
+
+/* ---------- filings + overlays ---------- */
+/* Six shade buckets; the strongest-field filings are darkest and a touch
+ * thicker, which is what makes the pole tufts read as ink. */
+const SHADE = ['rgba(27,27,27,.5)', 'rgba(66,66,68,.46)', 'rgba(27,27,27,.8)', 'rgba(54,54,56,.76)', 'rgba(27,27,27,1)', 'rgba(42,42,44,.96)']
+const LW = [.85, .85, 1, 1, 1.3, 1.2]
+let linesOn = false, reveal = 0
+function draw() {
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, W, H)
+  for (const o of F.objs) if (o.out && o.kind !== 'compass') drawMagnet(ctx, o)
+  ctx.lineCap = 'butt'
+  for (let b = 0; b < F.NB; b++) {
+    const s = F.seg[b], n = F.cnt[b]
+    if (!n) continue
+    ctx.strokeStyle = SHADE[b]; ctx.lineWidth = LW[b]
+    ctx.beginPath()
+    for (let i = 0; i < n; i++) { const o = i * 4; ctx.moveTo(s[o], s[o + 1]); ctx.lineTo(s[o + 2], s[o + 3]) }
+    ctx.stroke()
+  }
+  if (reveal > .002) drawLines()
+  drawTaps()
+  const c = F.byId.compass
+  if (c && c.out) paintCompass(ctx, c)
+}
+/* pencil-blue traced curves with small tick arrowheads, fading in */
+function drawLines() {
+  const e = reveal * reveal * (3 - 2 * reveal)
+  ctx.save(); ctx.beginPath(); ctx.rect(0, 0, pw, ph); ctx.clip(); ctx.lineJoin = 'round'; ctx.lineCap = 'round'
+  ctx.globalAlpha = Math.min(1, e * 1.15)
+  for (const o of F.objs) {
+    if (!o.out || o.kind === 'compass') continue
+    for (let k = 0; k < 14; k++) {
+      const a = (k + .5) / 14 * TAU + (o.kind === 'disc' ? 0 : o.a)
+      const x0 = o.x + Math.cos(a) * 18 * F.u, y0 = o.y + Math.sin(a) * 18 * F.u
+      const pts = []; F.trace(x0 / F.U, y0 / F.U, 1, .38, 360, pts)
+      if (pts.length < 10) continue
+      const n = Math.max(2, Math.floor(pts.length / 2 * e))
+      // halo pass then ink pass keeps the curves legible over dark tufts
+      ctx.beginPath(); ctx.moveTo(pts[0], pts[1])
+      for (let i = 1; i < n; i++) ctx.lineTo(pts[i * 2], pts[i * 2 + 1])
+      ctx.lineWidth = 3.2; ctx.strokeStyle = 'rgba(244,242,236,.42)'; ctx.stroke()
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(62,107,176,.85)'; ctx.stroke()
+      // little arrow ticks every few segments
+      for (let i = 16; i < n - 4; i += 30) {
+        const x = pts[i * 2], y = pts[i * 2 + 1], aa = Math.atan2(y - pts[i * 2 - 3], x - pts[i * 2 - 4])
+        ctx.beginPath()
+        ctx.moveTo(x - Math.cos(aa - .5) * 6, y - Math.sin(aa - .5) * 6); ctx.lineTo(x, y)
+        ctx.lineTo(x - Math.cos(aa + .5) * 6, y - Math.sin(aa + .5) * 6)
+        ctx.strokeStyle = 'rgba(62,107,176,.8)'; ctx.lineWidth = 1; ctx.stroke()
+      }
+    }
+  }
+  ctx.restore()
+}
+/* a fading double ring where the sheet was tapped */
+function drawTaps() {
+  for (const tp of F.taps) {
+    const a = .55 * Math.max(0, 1 - tp.r1 / 560)
+    if (a <= 0) continue
+    ctx.lineWidth = 1.2; ctx.strokeStyle = `rgba(86,86,90,${a})`
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r1, 0, TAU); ctx.stroke()
+    ctx.strokeStyle = `rgba(86,86,90,${a * .55})`
+    ctx.beginPath(); ctx.arc(tp.x, tp.y, tp.r1 * .58, 0, TAU); ctx.stroke()
+  }
+}
+
+/* ---------- pointer ---------- */
+let drag = null
+topC.addEventListener('pointerdown', ev => {
+  const x = ev.clientX, y = ev.clientY
+  const o = pickObj(x, y)
+  if (o) {
+    drag = { o, dx: x - o.tx, dy: y - o.ty }
+    topC.setPointerCapture(ev.pointerId)
+    F.fieldDirty = true
+    return
+  }
+  F.tap(x, y)
+})
+topC.addEventListener('pointermove', ev => {
+  if (!drag) return
+  drag.o.tx = ev.clientX - drag.dx; drag.o.ty = ev.clientY - drag.dy
+})
+const release = () => { drag = null }
+topC.addEventListener('pointerup', release); topC.addEventListener('pointercancel', release)
+topC.addEventListener('dblclick', ev => {
+  const o = pickObj(ev.clientX, ev.clientY)
+  if (o) { F.flipObj(o); F.fieldDirty = true }
+})
+topC.addEventListener('wheel', ev => {
+  const o = pickObj(ev.clientX, ev.clientY)
+  if (o && o.kind !== 'compass') { ev.preventDefault(); o.ta += ev.deltaY > 0 ? .2 : -.2; F.fieldDirty = true }
+}, { passive: false })
+function pickObj(x, y) {
+  for (let i = F.objs.length - 1; i >= 0; i--) {
+    const o = F.objs[i]; if (!o.out) continue
+    const R = (o.kind === 'bar' ? F.BAR_L * .55 : o.kind === 'shoe' ? F.SH_A + 20 : F.DISC_R + 8) * F.u
+    if (Math.hypot(x - o.x, y - o.y) < R) return o
+  }
+  return null
+}
+/* rail slots toggle magnets on/off the paper */
+document.querySelectorAll('.tool').forEach(t => {
+  t.addEventListener('click', () => {
+    const kind = t.dataset.kind
+    if (kind === 'shaker') { reShake(); t.classList.remove('shook'); void t.offsetWidth; t.classList.add('shook'); return }
+    const o = F.byId[kind]
+    if (!o) return
+    if (o.out) { o.out = false; t.setAttribute('aria-pressed', 'false') }
+    else {
+      const h = F.homeOf(o.id), r = t.getBoundingClientRect()
+      o.out = true; o.tx = h.x; o.ty = h.y; o.ta = h.a; o.flip = -1
+      o.x = r.left + r.width / 2; o.y = r.top + r.height * .42; o.scale = .4
+      o.tw = { x0: o.x, y0: o.y, x1: h.x, y1: h.y, s0: .4, s1: 1, t: 0, delay: .03, dur: .8, ease: v => 1 - Math.pow(1 - v, 5), lift: 1 }
+      t.setAttribute('aria-pressed', 'true')
+      F.events.push(o.name + ' on the paper')
+    }
+    F.fieldDirty = true
+  })
+})
+function reShake() {
+  for (let i = 0; i < F.N; i++) F._seed(i, 4 + rand() * (F.pw - 8), 4 + rand() * (F.ph - 8), 0)
+  F.events.push('a fresh shake of filings')
+}
+$('#tapBtn').onclick = () => F.tap(F.pw / 2, F.ph / 2)
+$('#shakeBtn2').onclick = reShake
+$('#linesBtn').onclick = e => { linesOn = !linesOn; e.currentTarget.setAttribute('aria-pressed', linesOn) }
+
+/* ---------- readout + frame ---------- */
+let last = performance.now(), evSeen = new Set()
+const fo = [0, 0]
+function advance(dt) {
+  F.step(dt)
+  const rt = linesOn ? 1 : 0
+  if (Math.abs(rt - reveal) > .001) reveal = RM ? rt : clamp(reveal + (rt ? 1 : -1.8) * dt / .9, 0, 1)
+  // compass needle: damped spring toward the local field direction
+  const c = F.byId.compass
+  if (c && c.out) {
+    F.field(c.x, c.y, fo); const B = Math.hypot(fo[0], fo[1])
+    if (B > 1e-6) {
+      const tgt = Math.atan2(fo[1], fo[0]), str = Math.min(1, .12 + B * 9)
+      const ns = Math.max(1, Math.ceil(dt / .017)), h = dt / ns
+      for (let q = 0; q < ns; q++) { c.nw += (130 * Math.sin(tgt - c.na) * str - 5.2 * c.nw) * h; c.na += c.nw * h }
+    }
+    const deg = Math.round(((Math.atan2(fo[1], fo[0]) * 180 / PI) + 450) % 360)
+    $('#readout').innerHTML = `${RO.filings} <b>${F.N.toLocaleString('en-US')}</b><i>/</i>${RO.poles} <b>${F.np}</b><i>/</i>` +
+      `${RO.field} <b>${(B * 12).toFixed(1)} mT</b><i>/</i>${RO.bearing} <b>${String(deg).padStart(3, '0')}°</b>`
+  } else {
+    $('#readout').innerHTML = `${RO.filings} <b>${F.N.toLocaleString('en-US')}</b><i>/</i>${RO.poles} <b>${F.np}</b>`
+  }
+  draw()
+  for (const e of F.events) if (!evSeen.has(e)) { evSeen.add(e); $('#noteTxt').textContent = eventText(e) }
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now
+  advance(dt)
+  requestAnimationFrame(frame)
+}
+
+/* ---------- test hook + capture contract ---------- */
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+layout()
+let lastTap = -10
+window.__scene = {
+  get F() { return F },
+  slug: 'iron-filings-desk',
+  step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) advance(dt) },
+  tap: (x, y) => F.tap(x, y),
+  flip: (id) => F.flipObj(F.byId[id]),
+  state: () => ({
+    N: F.N, np: F.np, mot: +F.mot.toFixed(1), objs: F.objs.filter(o => o.out).length,
+    events: F.events.slice()
+  }),
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script: (t) => {
+    // the survey walk: the compass paces a slow loop across the lower sheet
+    // while the second bar swings and the horseshoe turns its gap; a tap
+    // every ~4 s knocks the filings back into clean lines
+    const c = F.byId.compass, hc = F.homeOf('compass'), k = t / 12 * TAU
+    c.tx = hc.x + Math.cos(k) * F.pw * .1
+    c.ty = hc.y + Math.sin(k) * F.ph * .07
+    const b = F.byId.bar2, hb = F.homeOf('bar2')
+    b.tx = hb.x + Math.cos(t * .8) * 30 * F.u
+    b.ty = hb.y + Math.sin(t * .8) * 20 * F.u
+    b.ta = hb.a + Math.sin(t * .5) * .28
+    const s = F.byId.shoe, hs = F.homeOf('shoe')
+    s.ta = hs.a + Math.sin(t * .37 + 1) * .2
+    if (t - lastTap > 4 && t > 1) { lastTap = t; F.tap(F.pw * .5, F.ph * .52) }
+  },
+  inspect: () => ({ errors: window.__errs.length })
+}
+if (!CAPTURING) requestAnimationFrame(frame)
+</script>
+</body>
+</html>

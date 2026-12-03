@@ -1,0 +1,18 @@
+{
+ "skill": "marker-doodle-brand-studio",
+ "title": "Marker doodle brand studio",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 25.7,
+ "cost_usd": 0.7639,
+ "tokens": {
+  "input": 9039118,
+  "cached_input": 8945036,
+  "output": 77859,
+  "reasoning": 36223
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/marker-doodle-brand-studio"
+}

@@ -1,0 +1,14 @@
+{
+ "task": "pelican-static",
+ "model": "claude-opus-5.5",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 0.6,
+ "cost_usd": 0.0703,
+ "tokens": {
+  "input": 51,
+  "cached_input": null,
+  "output": 2801,
+  "reasoning": 752
+ }
+}

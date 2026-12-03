@@ -1,0 +1,1182 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene, re-themed as the Monsoon League example. No third-party
+runtime libraries; the shell mesh, the painter-sort renderer, the rooftop court and all
+artwork are authored for this Skill. Runs fully offline.
+-->
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__DOCTITLE__</title>
+<style>
+  :root {
+    --night:#0f161d; --storm:#18232e; --storm2:#223140;
+    --slab:#e2e7e4; --slab2:#cfd7d3; --slab3:#b5c0bb;
+    --ink:#141e27; --slate:#4d5f6b; --faint:#8fa0aa;
+    --ball:#d8622c; --ball-hi:#f08b4d; --ball-lo:#a3411a;
+    --court:#2e6b57; --court-lo:#1c483a; --court-hi:#4a957a;
+    --tarp:#2c5f8f; --tarp-hi:#5d93c2;
+    --rain:#a9c0cf; --rule:rgba(255,255,255,.16); --rule-d:rgba(20,30,39,.22);
+    --serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --caps:"Gill Sans","Trebuchet MS",Helvetica,Arial,sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body {
+    background:
+      radial-gradient(1200px 700px at 12% -12%, #2c3d4d 0%, rgba(44,61,77,0) 62%),
+      radial-gradient(900px 700px at 108% 18%, rgba(46,107,87,.24), rgba(46,107,87,0) 70%),
+      repeating-linear-gradient(109deg, rgba(169,192,207,.055) 0 1px, rgba(169,192,207,0) 1px 14px),
+      linear-gradient(180deg, #17212c, #0e151c 72%);
+    color: var(--slab); font: 15px/1.5 var(--serif); min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px 10px }
+
+  /* ---------- masthead ---------- */
+  .mast { position: relative; padding: 16px 0 8px }
+  .kick {
+    display: flex; align-items: center; gap: 12px;
+    font: 10px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--rain);
+  }
+  .kick::after { content: ""; width: 46px; height: 1px; background: var(--rain);
+    transform-origin: 0 50%; animation: ruleIn 1s .15s both }
+  @keyframes ruleIn { from { transform: scaleX(0) } }
+  .mast h1 {
+    margin-top: 8px; font-weight: 400; line-height: 1.04; color: #eef3f4;
+    font-size: clamp(2rem, 4.5vw, 3.6rem); letter-spacing: -.01em;
+  }
+  .mast h1 em { color: var(--ball-hi) }
+  .mast h1 .ln { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em }
+  .mast h1 .ln > span { display: inline-block; animation: rise 1s cubic-bezier(.2,.7,.2,1) both }
+  .mast h1 .ln:nth-child(2) > span { animation-delay: .12s }
+  @keyframes rise { from { transform: translateY(110%) } }
+  .dek { margin-top: 6px; font-size: .95rem; font-style: italic; color: var(--rain); max-width: 44em; animation: fadeIn 1.1s .5s both }
+  @keyframes fadeIn { from { opacity: 0 } }
+  .plate-no {
+    position: absolute; right: 0; top: 22px; text-align: right;
+    font: 9.5px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--rain);
+    animation: fadeIn 1.3s .6s both;
+  }
+  .plate-no b {
+    display: block; margin-top: 4px; font: italic 400 clamp(2.4rem,5vw,4.2rem)/.9 var(--serif);
+    color: transparent; -webkit-text-stroke: 1px var(--ball); letter-spacing: 0;
+  }
+
+  /* ---------- display grid ---------- */
+  .display { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(300px,1fr); gap: 22px; align-items: start }
+  .left { display: flex; flex-direction: column }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: relative; height: clamp(370px, 50vh, 490px); user-select: none; -webkit-user-select: none;
+    background: #101820; overflow: hidden;
+    border: 1px solid var(--rule); border-bottom: 0;
+  }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y }
+  #cv.drag { cursor: grabbing }
+  .hint {
+    position: absolute; left: 26px; top: 6px; pointer-events: none;
+    font: 9px var(--caps); letter-spacing: .26em; text-transform: uppercase; color: rgba(214,228,236,.78);
+    text-shadow: 0 1px 2px rgba(0,0,0,.6);
+    animation: fadeIn 1.4s 2.2s both;
+  }
+  .tools { position: absolute; right: 10px; bottom: 12px; display: flex; flex-direction: column; gap: 7px; z-index: 2 }
+  .key {
+    display: flex; align-items: center; gap: 8px; padding: 6px 11px;
+    border: 1px solid rgba(255,255,255,.26); border-radius: 3px;
+    background: linear-gradient(180deg, rgba(40,56,70,.94), rgba(26,38,49,.94));
+    box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 2px 0 var(--court), 0 6px 10px -4px rgba(0,0,0,.6);
+    font: 9.5px var(--caps); letter-spacing: .22em; text-transform: uppercase; color: #e8eff2;
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+  }
+  .key:hover { transform: translateY(-1px) }
+  .key:active, .key[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 1px 3px rgba(0,0,0,.5) inset }
+  .key .pip { width: 6px; height: 6px; border-radius: 50%; background: #46586a; box-shadow: 0 0 0 1px rgba(255,255,255,.22) }
+  .key[aria-pressed="true"] .pip { background: var(--ball); box-shadow: 0 0 0 1px rgba(255,255,255,.4) }
+
+  /* ---------- cabinet strip: the roof slab and its eight painted courts ---------- */
+  .cabinet {
+    position: relative; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; padding: 11px 9px 9px;
+    background: linear-gradient(180deg, #33434f, #26323d);
+    border: 1px solid var(--rule);
+    box-shadow: 0 18px 26px -20px rgba(0,0,0,.8);
+  }
+  .cabinet::before {
+    content: ""; position: absolute; left: -7px; right: -7px; top: -7px; height: 7px;
+    background: linear-gradient(180deg, #4a5c69, #2f3e4a); border: 1px solid var(--rule);
+    box-shadow: 0 3px 4px -2px rgba(0,0,0,.5);
+  }
+  .drawer {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    padding: 7px 6px 17px; text-align: center; cursor: pointer; font: inherit; color: inherit;
+    border: 1px solid rgba(255,255,255,.14); border-radius: 2px;
+    background: linear-gradient(180deg, #3b4d5a, #2c3b47);
+    box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 -8px 11px -9px rgba(0,0,0,.6) inset;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+  }
+  .drawer:hover { transform: translateY(2px) }
+  .drawer.on {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.14) inset, 0 -4px 0 -1px #1b252e, 0 10px 13px -8px rgba(0,0,0,.7);
+  }
+  .drawer .tag {
+    display: block; padding: 4px 3px 4px; min-height: 42px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: linear-gradient(180deg, var(--court-hi), var(--court) 62%, var(--court-lo));
+    border: 1px solid rgba(255,255,255,.62);
+    box-shadow: 0 0 0 2px rgba(255,255,255,.16), 0 0 0 3px rgba(0,0,0,.35), 0 2px 3px rgba(0,0,0,.35);
+    color: #f3f8f5;
+    font-size: 11.5px; line-height: 1.12; font-variant: small-caps; letter-spacing: .04em;
+  }
+  .drawer .num { display: block; font: 8px var(--caps); letter-spacing: .28em; color: rgba(255,255,255,.78); margin-bottom: 2px }
+  .drawer .la { display: block; font: italic 9.5px var(--serif); font-variant: normal; letter-spacing: 0; color: rgba(255,255,255,.74); margin-top: 1px }
+  .drawer.on .num { color: #ffe2c8 }
+  .drawer.on .tag {
+    background: linear-gradient(180deg, #f0904f, var(--ball) 62%, var(--ball-lo));
+    border-color: rgba(255,255,255,.8);
+  }
+  .drawer::after {
+    content: ""; position: absolute; left: 50%; bottom: 5px; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%;
+    background:
+      linear-gradient(90deg, transparent 0 4px, rgba(20,30,39,.55) 4px 5px, transparent 5px),
+      radial-gradient(circle at 35% 30%, #f8c39a, var(--ball) 48%, var(--ball-lo) 84%);
+    box-shadow: 0 2px 2px rgba(0,0,0,.55);
+  }
+
+  /* ---------- the scorer's sheet ---------- */
+  .card {
+    position: relative; padding: 15px 18px 13px; color: var(--ink);
+    background: linear-gradient(180deg, #eaeef0, #d6deda);
+    border: 1px solid rgba(255,255,255,.55);
+    box-shadow: 0 1px 0 rgba(255,255,255,.8) inset, 0 18px 26px -20px rgba(0,0,0,.8), 0 2px 4px rgba(0,0,0,.18);
+  }
+  .card::before, .card::after {
+    content: ""; position: absolute; top: 8px; width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffffff, var(--slab3) 52%, #8f9c97);
+    box-shadow: 0 1px 1px rgba(0,0,0,.3);
+  }
+  .card::before { left: 8px } .card::after { right: 8px }
+  .acc {
+    display: flex; justify-content: space-between; gap: 10px; padding: 0 12px; margin-bottom: 7px;
+    font: 9px var(--caps); letter-spacing: .2em; text-transform: uppercase; color: var(--slate);
+    white-space: nowrap;
+  }
+  .card h2 { font-weight: 400; font-size: clamp(1.35rem,1.9vw,1.8rem); line-height: 1.1; color: var(--ink) }
+  .latin { margin: 2px 0 10px; font-style: italic; color: var(--ball-lo); font-size: 1rem }
+  .data {
+    margin: 0; padding: 8px 0; border-top: 1px solid var(--rule-d); border-bottom: 1px solid var(--rule-d);
+    display: grid; grid-template-columns: repeat(5,auto); justify-content: space-between; gap: 4px 8px;
+  }
+  .data dt { font: 8px var(--caps); letter-spacing: .18em; text-transform: uppercase; color: var(--slate); white-space: nowrap }
+  .data dt i { font: italic 13px var(--serif); letter-spacing: 0; text-transform: none; color: var(--ball-lo); margin-right: 3px }
+  .data dd { margin: 0; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--ink) }
+  .data2 { margin: 7px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; font-size: .9rem }
+  .data2 dt { font: 8.5px var(--caps); letter-spacing: .22em; text-transform: uppercase; color: var(--slate); padding-top: 4px }
+  .data2 dd { margin: 0; font-variant: small-caps; letter-spacing: .03em; color: #25323c }
+  .note-txt { margin: 8px 0 0; font-size: .88rem; line-height: 1.4; min-height: 4em; color: #25323c }
+
+  /* ---------- instrument ---------- */
+  .instrument {
+    margin-top: 12px; padding: 12px 16px; border: 1px solid var(--rule);
+    background: linear-gradient(180deg, #243240, #1b2732);
+    box-shadow: 0 1px 0 rgba(255,255,255,.07) inset, 0 18px 26px -20px rgba(0,0,0,.8);
+  }
+  .instrument h3 {
+    margin: 0 0 6px; font: 9.5px var(--caps); letter-spacing: .3em; text-transform: uppercase;
+    color: var(--rain); display: flex; align-items: center; gap: 10px;
+  }
+  .instrument h3::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
+  .prow { display: grid; grid-template-columns: 20px 1fr 52px; align-items: center; column-gap: 10px; padding: 2px 0 }
+  .prow .sym { grid-row: 1/3; font: italic 1.2rem var(--serif); color: var(--slab) }
+  .prow .leg { grid-column: 2; font: 8px var(--caps); letter-spacing: .24em; text-transform: uppercase; color: var(--rain); margin-bottom: -1px }
+  .prow .track {
+    grid-column: 2; height: 7px; border-radius: 4px; border: 1px solid rgba(255,255,255,.24); position: relative;
+    background: linear-gradient(180deg, rgba(0,0,0,.4), rgba(0,0,0,0) 48%), linear-gradient(90deg, var(--court-hi), var(--court) var(--pc,50%), #0d141b var(--pc,50%), #15202a);
+    box-shadow: 0 1px 0 rgba(255,255,255,.08);
+  }
+  .prow .track i {
+    position: absolute; top: -5px; left: var(--pc,50%); width: 9px; height: 15px; margin-left: -4px;
+    border-radius: 2px; border: 1px solid rgba(255,255,255,.7);
+    background: linear-gradient(90deg, transparent 0 3px, var(--ball) 3px 4px, transparent 4px), linear-gradient(180deg, #f6f9f8, #d2dad6 72%, #b3bdb9);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.35) inset, 0 2px 4px rgba(0,0,0,.5);
+  }
+  .prow output { grid-row: 1/3; grid-column: 3; text-align: right; font-variant-numeric: tabular-nums; font-size: .98rem; white-space: nowrap; color: var(--slab) }
+
+  footer {
+    margin-top: 14px; padding: 8px 0 4px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    font-size: .85rem; font-style: italic; color: var(--rain);
+  }
+  footer .please { font: 9px var(--caps); letter-spacing: .28em; text-transform: uppercase; font-style: normal; align-self: center; color: var(--faint) }
+
+  @media (max-width: 940px) {
+    .display { grid-template-columns: 1fr }
+    .stage { height: clamp(360px, 52vh, 480px) }
+    .plate-no { position: static; text-align: left; display: none }
+  }
+  @media (max-width: 520px) {
+    .cabinet { grid-template-columns: repeat(2,1fr) }
+    .tools { flex-direction: row; right: auto; left: 10px; bottom: 12px }
+    .key { padding: 5px 8px; letter-spacing: .14em }
+    .data { grid-template-columns: repeat(3,auto); row-gap: 7px }
+    .acc span:last-child { display: none }
+    .hint { font-size: 8px; letter-spacing: .18em }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mast h1 .ln > span, .kick::after, .dek, .plate-no, .hint { animation: none }
+    .drawer, .key { transition: none }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kick" id="kick">Case 8 · modelled specimens</p>
+  <h1><span class="ln"><span id="docA"></span></span> <span class="ln"><span id="docB"></span></span></h1>
+  <p class="dek" id="dek"></p>
+  <div class="plate-no" aria-hidden="true"><span id="plateTag">Cabinet</span><b id="plateNo">8</b></div>
+</header>
+
+<main>
+<section class="display">
+  <div class="left">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img"></canvas>
+      <p class="hint" id="hint"></p>
+      <div class="tools">
+        <button class="key" id="kSpin" type="button" aria-pressed="true">Turntable<span class="pip"></span></button>
+        <button class="key" id="kSky" type="button" aria-pressed="true">Sky light<span class="pip"></span></button>
+      </div>
+    </div>
+    <div class="cabinet" id="drawers" role="group"></div>
+  </div>
+
+  <aside>
+    <article class="card" id="label">
+      <p class="acc"><span id="acc"></span><span id="acc2"></span></p>
+      <h2 id="lbName"></h2>
+      <p class="latin" id="lbLatin"></p>
+      <dl class="data">
+        <div><dt><i>W</i><span data-t="exp">expansion</span></dt><dd id="lbW"></dd></div>
+        <div><dt><i>D</i><span data-t="dist">distance</span></dt><dd id="lbD"></dd></div>
+        <div><dt><i>T</i><span data-t="trans">translation</span></dt><dd id="lbT"></dd></div>
+        <div><dt><i>S</i><span data-t="ap">aperture</span></dt><dd id="lbS"></dd></div>
+        <div><dt><i>n</i><span data-t="wh">whorls</span></dt><dd id="lbN"></dd></div>
+      </dl>
+      <dl class="data2">
+        <dt id="dProvince"></dt><dd id="lbProvince"></dd>
+        <dt id="dCoiling"></dt><dd id="lbCoil"></dd>
+        <dt id="dSurface"></dt><dd id="lbSurf"></dd>
+      </dl>
+      <p class="note-txt" id="noteTxt"></p>
+    </article>
+
+    <div class="instrument">
+      <h3 id="instTitle"></h3>
+      <div id="params"></div>
+    </div>
+  </aside>
+</section>
+</main>
+
+<footer>
+  <span id="colophon">one swept ellipse on a logarithmic spiral</span>
+  <span class="please" id="please"></span>
+</footer>
+</div>
+
+<script type="module">
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "copy": {
+   "en": {
+    "docTitle": "The Monsoon League Cabinet",
+    "accent": "Monsoon League",
+    "kicker": "Eight rooftop courts · Manila · wet season",
+    "note": "Eight drawers from a rooftop basketball league in Manila during the monsoon. One swept ellipse on a logarithmic spiral, turned by the same six dials, draws the things that keep the season playable.",
+    "hint": "drag to turn · release to let it spin · open a drawer",
+    "plateTag": "League",
+    "plateNo": "8",
+    "accLeft": "Monsoon League",
+    "accRight": "one equation",
+    "drawerWord": "Court",
+    "instrument": "Raup's six dials",
+    "turntable": "Turntable",
+    "skylight": "Sky light",
+    "colophon": "one swept ellipse on a logarithmic spiral · drawn in the browser, offline",
+    "please": "handling encouraged — the league plays in the rain",
+    "data": {
+     "exp": "expansion",
+     "dist": "distance",
+     "trans": "translation",
+     "ap": "aperture",
+     "wh": "whorls",
+     "province": "Court",
+     "coiling": "Winding",
+     "surface": "Surface"
+    },
+    "legs": {
+     "legW": "growth per lap",
+     "legD": "stand-off",
+     "legT": "climb per lap",
+     "legS": "mouth outline",
+     "legN": "laps laid down",
+     "legK": "mouth tilt"
+    },
+    "drawers": {
+     "01": {
+      "name": "Rolled court tarp",
+      "latin": "Trapal",
+      "province": "Roof 1 · above the hardware row",
+      "coiling": "laps touching",
+      "surface": "smooth, rain streaks",
+      "note": "Every lap is 3.2 times the one before it, so a whole court rolls into a disc a person can carry under one arm. The crew does it when the first band of rain crosses the city, and the streaks are where the water got in anyway."
+     },
+     "02": {
+      "name": "Hoop net, hung to dry",
+      "latin": "Lambat",
+      "province": "Roof 2 · the one with the laundry lines",
+      "coiling": "laps touching",
+      "surface": "growth cords, knot rows",
+      "note": "The net comes off the ring after every wet game and hangs on a nail by the stair head. Cords are the weave; the knots are where fingers tie it back on, one row at a time."
+     },
+     "03": {
+      "name": "Stair to the roof",
+      "latin": "Hagdanan",
+      "province": "Roof 3 · four flights up",
+      "coiling": "laps touching",
+      "surface": "axial ribs — the treads",
+      "note": "Nine flights of poured concrete, each a little wider than the one below, and no lift in the building. Every player in the league climbs these ribs before touching a ball."
+     },
+     "04": {
+      "name": "Tarp awning",
+      "latin": "Tolda",
+      "province": "Roof 4 · over the scorer's table",
+      "coiling": "laps touching",
+      "surface": "woven cells, blue on white",
+      "note": "A trapal lashed to two poles keeps the score sheet dry while the court floods. Its weave is the pattern, and the mouth leans out to shed whatever the sky sends."
+     },
+     "05": {
+      "name": "Rooftop water tank",
+      "latin": "Tangke",
+      "province": "Roof 5 · behind the backboard",
+      "coiling": "laps stacked on the axis",
+      "surface": "ribbed bands, rust freckles",
+      "note": "Nobody on the block will say who owns it. It has stood empty since the last typhoon, the ribs are the rungs the kids climb, and every court fills its buckets at the tap below."
+     },
+     "06": {
+      "name": "Rain basin",
+      "latin": "Bilao",
+      "province": "Roof 6 · the low side",
+      "coiling": "under a single lap",
+      "surface": "axial ribs, plain",
+      "note": "Expansion in the thousands: the form cannot finish even one lap, so it opens into a bowl. The low side of the court collects the rain in exactly this shape, and the game bends around it."
+     },
+     "07": {
+      "name": "Coiled hose",
+      "latin": "Tubo",
+      "province": "Roof 7 · by the drain hole",
+      "coiling": "open: laps stand apart",
+      "surface": "ribbed, plain",
+      "note": "An open coil has no laps to brace it, but a hose has nothing to lose. It hangs on a nail through the season and comes down once a game to push the standing water off the paint."
+     },
+     "08": {
+      "name": "Rain bands",
+      "latin": "Ulan",
+      "province": "Roof 8 · the slab with no stairs",
+      "coiling": "open: laps stand apart",
+      "surface": "knobs, rain streaks",
+      "note": "Detached laps must each be built at full cost for a fraction of the room: easy to draw on a barangay map, impossible to live in. The league's eighth court is a slab with no walls and no stairs, waiting for a season that never comes."
+     }
+    }
+   }
+  }
+ }
+};
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+const LANG=BRIEF.lang||LANGQ
+document.documentElement.lang=LANG
+const copy = (BRIEF && BRIEF.copy && (BRIEF.copy[LANG] || BRIEF.copy.en || BRIEF.copy['zh-CN'] || Object.values(BRIEF.copy)[0])) || {};
+document.title = copy.docTitle || 'The Conchology Cabinet';
+
+/* masthead: split the doc title at "Conchology" so the second half can take the
+ * accent colour — the brief copy stays whole, we only split for display. */
+(function mast() {
+  const t = copy.docTitle || 'The Conchology Cabinet';
+  const em = copy.accent || 'Conchology';
+  const i = t.indexOf(em);
+  const a = document.getElementById('docA'), b = document.getElementById('docB');
+  if (i > 0) { a.textContent = t.slice(0, i).trim(); b.innerHTML = '<em>' + em + '</em>' + t.slice(i + em.length) }
+  else { a.textContent = t; b.textContent = '' }
+  document.getElementById('kick').textContent = copy.kicker || '';
+  document.getElementById('dek').textContent = copy.note || '';
+  document.getElementById('hint').textContent = copy.hint || '';
+  document.getElementById('colophon').textContent = copy.colophon || '';
+  document.getElementById('please').textContent = copy.please || '';
+  document.getElementById('plateTag').textContent = copy.plateTag || '';
+  document.getElementById('plateNo').textContent = copy.plateNo || '';
+  document.getElementById('acc2').textContent = copy.accRight || '';
+  document.getElementById('instTitle').textContent = copy.instrument || '';
+  const d = copy.data || {};
+  for (const [k, id] of [['exp','exp'],['dist','dist'],['trans','trans'],['ap','ap'],['wh','wh']])
+    if (d[k]) document.querySelector('[data-t="' + k + '"]').textContent = d[k];
+  if (d.province) document.getElementById('dProvince').textContent = d.province;
+  if (d.coiling) document.getElementById('dCoiling').textContent = d.coiling;
+  if (d.surface) document.getElementById('dSurface').textContent = d.surface;
+  document.getElementById('kSpin').firstChild.textContent = copy.turntable || 'Turntable';
+  document.getElementById('kSky').firstChild.textContent = copy.skylight || 'Sky light';
+})();
+
+/* shell.js — mechanism for conch-cabinet, re-themed for the Monsoon League.
+ * Raup's shell: a swept ellipse riding a logarithmic spiral.
+ * Parameters — W (growth per circuit), D (how far the tube stands off
+ * the axis), T (down-axis creep), S (mouth outline), N (turns), K (mouth
+ * tilt), plus ornament (ribs / cords / knobs) and a colour pattern in
+ * (θ,φ) surface space (flames / bands / dots).
+ *
+ * The "body" is the swept vertex grid; the seam is the parameter
+ * equation (r = s·(rc + cc·cosK − ee·sinK), y = −s·(T·rc + cc·sinK +
+ * ee·cosK)) + the painter's-algorithm quad sort. Swap the parameter
+ * vector for any Raup point and the same builder sweeps it.
+ *
+ * Time is injected: step(dt) eases parameters + the camera tween;
+ * geometry is deterministic given the parameter vector. */
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+/* Hermite ramp: 0 below lo, 1 above hi, cubic S between. */
+const hermite = t => t * t * (3 - 2 * t)
+const ramp = (lo, hi, x) => hermite(clamp((x - lo) / (hi - lo), 0, 1))
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/* Pigment is painted in layers over a wet-concrete ground. Each layer reads the
+ * surface coordinates (whorl angle th, wrapped mouth angle wrapped, raw ph,
+ * distance from the aperture) and returns how strongly its paint covers this
+ * point; the paint is then mixed in, layer by layer, in INK order. */
+const GROUND = [233, 237, 234], AGED = [172, 188, 196]
+const BAND_RING = [[-1.28, .13], [-.62, .2], [.12, .1], [.72, .19], [1.3, .11]]
+const rainStreaks = (th, wrapped, ph, fromAp) => {
+  const zig = Math.abs(2 * ((ph * 3 / TAU) % 1) - 1)
+  const wave = Math.sin(th * 10 + 2.1 * zig + .7 * Math.sin(th * 3.1))
+  return ramp(-.22, .62, wave) * ramp(-.85, -.3, Math.cos(wrapped)) * (.22 + .78 * ramp(.5, 2.6, fromAp))
+}
+const bandLaps = (th, wrapped) => {
+  let peak = 0
+  for (const [centre, width] of BAND_RING) peak = Math.max(peak, 1 - ramp(width * .6, width, Math.abs(wrapped - centre)))
+  return peak * (.82 + .18 * Math.sin(th * 41 + wrapped * 3))
+}
+const knotRows = (th, wrapped) => {
+  const lane = wrapped * 11 / TAU, laneN = Math.round(lane)
+  const across = th * 13 / TAU + laneN * .5
+  const du = 2 * (across - Math.round(across)), dv = 2 * (lane - laneN)
+  return (1 - ramp(.16, .5, du * du + dv * dv)) * ramp(-.7, -.1, Math.cos(wrapped))
+}
+/* trapal weave: a cell hash picks a pale strip and, for low hashes, a dark one */
+const tarpCell = (th, ph) => {
+  const row = (th * 26 / TAU) | 0, cell = ((ph * 40 / TAU) | 0) % 40
+  return ((row * 7 + cell * 13) % 97) / 97
+}
+/* the four paints of the season: rain blue, court green, ball orange, and the
+ * two strips of a blue-and-white trapal. */
+const INK = [
+  { slot: 0, rgb: [46, 98, 138], cover: rainStreaks },
+  { slot: 1, rgb: [34, 92, 74], cover: bandLaps },
+  { slot: 2, rgb: [212, 96, 42], cover: knotRows },
+  { slot: 3, rgb: [126, 168, 202], cover: (th, w, ph) => { const h = tarpCell(th, ph); return .5 * (h < .5 ? .1 + .8 * h : .5 + .4 * (1 - h)) } },
+  { slot: 3, rgb: [24, 56, 90], cover: (th, w, ph) => tarpCell(th, ph) < .24 ? .9 : 0 },
+]
+const tint = (c, rgb, k) => { c[0] += (rgb[0] - c[0]) * k; c[1] += (rgb[1] - c[1]) * k; c[2] += (rgb[2] - c[2]) * k }
+/* shellColour(out, th, ph, row, age, fromAp, pat, growth) → [r,g,b] in out */
+function shellColour(out, th, ph, row, age, fromAp, pat, growth) {
+  out[0] = GROUND[0]; out[1] = GROUND[1]; out[2] = GROUND[2]
+  tint(out, AGED, .6 * age * age)
+  const wrapped = ph > Math.PI ? ph - TAU : ph
+  for (const layer of INK) {
+    const weight = pat[layer.slot]
+    if (weight > .004) tint(out, layer.rgb, weight * layer.cover(th, wrapped, ph, fromAp))
+  }
+  const odd = row & 1
+  const shade = 1 - .012 * odd - growth * (.085 * odd + .07 * ramp(.9, 1, Math.cos(th * 5)))
+  out[0] *= shade; out[1] *= shade; out[2] *= shade
+}
+
+/* the league's eight courts — Raup parameter vectors. The numbers are the
+ * cabinet's own sweep, untouched; only the names and the notes are the
+ * season's. */
+const SHELLS = [
+  { num: '01', name: 'Rolled court tarp', latin: 'Trapal', W: 3.2, D: .06, T: 0, S: 1.25, N: 4, orn: 0, pat: 1, view: [.32, 1.18], note: 'Every lap is 3.2 times the one before it, so a whole court rolls into a disc a person can carry under one arm. The crew does it when the first band of rain crosses the city, and the streaks are where the water got in anyway.' },
+  { num: '02', name: 'Hoop net, hung to dry', latin: 'Lambat', W: 1.85, D: .03, T: .8, S: 1.05, N: 5, orn: 1, pat: 2, view: [-.5, .16], note: 'The net comes off the ring after every wet game and hangs on a nail by the stair head. Cords are the weave; the knots are where fingers tie it back on, one row at a time.' },
+  { num: '03', name: 'Stair to the roof', latin: 'Hagdanan', W: 1.18, D: .04, T: 4.2, S: 1, N: 9, orn: 2, pat: 0, view: [-.42, .1], note: 'Nine flights of poured concrete, each a little wider than the one below, and no lift in the building. Every player in the league climbs these ribs before touching a ball.' },
+  { num: '04', name: 'Tarp awning', latin: 'Tolda', W: 1.5, D: .1, T: .7, S: 2.9, K: .3, N: 7, orn: 0, pat: 4, view: [-.55, .14], note: 'A trapal lashed to two poles keeps the score sheet dry while the court floods. Its weave is the pattern, and the mouth leans out to shed whatever the sky sends.' },
+  { num: '05', name: 'Rooftop water tank', latin: 'Tangke', W: 1.4, D: 0, T: 1.1, S: .72, N: 8, orn: 2, pat: 3, view: [-.45, .2], note: 'Nobody on the block will say who owns it. It has stood empty since the last typhoon, the ribs are the rungs the kids climb, and every court fills its buckets at the tap below.' },
+  { num: '06', name: 'Rain basin', latin: 'Bilao', W: 9000, D: 0, T: .15, S: 1.45, N: 2, orn: 2, pat: 0, view: [3, .32, 1.45], note: 'Expansion in the thousands: the form cannot finish even one lap, so it opens into a bowl. The low side of the court collects the rain in exactly this shape, and the game bends around it.' },
+  { num: '07', name: 'Coiled hose', latin: 'Tubo', W: 2.3, D: .5, T: 0, S: 1, N: 3, orn: 1, pat: 0, view: [.3, 1.12], note: 'An open coil has no laps to brace it, but a hose has nothing to lose. It hangs on a nail through the season and comes down once a game to push the standing water off the paint.' },
+  { num: '08', name: 'Rain bands', latin: 'Ulan', W: 1.42, D: .68, T: 2.4, S: 1, N: 5.5, orn: 3, pat: 1, view: [-.4, .12], note: 'Detached laps must each be built at full cost for a fraction of the room: easy to draw on a barangay map, impossible to live in. The league\'s eighth court is a slab with no walls and no stairs, waiting for a season that never comes.' },
+]
+for (const p of SHELLS) { p.lw = Math.log(p.W) / Math.LN10; p.K = p.K || 0 }
+
+/* ornament → a weight vector [growth-lines, cords, ribs, knobs]. */
+const vec = i => { const v = [0, 0, 0, 0]; if (i > 0) v[i - 1] = 1; return v }
+const patv = i => { const v = [0, 0, 0, 0]; if (i > 0) v[i - 1] = 1; return v }
+
+class Shell {
+  /* nu = verts around the aperture; maxV caps the angle-sample count. */
+  constructor(nu = 44, maxV = 200) {
+    this.nu = nu; this.maxV = maxV
+    this.cph = new Float32Array(nu); this.sph = new Float32Array(nu)
+    this.cord = new Float32Array(nu); this.ribm = new Float32Array(nu); this.knob = new Float32Array(nu)
+    const nc = Math.round(nu / 5)
+    for (let u = 0; u < nu; u++) {
+      const ph = TAU * u / nu
+      this.cph[u] = Math.cos(ph); this.sph[u] = Math.sin(ph)
+      this.cord[u] = Math.cos(nc * ph)
+      this.ribm[u] = .5 + .5 * Math.cos(ph)
+      this.knob[u] = Math.pow(Math.max(0, Math.cos(ph - 5.5)), 6)
+    }
+    /* params ease toward targets */
+    this.P = { lw: 0, D: 0, T: 0, S: 0, N: 0, K: 0, orn: [0, 0, 0, 0], pat: [0, 0, 0, 0] }
+    this.Tg = null                     /* morph target */
+    this.morphT = 0
+    this.mesh = null                   /* built vertex+quad buffers */
+    this.yaw = 0; this.pitch = .3; this.yawT = 0; this.pitchT = .3
+    this.events = []
+    this._c = [0, 0, 0]
+  }
+  /* aim at a preset (parameters ease in; the mesh rebuilds each step). */
+  loadPreset(p, instant = false) {
+    this.Tg = { lw: p.lw, D: p.D, T: p.T, S: p.S, N: p.N, K: p.K, orn: vec(p.orn), pat: patv(p.pat) }
+    this.yawT = p.view[0]; this.pitchT = p.view[1]
+    if (instant) {
+      this.P = JSON.parse(JSON.stringify(this.Tg)); this.yaw = this.yawT; this.pitch = this.pitchT
+      this.Tg = null; this.build()
+    }
+    this.events.push(p.name + ' — ' + p.latin)
+  }
+  /* sweep the generating ellipse along the spiral → verts + quads. */
+  build() {
+    const P = this.P, nu = this.nu, maxV = this.maxV
+    const W = Math.pow(10, P.lw), lnW = Math.log(W), N = P.N, D = P.D, T = P.T * 2, S = P.S
+    const ck = Math.cos(P.K || 0), sk = Math.sin(P.K || 0)
+    const turns = Math.min(N, Math.log(350) / lnW), rc = (1 + D) / 2, a = (1 - D) / 2, angStart = -turns * TAU
+    const nSeg = Math.max(1, Math.ceil(turns * 2 - 1e-6))
+    const segW = new Float32Array(24); let sumw = 0
+    for (let m = 0; m < nSeg; m++) { const fr = m < nSeg - 1 ? 1 : (turns * 2 - (nSeg - 1)); segW[m] = fr * Math.max(.18, Math.exp(-lnW * .3 * m)); sumw += segW[m] }
+    const rAng = [], rSeg = [], rF = []
+    for (let m = nSeg - 1; m >= 0; m--) {
+      const n = Math.max(3, Math.min(110, Math.round(maxV * segW[m] / sumw)))
+      const a0 = m === nSeg - 1 ? angStart : -(m + 1) * Math.PI, a1 = -m * Math.PI
+      for (let k = 0; k < n; k++) { rAng.push(a0 + (a1 - a0) * k / n); rSeg.push(m); rF.push(k / n) }
+    }
+    rAng.push(0); rSeg.push(0); rF.push(1)
+    const nR = rAng.length
+    const tl = Math.min(.6, turns * .3) * TAU
+    const oG = P.orn[0], oC = P.orn[1], oR = P.orn[2], oK = P.orn[3]
+    /* mouth opening along the sweep: 0 at the apex, eased up to full over tl */
+    const taperAt = g => ramp(angStart, angStart + tl, g) ** .6
+    /* normalised radius² of (r,y) inside the tube section laid down at angle gPrev
+     * (< 1 means inside), or null when that section is still a closed point */
+    const sectionNorm = (r, y, gPrev) => {
+      const open = taperAt(gPrev)
+      if (open < .03) return null
+      const grow = Math.exp(lnW * gPrev / TAU)
+      const out = r / grow - rc, down = -y / grow - T * rc
+      const along = out * ck + down * sk, across = (down * ck - out * sk) / S
+      return (along * along + across * across) / ((a * open) ** 2)
+    }
+    /* a vertex is buried when one of the two previous whorls already encloses it;
+     * only whorls that exist (k·τ within the N-turn sweep) are tested */
+    const BACK = [TAU, 2 * TAU]
+    const buried = (r, y, g) => {
+      const reach = Math.min(2, Math.floor((g + N * TAU) / TAU))
+      return BACK.slice(0, Math.max(0, reach)).some(off => { const n = sectionNorm(r, y, g - off); return n !== null && n < .95 }) ? 1 : 0
+    }
+    const vx = new Float32Array(nR * nu * 3)
+    const bur = new Uint8Array(nR * nu)
+    let j = 0, vi = 0, rmax = 0, xmin = 1e9, xmax = -1e9, ymin = 1e9, ymax = -1e9, zmin = 1e9, zmax = -1e9
+    for (let i = 0; i < nR; i++) {
+      const ang = rAng[i], s = Math.exp(lnW * ang / TAU), ca = Math.cos(ang), sa = Math.sin(ang)
+      const tp = taperAt(ang), th = N * TAU + ang
+      const ribA = oR ? Math.cos(th * 9) : 0, kn = oK ? Math.pow(Math.max(0, Math.cos(th * 8)), 2) : 0
+      for (let u = 0; u < nu; u++) {
+        const disp = 1 + oC * .05 * this.cord[u] + oR * .075 * ribA * this.ribm[u] + oK * .2 * kn * this.knob[u]
+        const rad = a * tp * disp
+        const cc = rad * this.cph[u], ee = S * rad * this.sph[u]
+        let r = s * (rc + cc * ck - ee * sk); if (r < 0) r = 0
+        const y = -s * (T * rc + cc * sk + ee * ck)
+        const X = r * ca, Z = r * sa
+        vx[j] = X; vx[j + 1] = y; vx[j + 2] = Z; j += 3
+        bur[vi++] = buried(r, y, ang)
+        if (r > rmax) rmax = r
+        if (X < xmin) xmin = X; if (X > xmax) xmax = X
+        if (Z < zmin) zmin = Z; if (Z > zmax) zmax = Z
+        if (y < ymin) ymin = y; if (y > ymax) ymax = y
+      }
+    }
+    const xc = (xmin + xmax) / 2, yc = (ymin + ymax) / 2, zc = (zmin + zmax) / 2
+    let r2 = 0
+    for (let i = 0; i < j; i += 3) { const dd = (vx[i] - xc) ** 2 + (vx[i + 1] - yc) ** 2 + (vx[i + 2] - zc) ** 2; if (dd > r2) r2 = dd }
+    const rad = Math.sqrt(r2)
+    /* quads with normals + centres + pigment */
+    const qi = [], qn = [], qc = [], qa = []
+    const pat = P.pat, anyPat = pat[0] + pat[1] + pat[2] + pat[3] > .004
+    const dph = TAU / nu
+    for (let i = 0; i < nR - 1; i++) {
+      const angM = (rAng[i] + rAng[i + 1]) * .5, sM = Math.exp(lnW * angM / TAU)
+      const ccx = sM * rc * Math.cos(angM), ccy = -sM * T * rc, ccz = sM * rc * Math.sin(angM)
+      const th = N * TAU + angM, age = angM / angStart
+      for (let u = 0; u < nu; u++) {
+        const u1 = u + 1 === nu ? 0 : u + 1
+        const A = i * nu + u, Bq = i * nu + u1, Cq = (i + 1) * nu + u1, Dq = (i + 1) * nu + u
+        if (bur[A] && bur[Bq] && bur[Cq] && bur[Dq]) continue
+        /* normal + centre */
+        const a3 = A * 3, b3 = Bq * 3, c3 = Cq * 3, d3 = Dq * 3
+        const d1x = vx[c3] - vx[a3], d1y = vx[c3 + 1] - vx[a3 + 1], d1z = vx[c3 + 2] - vx[a3 + 2]
+        const d2x = vx[d3] - vx[b3], d2y = vx[d3 + 1] - vx[b3 + 1], d2z = vx[d3 + 2] - vx[b3 + 2]
+        let nx = d1y * d2z - d1z * d2y, ny = d1z * d2x - d1x * d2z, nz = d1x * d2y - d1y * d2x
+        let len = Math.sqrt(nx * nx + ny * ny + nz * nz); if (len < 1e-14) continue
+        const cx = (vx[a3] + vx[b3] + vx[c3] + vx[d3]) * .25, cy = (vx[a3 + 1] + vx[b3 + 1] + vx[c3 + 1] + vx[d3 + 1]) * .25, cz = (vx[a3 + 2] + vx[b3 + 2] + vx[c3 + 2] + vx[d3 + 2]) * .25
+        if (nx * (cx - ccx) + ny * (cy - ccy) + nz * (cz - ccz) < 0) len = -len
+        qi.push(A, Bq, Cq, Dq)
+        qn.push(nx / len, ny / len, nz / len)
+        qc.push(cx, cy, cz)
+        if (anyPat) {
+          const dth = (rAng[i + 1] - rAng[i]) * .25
+          let c0 = 0, c1 = 0, c2 = 0
+          shellColour(this._c, th - dth, (u + .25) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th + dth, (u + .25) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th - dth, (u + .75) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th + dth, (u + .75) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          qa.push(c0 * .25, c1 * .25, c2 * .25)
+        } else {
+          shellColour(this._c, th, (u + .5) * dph, i, age, -angM, pat, oG)
+          qa.push(this._c[0], this._c[1], this._c[2])
+        }
+      }
+    }
+    this.mesh = { vx, bur, qi: new Uint32Array(qi), qn: new Float32Array(qn), qc: new Float32Array(qc), qa: new Float32Array(qa), nV: nR * nu, nQ: qi.length / 4, nR, rAng: Float32Array.from(rAng), xc, yc, zc, rad }
+    return this.mesh
+  }
+  /* ease the params toward Tg, rebuild, ease the camera. */
+  step(dt) {
+    let moved = false
+    if (this.Tg) {
+      this.morphT += dt
+      const k = 1 - Math.exp(-dt * 4)
+      const P = this.P, T = this.Tg
+      for (const key of ['lw', 'D', 'T', 'S', 'N', 'K']) P[key] += (T[key] - P[key]) * k
+      for (let i = 0; i < 4; i++) { P.orn[i] += (T.orn[i] - P.orn[i]) * k; P.pat[i] += (T.pat[i] - P.pat[i]) * k }
+      let done = true
+      for (const key of ['lw', 'D', 'T', 'S', 'N', 'K']) if (Math.abs(P[key] - T[key]) > .001) done = false
+      if (done) { this.P = JSON.parse(JSON.stringify(this.Tg)); this.Tg = null }
+      this.build(); moved = true
+    }
+    this.yaw += (this.yawT - this.yaw) * (1 - Math.exp(-dt * 3))
+    this.pitch += (this.pitchT - this.pitch) * (1 - Math.exp(-dt * 3))
+    return moved
+  }
+}
+;
+
+const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+const sh = new Shell(44, 200);
+
+/* stage pre-render: a rooftop court in the monsoon, rebuilt on resize */
+const scene = document.createElement('canvas');
+const geo = { cx: 0, cy: 0, scale: 1, py: 0, rx: 0, ry: 0, hz: 0, near: 0 };
+/* the court floor in (u,v): u runs across the court, v from the far baseline
+ * (0) to the near one (1, which falls off the bottom of the stage). */
+const fy = v => geo.hz + (geo.near - geo.hz) * v;
+const fx = (u, v) => lerp(lerp(.12, .88, u), lerp(-.30, 1.30, u), v) * W;
+const fp = (u, v) => [fx(u, v), fy(v)];
+const figureH = v => H * (.1 + .22 * v);
+
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, devicePixelRatio || 1);
+  W = Math.max(200, r.width); H = Math.max(200, r.height);
+  cv.width = scene.width = Math.round(W * dpr);
+  cv.height = scene.height = Math.round(H * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  geo.scale = Math.min(W * .46, H * .44);
+  geo.cx = W * .5; geo.cy = H * .43;
+  geo.py = H * .895; geo.rx = Math.min(W * .4, geo.scale * 1.15); geo.ry = geo.rx * .15;
+  geo.hz = H * .58; geo.near = H * 1.22;
+  paintScene();
+}
+
+/* a player: head, torso, two arms, two legs — a silhouette, never a portrait */
+function figure(p, x, footY, h, jersey, pose) {
+  const u = h / 100, skin = '#131b22', dark = '#0c1218';
+  p.save(); p.translate(x, footY); p.lineCap = 'round'; p.lineJoin = 'round';
+  const limb = (x1, y1, x2, y2, w, col) => {
+    p.strokeStyle = col; p.lineWidth = w * u;
+    p.beginPath(); p.moveTo(x1 * u, -y1 * u); p.lineTo(x2 * u, -y2 * u); p.stroke();
+  };
+  limb(-6, 46, -11, 5, 9, dark); limb(6, 46, 12, 5, 9, dark);
+  limb(-11, 5, -12, 1, 8, dark); limb(12, 5, 13, 1, 8, dark);
+  p.fillStyle = jersey;
+  p.beginPath(); p.moveTo(-13 * u, -79 * u); p.lineTo(13 * u, -79 * u); p.lineTo(10 * u, -44 * u); p.lineTo(-10 * u, -44 * u); p.closePath(); p.fill();
+  if (pose === 'shoot') { limb(-13, 76, -18, 90, 7, skin); limb(13, 76, 16, 99, 7, skin) }
+  else if (pose === 'guard') { limb(-13, 76, -27, 70, 7, skin); limb(13, 76, 28, 73, 7, skin) }
+  else { limb(-13, 76, -17, 53, 7, skin); limb(13, 76, 18, 55, 7, skin) }
+  p.fillStyle = skin; p.beginPath(); p.arc(0, -89 * u, 8.5 * u, 0, TAU); p.fill();
+  p.restore();
+}
+
+function paintScene() {
+  const p = scene.getContext('2d');
+  p.setTransform(dpr, 0, 0, dpr, 0, 0);
+  p.clearRect(0, 0, W, H);
+  let s = 41;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const hz = geo.hz, px = geo.cx, py = geo.py, rx = geo.rx, ry = geo.ry;
+
+  /* ---- sky: the monsoon ceiling, paler where the rain thickens ---- */
+  const sky = p.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#111922'); sky.addColorStop(.42, '#27343f'); sky.addColorStop(.82, '#42525e'); sky.addColorStop(1, '#53646f');
+  p.fillStyle = sky; p.fillRect(0, 0, W, hz + 2);
+  for (let i = 0; i < 9; i++) {
+    const cx = rnd() * W, cy = hz * (.08 + rnd() * .55), rw = W * (.2 + rnd() * .32), rh = hz * (.05 + rnd() * .08);
+    const cg = p.createRadialGradient(0, 0, 0, 0, 0, rw);
+    cg.addColorStop(0, 'rgba(8,13,19,.5)'); cg.addColorStop(1, 'rgba(8,13,19,0)');
+    p.save(); p.translate(cx, cy); p.scale(1, rh / rw); p.fillStyle = cg;
+    p.beginPath(); p.arc(0, 0, rw, 0, TAU); p.fill(); p.restore();
+  }
+
+  /* ---- the block behind: low roofs, tanks, poles, laundry, trapal ---- */
+  const roofs = [];
+  for (let x = -12; x < W + 12;) {
+    const w = 34 + rnd() * 78;
+    roofs.push({ x, w, h: hz * (.16 + rnd() * .34), c: rnd() });
+    x += w + (rnd() < .25 ? 6 + rnd() * 14 : 0);
+  }
+  const wash = ['rgba(196,204,208,.5)', 'rgba(168,87,74,.5)', 'rgba(44,95,143,.55)', 'rgba(214,200,170,.45)', 'rgba(90,120,110,.5)'];
+  for (const b of roofs) {
+    const top = hz - b.h;
+    p.fillStyle = b.c < .33 ? '#0b1219' : b.c < .66 ? '#0f181f' : '#131d26';
+    p.fillRect(b.x, top, b.w + 1, b.h);
+    p.fillStyle = 'rgba(126,152,170,.18)'; p.fillRect(b.x, top, b.w + 1, 1.5);
+    p.fillStyle = 'rgba(140,166,184,.12)';
+    for (let wy = top + 7; wy < hz - 6; wy += 9)
+      for (let wx = b.x + 5; wx < b.x + b.w - 6; wx += 11) if (rnd() < .45) p.fillRect(wx, wy, 5, 4);
+    if (rnd() < .4) {                                   /* a water tank */
+      const tw = 9 + rnd() * 8, th = 9 + rnd() * 8, tx = b.x + 4 + rnd() * Math.max(1, b.w - tw - 8);
+      p.fillStyle = '#18232d'; p.fillRect(tx, top - th - 3, tw, th + 3);
+      p.fillStyle = 'rgba(126,152,170,.22)'; p.fillRect(tx, top - th - 3, tw, 1.5);
+      p.fillStyle = '#0b1219'; p.fillRect(tx + tw * .42, top - th - 6, 1.5, 3);
+    }
+    if (rnd() < .35) {                                  /* an antenna */
+      const ax = b.x + b.w * (.2 + rnd() * .6), ah = 12 + rnd() * 18;
+      p.strokeStyle = '#0b1219'; p.lineWidth = 1.2;
+      p.beginPath(); p.moveTo(ax, top); p.lineTo(ax, top - ah);
+      p.moveTo(ax - 4, top - ah + 4); p.lineTo(ax + 4, top - ah + 4);
+      p.moveTo(ax - 3, top - ah + 8); p.lineTo(ax + 3, top - ah + 8); p.stroke();
+    }
+    if (rnd() < .3) {                                   /* a trapal awning */
+      const aw = 14 + rnd() * 16, ax2 = b.x + 3 + rnd() * Math.max(1, b.w - aw - 6), ay = top - 6 - rnd() * 4;
+      p.fillStyle = 'rgba(44,95,143,.8)';
+      p.beginPath(); p.moveTo(ax2, ay); p.lineTo(ax2 + aw, ay - 2); p.lineTo(ax2 + aw + 3, ay + 5); p.lineTo(ax2 - 2, ay + 6); p.closePath(); p.fill();
+    }
+    if (rnd() < .45) {                                  /* a laundry line */
+      const lx0 = b.x + 2, lx1 = b.x + b.w - 2, ly = top - 7 - rnd() * 5;
+      p.strokeStyle = 'rgba(150,170,184,.38)'; p.lineWidth = .8;
+      p.beginPath(); p.moveTo(lx0, ly); p.quadraticCurveTo((lx0 + lx1) / 2, ly + 3, lx1, ly - 1); p.stroke();
+      for (let k = 0, nx = lx0 + 3; nx < lx1 - 5; k++, nx += 5 + rnd() * 4) {
+        p.fillStyle = wash[(k + ((b.c * 5) | 0)) % wash.length];
+        p.fillRect(nx, ly + 1, 3.2, 5 + rnd() * 4);
+      }
+    }
+  }
+  /* rain haze, so the block sits back */
+  const haze = p.createLinearGradient(0, hz * .35, 0, hz);
+  haze.addColorStop(0, 'rgba(58,76,90,0)'); haze.addColorStop(1, 'rgba(70,90,104,.4)');
+  p.fillStyle = haze; p.fillRect(0, hz * .35, W, hz * .65);
+
+  /* ---- the parapet around the roof ---- */
+  p.fillStyle = '#19242e'; p.fillRect(0, hz - H * .05, W, H * .05 + 1);
+  p.fillStyle = 'rgba(150,176,194,.22)'; p.fillRect(0, hz - H * .05, W, 1.5);
+
+  /* ---- the court ---- */
+  const floor = p.createLinearGradient(0, hz, 0, H);
+  floor.addColorStop(0, '#1b4438'); floor.addColorStop(.45, '#255848'); floor.addColorStop(1, '#2c6854');
+  p.fillStyle = floor; p.fillRect(0, hz, W, H - hz);
+  const sheen = p.createLinearGradient(0, hz, 0, H);
+  sheen.addColorStop(0, 'rgba(150,182,204,.24)'); sheen.addColorStop(.35, 'rgba(150,182,204,.07)'); sheen.addColorStop(1, 'rgba(150,182,204,0)');
+  p.fillStyle = sheen; p.fillRect(0, hz, W, H - hz);
+  p.strokeStyle = 'rgba(232,240,238,.6)'; p.lineWidth = Math.max(1.4, H * .004); p.lineJoin = 'round';
+  const line = (a, b) => { p.beginPath(); p.moveTo(a[0], a[1]); p.lineTo(b[0], b[1]); p.stroke() };
+  line(fp(0, 0), fp(1, 0));                              /* far baseline */
+  line(fp(0, 0), fp(0, 1));                              /* sidelines */
+  line(fp(1, 0), fp(1, 1));
+  line(fp(0, .5), fp(1, .5));                            /* centre line */
+  const lane = [fp(.02, .03), fp(.2, .03), fp(.2, .26), fp(.02, .26)];
+  p.beginPath(); p.moveTo(lane[0][0], lane[0][1]);
+  for (const q of lane.slice(1)) p.lineTo(q[0], q[1]);
+  p.closePath(); p.stroke();
+  p.beginPath();                                         /* the arc round the board */
+  for (let k = 0; k <= 24; k++) {
+    const a = -Math.PI * .5 + Math.PI * k / 24, q = fp(.11 + .2 * Math.cos(a), .15 + .17 * Math.sin(a));
+    if (k) p.lineTo(q[0], q[1]); else p.moveTo(q[0], q[1]);
+  }
+  p.stroke();
+  /* the centre circle the specimen stands on */
+  p.beginPath(); p.ellipse(px, py, rx, ry, 0, 0, TAU);
+  p.fillStyle = 'rgba(18,42,34,.38)'; p.fill();
+  p.strokeStyle = 'rgba(232,240,238,.7)'; p.stroke();
+  /* standing water */
+  for (const [u, v, ru, rv] of [[.2, .3, .1, .026], [.7, .2, .085, .02], [.86, .46, .12, .03], [.07, .56, .1, .026], [.5, .16, .13, .022]]) {
+    const c = fp(u, v), rw = ru * W, rh = rv * H;
+    p.fillStyle = 'rgba(8,14,20,.42)'; p.beginPath(); p.ellipse(c[0], c[1], rw, rh, 0, 0, TAU); p.fill();
+    p.strokeStyle = 'rgba(170,196,212,.18)'; p.lineWidth = 1; p.beginPath(); p.ellipse(c[0], c[1], rw, rh, 0, 0, TAU); p.stroke();
+    p.strokeStyle = 'rgba(232,240,238,.6)'; p.lineWidth = Math.max(1.4, H * .004);
+  }
+
+  /* ---- the board at the far corner ---- */
+  const hb = fp(.07, .06), poleH = H * .33, bx = hb[0] + W * .03, by = hb[1] - poleH;
+  p.strokeStyle = '#0c1218'; p.lineWidth = Math.max(2.2, W * .006); p.lineCap = 'round';
+  p.beginPath(); p.moveTo(hb[0], hb[1]); p.lineTo(hb[0], hb[1] - poleH); p.stroke();
+  p.lineWidth = Math.max(1.8, W * .005);
+  p.beginPath(); p.moveTo(hb[0], by + H * .05); p.lineTo(bx + W * .04, by + H * .03); p.stroke();
+  const bw = W * .105, bh = H * .12;
+  p.fillStyle = '#8f9ea8';
+  p.beginPath(); p.moveTo(bx, by - bh * .55); p.lineTo(bx + bw, by - bh * .62); p.lineTo(bx + bw, by + bh * .38); p.lineTo(bx, by + bh * .45); p.closePath(); p.fill();
+  p.strokeStyle = '#0c1218'; p.lineWidth = 1.4; p.stroke();
+  p.strokeStyle = '#c9583a'; p.lineWidth = 1.6;
+  p.beginPath(); p.moveTo(bx + bw * .3, by - bh * .2); p.lineTo(bx + bw * .72, by - bh * .25); p.lineTo(bx + bw * .72, by + bh * .16); p.lineTo(bx + bw * .3, by + bh * .2); p.closePath(); p.stroke();
+  const rgx = bx + bw * .52, rgy = by + bh * .24;
+  p.strokeStyle = '#d8622c'; p.lineWidth = 2;
+  p.beginPath(); p.ellipse(rgx, rgy, bw * .2, bw * .06, 0, 0, TAU); p.stroke();
+  p.strokeStyle = 'rgba(208,218,224,.5)'; p.lineWidth = .8;
+  for (let i = 0; i <= 6; i++) {
+    const f = i / 6;
+    p.beginPath(); p.moveTo(rgx - bw * .2 + f * bw * .4, rgy);
+    p.lineTo(rgx - bw * .11 + f * bw * .22, rgy + bh * .48); p.stroke();
+  }
+
+  /* ---- the scorer's table under its trapal ---- */
+  const tb = fp(.93, .12), tw = W * .13, th = H * .05;
+  figure(p, tb[0] - tw * .1, tb[1] - th * .6, figureH(.12) * .82, '#1b2731', 'stand');
+  p.fillStyle = '#0f171e'; p.fillRect(tb[0] - tw / 2, tb[1] - th, tw, th);
+  p.fillStyle = '#0a1016'; p.fillRect(tb[0] - tw / 2, tb[1] - th * .22, tw, th * .22);
+  p.strokeStyle = '#0a1016'; p.lineWidth = 1.8;
+  p.beginPath(); p.moveTo(tb[0] - tw * .56, tb[1]); p.lineTo(tb[0] - tw * .56, tb[1] - th * 3.3);
+  p.moveTo(tb[0] + tw * .56, tb[1]); p.lineTo(tb[0] + tw * .56, tb[1] - th * 3.5); p.stroke();
+  p.fillStyle = 'rgba(44,95,143,.9)';
+  p.beginPath(); p.moveTo(tb[0] - tw * .64, tb[1] - th * 3.2); p.lineTo(tb[0] + tw * .64, tb[1] - th * 3.45);
+  p.lineTo(tb[0] + tw * .7, tb[1] - th * 2.65); p.lineTo(tb[0] - tw * .7, tb[1] - th * 2.5); p.closePath(); p.fill();
+  p.fillStyle = 'rgba(126,168,202,.35)';
+  p.beginPath(); p.moveTo(tb[0] - tw * .64, tb[1] - th * 3.2); p.lineTo(tb[0] + tw * .64, tb[1] - th * 3.45);
+  p.lineTo(tb[0] + tw * .64, tb[1] - th * 3.25); p.lineTo(tb[0] - tw * .64, tb[1] - th * 3.0); p.closePath(); p.fill();
+  /* the flip score */
+  p.font = '700 ' + Math.round(th * .5) + 'px Helvetica,Arial,sans-serif';
+  p.textAlign = 'center'; p.textBaseline = 'middle';
+  for (const [k, score] of [[0, '21'], [1, '19']]) {
+    const cx = tb[0] + tw * (.1 + k * .22);
+    p.fillStyle = '#c6d0d4'; p.fillRect(cx - tw * .09, tb[1] - th * 1.78, tw * .18, th * .76);
+    p.fillStyle = '#141c23'; p.fillText(score, cx, tb[1] - th * 1.38);
+  }
+
+  /* ---- the game ---- */
+  const ball = '#d8622c';
+  const p1 = fp(.1, .38), p2 = fp(.27, .27), p3 = fp(.24, .22), p4 = fp(.8, .24), p5 = fp(.98, .32);
+  figure(p, p5[0], p5[1], figureH(.32), '#1d2b36', 'guard');
+  figure(p, p4[0], p4[1], figureH(.24), '#22303b', 'stand');
+  figure(p, p1[0], p1[1], figureH(.38), '#1b2833', 'stand');
+  figure(p, p2[0], p2[1], figureH(.27), '#2a3d4b', 'guard');
+  figure(p, p3[0], p3[1], figureH(.22), '#7a3f2c', 'shoot');
+  const bh2 = figureH(.22);
+  p.fillStyle = ball; p.beginPath(); p.arc(p3[0] + bh2 * .2, p3[1] - bh2 * 1.14, bh2 * .085, 0, TAU); p.fill();
+  p.strokeStyle = 'rgba(20,28,35,.7)'; p.lineWidth = .8;
+  p.beginPath(); p.arc(p3[0] + bh2 * .2, p3[1] - bh2 * 1.14, bh2 * .085, .6, 2.4); p.stroke();
+  p.fillStyle = '#0b1117';
+  p.beginPath(); p.ellipse(p3[0], p3[1] + 1, bh2 * .2, bh2 * .03, 0, 0, TAU); p.fill();
+  p.beginPath(); p.ellipse(p2[0], p2[1] + 1, figureH(.27) * .2, figureH(.27) * .03, 0, 0, TAU); p.fill();
+  p.beginPath(); p.ellipse(p1[0], p1[1] + 1, figureH(.38) * .2, figureH(.38) * .03, 0, 0, TAU); p.fill();
+}
+
+/* the paler band of cloud that slides across the roof */
+function skyGlow(t) {
+  const cx = W * (.28 + .03 * Math.sin(t * .21)), cw = Math.min(W * .7, 760);
+  g.save();
+  g.translate(cx, H * .2); g.transform(1, 0, -.3, 1, 0, 0);
+  const lg = g.createLinearGradient(0, -H * .6, 0, H * .55);
+  lg.addColorStop(0, 'rgba(198,216,228,.15)'); lg.addColorStop(.6, 'rgba(198,216,228,.06)'); lg.addColorStop(1, 'rgba(198,216,228,0)');
+  g.fillStyle = lg;
+  g.fillRect(-cw / 2, -H, cw, H * 1.6);
+  g.restore();
+}
+/* rain in two layers: a fine far curtain and a heavier near one */
+function rainLayer(t, near) {
+  const n = near ? 44 : 96, sp = near ? 1.5 : .95, len = near ? 36 : 17, a = near ? .2 : .12;
+  g.save();
+  g.strokeStyle = 'rgba(186,206,220,' + a + ')'; g.lineWidth = near ? 1.1 : .7;
+  g.beginPath();
+  for (let i = 0; i < n; i++) {
+    const u = (i * .618034 + .137) % 1, v = (i * .381966 + .61) % 1;
+    const y = ((v + t * sp) % 1) * (H + 70) - 35;
+    const x = (u * (W + 140) - 70) - y * .26;
+    g.moveTo(x, y); g.lineTo(x - len * .26, y + len);
+  }
+  g.stroke();
+  g.restore();
+}
+/* rings where the drops land on the paint */
+function ripples(t) {
+  g.save();
+  for (let i = 0; i < 16; i++) {
+    const u = (i * .618034 + .21) % 1, v = (i * .754877 + .37) % 1;
+    const ph = (t * (.5 + .3 * u) + v * 3.1) % 1;
+    const y = geo.hz + (H - geo.hz) * (.06 + .9 * v * v), x = (u * 1.06 - .03) * W;
+    const r = (3 + 20 * v) * (.25 + ph);
+    g.strokeStyle = 'rgba(190,210,222,' + (.24 * (1 - ph)).toFixed(3) + ')';
+    g.lineWidth = 1;
+    g.beginPath(); g.ellipse(x, y, r, r * .3, 0, 0, TAU); g.stroke();
+  }
+  g.restore();
+}
+addEventListener('resize', resize); resize();
+sh.loadPreset(SHELLS[0], true);
+
+/* ---------- camera drag + inertia + turntable + sky light ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let drag = null, holdN = 0, velY = 0, velP = 0, lastTouch = -1e9;
+let skyX = 0, skyY = 0, skyTX = 0, skyTY = 0;
+let turntable = true, skyOn = true;
+cv.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  velY = velP = 0;
+  cv.setPointerCapture(e.pointerId); cv.classList.add('drag');
+  lastTouch = performance.now();
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  sh.yawT += dx * .011;
+  sh.pitchT = clamp(sh.pitchT + dy * .011, -.2, 1.5);
+  velY = velY * .5 + dx * .011 * .5; velP = velP * .5 + dy * .011 * .5;
+  lastTouch = performance.now();
+});
+function endDrag() { drag = null; cv.classList.remove('drag'); lastTouch = performance.now() }
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+/* the pointer steers the light, as if the cloud opened where you point */
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const r = stage.getBoundingClientRect();
+  skyTX = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth * .5), -1, 1);
+  skyTY = clamp((e.clientY - (r.top + r.height / 2)) / (innerHeight * .6), -1, 1);
+}, { passive: true });
+document.getElementById('kSpin').addEventListener('click', function () {
+  turntable = !turntable; this.setAttribute('aria-pressed', turntable ? 'true' : 'false');
+});
+document.getElementById('kSky').addEventListener('click', function () {
+  skyOn = !skyOn; this.setAttribute('aria-pressed', skyOn ? 'true' : 'false');
+  if (!skyOn) skyTX = skyTY = 0;
+});
+
+/* ---------- drawers + params ---------- */
+const dBox = document.getElementById('drawers'), pBox = document.getElementById('params'),
+  noteEl = document.getElementById('noteTxt'),
+  lbN = document.getElementById('lbName'), lbL = document.getElementById('lbLatin'),
+  lbAcc = document.getElementById('acc');
+const meta = copy.drawers || {};
+const label = p => ({ name: (meta[p.num] || {}).name || p.name, latin: (meta[p.num] || {}).latin || p.latin });
+SHELLS.forEach((p, i) => {
+  const b = document.createElement('button'), tag = label(p);
+  b.type = 'button'; b.className = 'drawer'; b.dataset.i = i;
+  b.innerHTML = '<span class="tag"><span class="num">' + p.num + '</span><span class="nm">' + tag.name + '</span><span class="la">' + tag.latin + '</span></span>';
+  b.onclick = () => { sh.loadPreset(SHELLS[i]); active = i; syncUI() };
+  dBox.appendChild(b);
+});
+let active = 0;
+const lb = { W: document.getElementById('lbW'), D: document.getElementById('lbD'), T: document.getElementById('lbT'), S: document.getElementById('lbS'), N: document.getElementById('lbN'), P: document.getElementById('lbProvince'), C: document.getElementById('lbCoil'), U: document.getElementById('lbSurf') };
+function fmtW(lw) { const v = Math.pow(10, lw); return v < 10 ? v.toFixed(2) : v < 1000 ? String(Math.round(v)) : v.toExponential(1).replace('e+', '×10^') }
+function syncUI() {
+  for (const b of dBox.children) b.classList.toggle('on', +b.dataset.i === active);
+  const p = SHELLS[active], m = meta[p.num] || {};
+  const tag = label(p); lbN.textContent = tag.name; lbL.textContent = tag.latin;
+  lbAcc.textContent = (copy.accLeft || 'Case 8') + ' · ' + (copy.drawerWord || 'Section') + ' ' + p.num;
+  lb.P.textContent = m.province || ''; lb.C.textContent = m.coiling || ''; lb.U.textContent = m.surface || '';
+  noteEl.textContent = m.note || p.note;
+}
+syncUI();
+
+const P_LABELS = [
+  ['lw', 'W', 'legW', v => fmtW(v), [0, 4]],
+  ['D', 'D', 'legD', v => v.toFixed(2), [0, 1]],
+  ['T', 'T', 'legT', v => (v / 2).toFixed(2), [0, 1]],
+  ['S', 'S', 'legS', v => v.toFixed(2), [0, 3.5]],
+  ['N', 'n', 'legN', v => v.toFixed(1), [0, 10]],
+  ['K', 'K', 'legK', v => v.toFixed(2), [0, 1]],
+];
+const legs = copy.legs || {};
+function params() {
+  const P = sh.P;
+  lb.W.textContent = fmtW(P.lw); lb.D.textContent = P.D.toFixed(2);
+  lb.T.textContent = (P.T / 2).toFixed(2); lb.S.textContent = P.S.toFixed(2);
+  lb.N.textContent = P.N.toFixed(1).replace('.0', '');
+  if (!pBox.children.length) {
+    pBox.innerHTML = P_LABELS.map(([k, sym, lk]) =>
+      '<div class="prow"><span class="sym">' + sym + '</span><span class="leg">' + (legs[lk] || k) + '</span><div class="track"><i></i></div><output></output></div>'
+    ).join('');
+  }
+  P_LABELS.forEach(([k, , , f, rng], i) => {
+    const row = pBox.children[i], v = P[k];
+    const pc = clamp((v - rng[0]) / (rng[1] - rng[0]), 0, 1) * 100;
+    row.querySelector('.track').style.setProperty('--pc', pc.toFixed(1) + '%');
+    row.querySelector('output').textContent = f(v);
+  });
+}
+params();
+
+/* ---------- render ---------- */
+const DIST = 4.6;
+function draw() {
+  const M = sh.mesh; if (!M) return;
+  const t = performance.now() / 1000;
+  g.clearRect(0, 0, W, H);
+  g.drawImage(scene, 0, 0, W, H);
+  skyGlow(t);
+  rainLayer(t, false);
+  ripples(t);
+  /* soft shadow on the wet centre circle, leaning away from the light */
+  g.save();
+  g.translate(geo.cx - skyX * 18 + 8, geo.py + 2);
+  g.scale(1, geo.ry / geo.rx * 1.05);
+  const sw = geo.scale * 1.05;
+  const shad = g.createRadialGradient(0, 0, sw * .06, 0, 0, sw);
+  shad.addColorStop(0, 'rgba(4,9,14,' + (.5 + holdN * .12).toFixed(3) + ')');
+  shad.addColorStop(.55, 'rgba(4,9,14,.2)'); shad.addColorStop(1, 'rgba(4,9,14,0)');
+  g.fillStyle = shad; g.beginPath(); g.arc(0, 0, sw, 0, TAU); g.fill();
+  g.restore();
+  /* camera basis from yaw/pitch */
+  const cy = Math.cos(sh.yaw), syv = Math.sin(sh.yaw), cp = Math.cos(sh.pitch), sp = Math.sin(sh.pitch);
+  const r00 = cy, r01 = syv * sp, r02 = syv * cp;
+  const r10 = 0, r11 = cp, r12 = -sp;
+  const r20 = -syv, r21 = cy * sp, r22 = cy * cp;
+  const { vx, qi, qn, qc, qa, nV, nQ, xc, yc, zc, rad } = M;
+  const ir = 1 / rad, sc = geo.scale;
+  const cx0 = geo.cx, cy0 = geo.cy;
+  const sx = draw._sx || (draw._sx = new Float32Array(nV * 2));
+  for (let i = 0, j = 0, k = 0; i < nV; i++, j += 3, k += 2) {
+    const x = (vx[j] - xc) * ir, y = (vx[j + 1] - yc) * ir, z = (vx[j + 2] - zc) * ir;
+    const pz = r20 * x + r21 * y + r22 * z, pk = sc * DIST / (DIST - pz);
+    sx[k] = cx0 + (r00 * x + r01 * y + r02 * z) * pk;
+    sx[k + 1] = cy0 - (r10 * x + r11 * y + r12 * z) * pk;
+  }
+  /* the light follows the break in the clouds, upper-left-front by default; hold lifts it a touch */
+  const lx = -.5 + skyX * .4, ly = .62 - skyY * .34 + holdN * .06, lz = .66;
+  const ll = Math.hypot(lx, ly, lz);
+  const L = [lx / ll, ly / ll, lz / ll];
+  const hl = Math.hypot(L[0], L[1], L[2] + 1);
+  const hx = L[0] / hl, hy = L[1] / hl, hz = (L[2] + 1) / hl;
+  const Lx = r00 * L[0] + r10 * L[1] + r20 * L[2], Ly = r01 * L[0] + r11 * L[1] + r21 * L[2], Lz = r02 * L[0] + r12 * L[1] + r22 * L[2];
+  const Hx = r00 * hx + r10 * hy + r20 * hz, Hy = r01 * hx + r11 * hy + r21 * hz, Hz = r02 * hx + r12 * hy + r22 * hz;
+  const camx = r20 * DIST * rad + xc, camy = r21 * DIST * rad + yc, camz = r22 * DIST * rad + zc;
+  const NB = 1024, cnt = new Int32Array(NB + 2), key = new Int32Array(nQ), order = new Uint32Array(nQ);
+  for (let q = 0, q3 = 0; q < nQ; q++, q3 += 3) {
+    const face = qn[q3] * (camx - qc[q3]) + qn[q3 + 1] * (camy - qc[q3 + 1]) + qn[q3 + 2] * (camz - qc[q3 + 2]);
+    const d = ((qc[q3] - xc) * r20 + (qc[q3 + 1] - yc) * r21 + (qc[q3 + 2] - zc) * r22) * ir;
+    let b = ((d + 1.05) * 487) | 0; if (b < 0) b = 0; if (b >= NB) b = NB - 1;
+    key[q] = face > 0 ? b + 1 : -(b + 2); cnt[b + 1]++;
+  }
+  for (let i = 0; i < NB; i++) cnt[i + 1] += cnt[i];
+  const total = cnt[NB];
+  for (let q = 0; q < nQ; q++) { const k = key[q]; const b = k > 0 ? k - 1 : -k - 2; order[cnt[b]++] = q }
+  for (let i = 0; i < total; i++) {
+    const q = order[i], q3 = q * 3, front = key[q] > 0;
+    let ndl = qn[q3] * Lx + qn[q3 + 1] * Ly + qn[q3 + 2] * Lz;
+    let ndh = qn[q3] * Hx + qn[q3 + 1] * Hy + qn[q3 + 2] * Hz;
+    if (!front) { ndl = -ndl; ndh = -ndh }
+    let dif = ndl * .5 + .5; dif *= dif; if (ndh < 0) ndh = 0;
+    let p = ndh * ndh; p *= p; p *= p;
+    const spec = (p * p * p * p * p * .42 + p * .06) / (1 + p * p * p * .5);
+    const r = qa[q3] * (.5 + .56 * dif) + 255 * spec;
+    const gg = qa[q3 + 1] * (.42 + .62 * dif) + 250 * spec;
+    const b = qa[q3 + 2] * (.4 + .63 * dif) + 240 * spec;
+    const col = 'rgb(' + (r > 255 ? 255 : r | 0) + ',' + (gg > 255 ? 255 : gg | 0) + ',' + (b > 255 ? 255 : b | 0) + ')';
+    g.fillStyle = col; g.strokeStyle = col;
+    g.beginPath();
+    let k = qi[q * 4] * 2; g.moveTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 1] * 2; g.lineTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 2] * 2; g.lineTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 3] * 2; g.lineTo(sx[k], sx[k + 1]);
+    g.closePath(); g.fill(); g.stroke();
+  }
+  rainLayer(t, true);
+}
+
+/* ---------- main loop ---------- */
+const CAPTURING=new URLSearchParams(location.search).has('capture')
+let frames = 0;
+const t0 = performance.now();
+function frame(now) {
+  sh.step(1 / 60);
+  /* hold response: pointer resting on the specimen lets a little more light through */
+  holdN += (((drag && drag.moved < 6) ? 1 : 0) - holdN) * .06;
+  /* release inertia */
+  if (!drag && (Math.abs(velY) > .0004 || Math.abs(velP) > .0004)) {
+    sh.yawT += velY; sh.pitchT = clamp(sh.pitchT + velP, -.2, 1.5);
+    velY *= .94; velP *= .94;
+  }
+  /* turntable: a choreographed entrance turn in the first 1.4 s that eases into a
+   * continuous slow drift; a drag pauses it, then it resumes on its own. */
+  if (turntable && !RM) {
+    const t = (now - t0) / 1000;
+    /* entrance: strong initial turn decelerating to the drift speed */
+    const enter = t < 1.4 ? .0045 * (1 - t / 1.4) : 0;
+    const pause = clamp((now - lastTouch - 1100) / 1600, 0, 1);
+    sh.yawT += (enter + .0016) * pause * (drag ? 0 : 1);
+  }
+  /* sky-light easing */
+  if (skyOn) { skyX += (skyTX - skyX) * .07; skyY += (skyTY - skyY) * .07 }
+  else { skyX += (0 - skyX) * .07; skyY += (0 - skyY) * .07 }
+  draw();
+  if ((frames++ & 7) === 0) params();
+  requestAnimationFrame(frame);
+}
+if(!CAPTURING)requestAnimationFrame(frame);
+
+/* ---------- test hook ---------- */
+window.__errs=window.__errs||[];addEventListener('error',e=>window.__errs.push(String(e.message)))
+window.__scene = {
+  sh, SHELLS,
+  slug:'conch-cabinet',
+  step(n = 1, dt = 1 / 60) { for(let i=0;i<n;i++){sh.step(dt);draw()} },
+  load(i, instant = false) { active = i; sh.loadPreset(SHELLS[i], instant); syncUI() },
+  state() {
+    const M = sh.mesh;
+    return {
+      nV: M ? M.nV : 0, nQ: M ? M.nQ : 0, rad: M ? +M.rad.toFixed(3) : 0,
+      morphing: !!sh.Tg, preset: active,
+      yaw: +sh.yaw.toFixed(2), pitch: +sh.pitch.toFixed(2),
+      W: +Math.pow(10, sh.P.lw).toFixed(2), N: +sh.P.N.toFixed(1),
+    };
+  },
+  // deterministic capture contract used by the Lab cover recorder
+  ready:true,
+  cover:{fps:24,frames:288,posterAt:6},
+  script:(t)=>{const i=Math.min(SHELLS.length-1,Math.floor(t/(288/24/SHELLS.length)));if(i!==active)__scene.load(i,true);sh.yaw=t*.55;sh.pitch=.34;draw()},
+  inspect:()=>({errors:window.__errs?.length??0}),
+};
+</script>
+</body>
+</html>

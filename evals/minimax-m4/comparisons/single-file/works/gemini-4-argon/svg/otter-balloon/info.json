@@ -1,0 +1,14 @@
+{
+ "task": "otter-balloon",
+ "model": "gemini-4-argon",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 3.6,
+ "cost_usd": 0.3299,
+ "tokens": {
+  "input": 103,
+  "cached_input": null,
+  "output": 16473,
+  "reasoning": 0
+ }
+}

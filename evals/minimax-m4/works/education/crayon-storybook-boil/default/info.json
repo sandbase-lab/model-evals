@@ -1,0 +1,18 @@
+{
+ "skill": "crayon-storybook-boil",
+ "title": "Crayon Storybook — Boil",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 25.8,
+ "cost_usd": 0.3789,
+ "tokens": {
+  "input": 3255792,
+  "cached_input": 3201336,
+  "output": 56547,
+  "reasoning": 37112
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/crayon-storybook-boil"
+}

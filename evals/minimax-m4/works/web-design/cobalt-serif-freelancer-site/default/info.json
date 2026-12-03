@@ -1,0 +1,18 @@
+{
+ "skill": "cobalt-serif-freelancer-site",
+ "title": "Cobalt Serif freelancer site",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 15.9,
+ "cost_usd": 0.5232,
+ "tokens": {
+  "input": 5099675,
+  "cached_input": 5030104,
+  "output": 69685,
+  "reasoning": 30581
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/cobalt-serif-freelancer-site"
+}

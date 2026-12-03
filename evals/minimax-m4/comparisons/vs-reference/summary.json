@@ -1,0 +1,81 @@
+{
+ "pairs": 195,
+ "minimax_wins": 131,
+ "ties": 15,
+ "reference_wins": 49,
+ "verdicts": 780,
+ "mean_scores_1_to_10": {
+  "mm": {
+   "completeness": 7.92,
+   "visual_craft": 7.82,
+   "motion": 6.4,
+   "skill_fit": 7.93
+  },
+  "ref": {
+   "completeness": 7.73,
+   "visual_craft": 7.35,
+   "motion": 6.08,
+   "skill_fit": 7.56
+  }
+ },
+ "by_category": {
+  "web-design": {
+   "ref": 16,
+   "mm": 17,
+   "tie": 3
+  },
+  "branding": {
+   "mm": 16,
+   "ref": 2,
+   "tie": 2
+  },
+  "motion": {
+   "mm": 11,
+   "ref": 3,
+   "tie": 1
+  },
+  "reporting": {
+   "ref": 6,
+   "mm": 13
+  },
+  "interactive-3d": {
+   "ref": 6,
+   "mm": 15,
+   "tie": 3
+  },
+  "social-media": {
+   "mm": 13,
+   "tie": 1
+  },
+  "games": {
+   "tie": 2,
+   "ref": 6,
+   "mm": 12
+  },
+  "product-marketing": {
+   "tie": 2,
+   "mm": 11,
+   "ref": 7
+  },
+  "education": {
+   "mm": 18,
+   "ref": 1,
+   "tie": 1
+  },
+  "research": {
+   "ref": 2,
+   "mm": 4
+  },
+  "illustration": {
+   "mm": 1
+  }
+ },
+ "judges": [
+  "openai/gpt-6.2-sol",
+  "google/gemini-4-argon"
+ ],
+ "noise_controls": {
+  "verdicts": 32,
+  "ties": 32
+ }
+}

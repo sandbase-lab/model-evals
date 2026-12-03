@@ -1,0 +1,18 @@
+{
+ "skill": "void-tiles",
+ "title": "Void Tiles: Empty the Board One Tap at a Time",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 283.4,
+ "cost_usd": 0.3451,
+ "tokens": {
+  "input": 3047768,
+  "cached_input": 2986912,
+  "output": 47427,
+  "reasoning": 26437
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/void-tiles"
+}

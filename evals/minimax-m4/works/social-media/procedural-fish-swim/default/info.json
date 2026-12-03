@@ -1,0 +1,18 @@
+{
+ "skill": "procedural-fish-swim",
+ "title": "Procedural Fish Swim",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 29.9,
+ "cost_usd": 0.535,
+ "tokens": {
+  "input": 5408438,
+  "cached_input": 5266248,
+  "output": 50948,
+  "reasoning": 33901
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/procedural-fish-swim"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "neon-street-title",
+ "title": "Neon Street Title",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 181.3,
+ "cost_usd": 0.1179,
+ "tokens": {
+  "input": 860394,
+  "cached_input": 829140,
+  "output": 16609,
+  "reasoning": 10444
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/branding/neon-street-title"
+}

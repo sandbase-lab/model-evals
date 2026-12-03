@@ -1,0 +1,18 @@
+{
+ "skill": "misty-valley-journey",
+ "title": "Misty Valley Journey",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.6,
+ "cost_usd": 0.2846,
+ "tokens": {
+  "input": 3416903,
+  "cached_input": 3362264,
+  "output": 23466,
+  "reasoning": 13115
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/misty-valley-journey"
+}

@@ -1,0 +1,19 @@
+{
+ "skill": "bioluminescent-deep-sea",
+ "title": "Bioluminescent Deep Sea",
+ "category": "reporting",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a ramen shop opening at 5 a.m. for night-shift workers in Osaka",
+ "entry": "index.html",
+ "minutes": 49.2,
+ "cost_usd": 0.8579,
+ "tokens": {
+  "input": 7695472,
+  "cached_input": 7612728,
+  "output": 132596,
+  "reasoning": 114990
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/bioluminescent-deep-sea"
+}

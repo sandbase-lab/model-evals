@@ -1,0 +1,394 @@
+{
+  "meta": {
+    "skill": "linkedin-style-check",
+    "skillVersion": "0.1.0",
+    "runDate": "2026-12-01",
+    "language": "English",
+    "mode": "offline, no lookup",
+    "authorNotes": "The author coordinates Brindlemoor Repair Workshop, a fictional neighbourhood repair workshop. Goal: readers book a slot at the next clinic. Keep word for word: Saturday 14 November, 38 items, six volunteers, Saturday 12 December. Voice: plain, first person plural, no hype.",
+    "subject": "A fictional neighbourhood repair workshop announcing a monthly fix-it clinic"
+  },
+  "facts": [
+    {
+      "id": "D1",
+      "item": "Brindlemoor Repair Workshop is launching a monthly fix-it clinic",
+      "inRevision": "P1",
+      "carried": true,
+      "checks": [
+        "Brindlemoor Repair Workshop is launching a monthly fix-it clinic"
+      ]
+    },
+    {
+      "id": "D2",
+      "item": "Volunteers run the repairs; six volunteers made the clinic possible",
+      "inRevision": "P2, P6",
+      "carried": true,
+      "checks": [
+        "our volunteers will fix it",
+        "six volunteers"
+      ]
+    },
+    {
+      "id": "D3",
+      "item": "On Saturday 14 November, 38 items were fixed in one afternoon",
+      "inRevision": "P3",
+      "carried": true,
+      "checks": [
+        "On Saturday 14 November we fixed 38 items in one afternoon"
+      ]
+    },
+    {
+      "id": "D4",
+      "item": "Items fixed: small appliances, lamps and toasters, bikes, clothing, coats and zips",
+      "inRevision": "P4 list",
+      "carried": true,
+      "checks": [
+        "Small appliances",
+        "Lamps and toasters",
+        "Bikes",
+        "Clothing, coats and zips"
+      ],
+      "note": "capitalisation changed only"
+    },
+    {
+      "id": "D5",
+      "item": "The workshop teaches people to fix things (\"We teach\")",
+      "inRevision": "P5",
+      "carried": true,
+      "checks": [
+        "teach people to fix them"
+      ]
+    },
+    {
+      "id": "D6",
+      "item": "\"We save\" - the clinic saves something; the object is not stated",
+      "inRevision": "P5, inside [ASK]",
+      "carried": "ask",
+      "checks": [
+        "We save"
+      ]
+    },
+    {
+      "id": "D7",
+      "item": "\"people don't realize how much they can fix\" - claim about people, no support given",
+      "inRevision": "not carried",
+      "carried": false,
+      "checks": []
+    },
+    {
+      "id": "D8",
+      "item": "Anyone can bring anything and volunteers will fix it",
+      "inRevision": "P2",
+      "carried": true,
+      "checks": [
+        "anyone can bring anything"
+      ]
+    },
+    {
+      "id": "D9",
+      "item": "\"They said it couldn't be done\" - no referent for \"they\", no source",
+      "inRevision": "not carried",
+      "carried": false,
+      "checks": []
+    },
+    {
+      "id": "D10",
+      "item": "Volunteers said it was the best day they'd had all year - no quotes or survey given",
+      "inRevision": "P7",
+      "carried": true,
+      "checks": [
+        "it was the best day they'd had all year"
+      ]
+    },
+    {
+      "id": "D11",
+      "item": "The next clinic is on Saturday 12 December and readers can book a slot",
+      "inRevision": "P8",
+      "carried": true,
+      "checks": [
+        "Book a slot at our next clinic on Saturday 12 December"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": 1,
+      "location": "P1.1",
+      "spans": [
+        "I'm thrilled to announce that"
+      ],
+      "category": "Stock phrase",
+      "why": "Fits any post; delays the news",
+      "fix": "Start with the launch",
+      "status": "applied"
+    },
+    {
+      "id": 2,
+      "location": "P1.1",
+      "spans": [
+        "officially",
+        "!",
+        "🔧🎉"
+      ],
+      "category": "Inflation, Format",
+      "why": "Adds excitement, no information",
+      "fix": "Cut",
+      "status": "applied"
+    },
+    {
+      "id": 3,
+      "location": "P2.1",
+      "spans": [
+        "In today's throwaway culture"
+      ],
+      "category": "Stock phrase",
+      "why": "Generic opener that fits any post about waste",
+      "fix": "Cut",
+      "status": "applied"
+    },
+    {
+      "id": 4,
+      "location": "P2.1",
+      "spans": [
+        "people don't realize how much they can fix"
+      ],
+      "category": "Unsupported claim",
+      "why": "A claim about people with no source; \"people\" is everyone",
+      "fix": "Cut unless the author can source it",
+      "status": "applied"
+    },
+    {
+      "id": 5,
+      "location": "P2.2",
+      "spans": [
+        "That's why"
+      ],
+      "category": "Unclear",
+      "why": "Points back to a sentence that is cut, so the reason loses its referent",
+      "fix": "Drop the link",
+      "status": "applied"
+    },
+    {
+      "id": 6,
+      "location": "P2.2",
+      "spans": [
+        "incredible volunteers will work their magic"
+      ],
+      "category": "Inflation, Vague",
+      "why": "\"Magic\" does not say what the volunteers do",
+      "fix": "Say what they do: \"our volunteers fix it\"",
+      "status": "applied"
+    },
+    {
+      "id": 7,
+      "location": "P2.2",
+      "spans": [
+        "anyone can bring anything"
+      ],
+      "category": "Unsupported claim",
+      "why": "An absolute with no limits stated",
+      "fix": "Keep the wording and ask about limits",
+      "status": "needs answer"
+    },
+    {
+      "id": 8,
+      "location": "P3.1-3.2",
+      "spans": [
+        "It's not just about repairing things. It's about building a community."
+      ],
+      "category": "Formula",
+      "why": "\"Not X, it's Y\" contrast with no content behind \"building a community\"",
+      "fix": "Cut",
+      "status": "applied"
+    },
+    {
+      "id": 9,
+      "location": "P4.2-4.5",
+      "spans": [
+        "🔧 small appliances",
+        "💡 lamps and toasters",
+        "🚲 bikes",
+        "🧵 clothing, coats and zips"
+      ],
+      "category": "Format",
+      "why": "Emoji bullets and mixed capitalisation make the list harder to scan",
+      "fix": "Plain bullets, one capitalisation",
+      "status": "applied"
+    },
+    {
+      "id": 10,
+      "location": "P5.1-5.3",
+      "spans": [
+        "We fix. We teach. We save."
+      ],
+      "category": "Repetition, Formula",
+      "why": "Same opener and the same two-word shape three times in a row (code count: five sentences in the draft open with \"We\")",
+      "fix": "Join into one sentence",
+      "status": "applied"
+    },
+    {
+      "id": 11,
+      "location": "P5.3",
+      "spans": [
+        "We save"
+      ],
+      "category": "Vague",
+      "why": "No object and no measure: saves what?",
+      "fix": "Keep the wording and ask what is saved",
+      "status": "needs answer"
+    },
+    {
+      "id": 12,
+      "location": "P5.4",
+      "spans": [
+        "absolutely electric"
+      ],
+      "category": "Inflation",
+      "why": "Intensifier with no fact behind it",
+      "fix": "Cut",
+      "status": "applied"
+    },
+    {
+      "id": 13,
+      "location": "P5.5-5.6, P8.1",
+      "spans": [
+        "Amazing.",
+        "Truly amazing.",
+        "AMAZING"
+      ],
+      "category": "Repetition, Inflation",
+      "why": "\"Amazing\" three times (code count); the last one is also all caps",
+      "fix": "Cut all three",
+      "status": "applied"
+    },
+    {
+      "id": 14,
+      "location": "P6.1",
+      "spans": [
+        "on a mission to drive real impact and empower everyone to unlock their inner fixer"
+      ],
+      "category": "Vague, Inflation",
+      "why": "No actor, object or measure; \"inner fixer\" is a metaphor",
+      "fix": "Cut",
+      "status": "applied"
+    },
+    {
+      "id": 15,
+      "location": "P7.1-7.2",
+      "spans": [
+        "They said it couldn't be done. We did it anyway."
+      ],
+      "category": "Unclear, Formula",
+      "why": "\"They\" has no referent and the two-line contrast carries no fact",
+      "fix": "Cut; ask who said it",
+      "status": "applied"
+    },
+    {
+      "id": 16,
+      "location": "P8.1",
+      "spans": [
+        "A huge shoutout to",
+        "AMAZING",
+        "!!",
+        "🙌"
+      ],
+      "category": "Inflation, Format",
+      "why": "Intensifiers and all caps on a plain thank-you",
+      "fix": "Plain wording, no emoji",
+      "status": "applied"
+    },
+    {
+      "id": 17,
+      "location": "P9.1",
+      "spans": [
+        "Volunteers told us it was the best day they'd had all year"
+      ],
+      "category": "Unsupported claim",
+      "why": "No quotes, survey or headcount behind the feedback",
+      "fix": "Keep the claim, ask for the evidence",
+      "status": "needs answer"
+    },
+    {
+      "id": 18,
+      "location": "P10.1-10.4",
+      "spans": [
+        "Want to get involved? Book a slot at our next clinic on Saturday 12 December! Follow us for updates! Comment below what you'd bring! 👇"
+      ],
+      "category": "Ask",
+      "why": "Four asks compete; the goal is one action",
+      "fix": "Keep the booking ask only",
+      "status": "applied"
+    },
+    {
+      "id": 19,
+      "location": "P10.2",
+      "spans": [
+        "Book a slot"
+      ],
+      "category": "Ask",
+      "why": "The reader has no route to book",
+      "fix": "Ask for the booking link, place and time",
+      "status": "needs answer"
+    },
+    {
+      "id": 20,
+      "location": "P11.1",
+      "spans": [
+        "#repair #sustainability #community #circulareconomy #innovation #DIY"
+      ],
+      "category": "Format",
+      "why": "Six hashtags; #innovation and #DIY are not what the post is about",
+      "fix": "Keep #repair #sustainability #community",
+      "status": "author's call"
+    },
+    {
+      "id": 21,
+      "location": "P1.1, P2.1, P4.1, P5.1, P6.1",
+      "spans": [
+        "fix-it",
+        "fix",
+        "fixed",
+        "fixer"
+      ],
+      "category": "Repetition",
+      "why": "The \"fix\" family appears five times (code count). Two uses went with the cuts and two came back in plainer wording, so the count is unchanged; it is the subject of the post",
+      "fix": "Keep the topic word; the author decides whether to vary it",
+      "status": "author's call"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": 1,
+      "question": "Is there a limit on what people can bring, or on how many items each person can bring? \"Anyone can bring anything\" stays until you answer."
+    },
+    {
+      "id": 2,
+      "question": "What does \"We save\" mean here - money, waste, or something else? The sentence stays as an open item until you answer."
+    },
+    {
+      "id": 3,
+      "question": "What did the volunteers say, and how was it collected? With a source, one short quote would replace \"the best day they'd had all year\"."
+    },
+    {
+      "id": 4,
+      "question": "Where do readers book a slot, and at what time? The ask stays without a route until you answer."
+    },
+    {
+      "id": 5,
+      "question": "Two claims were cut because nothing in the draft supports them: \"people don't realize how much they can fix\" and \"They said it couldn't be done\". If you have a source for either, say so and they can come back."
+    },
+    {
+      "id": 6,
+      "question": "Hashtags: #repair #sustainability #community were kept. #circulareconomy fits the post and could replace one of them."
+    }
+  ],
+  "newTokenVerdicts": {
+    "them": "a pronoun; its referent is \"items\" in the same sentence"
+  },
+  "cutClaims": [
+    "drive real impact",
+    "empower everyone",
+    "building a community",
+    "The energy in the room was absolutely electric"
+  ]
+}

@@ -1,0 +1,19 @@
+{
+ "skill": "rpg-dialogue-story",
+ "title": "RPG Dialogue Story",
+ "category": "motion",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "snow leopards in the Himalaya (wildlife)",
+ "entry": "index.html",
+ "minutes": 36.3,
+ "cost_usd": 1.3273,
+ "tokens": {
+  "input": 10585755,
+  "cached_input": 10147480,
+  "output": 151381,
+  "reasoning": 117881
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rpg-dialogue-story"
+}

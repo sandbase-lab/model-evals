@@ -1,0 +1,19 @@
+{
+ "skill": "painterly-stroke-film",
+ "title": "Painterly Stroke Film",
+ "category": "social-media",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "the life cycle of a sourdough starter",
+ "entry": "build/index.html",
+ "minutes": 41.6,
+ "cost_usd": 0.6181,
+ "tokens": {
+  "input": 6725969,
+  "cached_input": 6656936,
+  "output": 74208,
+  "reasoning": 49163
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/painterly-stroke-film"
+}

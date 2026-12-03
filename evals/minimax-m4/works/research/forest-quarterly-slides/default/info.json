@@ -1,0 +1,17 @@
+{
+ "skill": "forest-quarterly-slides",
+ "title": "Forest Quarterly Slides",
+ "category": "research",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 16.9,
+ "cost_usd": 0.6324,
+ "tokens": {
+  "input": 5043908,
+  "cached_input": 4811952,
+  "output": 66517,
+  "reasoning": 41865
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/research/forest-quarterly-slides"
+}

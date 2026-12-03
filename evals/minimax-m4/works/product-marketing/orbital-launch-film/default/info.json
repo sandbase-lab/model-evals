@@ -1,0 +1,18 @@
+{
+ "skill": "orbital-launch-film",
+ "title": "Editable Object Films",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "pinecone-film/index.html",
+ "minutes": 43.8,
+ "cost_usd": 0.5921,
+ "tokens": {
+  "input": 6119571,
+  "cached_input": 6074504,
+  "output": 81402,
+  "reasoning": 58657
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/orbital-launch-film"
+}

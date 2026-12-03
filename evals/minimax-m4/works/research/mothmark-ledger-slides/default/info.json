@@ -1,0 +1,17 @@
+{
+ "skill": "mothmark-ledger-slides",
+ "title": "Mothmark Ledger Slides",
+ "category": "research",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 19.0,
+ "cost_usd": 0.5507,
+ "tokens": {
+  "input": 5698396,
+  "cached_input": 5610456,
+  "output": 64453,
+  "reasoning": 40867
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/research/mothmark-ledger-slides"
+}

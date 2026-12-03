@@ -1,0 +1,18 @@
+{
+ "skill": "route-trace-map",
+ "title": "Route Trace Map",
+ "category": "code2video",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 21.4,
+ "cost_usd": 0.5097,
+ "tokens": {
+  "input": 4961733,
+  "cached_input": 4899768,
+  "output": 69396,
+  "reasoning": 55124
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/route-trace-map"
+}

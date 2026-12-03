@@ -1,0 +1,18 @@
+{
+ "skill": "sketchnote-pricing",
+ "title": "Sketchnote pricing section",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.1,
+ "cost_usd": 0.354,
+ "tokens": {
+  "input": 3727576,
+  "cached_input": 3668300,
+  "output": 39731,
+  "reasoning": 25293
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/sketchnote-pricing"
+}

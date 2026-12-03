@@ -1,0 +1,14 @@
+{
+ "minimax-m4": {
+  "median_first_token_s": 2.2,
+  "median_output_tokens_per_s": 87
+ },
+ "claude-opus-5.5": {
+  "median_first_token_s": 7.8,
+  "median_output_tokens_per_s": 83
+ },
+ "gemini-4-argon": {
+  "median_first_token_s": 7.2,
+  "median_output_tokens_per_s": 52
+ }
+}

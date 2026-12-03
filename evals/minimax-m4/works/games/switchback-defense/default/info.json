@@ -1,0 +1,18 @@
+{
+ "skill": "switchback-defense",
+ "title": "Switchback Defense: Grove Bastion",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.4,
+ "cost_usd": 0.3727,
+ "tokens": {
+  "input": 2518236,
+  "cached_input": 2476972,
+  "output": 69629,
+  "reasoning": 31939
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/switchback-defense"
+}

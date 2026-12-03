@@ -1,0 +1,1077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Attractor Plate Book</title>
+<style>
+:root{
+  --void:#07130f;--amber:#d6b061;--cream:#f3e7cb;--sage:#2f6d5d;--sage-hi:#7aa898;
+  --mute:rgba(243,231,203,.56);--rule:rgba(214,176,97,.3);--rule-lo:rgba(214,176,97,.16);
+  --glide:cubic-bezier(.2,.75,.25,1);
+  --book:Baskerville,"Baskerville Old Face","Hoefler Text",Georgia,serif;
+  --gut:38px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--void);color:var(--cream);font-family:var(--book);overflow:hidden;-webkit-user-select:none;user-select:none}
+button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.dial:focus-visible{outline:1px solid var(--amber);outline-offset:3px}
+body.scrubbing,body.scrubbing *{cursor:ew-resize!important}
+
+#stage{position:fixed;left:0;top:0;width:100vw;height:100vh;display:block;touch-action:none;cursor:grab;outline:0}
+#stage.held{cursor:grabbing}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(130% 96% at 50% 43%,rgba(7,19,15,0) 50%,rgba(2,8,6,.58) 100%)}
+.tooth{position:fixed;inset:0;pointer-events:none;opacity:.42;mix-blend-mode:overlay;background-size:160px 160px}
+.mount{position:fixed;inset:18px;pointer-events:none;border:1px solid rgba(47,109,93,.16);
+  --c:rgba(214,176,97,.42);
+  background:
+    linear-gradient(var(--c),var(--c)) 0 0/26px 1px,linear-gradient(var(--c),var(--c)) 0 0/1px 26px,
+    linear-gradient(var(--c),var(--c)) 100% 0/26px 1px,linear-gradient(var(--c),var(--c)) 100% 0/1px 26px,
+    linear-gradient(var(--c),var(--c)) 0 100%/26px 1px,linear-gradient(var(--c),var(--c)) 0 100%/1px 26px,
+    linear-gradient(var(--c),var(--c)) 100% 100%/26px 1px,linear-gradient(var(--c),var(--c)) 100% 100%/1px 26px;
+  background-repeat:no-repeat}
+.axis-tag{position:fixed;left:0;top:0;z-index:2;pointer-events:none;font-style:italic;font-size:15px;color:var(--mute)}
+
+.hud{position:fixed;left:var(--gut);right:var(--gut);z-index:3;display:flex;justify-content:space-between;pointer-events:none;opacity:0;transform:translateY(10px);transition:opacity 1.1s var(--glide),transform 1.1s var(--glide)}
+.hud>*{pointer-events:auto}
+.hud.hd{top:30px;align-items:flex-start;gap:24px}
+.hud.ft{bottom:26px;align-items:flex-end;gap:30px;transition-delay:.25s}
+html.live .hud{opacity:1;transform:none}
+
+.eyebrow{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:var(--mute)}
+.eyebrow strong{font-weight:400;color:var(--amber)}
+.eyebrow .bar{flex:none;width:52px;height:1px;background:var(--rule)}
+.title{margin-top:10px;font-weight:400;font-style:italic;font-size:64px;line-height:1;letter-spacing:.01em}
+.title b{display:inline-block;font-weight:inherit;animation:glyph-in .6s var(--glide) backwards}
+.title.fading b{opacity:0;animation:none}
+@keyframes glyph-in{0%{opacity:0;transform:translateY(12px)}}
+.byline{margin-top:9px;font-style:italic;font-size:13.5px;color:var(--mute)}
+.tally{margin-top:5px;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);min-height:1.2em}
+.gauge{width:170px;height:1px;margin-top:9px;background:var(--rule-lo);position:relative;overflow:hidden}
+.gauge::after{content:"";position:absolute;inset:0;background:var(--amber);transform:scaleX(var(--fill,0));transform-origin:0 0;opacity:var(--glow,0);transition:transform .35s linear,opacity .8s}
+
+.switches{display:grid;justify-items:end;row-gap:9px}
+.switches button{display:inline-flex;align-items:center;gap:8px;padding:5px 0;font-size:10.5px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);transition:color .25s}
+.switches button:hover{color:var(--cream)}
+.switches button[disabled]{opacity:.35;cursor:default}
+.tick{width:11px;height:11px;border:1px solid var(--rule);display:grid;place-items:center}
+.tick::before{content:"";width:5px;height:5px;background:var(--amber);transform:scale(0);transition:transform .3s var(--glide)}
+[aria-pressed="true"]>.tick::before{transform:scale(1)}
+.glyph{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+
+.legend{max-width:600px}
+.legend.fade{opacity:0;transition:opacity .22s}
+.blurb{max-width:52ch;font-style:italic;font-size:14.5px;line-height:1.55;color:var(--mute)}
+.system{margin-top:14px;display:grid;grid-template-columns:max-content max-content 1fr;column-gap:8px;row-gap:5px;font-size:17px;align-items:baseline}
+.system .lhs{font-style:italic;color:var(--cream)}
+.system .eqs{color:var(--amber);font-style:italic}
+.system var{font-style:italic}
+.system var.k{color:var(--amber);transition:text-shadow .25s}
+.system var.k.lit{text-shadow:0 0 11px rgba(214,176,97,.85)}
+.system .op{font-style:italic}
+.system sup{font-size:.66em;line-height:0}
+.ratio{display:inline-grid;grid-template-rows:auto auto;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.2;margin:0 .14em}
+.ratio>span:first-child{border-bottom:1px solid rgba(243,231,203,.5)}
+.knobs{margin-top:13px;padding-top:11px;border-top:1px solid var(--rule-lo);display:flex;flex-wrap:wrap;gap:7px 18px}
+.knob{display:inline-flex;align-items:center;gap:6px;font-size:15.5px}
+.knob .sym{font-style:italic;color:var(--amber)}
+.knob .eqs{color:var(--amber)}
+.dial{min-width:3.2em;padding:2px 4px;text-align:center;font-variant-numeric:tabular-nums;cursor:ew-resize;border-bottom:1px dotted rgba(214,176,97,.42);touch-action:none}
+.dial:hover,.dial.busy{color:var(--amber);border-bottom-style:solid}
+.nudge{width:22px;height:22px;border-radius:50%;border:1px solid rgba(214,176,97,.36);color:var(--mute);position:relative;transition:color .2s,border-color .2s}
+.nudge::before,.nudge[data-d="1"]::after{content:"";position:absolute;left:6px;right:6px;top:10px;height:1px;background:currentColor}
+.nudge[data-d="1"]::after{transform:rotate(90deg)}
+.nudge:hover{color:var(--amber);border-color:var(--amber)}
+.alert{display:none;margin-top:10px;max-width:52ch;font-style:italic;font-size:12.5px;color:#d49d50}
+.alert.shown{display:block}
+
+.dock{display:grid;justify-items:end;row-gap:14px}
+.tip{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--mute);transition:opacity 1.2s}
+.tip.spent{opacity:0}
+.tip em{font-style:normal;color:var(--amber);padding:0 .6em}
+.tip-touch{display:none}
+.shelf{display:flex;gap:10px}
+.shelf button{display:grid;justify-items:center;row-gap:5px;font-size:10px;letter-spacing:.2em;color:var(--mute)}
+.shelf canvas{width:42px;height:42px;display:block;opacity:.48;transition:opacity .45s var(--glide),transform .55s var(--glide)}
+.shelf button:hover>canvas{opacity:.92;transform:translateY(-2px)}
+.shelf button.on{color:var(--amber)}
+.shelf button.on>canvas{opacity:1}
+
+.pairbox{position:fixed;right:var(--gut);top:var(--pair-top,172px);z-index:4;width:220px;padding:14px 16px 12px;
+  background:rgba(5,15,11,.84);border:1px solid rgba(214,176,97,.28);border-radius:3px;backdrop-filter:blur(6px);
+  opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .4s,transform .4s var(--glide),visibility 0s .4s}
+.pairbox.shown{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.pairbox svg{display:block;width:100%;height:auto}
+.pairbox .frameline{stroke:rgba(243,231,203,.38);fill:none}
+.pairbox .ceiling{stroke:rgba(243,231,203,.17);fill:none;stroke-dasharray:2 4}
+.pairbox .trace{stroke:var(--amber);fill:none;stroke-width:1.4;stroke-linejoin:round}
+.pairbox .head{fill:var(--amber)}
+.pairbox text{font:9px var(--book);fill:var(--mute)}
+.pairbox p{margin-top:7px;font-size:12px;font-style:italic;color:var(--mute)}
+.pairbox p.state{color:var(--amber);font-size:12.5px}
+.pairbox i{color:var(--amber)}
+
+@media (max-width:820px){
+  :root{--gut:18px}
+  .hud.hd{top:18px;flex-direction:column;gap:14px}
+  .hud.ft{bottom:18px;flex-direction:column;align-items:stretch;gap:14px}
+  .title{font-size:32px}
+  .switches{display:flex;flex-wrap:wrap;gap:4px 18px}
+  .dock{justify-items:stretch;row-gap:9px}
+  .tip{order:2;text-align:center}
+  .tip-wide{display:none}.tip-touch{display:inline}
+  .shelf{justify-content:space-between}
+  .shelf canvas{width:32px;height:32px}
+  .knobs{gap:6px 14px}
+  .pairbox{left:var(--gut);width:auto}
+}
+@media (prefers-reduced-motion:reduce){.hud,.title b,.gauge::after,.legend,.pairbox,.shelf canvas{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<canvas id="stage" tabindex="0"></canvas>
+<div class="vignette"></div>
+<div class="tooth" id="tooth"></div>
+<div class="mount"></div>
+<span class="axis-tag" data-axis="0">x</span><span class="axis-tag" data-axis="1">y</span><span class="axis-tag" data-axis="2">z</span>
+
+<div class="hud hd">
+  <header>
+    <p class="eyebrow"><strong id="folio"></strong><span class="bar" aria-hidden="true"></span><span id="eyebrow"></span></p>
+    <h1 class="title" id="title"></h1>
+    <p class="byline" id="byline"></p>
+    <p class="tally" id="tally"></p>
+    <div class="gauge" id="gauge"></div>
+  </header>
+  <nav class="switches" id="switches">
+    <button type="button" data-sw="trace" aria-pressed="true"><span data-copy="swTrace"></span><span class="tick"></span></button>
+    <button type="button" data-sw="shadow" aria-pressed="true"><span data-copy="swShadow"></span><span class="tick"></span></button>
+    <button type="button" data-sw="reseed"><span data-copy="swReseed"></span>
+      <svg class="glyph" viewBox="0 0 13 13" aria-hidden="true"><path d="M2.2 7.6A4.4 4.4 0 1 0 3.6 3.1"/><path d="M1.4 1.6v2.9h2.9"/></svg></button>
+    <button type="button" data-sw="pair" aria-pressed="false"><span data-copy="swPair"></span>
+      <svg class="glyph" viewBox="0 0 13 13" aria-hidden="true"><path d="M1.2 6.5h3.6c2 0 3.4-2.4 6.6-4.6"/><path d="M4.8 6.5c2 0 3.4 2.4 6.6 4.6"/></svg></button>
+  </nav>
+</div>
+
+<aside class="pairbox" id="pairbox">
+  <svg viewBox="0 0 220 90" role="img" id="pairchart">
+    <path class="frameline" d="M34.5 6v66.5H216"/>
+    <path class="ceiling" id="ceiling" d="M34 12.5H216"/>
+    <text x="30" y="15" text-anchor="end" data-copy="chartTop"></text>
+    <text x="30" y="75" text-anchor="end">10&#8315;&#8309;</text>
+    <text x="34" y="86">log &#948;</text>
+    <text x="216" y="86" text-anchor="end" id="pair-t">t</text>
+    <polyline class="trace" id="pair-line" points=""/>
+    <circle class="head" id="pair-head" r="2.2" cx="34" cy="72"/>
+  </svg>
+  <p id="pair-read">&nbsp;</p>
+  <p class="state" id="pair-state">&nbsp;</p>
+</aside>
+
+<div class="hud ft">
+  <section class="legend" id="legend">
+    <p class="blurb" id="blurb"></p>
+    <div class="system" id="system"></div>
+    <div class="knobs" id="knobs"></div>
+    <p class="alert" id="alert" role="status"></p>
+  </section>
+  <div class="dock">
+    <p class="tip hint" id="tip"><span class="tip-wide"></span><span class="tip-touch"></span></p>
+    <nav class="shelf" id="shelf"></nav>
+  </div>
+</div>
+
+<template id="knob-tpl"><span class="knob"><var class="sym"></var><span class="eqs">=</span><span class="dial" role="spinbutton" tabindex="0"></span><button type="button" class="nudge" data-d="-1"></button><button type="button" class="nudge" data-d="1"></button></span></template>
+
+<script>
+/* attractor.js — engine for attractor-plate-book.
+ * Each entry of SYS is a 3-variable flow. integrate() runs it with RK4, keeps
+ * N samples placed at random along each step, fits them inside a unit sphere
+ * and attaches a per-sample slowness value the page uses for colour.
+ *
+ * Time is injected (frame(dt, now)); integrate() is synchronous and repeats
+ * exactly when the same `rand` source is supplied. Display copy (plate notes)
+ * lives in the briefs, not here. */
+
+const TAU = Math.PI * 2
+const D0 = 4.8, DMIN = 2.5, DMAX = 9.5
+const YAW0 = -0.62, PITCH0 = 0.2, FLOOR = -1.14
+const ease5 = m => m * m * m * (m * (m * 6 - 15) + 10)
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+
+/* ---------- the collection ---------- */
+/* eq rows: [lhs, rhs]. rhs notation (typeset by the page): [num/den] is a
+ * stacked fraction, ^c a one-character superscript, 'sin' an upright operator. */
+const SYS = [
+  { name: 'The Plait', credit: 'Bilinear flow · two constants', dt: .005, x0: [1.1, 0, 0],
+    P: [{ k: 's', v: 10, min: 4, max: 16, d: 2, bs: .1 }, { k: 'v', v: 4.272, min: 2, max: 8, d: 3, bs: .05 }],
+    f(x, y, z, p, o) { o[0] = -p[0] * (x + y); o[1] = -y - p[0] * x * z; o[2] = p[0] * x * y + p[1] },
+    eq: [['ẋ', '-s(x + y)'], ['ẏ', '-y - sxz'], ['ż', 'sxy + v']] },
+  { name: 'Four Petals', credit: 'Quadratic flow · two constants', dt: .02, x0: [1, 0, 0],
+    P: [{ k: 'κ', v: 2, min: 1, max: 3.5, d: 2, bs: .05 }, { k: 'λ', v: 6.7, min: 4, max: 10, d: 2, bs: .1 }],
+    f(x, y, z, p, o) { o[0] = -p[0] * x + p[1] * y - y * z; o[1] = x; o[2] = -z + y * y },
+    eq: [['ẋ', '-κx + λy - yz'], ['ẏ', 'x'], ['ż', '-z + y^2']] },
+  { name: 'Double Scroll', credit: 'Cubic circuit flow · four constants', dt: .01, x0: [.1, .1, .1],
+    P: [{ k: 'α', v: 10, min: 8, max: 16, d: 2, bs: .1 }, { k: 'β', v: 14.87, min: 8, max: 22, d: 2, bs: .1 }, { k: 'c', v: -.143, min: -.4, max: -.05, d: 3, bs: .005 }, { k: 'a', v: .286, min: .05, max: .6, d: 3, bs: .005 }],
+    f(x, y, z, p, o) { o[0] = p[0] * (y - p[3] * x * x * x - p[2] * x); o[1] = x - y + z; o[2] = -p[1] * y },
+    eq: [['ẋ', 'α(y - ax^3 - cx)'], ['ẏ', 'x - y + z'], ['ż', '-βy']] },
+  { name: 'The Girdle', credit: 'Forced quadratic flow · four constants', dt: .02, x0: [1, 0, 0],
+    P: [{ k: 'a', v: .25, min: .15, max: .6, d: 3, bs: .01 }, { k: 'b', v: 4, min: 2, max: 6, d: 2, bs: .05 }, { k: 'F', v: 8, min: 5, max: 12, d: 2, bs: .1 }, { k: 'G', v: 1, min: .5, max: 1.3, d: 2, bs: .05 }],
+    f(x, y, z, p, o) { o[0] = -y * y - z * z - p[0] * x + p[0] * p[2]; o[1] = x * y - p[1] * x * z - y + p[3]; o[2] = p[1] * x * y + x * z - z },
+    eq: [['ẋ', '-y^2 - z^2 - ax + aF'], ['ẏ', 'xy - bxz - y + G'], ['ż', 'bxy + xz - z']] },
+  { name: 'Long Tail', credit: 'Quadratic flow · three constants', dt: .02, x0: [1, 1, 1],
+    P: [{ k: 'a', v: .9, min: .4, max: 1.6, d: 2, bs: .02 }, { k: 'b', v: .2, min: .05, max: .4, d: 2, bs: .01 }, { k: 'c', v: 1.2, min: .6, max: 2, d: 2, bs: .02 }],
+    f(x, y, z, p, o) { o[0] = z + (y - p[0]) * x; o[1] = 1 - p[1] * y - x * x; o[2] = -x - p[2] * z },
+    eq: [['ẋ', 'z + (y - a)x'], ['ẏ', '1 - by - x^2'], ['ż', '-x - cz']] },
+  { name: 'The Fan', credit: 'Linear-plus-square flow · one constant', dt: .02, x0: [.1, .1, .1],
+    P: [{ k: 'a', v: .5, min: .2, max: .55, d: 2, bs: .01 }],
+    f(x, y, z, p, o) { o[0] = y + z; o[1] = -x + p[0] * y; o[2] = x * x - z },
+    eq: [['ẋ', 'y + z'], ['ẏ', '-x + ay'], ['ż', 'x^2 - z']] },
+  { name: 'Twin Rings', credit: 'Quadratic flow · two constants', dt: .05, x0: [.1, .1, .1],
+    P: [{ k: 'a', v: .75, min: .4, max: 1.1, d: 2, bs: .01 }, { k: 'b', v: .45, min: .2, max: .8, d: 2, bs: .01 }],
+    f(x, y, z, p, o) { o[0] = y; o[1] = x * (1 - z) - p[0] * y; o[2] = -p[1] * z + x * x },
+    eq: [['ẋ', 'y'], ['ẏ', 'x(1 - z) - ay'], ['ż', '-bz + x^2']] },
+]
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII']
+
+/* ---------- rk4 ----------
+ * Classic fourth-order Runge–Kutta written as a stage table. Each stage probes
+ * the field at state + scale·h·(previous slope); the slopes are then folded in
+ * with weights 1,2,2,1. Operation order per component is fixed so results are
+ * reproducible bit for bit. */
+const STAGE_SCALE = [0, 0.5, 0.5, 1]
+const STAGE_WEIGHT = [1, 2, 2, 1]
+const slopes = [new Float64Array(3), new Float64Array(3), new Float64Array(3), new Float64Array(3)]
+function rk4(f, p, s, o, h) {
+  const base0 = s[o], base1 = s[o + 1], base2 = s[o + 2]
+  f(base0, base1, base2, p, slopes[0])
+  for (let n = 1; n < 4; n++) {
+    const lean = h * STAGE_SCALE[n], from = slopes[n - 1]
+    f(base0 + lean * from[0], base1 + lean * from[1], base2 + lean * from[2], p, slopes[n])
+  }
+  const sixth = h / 6
+  for (let c = 0; c < 3; c++) {
+    let acc = slopes[0][c]
+    for (let n = 1; n < 4; n++) acc += STAGE_WEIGHT[n] * slopes[n][c]
+    s[o + c] = s[o + c] + sixth * acc
+  }
+}
+
+/* ---------- integrate one system into a point cloud ----------
+ * Returns {pts:Float32Array(N*3), spd:Float32Array(N), norm:{cx,cy,cz,sc,rate,escaped}}
+ * or null when the params give no bounded orbit. `rand` supplies u + stagger
+ * so tests can fix it. `params` overrides the table defaults (the page's
+ * edited constants); omitted, the SYS defaults are used.
+ *
+ * The integrator is per-system: `sys.step(p, st, o)` advances the state one
+ * unit. ODE systems get the default `rk4` closure over `f`+`dt`; iterated
+ * maps (Clifford, de Jong) supply their own `step` and no `f`/`dt` — that is
+ * the reuse seam for a same-family study. `sys.rateMul` rescales `rate`. */
+function odeStep(sys) {
+  const h = sys.dt
+  return (p, st, o) => rk4(sys.f, p, st, o, h)
+}
+function integrate(pi, N, rand = Math.random, params) {
+  const sys = SYS[pi], p = params ? params.slice() : sys.P.map(q => q.v)
+  const step = sys.step || (sys._step = sys._step || odeStep(sys))
+  const st = new Float64Array(sys.x0)
+  for (let i = 0; i < 1500; i++) step(p, st, 0)
+  const pts = new Float32Array(N * 3), spd = new Float32Array(N)
+  let i = 0, valid = N
+  let x0 = 1e30, x1 = -1e30, y0 = 1e30, y1 = -1e30, z0 = 1e30, z1 = -1e30, ssum = 0
+  let px = st[0], py = st[1], pz = st[2]
+  while (i < N) {
+    step(p, st, 0)
+    const x = st[0], y = st[1], z = st[2]
+    if (!(x * x + y * y + z * z < 1e9)) { valid = i; break }
+    const dx = x - px, dy = y - py, dz = z - pz, sp = Math.sqrt(dx * dx + dy * dy + dz * dz)
+    const u = rand(), j = i * 3
+    pts[j] = px + dx * u; pts[j + 1] = py + dy * u; pts[j + 2] = pz + dz * u
+    spd[i] = sp; ssum += sp; px = x; py = y; pz = z
+    if (x < x0) x0 = x; if (x > x1) x1 = x
+    if (y < y0) y0 = y; if (y > y1) y1 = y
+    if (z < z0) z0 = z; if (z > z1) z1 = z
+    i++
+  }
+  if (valid < 6000) return null
+  for (let q = valid; q < N; q++) { const a = q * 3, b = (q % valid) * 3; pts[a] = pts[b]; pts[a + 1] = pts[b + 1]; pts[a + 2] = pts[b + 2]; spd[q] = spd[q % valid] }
+  const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, cz = (z0 + z1) / 2
+  let r2 = 1e-12
+  for (let q = 0; q < N * 3; q += 3) {
+    const a = pts[q] - cx, b = pts[q + 1] - cy, c = pts[q + 2] - cz, d = a * a + b * b + c * c
+    if (d > r2) r2 = d
+  }
+  const sc = 1 / Math.sqrt(r2), mean = ssum / valid || 1e-9, inv = 1 / (mean * 2.1)
+  for (let q = 0, n = 0; q < N * 3; q += 3, n++) {
+    const a = pts[q], b = pts[q + 1], c = pts[q + 2]
+    pts[q] = (a - cx) * sc; pts[q + 1] = (c - cz) * sc; pts[q + 2] = -(b - cy) * sc
+    const s = 1 - spd[n] * inv; spd[n] = s < 0 ? 0 : s
+  }
+  const rate = 1.55 / (mean / (sys.dt || 1) * sc) * (sys.rateMul || 1)
+  return { pts, spd, norm: { cx, cy, cz, sc, rate, escaped: valid < N, p } }
+}
+
+/* ---------- machine: plate state + morph + camera + tracers ---------- */
+class Orbits {
+  constructor(N = 480000, opts = {}) {
+    this.N = N
+    this.plate = 0
+    this.pts = null; this.spd = null; this.norm = null
+    this.tgt = null; this.sTgt = null
+    this.morphing = false; this.mt = 1; this.mdur = 1.7
+    this.sweep = opts.reduced ? 1 : 0; this.sweepT = opts.reduced ? 1 : 0
+    this.fadeIn = 0; this.started = false
+    this.yaw = YAW0; this.pitch = PITCH0; this.vy = 0; this.vp = 0
+    this.D = D0; this.Dt = D0
+    this.auto = 1; this.lastTouch = -1e9; this.resetting = 0; this.dragging = false
+    this.tracersOn = !opts.reduced; this.shadowOn = true; this.tvis = 0
+    this.rnd = new Float32Array(N); for (let i = 0; i < N; i++) this.rnd[i] = Math.random()
+    this.reduced = !!opts.reduced
+    /* tracers */
+    this.NT = 30; this.TL = 38; this.TT = this.NT + 2
+    this.trS = new Float64Array(this.TT * 3)
+    this.trail = new Float32Array(this.TT * this.TL * 3)
+    this.trV = new Float32Array(this.TT * this.TL * 5)
+    this.trHead = 0; this.trCount = 0; this.trReady = false
+    this.bf = { on: false, vis: 0, t: 0, pts: [], sat: 0, done: false, tick: 0, t0: 1 }
+  }
+
+  denorm(a, i, o, k) { const j = i * 3, n = this.norm; o[k] = a[j] / n.sc + n.cx; o[k + 2] = a[j + 1] / n.sc + n.cz; o[k + 1] = -a[j + 2] / n.sc + n.cy }
+  fillTrail(t) {
+    const n = this.norm
+    const x = (this.trS[t * 3] - n.cx) * n.sc, y = (this.trS[t * 3 + 2] - n.cz) * n.sc, z = -(this.trS[t * 3 + 1] - n.cy) * n.sc
+    for (let j = 0; j < this.TL; j++) { const q = (t * this.TL + j) * 3; this.trail[q] = x; this.trail[q + 1] = y; this.trail[q + 2] = z }
+  }
+  seedTracers(rand = Math.random) {
+    if (!this.norm) return
+    const tmp = new Float64Array(3)
+    this.denorm(this.tgt, (rand() * this.N * .98) | 0, tmp, 0)
+    const e = .011 / this.norm.sc
+    for (let t = 0; t < this.NT; t++) { for (let c = 0; c < 3; c++) this.trS[t * 3 + c] = tmp[c] + (rand() - .5) * e; this.fillTrail(t) }
+    this.trReady = true
+  }
+  stepTracers(dt) {
+    const n = this.norm, sys = SYS[this.plate], p = n.p, mul = this.bf.on ? 2.4 : 1
+    /* tracers re-use the system's step fn; ODE systems subdivide the requested
+     * h so a large dt stays stable, maps run one step each call. */
+    const hMax = sys.dt ? sys.dt * 6 : 1
+    let h = n.rate * mul * dt / 3; if (h > hMax) h = hMax
+    const step = sys.step || (sys._step = sys._step || ((pp, st, o) => rk4(sys.f, pp, st, o, h)))
+    const sub = sys.dt ? Math.max(1, Math.ceil(h / sys.dt)) : 1, hh = h / sub
+    const from = this.tracersOn ? 0 : this.NT, to = this.bf.on ? this.TT : this.NT
+    for (let s = 0; s < 3; s++) {
+      this.trHead = (this.trHead + 1) % this.TL
+      for (let t = from; t < to; t++) {
+        const o = t * 3
+        if (sys.f) { for (let k = 0; k < sub; k++) rk4(sys.f, p, this.trS, o, hh) }
+        else step(p, this.trS, o)
+        const x = this.trS[o], y = this.trS[o + 1], z = this.trS[o + 2]
+        if (!(x * x + y * y + z * z < 1e9)) { this.denorm(this.tgt, (Math.random() * this.N) | 0, this.trS, o); this.fillTrail(t); continue }
+        const q = (t * this.TL + this.trHead) * 3
+        this.trail[q] = (x - n.cx) * n.sc; this.trail[q + 1] = (z - n.cz) * n.sc; this.trail[q + 2] = -(y - n.cy) * n.sc
+      }
+    }
+    let v = 0; const dim = this.bf.on ? .3 : 1
+    for (let t = from; t < to; t++) {
+      const kind = t < this.NT ? 0 : (t === this.NT ? 1 : .6), vis = t < this.NT ? this.tvis * dim : this.bf.vis
+      for (let j = 0; j < this.TL; j++) {
+        const q = (t * this.TL + ((this.trHead - j + this.TL) % this.TL)) * 3
+        this.trV[v] = this.trail[q]; this.trV[v + 1] = this.trail[q + 1]; this.trV[v + 2] = this.trail[q + 2]
+        this.trV[v + 3] = (1 - j / this.TL) * vis; this.trV[v + 4] = kind; v += 5
+      }
+    }
+    this.trCount = v / 5
+    return h * 3
+  }
+
+  bfStart(rand = Math.random) {
+    if (!this.norm) return
+    this.denorm(this.tgt, (rand() * this.N * .9) | 0, this.trS, this.NT * 3)
+    this.trS[this.NT * 3 + 3] = this.trS[this.NT * 3] + 1e-5
+    this.trS[this.NT * 3 + 4] = this.trS[this.NT * 3 + 1]; this.trS[this.NT * 3 + 5] = this.trS[this.NT * 3 + 2]
+    this.fillTrail(this.NT); this.fillTrail(this.NT + 1)
+    Object.assign(this.bf, { on: true, vis: 1, t: 0, pts: [], sat: 0, done: false, tick: 0, t0: this.norm.rate * 2.4 * 7 })
+  }
+  bfStop() { if (!this.bf.on) return; this.bf.on = false; this.bf.vis = 0 }
+  bfUpdate(dtm) {
+    const a = this.NT * 3
+    const dx = this.trS[a] - this.trS[a + 3], dy = this.trS[a + 1] - this.trS[a + 4], dz = this.trS[a + 2] - this.trS[a + 5]
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1e-12
+    this.bf.tick++
+    if (!this.bf.done) {
+      this.bf.t += dtm
+      if (this.bf.tick % 2 === 0) this.bf.pts.push(this.bf.t, Math.log10(d))
+      if (d * this.norm.sc > .75) { if (++this.bf.sat > 12) this.bf.done = true } else this.bf.sat = 0
+    }
+    return { d, logd: Math.log10(d), lam: this.bfLam() }
+  }
+  bfLam() {
+    const lim = Math.log10(.04 / this.norm.sc)
+    let n = 0, sx = 0, sy = 0, sxx = 0, sxy = 0
+    const P = this.bf.pts
+    for (let i = 0; i < P.length; i += 2) { if (P[i + 1] > lim) break; n++; sx += P[i]; sy += P[i + 1]; sxx += P[i] * P[i]; sxy += P[i] * P[i + 1] }
+    return n > 25 ? (n * sxy - sx * sy) / (n * sxx - sx * sx) * Math.LN10 : NaN
+  }
+
+  applyResult(res, first, mdur) {
+    if (first) {
+      this.tgt = res.pts; this.sTgt = res.spd
+      this.pts = new Float32Array(res.pts); this.spd = new Float32Array(res.spd)
+      this.norm = res.norm; this.started = true
+    } else {
+      this.tgt = res.pts; this.sTgt = res.spd; this.norm = res.norm
+      this.mt = 0; this.morphing = true; this.mdur = mdur
+      this.trReady = false; this.tvis = 0; this.bfStop()
+    }
+  }
+
+  /* frame(dt): advance camera, sweep, morph, tracers. Returns effective dt. */
+  frame(dt, now) {
+    dt = Math.min(.05, dt)
+    if (!this.dragging) {
+      this.yaw += this.vy * dt; this.pitch = clamp(this.pitch + this.vp * dt, -1.3, 1.3)
+      const dec = Math.exp(-dt * 2.6); this.vy *= dec; this.vp *= dec
+      if (this.resetting) {
+        const k = 1 - Math.exp(-dt * 5.5)
+        let dy = YAW0 - this.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy))
+        this.yaw += dy * k; this.pitch += (PITCH0 - this.pitch) * k
+        if (Math.abs(dy) < .002 && Math.abs(PITCH0 - this.pitch) < .002) this.resetting = 0
+      } else if (!this.reduced && now - this.lastTouch > 3400) {
+        this.auto = Math.min(1, this.auto + dt * .35)
+        const a = this.auto * this.auto * (3 - 2 * this.auto)
+        this.yaw += a * .105 * dt; this.pitch += (PITCH0 + .07 * Math.sin(now * .00013) - this.pitch) * a * dt * .25
+      }
+    }
+    this.D += (this.Dt - this.D) * (1 - Math.exp(-dt * 8))
+    if (this.started) {
+      if (this.sweepT < 1) { this.sweepT = Math.min(1, this.sweepT + dt / 2.9); this.sweep = .05 * this.sweepT + .95 * this.sweepT * this.sweepT * this.sweepT }
+      this.fadeIn = Math.min(1, this.fadeIn + dt / 1.1)
+      if (this.morphing) {
+        this.mt += dt / this.mdur
+        if (this.mt >= 1) { this.mt = 1; this.morphing = false }
+      }
+      const want = (this.tracersOn && !this.morphing && this.sweepT >= 1) ? 1 : 0
+      if (want && !this.trReady) this.seedTracers()
+      this.tvis += (want - this.tvis) * (1 - Math.exp(-dt * (want ? 2.2 : 14)))
+      if (this.norm && !this.morphing && this.trReady && (this.tracersOn || this.bf.on)) {
+        const dtm = this.stepTracers(dt)
+        if (this.bf.on) this.bfUpdate(dtm)
+      } else if (this.morphing) this.trCount = 0
+    }
+    /* morph the displayed cloud toward tgt */
+    if (this.morphing && this.pts && this.tgt) {
+      for (let i = 0, j = 0; i < this.N; i++, j += 3) {
+        let m = this.mt * 1.55 - this.rnd[i] * .55; m = m < 0 ? 0 : m > 1 ? 1 : m; m = ease5(m)
+        this.pts[j] += (this.tgt[j] - this.pts[j]) * m
+        this.pts[j + 1] += (this.tgt[j + 1] - this.pts[j + 1]) * m
+        this.pts[j + 2] += (this.tgt[j + 2] - this.pts[j + 2]) * m
+        this.spd[i] += (this.sTgt[i] - this.spd[i]) * m
+      }
+      if (!this.morphing) { this.pts = this.tgt; this.spd = this.sTgt }
+    }
+    return dt
+  }
+
+  /* camera basis for projection (shared by GL + labels + 2D) */
+  camera() {
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw), cp = Math.cos(this.pitch), sp = Math.sin(this.pitch)
+    return { r00: cy, r02: sy, r10: sp * sy, r11: cp, r12: -sp * cy, r20: -cp * sy, r21: sp, r22: cp * cy }
+  }
+  project(x, y, z, lay, W, H) {
+    const r = this.camera()
+    const qx = r.r00 * x + r.r02 * z, qy = r.r10 * x + r.r11 * y + r.r12 * z
+    const w = this.D - (r.r20 * x + r.r21 * y + r.r22 * z), K = lay.R * D0
+    return [W / 2 + lay.ox + qx * K / w, H / 2 + lay.oy - qy * K / w, w]
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "points": 400000,
+  "startPlate": 0,
+  "copy": {
+   "lang": "en",
+   "docTitle": "Seven Unfinished Shapes · Tidewrack Press",
+   "kick": "Tidewrack Press · A Folio of Seven Unfinished Shapes",
+   "plateWord": "Plate",
+   "meta": "{n} samples · Runge–Kutta, fourth order · step {dt}",
+   "warn": "At this setting the path runs off past every bound and does not come back. The page keeps the last shape that stayed put.",
+   "swTrace": "Trails",
+   "swShadow": "Shadow",
+   "swReseed": "New start",
+   "swPair": "Twins",
+   "hintWide": [
+    "Drag turns it",
+    "Wheel draws near",
+    "1–7 or ← → turns a leaf"
+   ],
+   "hintTouch": [
+    "Swipe turns it",
+    "Pinch draws near",
+    "Tap twice recentres"
+   ],
+   "stageLabel": "Gold dust marks one path through space, drawn as it runs. Drag to turn the volume, wheel or pinch to draw near, a double click recentres.",
+   "chartLabel": "How far apart the twin starts drift, on a log scale, as time runs on",
+   "chartTop": "reach",
+   "legendLabel": "The flow and its constants",
+   "switchLabel": "Display",
+   "shelfLabel": "Index of plates",
+   "spinLabel": "{k}: drag sideways to change",
+   "lower": "{k} lower",
+   "raise": "{k} higher",
+   "pairStart": "Two starts, a hundred-thousandth apart",
+   "pairDone": "Parted for good by t = {t}",
+   "notes": [
+    "Two constants, and most of the pull is a product of two coordinates. The path braids a thin figure in the air and doubles back through its own middle; raise s and the braid draws in tight.",
+    "Four petals open around the balance point at the origin. The second constant sets how far they reach: push λ up and the petals swell and crowd each other.",
+    "A cubic bend stands in for the switching that makes a circuit scroll. The path climbs one sheet, tips over the ridge and comes down the other, never settling on either.",
+    "A ring of bands with a slow spiral wound inside it. The forcing constant sets how wide the ring rides; ease F down and the bands tighten toward a point.",
+    "One spiral, and a tail that reaches well past it. The path circles the eye for a long while, then darts out along the tail and comes back.",
+    "The plainest plate in the book: one constant, and a single square. It opens as a fan, flat along one edge and curled round the other.",
+    "Two rings of nested orbits, related by turning the plate half way round. The path trades between them and never settles in either."
+   ]
+  }
+ },
+ "zh-CN": {
+  "points": 400000,
+  "startPlate": 0,
+  "copy": {
+   "lang": "zh-CN",
+   "docTitle": "七个未完成的形状 · Tidewrack Press",
+   "kick": "Tidewrack Press · 七幅未完成的形状",
+   "plateWord": "图版",
+   "meta": "{n} 个采样 · 四阶龙格–库塔 · 步长 {dt}",
+   "warn": "在这一组取值下，路径会冲出所有界限，不再回来。页面保留上一个稳定的形状。",
+   "swTrace": "轨迹",
+   "swShadow": "投影",
+   "swReseed": "新的起点",
+   "swPair": "孪生",
+   "hintWide": [
+    "拖动旋转",
+    "滚轮靠近",
+    "1–7 或 ← → 翻页"
+   ],
+   "hintTouch": [
+    "滑动旋转",
+    "双指靠近",
+    "连点两次回正"
+   ],
+   "stageLabel": "金色的尘点描出一条穿行空间的路径。拖动旋转，滚轮或双指靠近，双击回正。",
+   "chartLabel": "两个孪生起点之间的距离随时间的变化（对数刻度）",
+   "chartTop": "跨度",
+   "legendLabel": "流与常数",
+   "switchLabel": "显示",
+   "shelfLabel": "图版索引",
+   "spinLabel": "{k}：左右拖动以改变",
+   "lower": "{k} 调低",
+   "raise": "{k} 调高",
+   "pairStart": "两个起点，相距十万分之一",
+   "pairDone": "在 t = {t} 时彻底分开",
+   "notes": [
+    "两个常数，而大部分拉力来自两个坐标的乘积。路径在空中编出一条细长的图形，又从自己的中段折回；把 s 调大，编织就收得更紧。",
+    "四片花瓣围绕原点处的平衡点张开。第二个常数决定它们伸得多远：把 λ 推高，花瓣就鼓起来、彼此挤在一起。",
+    "一个三次弯曲代替了让电路卷曲的开关。路径爬上一张薄片，翻过脊线，再从另一侧落下，从不在任何一侧停稳。",
+    "一圈带状轨道，里面缠着一条缓慢的螺旋。强迫常数决定这圈环跑得多宽；把 F 调低，带子就收紧成一个点。",
+    "一个螺旋，外加一条伸出去很远的尾巴。路径绕着中心转很久，然后沿着尾巴冲出去，再绕回来。",
+    "书里最朴素的一幅：一个常数，一处平方。它展开成一把扇子，一边平直，另一边卷起。",
+    "两圈层层嵌套的轨道，把图版转半圈就能互相重合。路径在两者之间来回交换，从不在其中一圈停稳。"
+   ]
+  }
+ }
+}
+
+/* ---------- copy ---------- */
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+const COPY=BRIEF.copy||{}
+const word=(key,vars)=>{let s=COPY[key]==null?'':String(COPY[key]);if(vars)for(const v in vars)s=s.split('{'+v+'}').join(vars[v]);return s}
+const byId=id=>document.getElementById(id)
+
+/* ---------- state ---------- */
+const motionPref=matchMedia('(prefers-reduced-motion: reduce)')
+const calm=motionPref.matches
+const lowEnd=Math.min(screen.width||innerWidth,innerWidth)<760||(navigator.deviceMemory&&navigator.deviceMemory<4)
+const COUNT=BRIEF.points||(lowEnd?220000:480000)
+const stage=byId('stage')
+const M=new Orbits(COUNT,{reduced:calm})
+const edited=SYS.map(sys=>sys.P.map(q=>q.v))
+const lay={ox:0,oy:0,R:300},layT={ox:0,oy:0,R:300}
+let W=1,H=1,dpr=1,runId=0,rebuildTimer=0
+
+/* ---------- renderer: per-frame density splat + lookup tonemap ----------
+ * Three grids at half resolution on big screens: brightness, slowness
+ * (speed channel weighted by brightness) and floor shadow. A 1024-entry table
+ * maps exposure to colour for a fast and a slow tint; pixels blend the two by
+ * their mean slowness, then sage shadow fills the dark areas. */
+const ctx=stage.getContext('2d')
+const buf=document.createElement('canvas'),bufCtx=buf.getContext('2d')
+const grid={w:0,h:0,div:1,lum:null,slow:null,shade:null,img:null}
+const EXPO_MAX=8,LUT_N=1024
+const BG=[7,19,15]
+const TINT_FAST=[[214,128,40],[216,178,94],[244,232,204]]
+const TINT_SLOW=[[232,92,16],[226,140,54],[250,212,140]]
+function buildRamp(stops){
+  const out=new Uint8ClampedArray(LUT_N*3)
+  for(let n=0;n<LUT_N;n++){
+    const lit=1-Math.exp(-n/(LUT_N-1)*EXPO_MAX)
+    const half=lit<.5,u=half?lit*2:(lit-.5)*2,a=half?stops[0]:stops[1],b=half?stops[1]:stops[2]
+    const cover=Math.pow(lit,.72)
+    for(let c=0;c<3;c++){const tone=a[c]+(b[c]-a[c])*u;out[n*3+c]=BG[c]+(tone-BG[c])*cover}
+  }
+  return out
+}
+const RAMP_FAST=buildRamp(TINT_FAST),RAMP_SLOW=buildRamp(TINT_SLOW)
+const SHADE=[92,138,118]
+
+function sizeGrid(){
+  const div=W*H>640000?2:1,w=Math.ceil(W/div),h=Math.ceil(H/div)
+  if(grid.w===w&&grid.h===h&&grid.lum)return
+  Object.assign(grid,{w,h,div,lum:new Float32Array(w*h),slow:new Float32Array(w*h),shade:new Float32Array(w*h)})
+  buf.width=w;buf.height=h;grid.img=bufCtx.createImageData(w,h)
+}
+/* splat samples [from,to) at stride 2; a full pass may span several frames */
+function splat(from,to){
+  const cam=M.camera(),K=lay.R*D0/grid.div,cx=(W/2+lay.ox)/grid.div,cy=(H/2+lay.oy)/grid.div
+  const {w,h,lum,slow,shade}=grid,pts=M.pts,spd=M.spd,dist=M.D,halfInv=.5/dist
+  for(let i=from;i<to;i+=2){
+    const j=i*3,x=pts[j],y=pts[j+1],z=pts[j+2]
+    const depth=dist-(cam.r20*x+cam.r21*y+cam.r22*z),f=K/depth
+    const sx=(cx+(cam.r00*x+cam.r02*z)*f)|0,sy=(cy-(cam.r10*x+cam.r11*y+cam.r12*z)*f)|0
+    if(sx>=0&&sy>=0&&sx<w&&sy<h){const cell=sy*w+sx,weight=1+(dist-depth)*halfInv;lum[cell]+=weight;slow[cell]+=weight*spd[i]}
+    if(M.shadowOn&&(i&7)===0){
+      const fd=dist-(cam.r20*x+cam.r21*FLOOR+cam.r22*z),ff=K/fd
+      const fx=(cx+(cam.r00*x+cam.r02*z)*ff)|0,fy=(cy-(cam.r10*x+cam.r11*FLOOR+cam.r12*z)*ff)|0
+      if(fx>=0&&fy>=0&&fx<w&&fy<h)shade[fy*w+fx]+=1
+    }
+  }
+}
+function develop(used){
+  const {w,h,lum,slow,shade,img,div}=grid,px=img.data
+  const gain=.195*(lay.R/360)*(lay.R/360)*480000/(used+1)/(div*div)*(calm?M.fadeIn:1)
+  const toIndex=(LUT_N-1)/EXPO_MAX,shadeGain=gain*.6
+  for(let c=0,n=w*h;c<n;c++){
+    const e=lum[c]*gain,idx=e>=EXPO_MAX?LUT_N-1:(e*toIndex)|0,k=idx*3,o=c*4
+    const mix=lum[c]>0?clamp(slow[c]/lum[c],0,1):0
+    let r=RAMP_FAST[k]+(RAMP_SLOW[k]-RAMP_FAST[k])*mix,g=RAMP_FAST[k+1]+(RAMP_SLOW[k+1]-RAMP_FAST[k+1])*mix,b=RAMP_FAST[k+2]+(RAMP_SLOW[k+2]-RAMP_FAST[k+2])*mix
+    if(shade[c]>0){const s=(1-Math.exp(-shade[c]*shadeGain))*(1-Math.min(1,e/2.5))*.85;r+=(SHADE[0]-r)*s;g+=(SHADE[1]-g)*s;b+=(SHADE[2]-b)*s}
+    px[o]=r;px[o+1]=g;px[o+2]=b;px[o+3]=255
+  }
+  lum.fill(0);slow.fill(0);shade.fill(0)
+  bufCtx.putImageData(img,0,0)
+  ctx.setTransform(1,0,0,1,0,0);ctx.imageSmoothingEnabled=true
+  ctx.drawImage(buf,0,0,stage.width,stage.height)
+}
+/* floor furniture in world space: a ring, and a measuring post with ticks */
+const FLOOR_RING=[],FLOOR_POST=[]
+for(let a=0;a<=96;a++){const t=a/96*TAU;FLOOR_RING.push([1.3*Math.cos(t),FLOOR,1.3*Math.sin(t)])}
+FLOOR_POST.push([[-1.3,FLOOR,0],[-1.3,FLOOR+1.3,0]])
+for(let s=1;s<=6;s++){const y=FLOOR+s*.2;FLOOR_POST.push([[-1.3,y,0],[-1.23,y,0]])}
+function toScreen(p){return M.project(p[0],p[1],p[2],lay,W,H)}
+function drawFurniture(){
+  ctx.setTransform(dpr,0,0,dpr,0,0)
+  ctx.lineWidth=1;ctx.strokeStyle='rgba(47,109,93,.66)';ctx.beginPath()
+  FLOOR_RING.forEach((p,n)=>{const q=toScreen(p);n?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])})
+  for(const [a,b] of FLOOR_POST){const qa=toScreen(a),qb=toScreen(b);ctx.moveTo(qa[0],qa[1]);ctx.lineTo(qb[0],qb[1])}
+  ctx.stroke()
+}
+/* tracers: each one is a run of TL vertices, newest first; draw them as fading strokes */
+function drawTrails(){
+  const n=M.trCount;if(!n)return
+  const v=M.trV,TL=M.TL
+  ctx.lineCap='round'
+  for(let start=0;start<n;start+=TL){
+    const pair=v[start*5+4]>.4
+    ctx.lineWidth=pair?1.7:1.05
+    let prev=null
+    for(let s=0;s<TL;s++){
+      const q=(start+s)*5,a=v[q+3],p=M.project(v[q],v[q+1],v[q+2],lay,W,H)
+      if(prev&&a>.02){
+        ctx.strokeStyle=pair?'rgba(214,176,97,'+(a*.9).toFixed(3)+')':'rgba(243,231,203,'+(a*.42).toFixed(3)+')'
+        ctx.beginPath();ctx.moveTo(prev[0],prev[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()
+      }
+      if(s===0&&a>.02){ctx.fillStyle=pair?'rgba(214,176,97,.95)':'rgba(243,231,203,'+(a*.6).toFixed(3)+')';ctx.fillRect(p[0]-1.2,p[1]-1.2,2.4,2.4)}
+      prev=[p[0],p[1]]
+    }
+  }
+}
+const SLICE=180000
+let cursor=0
+function paint(){
+  if(!M.norm)return
+  sizeGrid()
+  const visible=Math.floor(COUNT*M.sweep)
+  if(cursor>visible)cursor=0
+  const stop=Math.min(visible,cursor+SLICE)
+  splat(cursor,stop);cursor=stop
+  if(cursor<visible)return
+  cursor=0
+  develop(visible/2)
+  drawFurniture()
+  drawTrails()
+}
+
+/* ---------- equations ----------
+ * rhs strings use [num/den] for a stacked fraction and ^c for a superscript.
+ * Parameter letters become <var class="k"> and are collected per key so the
+ * knobs can light them. */
+const SYMBOL=/[A-Za-zα-ωẋẏż]/
+function typeset(src,keys,found){
+  let html='',at=0
+  while(at<src.length){
+    const ch=src[at]
+    if(ch==='['){
+      const slash=src.indexOf('/',at),end=src.indexOf(']',slash)
+      html+='<span class="ratio"><span>'+typeset(src.slice(at+1,slash),keys,found)+'</span><span>'+typeset(src.slice(slash+1,end),keys,found)+'</span></span>'
+      at=end+1
+    }else if(ch==='^'){html+='<sup>'+src[at+1]+'</sup>';at+=2}
+    else if(src.substr(at,3)==='sin'){html+='<span class="op">sin</span>';at+=3}
+    else if(SYMBOL.test(ch)){html+=keys.indexOf(ch)>=0?'<var class="k" data-k="'+ch+'">'+ch+'</var>':'<var>'+ch+'</var>';if(keys.indexOf(ch)>=0)found.add(ch);at++}
+    else{html+=ch==='-'?'−':ch;at++}
+  }
+  return html
+}
+let lit=new Map()
+function light(key,on){const list=lit.get(key);if(list)for(const el of list)el.classList.toggle('lit',on)}
+const shown=(P,v)=>{const text=P.ds&&Math.abs(v-P.v)<1e-9?P.ds:v.toFixed(P.d);return text[0]==='-'?'−'+text.slice(1):text}
+
+function fillLegend(){
+  const sys=SYS[M.plate],keys=sys.P.map(q=>q.k),found=new Set()
+  byId('blurb').textContent=(COPY.notes&&COPY.notes[M.plate])||''
+  const sysEl=byId('system')
+  sysEl.innerHTML=sys.eq.map(([lhs,rhs])=>'<var class="lhs">'+lhs+'</var><span class="eqs">=</span><span>'+typeset(rhs,keys,found)+'</span>').join('')
+  lit=new Map(keys.map(k=>[k,[...sysEl.querySelectorAll('var.k')].filter(el=>el.dataset.k===k)]))
+  const box=byId('knobs'),tpl=byId('knob-tpl').content
+  box.replaceChildren(...sys.P.map((P,i)=>{
+    const node=tpl.firstElementChild.cloneNode(true),dial=node.querySelector('.dial'),[down,up]=node.querySelectorAll('.nudge')
+    node.dataset.i=i;node.querySelector('.sym').textContent=P.k
+    dial.setAttribute('aria-label',word('spinLabel',{k:P.k}))
+    dial.setAttribute('aria-valuemin',P.min);dial.setAttribute('aria-valuemax',P.max)
+    down.setAttribute('aria-label',word('lower',{k:P.k}));up.setAttribute('aria-label',word('raise',{k:P.k}))
+    showDial(dial,P,edited[M.plate][i])
+    return node
+  }))
+}
+function showDial(dial,P,v){dial.textContent=shown(P,v);dial.setAttribute('aria-valuenow',v.toFixed(P.d))}
+function writeTitle(){
+  const sys=SYS[M.plate],h=byId('title')
+  h.setAttribute('aria-label',sys.name)
+  h.replaceChildren(...Array.from(sys.name,(ch,n)=>{const b=document.createElement('b');b.setAttribute('aria-hidden','true');b.textContent=ch===' '?' ':ch;b.style.animationDelay=(n*38)+'ms';return b}))
+  byId('folio').textContent=word('plateWord')+' '+ROM[M.plate]
+  byId('byline').textContent=sys.credit
+  markShelf()
+}
+const spaced=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ')
+function writeTally(n){byId('tally').textContent=word('meta',{n:spaced(n),dt:SYS[M.plate].dt})}
+
+/* knob input, delegated on the container */
+const knobs=byId('knobs')
+let scrub=null
+function knobOf(el){const k=el.closest('.knob');return k?{i:+k.dataset.i,dial:k.querySelector('.dial'),P:SYS[M.plate].P[+k.dataset.i]}:null}
+function setKnob(i,v){
+  const P=SYS[M.plate].P[i],next=clamp(v,P.min,P.max)
+  if(next===edited[M.plate][i])return
+  edited[M.plate][i]=next
+  const dial=knobs.querySelector('.knob[data-i="'+i+'"] .dial');if(dial)showDial(dial,P,next)
+  clearTimeout(rebuildTimer);rebuildTimer=setTimeout(()=>rebuild(1.5),90)
+}
+knobs.addEventListener('pointerdown',e=>{
+  const hit=e.target.classList.contains('dial')&&knobOf(e.target);if(!hit)return
+  e.preventDefault();hit.dial.focus();hit.dial.setPointerCapture(e.pointerId)
+  scrub={...hit,x:e.clientX,v0:edited[M.plate][hit.i]}
+  hit.dial.classList.add('busy');document.body.classList.add('scrubbing');light(hit.P.k,true);wake()
+})
+knobs.addEventListener('pointermove',e=>{
+  if(!scrub)return
+  const span=(scrub.P.max-scrub.P.min)/(e.shiftKey?3600:460),grain=Math.pow(10,-scrub.P.d)
+  setKnob(scrub.i,Math.round((scrub.v0+(e.clientX-scrub.x)*span)/grain)*grain)
+})
+function endScrub(){if(!scrub)return;scrub.dial.classList.remove('busy');document.body.classList.remove('scrubbing');light(scrub.P.k,false);scrub=null}
+knobs.addEventListener('pointerup',endScrub);knobs.addEventListener('pointercancel',endScrub)
+knobs.addEventListener('click',e=>{
+  const btn=e.target.closest('.nudge');if(!btn)return
+  const hit=knobOf(btn);setKnob(hit.i,edited[M.plate][hit.i]+(+btn.dataset.d)*hit.P.bs);wake()
+})
+knobs.addEventListener('dblclick',e=>{const hit=e.target.classList.contains('dial')&&knobOf(e.target);if(hit)setKnob(hit.i,hit.P.v)})
+const DIAL_KEYS={ArrowUp:1,ArrowRight:1,ArrowDown:-1,ArrowLeft:-1}
+knobs.addEventListener('keydown',e=>{
+  const hit=e.target.classList.contains('dial')&&knobOf(e.target);if(!hit)return
+  if(e.key in DIAL_KEYS){e.preventDefault();e.stopPropagation();setKnob(hit.i,edited[M.plate][hit.i]+DIAL_KEYS[e.key]*hit.P.bs*(e.shiftKey?.1:1))}
+  else if(e.key==='Home'||e.key==='Escape')setKnob(hit.i,hit.P.v)
+})
+for(const [type,on] of [['pointerover',true],['focusin',true],['pointerout',false],['focusout',false]])
+  knobs.addEventListener(type,e=>{const hit=knobOf(e.target);if(hit&&!scrub)light(hit.P.k,on)})
+
+/* ---------- integration + plate changes ---------- */
+const gauge=byId('gauge')
+function rebuild(dur){
+  const id=++runId,pi=M.plate
+  gauge.style.setProperty('--glow',1);gauge.style.setProperty('--fill',0)
+  const res=integrate(pi,COUNT,Math.random,edited[pi])
+  if(id!==runId)return
+  gauge.style.setProperty('--fill',1);setTimeout(()=>id===runId&&gauge.style.setProperty('--glow',0),500)
+  byId('alert').classList.toggle('shown',!res||res.norm.escaped)
+  if(!res)return
+  M.applyResult(res,!M.started,calm?.9:dur)
+  writeTally(COUNT)
+  document.documentElement.classList.add('live')
+}
+function goPlate(i){
+  const next=((i%SYS.length)+SYS.length)%SYS.length
+  if(next===M.plate)return
+  M.plate=next;wake(true)
+  const legend=byId('legend'),title=byId('title')
+  legend.classList.add('fade');title.classList.add('fading');byId('alert').classList.remove('shown')
+  clearTimeout(rebuildTimer)
+  const plateNow=next
+  setTimeout(()=>{if(plateNow!==M.plate)return;writeTitle();fillLegend();title.classList.remove('fading');legend.classList.remove('fade');fitStage()},230)
+  markShelf()
+  rebuild(1.8)
+}
+
+/* ---------- plate shelf: thumbnails from the engine's own integrate ---------- */
+const shelf=byId('shelf')
+function markShelf(){shelf.querySelectorAll('button').forEach((b,n)=>{b.classList.toggle('on',n===M.plate);b.setAttribute('aria-current',n===M.plate?'true':'false')})}
+function drawThumb(pi,cnv){
+  const res=integrate(pi,9000);if(!res)return
+  const side=cnv.width,pts=res.pts,yaw=Math.cos(YAW0),yawS=Math.sin(YAW0),tilt=Math.cos(.3),tiltS=Math.sin(.3)
+  const uv=new Float32Array(9000*2);let lo=[1e9,1e9],hi=[-1e9,-1e9]
+  for(let n=0;n<9000;n++){
+    const x=pts[n*3],y=pts[n*3+1],z=pts[n*3+2],u=yaw*x+yawS*z,v=tiltS*yawS*x+tilt*y-tiltS*yaw*z
+    uv[n*2]=u;uv[n*2+1]=v;lo=[Math.min(lo[0],u),Math.min(lo[1],v)];hi=[Math.max(hi[0],u),Math.max(hi[1],v)]
+  }
+  const fit=side*.84/Math.max(hi[0]-lo[0],hi[1]-lo[1]),mx=(lo[0]+hi[0])/2,my=(lo[1]+hi[1])/2
+  const acc=new Float32Array(side*side)
+  for(let n=0;n<9000;n++){const px=(side/2+(uv[n*2]-mx)*fit)|0,py=(side/2-(uv[n*2+1]-my)*fit)|0;if(px>=0&&py>=0&&px<side&&py<side)acc[py*side+px]++}
+  const g=cnv.getContext('2d'),img=g.createImageData(side,side),d=img.data
+  for(let c=0;c<acc.length;c++){if(!acc[c])continue;const a=1-Math.exp(-acc[c]*.19);d[c*4]=214;d[c*4+1]=176;d[c*4+2]=97;d[c*4+3]=a*255}
+  g.putImageData(img,0,0)
+}
+function stockShelf(){
+  const px=Math.round(42*Math.min(2,devicePixelRatio||1))
+  shelf.setAttribute('aria-label',word('shelfLabel'))
+  const queue=SYS.map((sys,pi)=>{
+    const b=document.createElement('button'),cnv=document.createElement('canvas')
+    b.type='button';b.title=sys.name;b.setAttribute('aria-label',word('plateWord')+' '+ROM[pi]+': '+sys.name)
+    cnv.width=cnv.height=px;b.append(cnv,ROM[pi]);b.addEventListener('click',()=>goPlate(pi));shelf.append(b)
+    return ()=>drawThumb(pi,cnv)
+  })
+  const next=()=>{const job=queue.shift();if(job){job();setTimeout(next,140)}}
+  setTimeout(next,650)
+}
+
+/* ---------- stage gestures ---------- */
+const TURN_PER_PX=.0054
+const gest={ptrs:new Map(),pinch:null,lastMove:0,lastUp:null,down:null,used:false}
+function wake(soft){
+  if(!soft){M.lastTouch=performance.now();M.auto=0;M.resetting=0}
+  if(!gest.used){gest.used=true;setTimeout(()=>byId('tip').classList.add('spent'),5000)}
+}
+function fingerGap(){const [a,b]=gest.ptrs.values();return Math.hypot(b.x-a.x,b.y-a.y)||1}
+function recentre(){M.vy=0;M.vp=0;M.resetting=1;M.Dt=D0;M.lastTouch=performance.now()-1500}
+function onStageDown(e){
+  try{stage.setPointerCapture(e.pointerId)}catch(err){}
+  gest.ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});gest.down={x:e.clientX,y:e.clientY}
+  M.dragging=true;M.vy=0;M.vp=0;stage.classList.add('held');wake()
+  gest.pinch=gest.ptrs.size===2?{gap:fingerGap(),D:M.Dt}:null
+}
+function onStageMove(e){
+  const ptr=gest.ptrs.get(e.pointerId);if(!ptr)return
+  const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;ptr.x=e.clientX;ptr.y=e.clientY;wake()
+  if(gest.pinch&&gest.ptrs.size===2){M.Dt=clamp(gest.pinch.D*gest.pinch.gap/fingerGap(),DMIN,DMAX);return}
+  if(gest.ptrs.size!==1)return
+  const now=performance.now(),span=Math.max(.008,(now-gest.lastMove)/1000);gest.lastMove=now
+  M.yaw+=dx*TURN_PER_PX;M.pitch=clamp(M.pitch+dy*TURN_PER_PX,-1.3,1.3)
+  M.vy=(M.vy+dx*TURN_PER_PX/span)/2;M.vp=(M.vp+dy*TURN_PER_PX/span)/2
+}
+function onStageUp(e){
+  if(!gest.ptrs.delete(e.pointerId))return
+  if(gest.ptrs.size<2)gest.pinch=null
+  if(!gest.ptrs.size){
+    M.dragging=false;stage.classList.remove('held')
+    const stale=performance.now()-gest.lastMove>90
+    M.vy=stale?0:clamp(M.vy,-7,7);M.vp=stale?0:clamp(M.vp,-5,5)
+  }
+  const tap=e.type==='pointerup'&&e.pointerType!=='mouse'&&gest.down&&Math.hypot(e.clientX-gest.down.x,e.clientY-gest.down.y)<12
+  if(tap){
+    const t=performance.now(),prev=gest.lastUp
+    const twice=prev&&t-prev.t<320&&Math.hypot(e.clientX-prev.x,e.clientY-prev.y)<34
+    gest.lastUp=twice?null:{t,x:e.clientX,y:e.clientY}
+    if(twice)recentre()
+  }
+  wake()
+}
+stage.addEventListener('pointerdown',onStageDown)
+stage.addEventListener('pointermove',onStageMove)
+stage.addEventListener('pointerup',onStageUp)
+stage.addEventListener('pointercancel',onStageUp)
+stage.addEventListener('dblclick',e=>{e.preventDefault();recentre()})
+stage.addEventListener('wheel',e=>{e.preventDefault();M.Dt=clamp(M.Dt*Math.exp(e.deltaY*(e.deltaMode?.05:.0014)),DMIN,DMAX);wake()},{passive:false})
+
+const KEYMAP={
+  ArrowRight:()=>goPlate(M.plate+1),ArrowLeft:()=>goPlate(M.plate-1),
+  '+':()=>{M.Dt=Math.max(DMIN,M.Dt*.86);wake()},'=':()=>KEYMAP['+'](),
+  '-':()=>{M.Dt=Math.min(DMAX,M.Dt/.86);wake()},'_':()=>KEYMAP['-'](),'−':()=>KEYMAP['-'](),
+  '0':recentre,
+}
+SYS.forEach((_,pi)=>{KEYMAP[String(pi+1)]=()=>goPlate(pi)})
+addEventListener('keydown',e=>{
+  if(e.metaKey||e.ctrlKey||e.altKey)return
+  const act=KEYMAP[e.key];if(!act)return
+  if(e.key.startsWith('Arrow'))e.preventDefault()
+  act()
+})
+
+/* ---------- view switches ---------- */
+const switches=byId('switches')
+const SWITCH={
+  trace(on){M.tracersOn=on&&!calm;if(M.tracersOn&&!M.trReady)M.seedTracers()},
+  shadow(on){M.shadowOn=on},
+  pair(on){on?openPair():closePair()},
+  reseed(){
+    if(!M.norm)return
+    const at=[0,0,0];M.denorm(M.tgt,(Math.random()*COUNT*.98)|0,at,0)
+    const jitter=.02/M.norm.sc;SYS[M.plate].x0=at.map(v=>v+(Math.random()-.5)*jitter)
+    for(let i=0;i<COUNT;i++)M.rnd[i]=Math.random()
+    rebuild(1.7)
+  },
+}
+switches.addEventListener('click',e=>{
+  const btn=e.target.closest('button[data-sw]');if(!btn||btn.disabled)return
+  const key=btn.dataset.sw,flag=btn.hasAttribute('aria-pressed')
+  const on=flag?btn.getAttribute('aria-pressed')!=='true':true
+  if(flag&&key!=='pair')btn.setAttribute('aria-pressed',String(on))
+  SWITCH[key](on);wake(true)
+})
+if(calm){const t=switches.querySelector('[data-sw="trace"]');t.disabled=true;t.setAttribute('aria-pressed','false')}
+
+/* ---------- twin-start divergence panel ---------- */
+const pairBox=byId('pairbox'),pairBtn=switches.querySelector('[data-sw="pair"]')
+const PLOT={x0:34,x1:212,yTop:12.5,yBase:72,lo:-5.4}
+const SUPS='⁰¹²³⁴⁵⁶⁷⁸⁹'
+const raise=n=>String(n).split('').map(c=>c==='-'?'⁻':SUPS[+c]).join('')
+function openPair(){
+  if(!M.norm)return
+  M.bfStart()
+  pairBox.classList.add('shown');pairBtn.setAttribute('aria-pressed','true')
+  byId('pair-state').textContent=word('pairStart')
+  placePair()
+}
+function closePair(){M.bfStop();pairBox.classList.remove('shown');pairBtn.setAttribute('aria-pressed','false')}
+function plotPair(){
+  const bf=M.bf;if(!bf.on||bf.tick%3)return
+  const span=Math.max(bf.t,bf.t0),top=Math.log10(2/M.norm.sc),P=bf.pts,pairs=P.length/2
+  const xOf=t=>PLOT.x0+t/span*(PLOT.x1-PLOT.x0)
+  const yOf=l=>PLOT.yBase-(Math.min(top+.3,l)-PLOT.lo)/(top-PLOT.lo)*(PLOT.yBase-PLOT.yTop)
+  const every=Math.max(1,Math.ceil(pairs/300)),dots=[]
+  for(let n=0;n<pairs;n+=every)dots.push([xOf(P[n*2]),yOf(P[n*2+1])])
+  const tail=dots.length?dots[dots.length-1]:[PLOT.x0,PLOT.yBase]
+  byId('pair-line').setAttribute('points',dots.map(d=>d[0].toFixed(1)+','+d[1].toFixed(1)).join(' '))
+  byId('pair-head').setAttribute('cx',tail[0]);byId('pair-head').setAttribute('cy',tail[1])
+  byId('pair-t').textContent='t = '+span.toFixed(span<10?1:0)
+  const logd=pairs?P[P.length-1]:-5,expo=Math.floor(logd),mant=Math.pow(10,logd-expo),lam=M.bfLam()
+  byId('pair-read').innerHTML='<i>δ</i> = '+mant.toFixed(1)+' × 10'+raise(expo)+(isFinite(lam)?' &nbsp;·&nbsp; <i>λ</i> ≈ '+lam.toFixed(lam<.1?3:2):'')
+  if(bf.done)byId('pair-state').textContent=word('pairDone',{t:bf.t.toFixed(1)})
+}
+function placePair(){
+  const root=document.documentElement.style
+  if(W>820){root.removeProperty('--pair-top');return}
+  root.setProperty('--pair-top',(document.querySelector('.hud.hd').getBoundingClientRect().bottom+8)+'px')
+}
+
+/* ---------- layout ---------- */
+function stageFor(w,h){
+  if(w>820)return {ox:w>1180?0:w/50,oy:h*-.045,R:Math.min(w/3.03,h*.44)}
+  const head=document.querySelector('.hud.hd').getBoundingClientRect().bottom
+  const foot=document.querySelector('.hud.ft').getBoundingClientRect().top
+  const band=Math.max(120,foot-head)
+  return {ox:0,oy:(head+foot-h)/2-band*.07,R:Math.min(w/2,band*.66)}
+}
+function fitStage(){
+  dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight
+  const bw=Math.round(W*dpr),bh=Math.round(H*dpr)
+  if(stage.width!==bw)stage.width=bw
+  if(stage.height!==bh)stage.height=bh
+  Object.assign(layT,stageFor(W,H))
+  if(!M.started)Object.assign(lay,layT)
+  placePair()
+}
+addEventListener('resize',fitStage)
+
+/* ---------- paper tooth: a noise tile drawn once ---------- */
+;(function makeTooth(){
+  const t=document.createElement('canvas');t.width=t.height=160
+  const g=t.getContext('2d'),img=g.createImageData(160,160)
+  let seed=20251112
+  for(let o=0;o<img.data.length;o+=4){seed=(seed*1664525+1013904223)>>>0;const v=seed>>>24;img.data[o]=200;img.data[o+1]=178;img.data[o+2]=110;img.data[o+3]=v<120?0:(v-120)*.12}
+  g.putImageData(img,0,0);byId('tooth').style.backgroundImage='url('+t.toDataURL()+')'
+})()
+
+/* ---------- frame loop ---------- */
+const axisTags=[...document.querySelectorAll('.axis-tag')],AXIS_AT=[[1.44,FLOOR,0],[0,FLOOR,-1.44],[-1.3,FLOOR+1.3,0]]
+let raf=0,last=0,tallyStep=-1
+function tick(now){
+  raf=requestAnimationFrame(tick)
+  const dt=(now-last)/1000;last=now
+  M.frame(dt,now)
+  const ease=1-Math.exp(-Math.min(.05,dt)*4)
+  for(const k of ['ox','oy','R'])lay[k]+=(layT[k]-lay[k])*ease
+  if(M.started&&M.sweepT<1){const n=Math.floor(COUNT*M.sweep/1000)*1000;if(n!==tallyStep){tallyStep=n;writeTally(n)}}
+  else if(M.started&&tallyStep!==COUNT){tallyStep=COUNT;writeTally(COUNT)}
+  paint()
+  plotPair()
+  axisTags.forEach((el,n)=>{const p=toScreen(AXIS_AT[n]);el.style.transform='translate('+(p[0]-4).toFixed(1)+'px,'+(p[1]-8).toFixed(1)+'px)'})
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){cancelAnimationFrame(raf);raf=0;return}
+  if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}
+})
+
+/* ---------- copy into the page ---------- */
+function placeCopy(){
+  if(COPY.lang)document.documentElement.lang=COPY.lang
+  if(COPY.docTitle)document.title=COPY.docTitle
+  byId('eyebrow').textContent=word('kick')
+  byId('alert').textContent=word('warn')
+  stage.setAttribute('aria-label',word('stageLabel'))
+  byId('pairchart').setAttribute('aria-label',word('chartLabel'))
+  byId('legend').setAttribute('aria-label',word('legendLabel'))
+  switches.setAttribute('aria-label',word('switchLabel'))
+  document.querySelectorAll('[data-copy]').forEach(el=>{el.textContent=word(el.dataset.copy)})
+  const sep='<em>/</em>',esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])
+  document.querySelector('.tip-wide').innerHTML=(COPY.hintWide||[]).map(esc).join(sep)
+  document.querySelector('.tip-touch').innerHTML=(COPY.hintTouch||[]).map(esc).join(sep)
+}
+
+/* ---------- headless hooks ---------- */
+const CAPTURING=new URLSearchParams(location.search).has('capture')
+window.__scene={
+  M,SYS,slug:'attractor-plate-book',
+  state:()=>({plate:M.plate,started:M.started,sweep:M.sweep,morphing:M.morphing,yaw:M.yaw,pitch:M.pitch,D:M.D,tracers:M.tracersOn,shadow:M.shadowOn,bf:M.bf.on,trCount:M.trCount,norm:M.norm&&{sc:M.norm.sc,rate:M.norm.rate,escaped:M.norm.escaped}}),
+  integrate:(pi,n)=>integrate(pi,n??M.N),
+  goPlate,
+  setParam:(i,v)=>setKnob(i,v),
+  frame:ms=>{M.frame(ms/1000,performance.now())},
+  project:(x,y,z)=>M.project(x,y,z,lay,W,H),
+  lay,layout:fitStage,resize:fitStage,
+  bfStart:openPair,bfStop:closePair,
+  select:()=>0,
+  // deterministic capture contract used by the Lab cover recorder
+  ready:true,
+  cover:{fps:24,frames:288,posterAt:6},
+  script:(t)=>{const p=Math.min(SYS.length-1,Math.floor(t/(288/24/SYS.length)));if(p!==M.plate)goPlate(p);M.yaw=t*.5;M.pitch=-.32;M.Dt=D0},
+  step:(n=1,dt=1/60)=>{for(let i=0;i<n;i++){M.frame(dt,performance.now());paint();plotPair()}},
+  inspect:()=>({errors:window.__errs?.length??0}),
+}
+window.__errs=window.__errs||[];addEventListener('error',e=>window.__errs.push(String(e.message)))
+
+/* ---------- start ---------- */
+placeCopy()
+if(BRIEF.startPlate)M.plate=clamp(BRIEF.startPlate|0,0,SYS.length-1)
+stockShelf();writeTitle();fillLegend();fitStage()
+rebuild(1.7)
+if(!CAPTURING){last=performance.now();raf=requestAnimationFrame(tick)}
+</script>
+</body>
+</html>

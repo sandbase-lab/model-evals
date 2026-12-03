@@ -1,0 +1,17 @@
+{
+ "skill": "drawn-reasoning-board",
+ "title": "Drawn Reasoning Board",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 25.8,
+ "cost_usd": 0.5572,
+ "tokens": {
+  "input": 5458098,
+  "cached_input": 5403016,
+  "output": 78382,
+  "reasoning": 59976
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/drawn-reasoning-board"
+}

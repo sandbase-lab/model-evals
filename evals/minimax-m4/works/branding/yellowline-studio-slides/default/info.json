@@ -1,0 +1,17 @@
+{
+ "skill": "yellowline-studio-slides",
+ "title": "Yellowline Studio Slides",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 71.3,
+ "cost_usd": 0.5661,
+ "tokens": {
+  "input": 6148703,
+  "cached_input": 6068876,
+  "output": 64142,
+  "reasoning": 38096
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/branding/yellowline-studio-slides"
+}

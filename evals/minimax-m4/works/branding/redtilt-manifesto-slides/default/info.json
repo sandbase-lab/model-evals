@@ -1,0 +1,17 @@
+{
+ "skill": "redtilt-manifesto-slides",
+ "title": "Redtilt Manifesto Slides",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 12.0,
+ "cost_usd": 0.3856,
+ "tokens": {
+  "input": 4087058,
+  "cached_input": 4029132,
+  "output": 44439,
+  "reasoning": 24986
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/redtilt-manifesto-slides"
+}

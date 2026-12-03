@@ -1,0 +1,1522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the folio engine, the knight artwork
+and every figure are authored for this Skill. Runs fully offline.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Final at Ojo Road — Tempo &amp; Tension, No. 11</title>
+<style>
+  :root {
+    --paper:#F6F1E4; --pale:#DCE8D6; --baize:#2E6B4E; --clay:#A8442A; --ink:#18202E; --ink2:#4B5567;
+    --rule:rgba(24,32,46,.32); --wipe:cubic-bezier(.7,0,.2,1); --hold:0;
+  }
+  * { box-sizing:border-box; margin:0 }
+  html { scroll-behavior:smooth }
+  body { background:var(--paper); color:var(--ink); font-family:Georgia,'Times New Roman',serif; line-height:1.65; overflow-x:hidden; user-select:none }
+  .txt p, .dek, .end p, .margin-note, .tasting dd, .named, .figfoot, td, th { user-select:text }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:multiply; z-index:50;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .10 0 0 0 0 .13 0 0 0 0 .16 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") }
+  #motes { position:fixed; inset:0; pointer-events:none; z-index:1 }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 30px; position:relative; z-index:2 }
+
+  /* ── masthead ── */
+  .mast { display:flex; justify-content:space-between; align-items:baseline; gap:18px; padding:18px 0 9px;
+          border-bottom:4px double var(--ink); font:600 10.5px "Courier New",monospace; letter-spacing:.22em; text-transform:uppercase }
+  .mast b { font:italic 400 17px Georgia,serif; letter-spacing:.02em; text-transform:none }
+  .mast > * { opacity:0; transform:translateY(-9px); transition:opacity .7s ease var(--d,0s), transform .7s ease var(--d,0s) }
+  .on .mast > * { opacity:1; transform:none }
+
+  /* ── title spread ── */
+  .spread { position:relative; min-height:96vh; display:flex; flex-direction:column }
+  h1 { font-weight:400; font-size:clamp(40px,6.6vw,88px); line-height:.94; letter-spacing:-.02em; margin:clamp(14px,3vh,36px) 0 0; position:relative; z-index:2 }
+  h1 .wl { display:block; clip-path:inset(-8% 102% -18% -2%); transform:translateX(-30px);
+           transition:clip-path 1s var(--wipe) var(--d,0s), transform 1.15s cubic-bezier(.2,.9,.25,1) var(--d,0s) }
+  .on h1 .wl { clip-path:inset(-8% -2% -18% -2%); transform:none }
+  h1 em { font-style:italic; font-size:.8em; color:var(--clay); position:relative; padding:0 .12em;
+          background-image:linear-gradient(rgba(46,107,78,.72),rgba(46,107,78,.72)); background-repeat:no-repeat;
+          background-position:0 12%; background-size:calc(var(--hold)*104%) 76%; transition:background-size .12s linear }
+  h1 em .fl { position:absolute; left:-6%; bottom:-.22em; width:112%; height:.5em; overflow:visible }
+  h1 em .fl path { fill:none; stroke:var(--baize); stroke-width:2.4; stroke-linecap:round; stroke-dasharray:360; stroke-dashoffset:360;
+                   transition:stroke-dashoffset 1.5s cubic-bezier(.2,.9,.3,1) 1s }
+  .on h1 em .fl path { stroke-dashoffset:0 }
+  .sp-low { flex:1; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,4vw,64px); align-items:end; padding-bottom:26px }
+  .dek { font:italic 400 clamp(15px,1.4vw,19px)/1.45 Georgia,serif; max-width:26em; margin:10px 0 10px }
+  .byline { font:600 10.5px "Courier New",monospace; letter-spacing:.22em; text-transform:uppercase; color:var(--clay) }
+  .byline b { color:var(--ink); font-weight:600 }
+  .rise { opacity:0; transform:translateY(16px); transition:opacity .8s ease var(--d,0s), transform .9s cubic-bezier(.2,.9,.25,1) var(--d,0s) }
+  .on .rise { opacity:1; transform:none }
+
+  /* recipe card: double-ruled index card */
+  .card { margin-top:16px; max-width:350px; border-top:3px double var(--ink); border-bottom:1px solid var(--ink); padding:9px 2px 6px }
+  .card h4 { font:italic 400 16px Georgia,serif; margin-bottom:6px }
+  .card dl { font:600 10px "Courier New",monospace; letter-spacing:.13em; text-transform:uppercase }
+  .card dl div { display:flex; align-items:baseline; gap:8px; padding:2.2px 0; border-top:1px dotted var(--rule) }
+  .card dt { flex:1; color:var(--clay) }
+  .card dd { font-variant-numeric:tabular-nums }
+  .toc { display:flex; flex-wrap:wrap; gap:4px 18px; padding:10px 0 2px; border-top:1px solid var(--rule); margin-top:14px; max-width:30em;
+         font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase }
+  .toc a { color:var(--ink); text-decoration:none; border-bottom:1px solid transparent }
+  .toc a:hover { color:var(--clay); border-color:var(--clay) }
+  .toc i { font:italic 400 13px Georgia,serif; color:var(--clay); margin-right:.35em }
+
+  /* hero specimen */
+  .specimen { position:relative }
+  #heroCv { width:100%; aspect-ratio:760/500; display:block; cursor:pointer; touch-action:pan-y }
+  .figcap { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--rule); padding-top:7px;
+            font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--clay) }
+  .gesture { font:italic 12px Georgia,serif; color:var(--ink2); margin-top:6px }
+
+  /* ── chapters ── */
+  .chap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,4vw,64px); padding:76px 0 }
+  .chap.rev { grid-template-columns:minmax(0,7fr) minmax(0,5fr) }
+  .chap.rev .fig { order:2 }
+  .chap.rev .txt { order:1 }
+  .chnum { font:600 10.5px "Courier New",monospace; letter-spacing:.28em; text-transform:uppercase; color:var(--clay);
+           display:flex; align-items:center; gap:12px; margin-bottom:10px }
+  .chnum::after { content:''; height:1px; width:110px; background:currentColor; opacity:.5 }
+  h2 { font:400 clamp(30px,4vw,48px)/1.02 Georgia,serif; letter-spacing:-.01em; margin:0 0 20px;
+       clip-path:inset(0 100% 0 0); transition:clip-path .9s var(--wipe) }
+  .chap.on h2 { clip-path:inset(0 0 0 0) }
+  h2 i { font-style:italic; font-size:.62em; color:var(--clay); margin-right:.12em }
+  .txt p { margin-bottom:15px; font-size:15.5px; max-width:56ch }
+  .txt p:first-of-type::first-letter { font-size:3.2em; float:left; line-height:.8; padding:4px 9px 0 0; color:var(--clay) }
+  .margin-note { font:italic 12.5px Georgia,serif; color:var(--ink2); border-left:1px solid rgba(168,68,42,.5); padding-left:10px; margin:20px 0; max-width:34ch }
+  .fig { position:sticky; top:44px; height:fit-content; align-self:start }
+  .figtop { display:flex; justify-content:space-between; gap:12px; font:600 10.5px "Courier New",monospace; letter-spacing:.16em;
+            text-transform:uppercase; color:var(--clay); border-bottom:1px solid var(--rule); padding-bottom:6px; margin-bottom:10px }
+  .stagebox { position:relative; border:1px solid var(--rule); background:rgba(168,68,42,.04) }
+  .stagebox::before, .stagebox::after { content:''; position:absolute; width:14px; height:14px; border:1px solid var(--ink); opacity:.4; z-index:2 }
+  .stagebox::before { left:7px; top:7px; border-right:0; border-bottom:0 }
+  .stagebox::after { right:7px; bottom:7px; border-left:0; border-top:0 }
+  .figcv { width:100%; aspect-ratio:1; display:block }
+  .figfoot { border-top:1px solid var(--rule); margin-top:10px; padding-top:7px;
+             font:italic 13px Georgia,serif; color:var(--ink) }
+  .readout { font:600 11px "Courier New",monospace; letter-spacing:.12em; color:var(--ink); padding:8px 2px 0; display:flex; gap:20px; flex-wrap:wrap }
+  .readout b { font-variant-numeric:tabular-nums }
+  .chips { display:flex; gap:8px; padding:10px 2px 0; flex-wrap:wrap }
+  .chip { font:600 10.5px "Courier New",monospace; letter-spacing:.14em; text-transform:uppercase; border:1px solid var(--rule);
+          background:none; padding:6px 12px 6px 8px; cursor:pointer; color:var(--ink); border-radius:99px;
+          display:inline-flex; align-items:center; gap:7px }
+  .chip i { width:11px; height:11px; border-radius:50%; border:1px solid var(--ink); display:block }
+  .chip:hover { background:rgba(220,232,214,.75) }
+  .chip.on { background:var(--ink); color:var(--paper) }
+  .chip.on i { border-color:var(--paper) }
+  .named { font:italic 13px Georgia,serif; color:var(--ink); min-height:2.4em; padding-top:6px }
+  .named b { font:600 10px "Courier New",monospace; letter-spacing:.16em; text-transform:uppercase; font-style:normal; color:var(--clay); margin-right:.5em }
+
+  /* ── pull quote ── */
+  .pull { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,10fr); gap:0 3vw; padding:110px 0 80px }
+  .pull .q { font:italic 400 clamp(64px,12vw,140px)/.6 Georgia,serif; color:var(--baize) }
+  .pull p { font:italic 400 clamp(26px,4.6vw,52px)/1.06 Georgia,serif; letter-spacing:-.015em; max-width:15em }
+  .pull p span { display:block; clip-path:inset(0 100% 0 0); transition:clip-path 1s var(--wipe) var(--d,0s) }
+  .pull.on p span { clip-path:inset(0 0 0 0) }
+  .pull figcap, .pull .att { grid-column:2; margin-top:1.6em; font:600 10.5px "Courier New",monospace; letter-spacing:.2em;
+        text-transform:uppercase; color:var(--clay); display:flex; align-items:center; gap:14px }
+  .pull .att::before { content:''; width:56px; height:1px; background:currentColor }
+
+  /* ── tasting + table ── */
+  .tasting { margin:20px 0 0; max-width:36em }
+  .tasting div { display:grid; grid-template-columns:6em 1fr; gap:12px; padding:10px 0; border-top:1px solid var(--rule) }
+  .tasting dt { font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--clay); padding-top:.3em }
+  .tasting dd { font-size:14.5px }
+  table.trouble { width:100%; border-collapse:collapse; font:14px Georgia,serif; margin-top:18px;
+                  border-top:3px double var(--ink); border-bottom:1px solid var(--ink) }
+  table.trouble td, table.trouble th { padding:8px 10px 8px 6px; text-align:left }
+  table.trouble td { border-top:1px solid rgba(24,32,46,.16) }
+  table.trouble tr:hover td { background:rgba(46,107,78,.12) }
+  table.trouble th { font:600 9.5px "Courier New",monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--clay) }
+  table.trouble td:last-child { font:11.5px "Courier New",monospace }
+
+  /* ── colophon ── */
+  .end { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:18px;
+         border-top:4px double var(--ink); padding:20px 0 10px; margin-top:10px }
+  .end p { font:italic 400 clamp(18px,2.2vw,26px)/1.25 Georgia,serif; max-width:22em }
+  .end .colo { font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--clay); text-align:right; line-height:2 }
+  .end .colo a { color:var(--ink); text-decoration:none; border-bottom:1px solid currentColor }
+  .end .colo a:hover { color:var(--clay) }
+  footer { padding:10px 0 60px; font:600 10px "Courier New",monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--ink2);
+           display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap }
+
+  @media (max-width:860px) {
+    .mast { flex-wrap:wrap; gap:6px 14px } .mast > :nth-child(3) { display:none }
+    h1 { font-size:13vw }
+    .sp-low { display:flex; flex-direction:column-reverse; gap:8px }
+    .chap, .chap.rev { grid-template-columns:1fr; padding:56px 0 }
+    .chap.rev .fig { order:0 }
+    .fig { position:static }
+    .pull { grid-template-columns:1fr; padding:70px 0 50px } .pull .att { grid-column:1 }
+    .end .colo { text-align:left }
+    table.trouble, table.trouble tbody, table.trouble tr, table.trouble td { display:block }
+    table.trouble thead { display:none }
+    table.trouble tr { border-top:1px solid var(--rule); padding:8px 0 }
+    table.trouble td { border:0; padding:2px 6px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto }
+    h1 .wl, .pull p span, h2 { clip-path:none; transform:none; transition:none }
+    .mast > *, .rise { opacity:1; transform:none; transition:none }
+    h1 em .fl path { stroke-dashoffset:0; transition:none }
+  }
+</style>
+</head>
+<body>
+<canvas id="motes" aria-hidden="true"></canvas>
+<div class="wrap">
+
+  <header class="spread" id="top">
+    <div class="mast" id="mast"></div>
+    <h1 id="h1"></h1>
+    <div class="sp-low">
+      <div class="sp-text">
+        <p class="dek rise" style="--d:.35s" id="lede"></p>
+        <p class="byline rise" style="--d:.45s" id="byline"></p>
+        <aside class="card rise" style="--d:.55s"><h4 id="rcT"></h4><dl id="rc"></dl></aside>
+        <nav class="toc rise" style="--d:.7s" id="toc"></nav>
+      </div>
+      <figure class="specimen">
+        <canvas id="heroCv"></canvas>
+        <figcaption class="figcap"><span id="fig1cap"></span><span class="num">1 : 1</span></figcaption>
+        <div class="gesture hint" id="gesture"></div>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+    <section class="chap" id="ch-block">
+      <div class="txt" data-ch="block"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft1"></span><span id="fv1"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="block"></canvas></div>
+        <figcaption class="figfoot" id="cap1"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap rev" id="ch-turns">
+      <div class="txt" data-ch="turns"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft2"></span><span id="fv2"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="turns"></canvas></div>
+        <figcaption class="figfoot" id="cap2"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap" id="ch-roll">
+      <div class="txt" data-ch="roll"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft3"></span><span id="fv3"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="roll"></canvas></div>
+        <figcaption class="figfoot" id="cap3"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap rev" id="ch-oven">
+      <div class="txt" data-ch="oven"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft4"></span><span id="fv4"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="oven" id="ovenCv"></canvas></div>
+        <p class="readout"><span id="roStage"></span><span id="roTemp"></span><span id="roGain"></span></p>
+        <div class="chips" id="chips"></div>
+        <p class="named" id="ovNamed"></p>
+        <figcaption class="figfoot" id="cap4"></figcaption>
+      </figure>
+    </section>
+
+    <blockquote class="pull" id="pull">
+      <span class="q" aria-hidden="true">“</span>
+      <p id="pullTxt"></p>
+      <div class="att" id="pullBy"></div>
+    </blockquote>
+
+    <section class="chap" id="ch-shatter">
+      <div class="txt" data-ch="shatter"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft5"></span><span id="fv5"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="shatter"></canvas></div>
+        <figcaption class="figfoot" id="cap5"></figcaption>
+      </figure>
+    </section>
+
+    <div class="end">
+      <p id="endLine"></p>
+      <div class="colo" id="colo"></div>
+    </div>
+    <footer><span id="foot"></span><span id="folio"></span></footer>
+  </main>
+</div>
+
+<script type="module">
+/* crumb.js — a scroll-scrubbed model of a chess final: one parameter `bake`
+ * (the clock, 0..1 → 0..90 minutes) drives a parametric section of the game.
+ *
+ *   `Coil` — the position in plan: 150 half-moves laid on a 12.5-turn
+ *   Archimedean spiral inside the ring of onlookers. `bake` separates the
+ *   moves, opens the ~150 cells into tapered openings (each a morphing
+ *   path), swells the ring ~40%, and drives the colour ramp chalk → baize.
+ *   `Folds` — the hall: a counter that ticks 1 → 3 → 9 → 27 as the folding
+ *   tables multiply, and hinged thirds that swing out.
+ *   `Roll` — the clock's mainspring: a steel strip winding into a spiral in
+ *   plan view + stacked coils in elevation with dashed projection lines.
+ *   All drawing data is deterministic (`mulberry` seed); the page eases
+ *   scroll progress toward `bake` so it never jumps and can be scrubbed
+ *   backwards.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+const eo = t => 1 - Math.pow(1 - t, 3)
+
+/* ── colour ramp: chalk → baize → deep green ───────────────────────────── */
+function ramp(b) {
+  const A = [236, 244, 232], B = [126, 178, 142], C = [22, 58, 42]
+  const t = eio(b)
+  let c
+  if (t < .6) { const u = t / .6; c = A.map((v, i) => lerp(v, B[i], u)) }
+  else { const u = (t - .6) / .4; c = B.map((v, i) => lerp(v, C[i], Math.min(1, u * 1.25))) }
+  return `rgb(${c.map(v => v | 0).join(',')})`
+}
+
+/* ── the position: one parametric ring + spiral of moves + openings ─────
+ * Geometry: ring outline (flattened against the hall wall), 12.5 spiral
+ * turns at radius ~0.06..0.94 of the ring. ~150 cells sit on the spiral,
+ * one per half-move; as the clock runs each opens into a tapered opening
+ * whose size ∝ (1 − r_norm·0.4) + noise. */
+class Coil {
+  constructor(seed) {
+    const R = mulberry(seed)
+    this.cells = []
+    this.TURNS = 12.5
+    const N = 150
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1)                       /* along spiral 0..1 */
+      const th = u * this.TURNS * TAU
+      const rn = .10 + .84 * u                    /* normalised radius */
+      const size = .012 + .020 * (1 - rn * .45) * (.55 + .9 * R())   /* alveolus half-size */
+      const tear = .45 + .5 * R()                 /* taper factor */
+      const squash = .8 + .5 * R()
+      const jx = (R() - .5) * .03, jy = (R() - .5) * .03
+      this.cells.push({ u, th, rn, size, tear, squash, jx, jy, kind: R() < .5 ? 'piece' : 'pawn' })
+    }
+    /* layered sine noise for the wobble */
+    this.n1 = R() * TAU, this.n2 = R() * TAU, this.n3 = R() * TAU
+  }
+  /* ring outline at bake b: half-width swells ~40%, flattened at the wall */
+  dome(t, b) {                              /* t: 0..1 around outline */
+    const a = t * TAU
+    const swell = 1 + .4 * b
+    const wob = 1 + .03 * Math.sin(3 * a + this.n1) + .02 * Math.sin(7 * a + this.n2)
+    let x = Math.cos(a) * .5 * swell * wob
+    let y = Math.sin(a) * .34 * swell * wob - .04
+    if (y > 0) y *= .62                      /* flattened base */
+    return [x, y]
+  }
+  /* a point on the spiral at param u (0..1) at bake b — bands separate
+   * outward as cells open */
+  spiralPt(u, b) {
+    const th = u * this.TURNS * TAU
+    const rn = .10 + .84 * u
+    const sep = 1 + b * (.16 + .24 * Math.sin(this.n3 + u * 5))   /* bands push apart */
+    const [dx, dy] = this.dome(0, b)
+    const a = th
+    const wob = 1 + .03 * Math.sin(3 * a + this.n1) + .02 * Math.sin(7 * a + this.n2)
+    return [Math.cos(a) * .5 * rn * sep * wob * (1 + .4 * b),
+            Math.sin(a) * .34 * rn * sep * wob * (1 + .4 * b) - .04]
+  }
+  /* cell polygon (tapered opening) at bake b → flat band before, open
+   * tapered cell after. Returns {pts:[x,y][], kind, open} */
+  cellPath(cell, b) {
+    const [cx, cy] = this.spiralPt(cell.u, b)
+    const open = eio(b)
+    const r = cell.size * (0.25 + open * 1.15)
+    const rot = cell.th + Math.PI / 2 + open * .7
+    const ca = Math.cos(rot), sa = Math.sin(rot)
+    const pts = []
+    const N = 8
+    for (let i = 0; i < N; i++) {
+      const a = i / N * TAU
+      /* tear drop: pull top of the ellipse toward +rot */
+      const px = Math.cos(a) * r * cell.squash
+      let py = Math.sin(a) * r
+      py += (a < Math.PI ? -1 : 1) * r * cell.tear * open * Math.sin(a) * .9
+      pts.push([cx + jxOf(cell) * 30 * (1 - b) + px * ca - py * sa,
+                cy + jyOf(cell) * 30 * (1 - b) + px * sa + py * ca])
+    }
+    return { pts, kind: cell.kind, open }
+  }
+}
+
+function jxOf(c) { return c.jx }
+function jyOf(c) { return c.jy }
+
+/* ── hall: 1 → 3 → 9 → 27 tables; hinged thirds swing out ──────────────── */
+class Folds {
+  constructor() { this.turn = 0 }
+  /* turn 0..3 continuous: each integer is one unfolding. Tables only
+   * multiply when a leaf lands — the counter snaps 1 → 3 → 9 → 27. */
+  bands(t) {
+    const p = clamp(t, 0, 3)
+    return Math.pow(3, Math.min(3, Math.floor(p + 1e-6)))
+  }
+  /* hinge progress for the current fold: which third is swinging */
+  hinge(t) {
+    const p = clamp(t, 0, 3), f = p - Math.floor(p)
+    if (p >= 3 || p <= 0) return { wing: -1, a: 0 }
+    return { wing: Math.floor(p) % 3, a: eo(f) }
+  }
+}
+
+/* ── spring: steel strip winds into a spiral in plan + stacked coils ─────── */
+class Roll {
+  constructor(seed) { this.R = mulberry(seed); this.sp = 0 }
+  set(p) { this.sp = clamp(p, 0, 1) }
+  /* plan view: a point on the wound spring at arc param u (0..1 of the wind) */
+  spiral(u) {
+    const th = u * 4.2 * TAU * this.sp + .6
+    const r = .05 + .30 * u * this.sp
+    return [Math.cos(th) * r, Math.sin(th) * r * .8]
+  }
+  /* elevation coils: number of stacked turns visible */
+  tiers() { return Math.round(3 + this.sp * 9) }
+}
+
+/* ── page state: scroll progress → eased clock ─────────────────────────── */
+class Bake {
+  constructor() { this.cur = 0; this.tgt = 0 }
+  target(v) { this.tgt = clamp(v, 0, 1) }
+  step(dt) {
+    const k = 1 - Math.exp(-dt * .005)
+    this.cur = lerp(this.cur, this.tgt, k)
+    if (Math.abs(this.cur - this.tgt) < .0005) this.cur = this.tgt
+    return this.cur
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "The Final at Ojo Road — Tempo & Tension, No. 11",
+  "mast": [
+   "Tempo & Tension",
+   "Field Notes No. 11",
+   "The Final Desk",
+   "P. 11"
+  ],
+  "kicker": "Tempo & Tension · Field Notes No. 11 · The Final Issue",
+  "h1": "The Final<br><em>at the</em><br>Ojo Road Hall",
+  "byline": "WORDS & DRAWINGS · THE FINAL DESK",
+  "lede": "One hundred and fifty half-moves, ninety minutes on each clock, and a hall that fills as the game goes on. What follows is the drawing-board version of a final: the board in its cloth, the tables that made the room, the spring in the clock, and the ring of people who came to watch.",
+  "seed": 6011,
+  "hero": {
+   "figcap": "FIG. 1 · THE KNIGHT, FULL SIZE",
+   "dim": "9.5 CM FROM FOOT TO EAR",
+   "hint": "TAKE HERE",
+   "hint2": "AND THIS ONE",
+   "hint3": "SET UP A NEW BOARD",
+   "tornLab": "OPEN GRAIN",
+   "gesture": "press and hold to study · drag to tilt · tap to take the piece"
+  },
+  "recipe": {
+   "title": "The final, measured out",
+   "rows": [
+    [
+     "Hall",
+     "Ojo Road, Lagos"
+    ],
+    [
+     "Boards in the open",
+     "twenty-seven"
+    ],
+    [
+     "Final table",
+     "one"
+    ],
+    [
+     "Time control",
+     "90 min + 30 s"
+    ],
+    [
+     "Moves",
+     "seventy-five"
+    ],
+    [
+     "Half-moves",
+     "one hundred and fifty"
+    ],
+    [
+     "Pieces taken",
+     "nineteen"
+    ],
+    [
+     "Result",
+     "1 – 0"
+    ]
+   ]
+  },
+  "labels": {
+   "butter": "THE BOARD",
+   "block": "THE BOARD, WRAPPED",
+   "layer": "board",
+   "layers": "boards",
+   "width": "RING",
+   "butterLayers": "BOARDS ON THE FLOOR",
+   "plan": "PLAN",
+   "elev": "ELEVATION",
+   "rev": "TURNS",
+   "tri": "STEEL STRIP",
+   "secA": "SECTION · BOARD EXPOSED",
+   "secB": "SECTION · BOARD WRAPPED",
+   "stage": "STAGE",
+   "air": "CLOCK",
+   "specimen": "POSITION",
+   "tornEdge": "THE TORN SCORESHEET",
+   "pickHint": "Touch any cell of the section and it will name itself.",
+   "namedCell": "one of the openings a half-move leaves behind."
+  },
+  "kinds": [
+   "pawn move",
+   "piece move",
+   "the ring"
+  ],
+  "stages": [
+   "EQUAL",
+   "PRESSURE",
+   "COMPLICATION",
+   "CRITICAL",
+   "ZUGZWANG"
+  ],
+  "pull": "Seventy-five moves,|and a hall|holding its breath.",
+  "pullBy": "FROM THE ARBITER'S NOTEBOOK",
+  "endLine": "Best watched from the back of the hall, where the fan reaches.",
+  "coloLines": [
+   "Tempo & Tension · No. 11 · The Final Issue",
+   "Next issue: the endgame of a drawn game"
+  ],
+  "backTop": "Return to the masthead ↑",
+  "foot": "TEMPO & TENSION · NO. 11 · DRAWINGS BY THE DESK",
+  "tasting": [
+   [
+    "Hall",
+    "a room of folding tables, two ceiling fans and a blackboard that still carries last month's meeting"
+   ],
+   [
+    "Noise",
+    "the fans, a generator outside, and forty people not talking"
+   ],
+   [
+    "Board",
+    "boxwood on green baize, the squares gone pale where the rooks have stood"
+   ],
+   [
+    "Clock",
+    "a wind-up with a red flag; somebody's flag falls at move forty-one"
+   ]
+  ],
+  "chapters": [
+   {
+    "key": "block",
+    "toc": "The Cloth",
+    "cap": "THE BOARD IN ITS CLOTH",
+    "view": "PLAN + SECTION",
+    "figcap": "The board is posted into its cloth and the corners are turned over it like an envelope.",
+    "paras": [
+     "Begin with the table. A folding trestle out of the storeroom, a cloth the colour of a football pitch, and a board that has been played on every Saturday since the hall was built.",
+     "The cloth goes down first and the board is posted into it like a letter. Turn the corners over and the whole thing travels: under a bus seat, into a bag, back out again for the next round. A board that cannot be carried is a board that stays at home."
+    ],
+    "note": "The cloth is older than the board. It has a crease in the wrong place and nobody has ever ironed it out."
+   },
+   {
+    "key": "turns",
+    "toc": "The Hall",
+    "cap": "TWENTY-SEVEN TABLES",
+    "view": "ELEVATION",
+    "figcap": "One table for the final; three, then nine, then twenty-seven as the hall is set.",
+    "paras": [
+     "The hall is a machine for making boards. One table for the final, three for the last round, nine for the middle of the draw, and twenty-seven for the first Saturday, when the folding tables come out of the storeroom and the room stops being a room.",
+     "Count them and the arithmetic is the whole argument: the same tables, unfolded, in the same room, under the same two fans. The final is played on one board in a hall built for twenty-seven."
+    ],
+    "note": "Twenty-seven is what fits. Twenty-eight and somebody has to play in the doorway."
+   },
+   {
+    "key": "roll",
+    "toc": "The Spring",
+    "cap": "THE CLOCK'S MAINSPRING",
+    "view": "PLAN + ELEVATION",
+    "figcap": "A steel strip wound into a spiral: plan shows the winding, elevation the coils stacked.",
+    "paras": [
+     "The clock is the only machine in the room. Inside it a steel strip is wound into a spiral, and the whole of the final is that spiral letting go: ninety minutes, one coil at a time, in two dials and a red flag.",
+     "Plan and elevation tell the same story two ways. In plan the strip tightens toward the centre; in elevation the coils sit stacked like the rows of a scoresheet. Wind it and the day begins; let it run and the game is over."
+    ]
+   },
+   {
+    "key": "oven",
+    "toc": "The Ring",
+    "cap": "THE POSITION, IN PLAN",
+    "view": "SCHEMATIC",
+    "figcap": "Cut through the final: the spiral of half-moves loosens and the openings appear as the clock runs.",
+    "paras": [
+     "Here is the moment the magazine was printed for. The final is seventy-five moves long, which is one hundred and fifty half-moves, and every one of them is a small act of demolition: a line opened, a square vacated, a diagonal cut.",
+     "Watch the section as you scroll: the tight spiral of half-moves loosens, the walls part, and irregular openings appear between them. The ring of onlookers swells by about forty percent while the colour walks from chalk to baize. The clock in the margin is climbing the same hill you are."
+    ],
+    "note": "Ninety minutes is not very long. In a hall with two ceiling fans it is exactly long enough to lose a rook and a temper."
+   },
+   {
+    "key": "shatter",
+    "toc": "The Take",
+    "cap": "THE SCORESHEET, TORN",
+    "view": "DETAIL",
+    "figcap": "Two halves of the scoresheet and the paper chaff between them; the tear tells you everything.",
+    "paras": [
+     "The last move is made by hand, and then the paper is torn. One half for each player, the signature at the bottom, the moves in the middle, and the tear between them, which is the only measurement anybody keeps.",
+     "A well-kept sheet is its own evidence: the handwriting tightens when the clock does. And when it fails it fails instructively. A flag that fell too early, a move written down after the fact, a king touched with the wrong hand. The sheet keeps the record either way.",
+     "The arbiter's own record of catastrophes is summarised in the table."
+    ],
+    "table": {
+     "head": [
+      "FAULT",
+      "CAUSE",
+      "NEXT TIME"
+     ],
+     "rows": [
+      [
+       "Flag fell on move 41",
+       "Forgot the clock was running",
+       "Press after the move, not before"
+      ],
+      [
+       "Illegal move, three times",
+       "Wrote the move down first",
+       "Say it, then move it"
+      ],
+      [
+       "Scoresheet unsigned",
+       "The winner was already at the door",
+       "Sign before you stand up"
+      ],
+      [
+       "Touch-moved the king",
+       "Hand on the wrong square",
+       "Sit on your hands"
+      ]
+     ]
+    }
+   }
+  ],
+  "chapterMarks": [
+   "i",
+   "ii",
+   "iii",
+   "iv",
+   "v",
+   "vi"
+  ],
+  "figFmt": "Fig. {n}"
+ }
+}
+const qs = new URLSearchParams(location.search)
+const LANGQ = qs.get('lang') === 'zh-CN' ? 'zh-CN' : 'en'
+const CAPTURING = qs.get('capture') === '1'
+const BRIEF = BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0] || {}
+document.documentElement.lang = BRIEF.lang || LANGQ
+window.__errs = []
+addEventListener('error', e => window.__errs.push(String(e.message || e)))
+addEventListener('unhandledrejection', e => window.__errs.push(String(e.reason && e.reason.message || e.reason || e)))
+/* capture mode freezes wall-clock noise (crumb seeds, hold puffs, pointer
+   tear wobble) so scripted frames replay deterministically */
+if (CAPTURING) { let rs = mulberry(7); Math.random = () => rs() }
+const $ = s => document.querySelector(s)
+const ROMAN = BRIEF.chapterMarks || ['i','ii','iii','iv','v','vi']
+const figLabel = n => (BRIEF.figFmt || 'Fig. {n}').replace('{n}', n)
+
+document.title = BRIEF.title
+$('#mast').innerHTML = BRIEF.mast.map((m, i) => i === 0 ? `<b style="--d:${i * .07}s">${m}</b>` : `<span style="--d:${i * .07}s">${m}</span>`).join('')
+$('#h1').innerHTML = BRIEF.h1.split(/<br\s*\/?>/).map((l, i) => `<span class="wl" style="--d:${.12 + i * .14}s">${l}</span>`).join('')
+const emEl = $('#h1 em')
+if (emEl) emEl.insertAdjacentHTML('beforeend', `<svg class="fl" viewBox="0 0 220 34" aria-hidden="true"><path d="M6 22 C40 34 78 30 110 20 C136 12 152 6 172 9 C188 12 186 24 172 24 C158 24 164 8 196 6"/></svg>`)
+$('#byline').textContent = BRIEF.byline
+$('#lede').textContent = BRIEF.lede
+$('#rcT').textContent = BRIEF.recipe.title
+$('#rc').innerHTML = BRIEF.recipe.rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')
+$('#toc').innerHTML = BRIEF.chapters.map((c, i) => `<a href="#ch-${c.key}"><i>${ROMAN[i]}</i>${c.toc}</a>`).join('')
+BRIEF.chapters.forEach((c, i) => {
+  document.querySelector(`[data-ch="${c.key}"]`).innerHTML =
+    `<div class="chnum">${figLabel(i + 2)}</div><h2><i>${ROMAN[i]}.</i> ${c.toc}</h2>` +
+    c.paras.map(p => `<p>${p}</p>`).join('') +
+    (c.note ? `<div class="margin-note">${c.note}</div>` : '') +
+    (c.key === 'shatter' && BRIEF.tasting ? `<dl class="tasting">${BRIEF.tasting.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>` : '') +
+    (c.table ? mkTable(c.table) : '')
+  $('#ft' + (i + 1)).textContent = `${figLabel(i + 2)} · ${c.cap}`
+  $('#fv' + (i + 1)).textContent = c.view || ''
+  $('#cap' + (i + 1)).textContent = c.figcap || ''
+})
+$('#fig1cap').textContent = BRIEF.hero.figcap
+$('#gesture').textContent = BRIEF.hero.gesture
+$('#pullTxt').innerHTML = BRIEF.pull.split('|').map((s, i) => `<span style="--d:${i * .13}s">${s}</span>`).join('')
+$('#pullBy').textContent = BRIEF.pullBy
+$('#endLine').textContent = BRIEF.endLine
+$('#colo').innerHTML = `${BRIEF.coloLines.join('<br>')}<br><a href="#top">${BRIEF.backTop}</a>`
+$('#foot').textContent = BRIEF.foot
+$('#folio').textContent = BRIEF.mast[3]
+$('#chips').innerHTML = BRIEF.kinds.map((k, i) => `<button class="chip" data-k="${i}"><i style="background:${['#D8E8D2', '#2E6B4E', '#A8442A'][i % 3]}"></i>${k}</button>`).join('')
+$('#ovNamed').innerHTML = `<b>${BRIEF.labels.specimen}</b>${BRIEF.labels.pickHint}`
+function mkTable(t) { return `<table class="trouble"><tr><th>${t.head.join('</th><th>')}</th></tr>${t.rows.map(r => `<tr><td>${r.join('</td><td>')}</td></tr>`).join('')}</table>` }
+
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let RM = mq.matches
+const dpr = Math.min(2, devicePixelRatio || 1)
+
+/* ── drifting chalk dust across the whole page (always alive) ── */
+const motesCv = $('#motes'), mtx = motesCv.getContext('2d')
+const motes = []
+{
+  const R = mulberry(41)
+  for (let i = 0; i < 26; i++) motes.push({ x: R(), y: R(), r: .6 + R() * 1.7, sp: .2 + R() * .6, ph: R() * TAU, a: .05 + R() * .12 })
+}
+function drawMotes(t) {
+  const w = innerWidth, h = innerHeight
+  motesCv.width = w * dpr; motesCv.height = h * dpr
+  mtx.setTransform(dpr, 0, 0, dpr, 0, 0); mtx.clearRect(0, 0, w, h)
+  if (RM) return
+  mtx.fillStyle = '#18202E'
+  for (const m of motes) {
+    const x = ((m.x + t * .000004 * m.sp) % 1) * w
+    const y = (m.y + Math.sin(t * .0006 * m.sp + m.ph) * .02) * h
+    mtx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(t * .001 + m.ph))
+    mtx.beginPath(); mtx.arc(x, y, m.r, 0, TAU); mtx.fill()
+  }
+  mtx.globalAlpha = 1
+}
+
+/* ═══ hero: a shaded crescent specimen built as a width-profiled ribbon ═══ */
+const heroCv = $('#heroCv'), hctx = heroCv.getContext('2d')
+const hero = {
+  torn: 0, crumbs: [], puffs: [],
+  holdT: 0, holding: false, pressPt: null, dragPX: 0,
+  tilt: 0, tiltV: 0, shift: 0, shiftV: 0, dragLastX: 0,
+  pieces: [ { k: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0 },   /* left horn  t∈[0,.30]   */
+            { k: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0 } ], /* right horn t∈[.72,1]   */
+  t0: performance.now()
+}
+const V = { w: 760, h: 500 }            /* virtual specimen space */
+const KP = [[370, 436], [362, 392], [370, 330], [388, 252], [424, 186], [476, 168], [522, 206], [544, 262]]   /* spine: foot → muzzle */
+const HERO_R = mulberry(BRIEF.seed * 7 + 13)
+const segBounds = [0, .13, .27, .42, .58, .73, .87, 1]         /* 7 turned ridges */
+const flakeSeeds = []
+{ const R = mulberry(BRIEF.seed + 5); for (let i = 0; i < 90; i++) flakeSeeds.push({ t: R(), o: R(), l: .3 + R() * .7, w: .5 + R() * 1.8, a: .12 + R() * .3, c: R() < .32 }) }
+
+function spine(t) {           /* t: 0..1 → point + outward normal along the knight's spine */
+  const n = KP.length - 1
+  const at = tt => {
+    const g = clamp(tt, 0, 1) * n, j = Math.min(n - 1, Math.floor(g)), v = g - j
+    const q0 = KP[Math.max(0, j - 1)], q1 = KP[j], q2 = KP[j + 1], q3 = KP[Math.min(n, j + 2)]
+    const cc = (a, b, c, d) => .5 * (2 * b + (c - a) * v + (2 * a - 5 * b + 4 * c - d) * v * v + (3 * b - a - 3 * c + d) * v * v * v)
+    return [cc(q0[0], q1[0], q2[0], q3[0]), cc(q0[1], q1[1], q2[1], q3[1])]
+  }
+  const [x, y] = at(t), [xa, ya] = at(t - .004), [xb, yb] = at(t + .004)
+  let tx = xb - xa, ty = yb - ya
+  const L = Math.hypot(tx, ty) || 1
+  tx /= L; ty /= L
+  return { x, y, nx: ty, ny: -tx, tx, ty }
+}
+function prof(t) {            /* half-width profile: flared foot → neck → head → muzzle point */
+  const foot = 46 * Math.pow(1 - clamp(t / .22, 0, 1), 1.6)
+  const body = 30 + 16 * Math.sin(clamp((t - .18) / .62, 0, 1) * Math.PI)
+  const tip = 1 - Math.pow(clamp((t - .78) / .22, 0, 1), 1.7)
+  return (foot + body) * tip + 4
+}
+function ribbon(t0, t1, n = 40) {   /* outer edge fwd + inner edge back → closed path */
+  const out = [], inn = []
+  for (let i = 0; i <= n; i++) {
+    const t = lerp(t0, t1, i / n), p = spine(t), w = prof(t)
+    out.push([p.x + p.nx * w, p.y + p.ny * w])
+    inn.push([p.x - p.nx * w * .82, p.y - p.ny * w * .82])
+  }
+  return { out, inn }
+}
+function ribbonPath(ctx, t0, t1) {
+  const { out, inn } = ribbon(t0, t1)
+  ctx.beginPath()
+  out.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))
+  const pA = spine(t0), pB = spine(t1), wA = prof(t0), wB = prof(t1)
+  ctx.quadraticCurveTo(pB.x + pB.tx * wB * .3, pB.y + pB.ty * wB * .3, inn[inn.length - 1][0], inn[inn.length - 1][1])
+  for (let i = inn.length - 2; i >= 0; i--) ctx.lineTo(inn[i][0], inn[i][1])
+  ctx.quadraticCurveTo(pA.x - pA.tx * wA * .3, pA.y - pA.ty * wA * .3, out[0][0], out[0][1])
+  ctx.closePath()
+}
+function jagFace(ctx, t, dir, pc) {      /* torn edge: jagged raw face + open grain slots */
+  const p = spine(t), w = prof(t), R = mulberry(Math.round(t * 977) + 31)
+  ctx.save()
+  if (pc) { ctx.translate(pc.x, pc.y); ctx.translate(p.x, p.y); ctx.rotate(pc.a); ctx.translate(-p.x, -p.y) }
+  ctx.translate(p.x + dir * 2, p.y)
+  ctx.rotate(Math.atan2(p.ny, p.nx) - Math.PI / 2)
+  ctx.beginPath()
+  const N = 12, H = w * 1.55
+  for (let i = 0; i <= N; i++) { const y = -H / 2 + H * i / N, x = (R() - .5) * 7; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
+  for (let i = N; i >= 0; i--) { const y = -H / 2 + H * i / N, x = -6 - (R() - .5) * 7; ctx.lineTo(x, y) }
+  ctx.closePath()
+  ctx.fillStyle = '#EAD7AE'; ctx.fill()
+  ctx.strokeStyle = 'rgba(96,58,26,.7)'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.fillStyle = 'rgba(168,68,42,.55)'
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath()
+    ctx.ellipse(-3 + (R() - .5) * 4, -H * .4 + R() * H * .8, 1.4 + R() * 2.2, 3 + R() * 5, (R() - .5) * .5, 0, TAU)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+function drawSpecimenPiece(ctx, t0, t1, glow) {
+  /* shaded ribbon: base wash → per-ridge puffs → seams → grain strokes → pores */
+  const NSEG = 44
+  ribbonPath(ctx, t0, t1)
+  const mid = spine((t0 + t1) / 2), wMid = prof((t0 + t1) / 2)
+  const g = ctx.createLinearGradient(mid.x + mid.nx * wMid, mid.y + mid.ny * wMid, mid.x - mid.nx * wMid, mid.y - mid.ny * wMid)
+  g.addColorStop(0, '#F0DDB4'); g.addColorStop(.38, '#D9B071'); g.addColorStop(.72, '#A8733A'); g.addColorStop(1, '#6E4420')
+  ctx.fillStyle = g; ctx.fill()
+  /* the ear: a wedge on the crown, drawn outside the ribbon clip */
+  if (t0 < .6 && t1 > .6) {
+    const ep = spine(.6), ew = prof(.6)
+    ctx.fillStyle = '#C99A56'; ctx.strokeStyle = 'rgba(58,34,12,.8)'; ctx.lineWidth = 1.1
+    ctx.beginPath()
+    ctx.moveTo(ep.x + ep.nx * ew * .62 - ep.tx * 18, ep.y + ep.ny * ew * .62 - ep.ty * 18)
+    ctx.lineTo(ep.x + ep.nx * ew * 1.42 - ep.tx * 4, ep.y + ep.ny * ew * 1.42 - ep.ty * 4)
+    ctx.lineTo(ep.x + ep.nx * ew * .62 + ep.tx * 15, ep.y + ep.ny * ew * .62 + ep.ty * 15)
+    ctx.closePath(); ctx.fill(); ctx.stroke()
+  }
+  ctx.save(); ribbonPath(ctx, t0, t1); ctx.clip()
+  /* per-ridge shading: light crown, dark trough between ridges */
+  for (let i = 0; i < segBounds.length - 1; i++) {
+    const a = segBounds[i], b = segBounds[i + 1]
+    if (b < t0 || a > t1) continue
+    const tm = (Math.max(a, t0) + Math.min(b, t1)) / 2, p = spine(tm), w = prof(tm) * 1.25
+    const rg = ctx.createRadialGradient(p.x + p.nx * w * .45, p.y + p.ny * w * .45, 4, p.x, p.y, w * 1.7)
+    rg.addColorStop(0, 'rgba(255,246,214,.5)'); rg.addColorStop(.45, 'rgba(217,176,113,.12)'); rg.addColorStop(.8, 'rgba(70,40,14,.26)'); rg.addColorStop(1, 'rgba(70,40,14,0)')
+    ctx.fillStyle = rg
+    ctx.fillRect(p.x - w * 2, p.y - w * 2, w * 4, w * 4)
+  }
+  /* seam strokes at ridge boundaries */
+  ctx.strokeStyle = 'rgba(78,48,20,.5)'; ctx.lineWidth = 2.2
+  for (let i = 1; i < segBounds.length - 1; i++) {
+    const t = segBounds[i]; if (t <= t0 + .01 || t >= t1 - .01) continue
+    const p = spine(t), w = prof(t)
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * .86, p.y - p.ny * w * .86)
+    ctx.quadraticCurveTo(p.x + p.tx * 9, p.y + p.ty * 9, p.x + p.nx * w * .95, p.y + p.ny * w * .95)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(255,244,214,.5)'; ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * .86 - p.tx * 3, p.y - p.ny * w * .86 - p.ty * 3)
+    ctx.quadraticCurveTo(p.x + p.tx * 6, p.y + p.ty * 6, p.x + p.nx * w * .95 - p.tx * 3, p.y + p.ny * w * .95 - p.ty * 3)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(84,42,8,.5)'; ctx.lineWidth = 2.2
+  }
+  /* short bowed flake strokes across each ridge */
+  for (const f of flakeSeeds) {
+    const t = lerp(t0 + .03, t1 - .03, f.t)
+    if (t < t0 + .015 || t > t1 - .015) continue
+    const p = spine(t), w = prof(t), dir = t < .5 ? -1 : 1
+    const k0 = .82 * f.l, k1 = .95 * f.l
+    ctx.strokeStyle = f.c ? `rgba(255,246,220,${f.a + .12})` : `rgba(92,56,22,${f.a})`
+    ctx.lineWidth = f.w
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * k0, p.y - p.ny * w * k0)
+    ctx.quadraticCurveTo(p.x + p.tx * 11 * dir * f.l, p.y + p.ty * 11 * dir * f.l, p.x + p.nx * w * k1, p.y + p.ny * w * k1)
+    ctx.stroke()
+  }
+  /* speckle */
+  const R = mulberry(9)
+  ctx.fillStyle = 'rgba(84,50,20,.3)'
+  for (let i = 0; i < 26; i++) {
+    const t = lerp(t0 + .04, t1 - .04, R()), p = spine(t), w = prof(t), k = (R() - .5) * 1.5
+    ctx.beginPath(); ctx.arc(p.x + p.nx * w * k, p.y + p.ny * w * k, .5 + R(), 0, TAU); ctx.fill()
+  }
+  /* eye + nostril, inside the clip so they ride the piece */
+  if (t0 < .74 && t1 > .74) {
+    const ep = spine(.74), ew = prof(.74)
+    ctx.fillStyle = 'rgba(46,26,10,.9)'
+    ctx.beginPath(); ctx.ellipse(ep.x + ep.nx * ew * .05, ep.y + ep.ny * ew * .05, 5.5, 4, Math.atan2(ep.ty, ep.tx), 0, TAU); ctx.fill()
+    ctx.fillStyle = 'rgba(255,248,226,.75)'
+    ctx.beginPath(); ctx.arc(ep.x + ep.nx * ew * .05 + 1.6, ep.y + ep.ny * ew * .05 - 1.6, 1.5, 0, TAU); ctx.fill()
+  }
+  if (t0 < .95 && t1 > .95) {
+    const ep = spine(.95), ew = prof(.95)
+    ctx.fillStyle = 'rgba(46,26,10,.8)'
+    ctx.beginPath(); ctx.arc(ep.x + ep.nx * ew * .1, ep.y + ep.ny * ew * .1, 2.2, 0, TAU); ctx.fill()
+  }
+  ctx.restore()
+  ribbonPath(ctx, t0, t1)
+  ctx.strokeStyle = 'rgba(58,34,12,.85)'; ctx.lineWidth = 1.4; ctx.stroke()
+  if (glow > .01) { ribbonPath(ctx, t0, t1); ctx.fillStyle = `rgba(120,200,150,${.22 * glow})`; ctx.fill() }
+}
+function spawnCrumbs(atT, dir) {
+  const p = spine(atT), w = prof(atT), R = CAPTURING ? mulberry(hero.crumbs.length + hero.torn * 977 + 31) : mulberry(Date.now() & 0xffff)
+  for (let i = 0; i < 40; i++) {
+    const off = (R() - .45) * w * 1.3
+    hero.crumbs.push({
+      x: p.x + p.nx * off, y: p.y + p.ny * off,
+      vx: dir * (.6 + R() * 4.4), vy: -(1 + R() * 4.5), rot: R() * TAU, vr: (R() - .5) * .3,
+      r: 1 + R() * 3.2, age: 0, floor: 438 + R() * 14, dust: R() < .25, rest: false,
+      sh: [R(), R(), R(), R()]
+    })
+  }
+}
+function stepPiece(pc, tx, ty, ta, f) {
+  pc.vx += (tx - pc.x) * .075 * f; pc.vy += (ty - pc.y) * .075 * f; pc.va += (ta - pc.a) * .075 * f
+  const d = Math.pow(.82, f); pc.vx *= d; pc.vy *= d; pc.va *= d
+  pc.x += pc.vx * f; pc.y += pc.vy * f; pc.a += pc.va * f
+}
+function drawHero(now) {
+  const cw = heroCv.clientWidth, ch = heroCv.clientHeight
+  heroCv.width = cw * dpr; heroCv.height = ch * dpr
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, cw, ch)
+  const s = Math.min(cw / V.w, ch / V.h)
+  const t = now - hero.t0, enter = RM ? 99 : t / 1000
+  hctx.save()
+  hctx.translate(cw / 2 - V.w * s / 2, ch / 2 - V.h * s / 2); hctx.scale(s, s)
+
+  /* hold/drag response state */
+  const h = hero.holdT, breath = RM ? 0 : Math.sin(t * .0011) * .008
+  const sway = RM ? 0 : Math.sin(t * .0007) * .006
+  hctx.translate(V.w / 2, 300); hctx.rotate(hero.tilt + sway); hctx.scale(1 + breath + h * .03, 1 + breath + h * .035); hctx.translate(-V.w / 2 + hero.shift, -300 - h * 8)
+
+  /* press glow behind the specimen */
+  if (h > .01) {
+    const rg = hctx.createRadialGradient(410, 290, 30, 410, 290, 360)
+    rg.addColorStop(0, `rgba(46,107,78,${.4 * h})`); rg.addColorStop(1, 'rgba(46,107,78,0)')
+    hctx.fillStyle = rg; hctx.fillRect(0, 0, V.w, V.h)
+  }
+  /* soft ground shadow */
+  hctx.save()
+  hctx.translate(400, 440); hctx.scale(1, .12)
+  const sg = hctx.createRadialGradient(0, 0, 20, 0, 0, 320)
+  sg.addColorStop(0, 'rgba(24,32,46,.30)'); sg.addColorStop(1, 'rgba(24,32,46,0)')
+  hctx.fillStyle = sg; hctx.beginPath(); hctx.arc(0, 0, 320, 0, TAU); hctx.fill()
+  hctx.restore()
+
+  /* drafting axis: dashed centre line, draws itself on entrance */
+  const axA = clamp((enter - .9) / .8, 0, 1)
+  if (axA > 0) {
+    hctx.save(); hctx.strokeStyle = 'rgba(24,32,46,.5)'; hctx.lineWidth = .9
+    hctx.setLineDash([13, 4, 2, 4]); hctx.lineDashOffset = (1 - axA) * 40
+    hctx.beginPath()
+    const n = 50
+    for (let i = 0; i <= n * axA; i++) { const p = spine(-.04 + 1.08 * i / n); i ? hctx.lineTo(p.x, p.y) : hctx.moveTo(p.x, p.y) }
+    hctx.stroke(); hctx.restore()
+  }
+
+  /* pieces: centre body [tL,tR], left horn [.02,.30], right horn [.72,.98] */
+  const cutL = .30, cutR = .72
+  const eIn = i => eio(clamp((enter - .35 - i * .09) / .55, 0, 1))
+  const drawRise = (t0, t1, idx, pc) => {
+    const e = eIn(idx); if (e <= 0) return
+    hctx.save()
+    if (e < 1) { const p = spine((t0 + t1) / 2); hctx.translate(p.x, p.y + (1 - e) * 30); hctx.globalAlpha = e; hctx.scale(.6 + .4 * e, .6 + .4 * e); hctx.translate(-p.x, -p.y) }
+    if (pc && pc.k > 0) { const p = spine((t0 + t1) / 2); hctx.translate(p.x + pc.x, p.y + pc.y); hctx.rotate(pc.a); hctx.translate(-p.x, -p.y) }
+    drawSpecimenPiece(hctx, t0, t1, h)
+    hctx.restore()
+  }
+  /* the pedestal the piece stands on */
+  {
+    const b0 = spine(0), w0 = prof(0)
+    const pg = hctx.createLinearGradient(b0.x - w0, 0, b0.x + w0, 0)
+    pg.addColorStop(0, '#8A5A2B'); pg.addColorStop(.45, '#E2BE84'); pg.addColorStop(1, '#6E4420')
+    hctx.fillStyle = pg; hctx.strokeStyle = 'rgba(58,34,12,.85)'; hctx.lineWidth = 1.3
+    hctx.beginPath(); hctx.ellipse(b0.x + w0 * .09, b0.y + 2, w0 * 1.02, 10, 0, 0, TAU); hctx.fill(); hctx.stroke()
+  }
+  if (hero.torn >= 1) { drawRise(.02, cutL, 0, hero.pieces[0]); drawRise(cutL, cutR, 3, null); drawRise(cutR, .98, 1, hero.pieces[1]) }
+  else drawRise(.02, .98, 2, null)
+  if (hero.torn >= 1) { jagFace(hctx, cutR, -1); jagFace(hctx, cutR, 1, hero.pieces[1]) }
+  if (hero.torn >= 2) { jagFace(hctx, cutL, 1); jagFace(hctx, cutL, -1, hero.pieces[0]) }
+  hctx.globalAlpha = 1
+
+  /* torn-piece tag */
+  if (hero.torn >= 1) {
+    const pc = hero.pieces[1], p = spine((cutR + .98) / 2)
+    hctx.strokeStyle = 'rgba(24,32,46,.6)'; hctx.lineWidth = 1
+    hctx.beginPath(); hctx.moveTo(p.x + pc.x + 14, p.y + pc.y - 26); hctx.lineTo(p.x + pc.x + 44, p.y + pc.y - 68); hctx.stroke()
+    hctx.fillStyle = '#18202E'; hctx.font = '600 11px "Courier New"'; hctx.textAlign = 'left'
+    hctx.fillText(BRIEF.hero.tornLab, p.x + pc.x + 48, p.y + pc.y - 74)
+  }
+
+  /* dimension furniture below */
+  const dimA = clamp((enter - 1.3) / .7, 0, 1)
+  if (dimA > 0) {
+    hctx.globalAlpha = dimA
+    const p0 = spine(.045), p1 = spine(.955)
+    hctx.strokeStyle = 'rgba(24,32,46,.75)'; hctx.lineWidth = 1
+    hctx.beginPath(); hctx.moveTo(p0.x, 452); hctx.lineTo(p1.x, 452); hctx.stroke()
+    for (const px of [p0.x, p1.x]) { hctx.beginPath(); hctx.moveTo(px, 444); hctx.lineTo(px, 460); hctx.stroke() }
+    for (const p of [p0, p1]) { hctx.setLineDash([3, 3]); hctx.beginPath(); hctx.moveTo(p.x, p.y + 90); hctx.lineTo(p.x, 444); hctx.stroke(); hctx.setLineDash([]) }
+    hctx.fillStyle = '#18202E'; hctx.font = '600 11.5px "Courier New"'; hctx.textAlign = 'center'
+    hctx.fillText(BRIEF.hero.dim, (p0.x + p1.x) / 2, 476)
+    hctx.globalAlpha = 1
+  }
+
+  /* tear hint: leader + pulsing dot */
+  const hintA = clamp((enter - 1.7) / .6, 0, 1)
+  if (hintA > 0) {
+    const atT = hero.torn === 0 ? .86 : hero.torn === 1 ? .16 : -1
+    if (atT >= 0) {
+      const p = spine(atT), pulse = RM ? 1 : 1 + .5 * Math.sin(t * .006), sd = atT < .5 ? -1 : 1
+      hctx.globalAlpha = hintA
+      hctx.strokeStyle = 'rgba(24,32,46,.7)'; hctx.lineWidth = 1
+      hctx.beginPath(); hctx.moveTo(p.x + sd * 60, p.y - 120); hctx.lineTo(p.x + sd * 14, p.y - 26); hctx.stroke()
+      hctx.fillStyle = '#A8442A'
+      hctx.beginPath(); hctx.arc(p.x + sd * 10, p.y - 18, 3, 0, TAU); hctx.fill()
+      hctx.strokeStyle = 'rgba(168,68,42,.8)'
+      hctx.beginPath(); hctx.arc(p.x + sd * 10, p.y - 18, 4 + pulse * 4, 0, TAU); hctx.stroke()
+      hctx.fillStyle = '#A8442A'; hctx.font = '600 11px "Courier New"'; hctx.textAlign = sd > 0 ? 'left' : 'right'
+      hctx.fillText(hero.torn === 0 ? BRIEF.hero.hint : BRIEF.hero.hint2, p.x + sd * 66, p.y - 128)
+      hctx.globalAlpha = 1
+    }
+  }
+  /* idle chalk dust drifting up off the blackboard */
+  if (!RM) {
+    hctx.fillStyle = '#18202E'
+    for (let k = 0; k < 10; k++) {
+      const ph = (t * .00013 + k * .137) % 1
+      hctx.globalAlpha = (1 - ph) * .35
+      hctx.beginPath()
+      hctx.arc(196 + k * 15 + Math.sin(t * .0011 + k * 1.7) * 8, 300 - ph * 170, 1 + (k % 3) * .7, 0, TAU)
+      hctx.fill()
+    }
+    hctx.globalAlpha = 1
+  }
+
+  /* crumbs */
+  for (const c of hero.crumbs) {
+    const a = Math.max(0, 1 - c.age / 120)
+    hctx.fillStyle = c.dust ? `rgba(246,241,228,${a})` : `rgba(150,104,54,${a * .9})`
+    hctx.save(); hctx.translate(c.x, c.y); hctx.rotate(c.rot)
+    if (c.dust) { hctx.beginPath(); hctx.arc(0, 0, c.r * .6, 0, TAU); hctx.fill() }
+    else { hctx.beginPath(); hctx.moveTo(-c.r, 0); hctx.lineTo(-c.r * .2, -c.r * .8); hctx.lineTo(c.r, -c.r * .2); hctx.lineTo(c.r * .4, c.r * .7); hctx.closePath(); hctx.fill() }
+    hctx.restore()
+  }
+  /* chalk-dust puffs while holding */
+  for (const pf of hero.puffs) {
+    hctx.fillStyle = `rgba(246,241,228,${Math.max(0, .65 - pf.age * .028)})`
+    hctx.beginPath(); hctx.arc(pf.x, pf.y - pf.age * pf.vy, pf.r + pf.age * .25, 0, TAU); hctx.fill()
+  }
+  /* press ring at the held point */
+  if (h > .01 && hero.pressPt) {
+    hctx.strokeStyle = `rgba(168,68,42,${.7 * h})`; hctx.lineWidth = 1.6; hctx.setLineDash([4, 5])
+    hctx.beginPath(); hctx.arc(hero.pressPt.x, hero.pressPt.y, 16 + h * 30, 0, TAU); hctx.stroke()
+    hctx.setLineDash([])
+  }
+  hctx.restore()
+}
+function heroLocal(e) {
+  const r = heroCv.getBoundingClientRect()
+  const s = Math.min(r.width / V.w, r.height / V.h)
+  return { x: (e.clientX - r.left - (r.width - V.w * s) / 2) / s, y: (e.clientY - r.top - (r.height - V.h * s) / 2) / s, ok: true }
+}
+heroCv.addEventListener('click', () => {
+  if (hero.torn === 0) { hero.torn = 1; const pc = hero.pieces[1]; pc.k = 1; pc.vx += 4.5; pc.vy -= 3; pc.va += 3.6; spawnCrumbs(.72, 1) }
+  else if (hero.torn === 1) { hero.torn = 2; const pc = hero.pieces[0]; pc.k = 1; pc.vx -= 4.5; pc.vy -= 3; pc.va -= 3.6; spawnCrumbs(.30, -1) }
+  else { hero.torn = 0; hero.pieces.forEach(pc => { pc.k = 0 }); hero.crumbs.length = 0 }
+})
+
+/* hold + drag on the whole spread (also catches presses on the title) */
+let pDown = null
+addEventListener('pointerdown', e => {
+  if (e.target.closest('a,button')) return
+  const inHero = e.target === heroCv
+  pDown = { x: e.clientX, x0: e.clientX, y0: e.clientY, hero: inHero, moved: false }
+  hero.holding = true
+  if (inHero) { hero.pressPt = heroLocal(e); try { heroCv.setPointerCapture(e.pointerId) } catch {} }
+  else hero.pressPt = null
+})
+addEventListener('pointermove', e => {
+  if (!pDown) return
+  const frameDx = e.clientX - pDown.x
+  const totalDx = e.clientX - pDown.x0
+  if (Math.abs(totalDx) > 6 || Math.abs(e.clientY - pDown.y0) > 6) pDown.moved = true
+  if (pDown.moved) {
+    hero.tiltV += frameDx * .0016
+    hero.shiftV += frameDx * .05
+    if (hero.torn && Math.abs(totalDx) > 40) {
+      const pc = hero.pieces[hero.torn === 2 && totalDx < 0 ? 0 : 1]
+      pc.vx += frameDx * .03
+      if (Math.random() < .1) spawnCrumbs(hero.torn === 2 && totalDx < 0 ? .30 : .72, totalDx < 0 ? -1 : 1)
+    }
+    pDown.x = e.clientX
+  }
+})
+addEventListener('pointerup', () => { pDown = null; hero.holding = false })
+addEventListener('pointercancel', () => { pDown = null; hero.holding = false })
+
+/* ── chapter figures ── */
+const coil = new Coil(BRIEF.seed), folds = new Folds(), roll = new Roll(BRIEF.seed), bake = new Bake()
+const figs = {}
+document.querySelectorAll('.figcv').forEach(cv => { figs[cv.dataset.fig] = { cv, ctx: cv.getContext('2d') } })
+
+let prog = { block: 0, turns: 0, roll: 0, oven: 0, shatter: 0 }, ovenOff = 0
+function readScroll() {
+  const vh = innerHeight
+  for (const k of Object.keys(prog)) {
+    const el = $('#ch-' + k)
+    if (!el) continue
+    const r = el.getBoundingClientRect()
+    prog[k] = clamp((vh * .75 - r.top) / (r.height + vh * .3), 0, 1)
+  }
+  bake.target(clamp(prog.oven + ovenOff, 0, 1))
+}
+addEventListener('scroll', readScroll, { passive: true }); readScroll()
+
+const stages = BRIEF.stages
+function figFrame(ctx, cv) {
+  const w = cv.clientWidth, h = cv.clientHeight
+  cv.width = w * dpr; cv.height = h * dpr
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h)
+  return { w, h, s: Math.min(w, h) * .86, cx: w / 2, cy: h / 2 }
+}
+/* ground line + hatch + contact shadow shared by the figures */
+function ground(ctx, w, h, shade) {
+  const y = h * .82
+  ctx.strokeStyle = 'rgba(24,32,46,.7)'; ctx.lineWidth = 1
+  ctx.beginPath(); ctx.moveTo(w * .08, y); ctx.lineTo(w * .92, y); ctx.stroke()
+  ctx.strokeStyle = 'rgba(24,32,46,.3)'
+  for (let x = w * .1; x < w * .9; x += (w * .8) / 22) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 8); ctx.stroke() }
+  if (shade) {
+    ctx.save(); ctx.translate(w / 2, y - 1); ctx.scale(1, .09)
+    const g = ctx.createRadialGradient(0, 0, 6, 0, 0, w * .32)
+    g.addColorStop(0, 'rgba(24,32,46,.3)'); g.addColorStop(1, 'rgba(24,32,46,0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * .32, 0, TAU); ctx.fill()
+    ctx.restore()
+  }
+}
+function mono(ctx, px, col) { ctx.font = `600 ${px || 10.5}px "Courier New"`; ctx.fillStyle = col || '#18202E' }
+
+function drawBlock(t) {
+  const { ctx } = figs.block, { w, h, s, cx } = figFrame(ctx, figs.block.cv)
+  const p = prog.block
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .5)
+  const bw = s * .52, bh = s * .34
+  /* dashed cross guides */
+  ctx.strokeStyle = 'rgba(24,32,46,.4)'; ctx.setLineDash([3, 5]); ctx.lineWidth = .8
+  ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, bh); ctx.moveTo(-bw * .8, 0); ctx.lineTo(bw * .8, 0); ctx.stroke(); ctx.setLineDash([])
+  ctx.fillStyle = '#2E6B4E'; ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1.2
+  ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.strokeRect(-bw / 2, -bh / 2, bw, bh)
+  /* the board: 8 × 8 squares, posted in left to right as the cloth is laid */
+  const fw = bw * .52, sh = bh * .58, sw = fw * Math.min(1, p * 2.2)
+  ctx.save(); ctx.beginPath(); ctx.rect(-fw / 2, -sh / 2, sw, sh); ctx.clip()
+  ctx.fillStyle = '#F1E4C4'; ctx.fillRect(-fw / 2, -sh / 2, fw, sh)
+  const sq = fw / 8, sqh = sh / 8
+  ctx.fillStyle = '#7A4A22'
+  for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if ((r + c) % 2) ctx.fillRect(-fw / 2 + c * sq, -sh / 2 + r * sqh, sq, sqh)
+  ctx.restore()
+  ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1.2
+  ctx.strokeRect(-fw / 2, -sh / 2, sw, sh)
+  ctx.textAlign = 'center'; mono(ctx, 10.5)
+  if (p > .25) { ctx.fillStyle = '#F6F1E4'; ctx.fillText(BRIEF.labels.butter, 0, -sh / 2 - 13); ctx.beginPath(); ctx.arc(0, -sh / 2 - 9, 1.8, 0, TAU); ctx.fill() }
+  const fa = clamp((p - .55) / .45, 0, 1)
+  ctx.strokeStyle = '#18202E'; ctx.setLineDash([4, 3])
+  const fl = bw * .24
+  for (const side of [-1, 1]) {
+    const fx = side * (bw / 2 - fl * fa * 2)
+    ctx.beginPath(); ctx.moveTo(side * bw / 2, -bh / 2); ctx.lineTo(fx, 0); ctx.lineTo(side * bw / 2, bh / 2); ctx.stroke()
+    if (fa > .9) { ctx.fillStyle = 'rgba(34,88,64,.9)'; ctx.beginPath(); ctx.moveTo(side * bw / 2, -bh / 2); ctx.lineTo(fx, 0); ctx.lineTo(side * bw / 2, bh / 2); ctx.fill() }
+  }
+  ctx.setLineDash([])
+  if (fa > .9) { mono(ctx, 10.5); ctx.fillText(BRIEF.labels.block, 0, bh / 2 + 20) }
+  /* section strip at the bottom */
+  const sy = bh / 2 + 34
+  ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1
+  ctx.strokeRect(-bw / 2, sy, bw, 7)
+  ctx.fillStyle = '#EAD7AE'; ctx.fillRect(-bw / 2 + bw * .08, sy - 6, bw * .84 * (fa > .9 ? 1 : Math.min(1, p * 2.2)), 5)
+  if (fa > .9) ctx.strokeRect(-bw / 2, sy - 12, bw, 6)
+  mono(ctx, 9.5, '#4B5567'); ctx.fillText(fa > .9 ? BRIEF.labels.secB : BRIEF.labels.secA, 0, sy + 20)
+  ctx.restore()
+}
+
+function drawTurns(t) {
+  const { ctx } = figs.turns, { w, h, s, cx } = figFrame(ctx, figs.turns.cv)
+  const p = prog.turns * 3
+  const bands = folds.bands(p)
+  const { wing, a } = folds.hinge(p)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .55)
+  const bw = s * .7, bh = s * .34, gy = bh / 2 + 10
+  /* big counter, top-left */
+  mono(ctx, 9.5, '#A8442A'); ctx.textAlign = 'left'
+  ctx.fillText(BRIEF.labels.butterLayers, -s * .46, -s * .5)
+  ctx.font = `400 ${s * .3}px Georgia,serif`; ctx.fillStyle = 'rgba(24,32,46,.92)'
+  ctx.fillText(String(bands), -s * .46, -s * .22)
+  ctx.font = `400 ${s * .09}px Georgia,serif`; ctx.fillStyle = 'rgba(168,68,42,.55)'
+  ctx.fillText('×3 ×3', -s * .46 + s * .19, -s * .23)
+  ctx.fillStyle = '#EAD7AE'; ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1.2
+  ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.strokeRect(-bw / 2, -bh / 2, bw, bh)
+  const n = bands
+  for (let i = 0; i < n; i++) {
+    const x = -bw / 2 + bw * i / n
+    if (i % 2) continue
+    ctx.fillStyle = '#2E6B4E'
+    ctx.fillRect(x + .6, -bh / 2 + 2, bw / n - 1.2, bh - 4)
+  }
+  ctx.strokeStyle = 'rgba(24,32,46,.55)'; ctx.setLineDash([4, 4])
+  ctx.beginPath(); ctx.moveTo(-bw / 6, -bh / 2); ctx.lineTo(-bw / 6, bh / 2); ctx.moveTo(bw / 6, -bh / 2); ctx.lineTo(bw / 6, bh / 2); ctx.stroke()
+  ctx.setLineDash([])
+  if (wing >= 0) {
+    const x0 = wing === 1 ? -bw / 2 : bw / 6
+    ctx.save(); ctx.translate(x0 + bw / 6, 0); ctx.scale(Math.cos(a * Math.PI), 1)
+    ctx.strokeStyle = '#A8442A'; ctx.lineWidth = 2
+    ctx.strokeRect(-bw / 6, -bh / 2, bw / 3, bh); ctx.restore()
+    /* the trestle, carried out while the leaf swings */
+    const pa = Math.sin(a * Math.PI)
+    if (pa > .25) {
+      ctx.save(); ctx.translate(x0 + bw / 6 + Math.sin(a * Math.PI * 2) * bw * .25, -bh / 2 - 18)
+      ctx.strokeStyle = '#18202E'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+      ctx.beginPath()
+      ctx.moveTo(-34, 14); ctx.lineTo(-20, -14); ctx.lineTo(20, -14); ctx.lineTo(34, 14)
+      ctx.moveTo(-27, 2); ctx.lineTo(27, 2)
+      ctx.stroke()
+      ctx.restore()
+    }
+  }
+  mono(ctx, 11, '#A8442A'); ctx.textAlign = 'center'
+  ctx.fillText(`${bands} ${bands === 1 ? BRIEF.labels.layer : BRIEF.labels.layers}`, 0, gy + 24)
+  ctx.restore()
+}
+
+function drawRoll(t) {
+  const { ctx } = figs.roll, { w, h, s, cx } = figFrame(ctx, figs.roll.cv)
+  roll.set(prog.roll)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .5)
+  const R0 = s * .42
+  const sc = s * 1.55   /* plan spiral scale */
+  mono(ctx, 9.5, '#A8442A'); ctx.textAlign = 'left'
+  ctx.fillText(BRIEF.labels.plan, -s * .46, -R0 * 1.02)
+  ctx.fillText(BRIEF.labels.elev, R0 * .62, -R0 * 1.02)
+  ctx.textAlign = 'right'
+  ctx.fillText(`${BRIEF.labels.rev} ${(prog.roll * 3).toFixed(2)}`, s * .46, -R0 * 1.02)
+  /* elevation tiers */
+  ctx.strokeStyle = 'rgba(24,32,46,.5)'; ctx.lineWidth = 1
+  const tiers = roll.tiers(), tw = s * .26
+  const eg = ctx.createLinearGradient(R0 * .66, 0, R0 * .66 + tw, 0)
+  eg.addColorStop(0, '#B9C4CF'); eg.addColorStop(.5, '#EEF2F5'); eg.addColorStop(1, '#9BA8B5')
+  ctx.fillStyle = eg
+  for (let i = 0; i < tiers; i++) {
+    const y = -R0 * .9 + i * (R0 * 1.8 / tiers)
+    ctx.fillRect(R0 * .66, y, tw, R0 * 1.8 / tiers)
+    ctx.strokeRect(R0 * .66, y, tw, R0 * 1.8 / tiers)
+  }
+  /* plan spiral */
+  ctx.strokeStyle = '#18202E'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath()
+  for (let u = 0; u <= 1.001; u += .01) {
+    const [px, py] = roll.spiral(u)
+    const X = -s * .08 + px * sc, Y = py * sc * .82
+    u === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
+  }
+  ctx.stroke()
+  ctx.strokeStyle = 'rgba(246,241,228,.5)'; ctx.lineWidth = 1; ctx.beginPath()
+  for (let u = 0; u <= 1.001; u += .01) {
+    const [px, py] = roll.spiral(u)
+    const X = -s * .08 + px * sc + 2, Y = py * sc * .82 + 2
+    u === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
+  }
+  ctx.stroke()
+  /* triangle ghost (unwound state) top-left */
+  if (prog.roll < .9) {
+    ctx.strokeStyle = 'rgba(24,32,46,.4)'; ctx.setLineDash([3, 3])
+    ctx.beginPath(); ctx.moveTo(-s * .44, -R0 * .28); ctx.lineTo(-s * .44, -R0 * .78); ctx.lineTo(-s * .14, -R0 * .28); ctx.closePath(); ctx.stroke()
+    ctx.setLineDash([])
+    mono(ctx, 9, '#A8442A'); ctx.textAlign = 'center'
+    ctx.fillText(BRIEF.labels.tri, -s * .3, -R0 * .88)
+  }
+  ctx.strokeStyle = 'rgba(168,68,42,.4)'; ctx.setLineDash([2, 5])
+  for (let i = 0; i < 5; i++) { const u = i / 4; const [px, py] = roll.spiral(u); ctx.beginPath(); ctx.moveTo(-s * .08 + px * sc + .3 * s * Math.cos(0), py * sc * .82); ctx.lineTo(R0 * .66, -R0 * .9 + u * R0 * 1.8); ctx.stroke() }
+  ctx.setLineDash([])
+  ctx.restore()
+}
+
+let hoverCell = -1, kindSel = -1
+function drawOven(t, b) {
+  const { ctx } = figs.oven, { w, h, s, cx } = figFrame(ctx, figs.oven.cv)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .48)
+  const fit = s * .86
+  ctx.scale(fit / s, fit / s)
+  ctx.fillStyle = ramp(b * .3)
+  ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1.4
+  ctx.beginPath()
+  for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+  ctx.closePath(); ctx.fill(); ctx.stroke()
+  /* the spiral of half-moves: an ink underlay so it reads at every clock value */
+  for (const [col, lw] of [['rgba(24,32,46,.5)', s * .017], [ramp(b), s * .011]]) {
+    ctx.strokeStyle = col; ctx.lineWidth = lw
+    ctx.beginPath()
+    for (let u = 0; u <= 1.001; u += .004) { const [x, y] = coil.spiralPt(u, b); u === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.stroke()
+  }
+  ctx.save()
+  ctx.beginPath()
+  for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+  ctx.closePath(); ctx.clip()
+  for (let i = 0; i < coil.cells.length; i++) {
+    const c = coil.cells[i], { pts, kind, open } = coil.cellPath(c, b)
+    if (open < .06) continue
+    const isHover = i === hoverCell, isKind = kindSel >= 0 && ((kindSel === 0 && kind === 'pawn') || (kindSel === 1 && kind === 'piece'))
+    ctx.beginPath()
+    pts.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s))
+    ctx.closePath()
+    ctx.fillStyle = isHover || isKind ? 'rgba(168,68,42,.88)' : `rgba(22,58,42,${.12 + open * .5})`
+    ctx.fill()
+    if (isHover) { ctx.strokeStyle = '#A8442A'; ctx.lineWidth = 1.4; ctx.stroke() }
+  }
+  ctx.restore()
+  if (kindSel === 2) {
+    ctx.strokeStyle = '#A8442A'; ctx.lineWidth = s * .024
+    ctx.beginPath()
+    for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.closePath(); ctx.stroke()
+  }
+  if (b > .5) {
+    ctx.strokeStyle = `rgba(22,58,42,${(b - .5) * 1.4})`; ctx.lineWidth = s * .02
+    ctx.beginPath()
+    for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.stroke()
+    ctx.strokeStyle = `rgba(246,241,228,${(b - .5) * .9})`; ctx.lineWidth = 2.4; ctx.lineCap = 'round'
+    ctx.beginPath()
+    for (let i = 24; i <= 34; i++) { const [x, y] = coil.dome(i / 64, b); i === 24 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.stroke()
+  }
+  if (b > .55 && !RM) {
+    /* chalk dust lifting off the ring as the hall warms up */
+    ctx.fillStyle = '#18202E'
+    for (let k = 0; k < 9; k++) {
+      const ph = (t * .00016 + k * .137) % 1
+      ctx.globalAlpha = (b - .55) * (1 - ph) * .55
+      ctx.beginPath()
+      ctx.arc((k - 4) * s * .085 + Math.sin(t / 700 + k) * 6, -s * .32 - ph * s * .22, 1 + (k % 3) * .6, 0, TAU)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+  }
+  /* the margin clock: a rail of ninety minutes, filled as the clock runs */
+  const tx = -s * .63, th = s * .8, ty = -th / 2
+  ctx.strokeStyle = '#18202E'; ctx.lineWidth = 1.2; ctx.strokeRect(tx - 5, ty, 10, th)
+  const mins = 90 * b
+  ctx.fillStyle = '#A8442A'
+  const mh = th * clamp(mins / 90, 0, 1)
+  ctx.fillRect(tx - 4, ty + th - mh, 8, mh)
+  /* the flag rides the top of the fill */
+  ctx.beginPath(); ctx.moveTo(tx + 5, ty + th - mh - 4); ctx.lineTo(tx + 17, ty + th - mh); ctx.lineTo(tx + 5, ty + th - mh + 4); ctx.closePath(); ctx.fill()
+  ctx.strokeStyle = 'rgba(24,32,46,.5)'; ctx.lineWidth = .8
+  for (let d = 0; d <= 9; d++) { const yy = ty + th - th * d / 9; ctx.beginPath(); ctx.moveTo(tx - 5, yy); ctx.lineTo(tx - 5 - (d % 3 ? 4 : 8), yy); ctx.stroke() }
+  mono(ctx, 10); ctx.textAlign = 'right'
+  ctx.fillText(`${mins.toFixed(0)} MIN`, tx - 9, ty + th - mh + 4)
+  if (hoverCell >= 0) {
+    const c = coil.cells[hoverCell], [px, py] = coil.spiralPt(c.u, b)
+    ctx.strokeStyle = '#A8442A'; ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(px * s, py * s); ctx.lineTo(-s * .46, s * .42); ctx.stroke()
+    ctx.fillStyle = '#18202E'; ctx.beginPath(); ctx.arc(px * s, py * s, 2.5, 0, TAU); ctx.fill()
+    mono(ctx, 11); ctx.textAlign = 'right'
+    ctx.fillText(c.kind.toUpperCase(), -s * .48, s * .45)
+  }
+  ctx.restore()
+}
+
+function drawShatter(t) {
+  const { ctx } = figs.shatter, { w, h, s, cx } = figFrame(ctx, figs.shatter.cv)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .46)
+  const spread = .35 + .4 * prog.shatter
+  for (const side of [-1, 1]) {
+    ctx.save(); ctx.translate(side * s * spread * .5, Math.sin(t / 800 + side) * 3)
+    ctx.fillStyle = '#F6F1E4'
+    ctx.beginPath()
+    ctx.moveTo(-side * s * .3, -s * .14); ctx.quadraticCurveTo(side * s * .1, -s * .2, side * s * .3, 0)
+    ctx.quadraticCurveTo(side * s * .1, s * .16, -side * s * .3, s * .12); ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = 'rgba(24,32,46,.6)'; ctx.lineWidth = 1; ctx.stroke()
+    /* ruled rows of the sheet, and the moves written on them */
+    ctx.strokeStyle = 'rgba(24,32,46,.2)'; ctx.lineWidth = .9
+    for (let k = 0; k < 5; k++) {
+      const y0 = -s * .1 + k * s * .05
+      ctx.beginPath(); ctx.moveTo(-side * s * .27, y0); ctx.lineTo(side * s * .27, y0); ctx.stroke()
+    }
+    ctx.strokeStyle = 'rgba(24,32,46,.55)'; ctx.lineWidth = 1.3; ctx.lineCap = 'round'
+    for (let k = 0; k < 5; k++) {
+      const y0 = -s * .112 + k * s * .05
+      ctx.beginPath(); ctx.moveTo(-side * s * .25, y0)
+      ctx.bezierCurveTo(-side * s * .17, y0 - s * .02, -side * s * .11, y0 + s * .014, -side * s * .03, y0 - s * .006)
+      ctx.stroke()
+    }
+    /* torn inner face: pale jagged disc at the cut end */
+    const R = mulberry(side * 99 + 7)
+    ctx.fillStyle = '#FBFAF4'
+    ctx.beginPath()
+    const N = 10, fx = -side * s * .3
+    for (let i = 0; i <= N; i++) {
+      const yy = -s * .135 + s * .255 * i / N, xx = fx + side * (R() - .3) * s * .035
+      i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy)
+    }
+    for (let i = N; i >= 0; i--) {
+      const yy = -s * .135 + s * .255 * i / N, xx = fx + side * s * .055 + side * (R() - .3) * s * .035
+      ctx.lineTo(xx, yy)
+    }
+    ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = 'rgba(24,32,46,.45)'; ctx.lineWidth = .9; ctx.stroke()
+    ctx.fillStyle = 'rgba(24,32,46,.45)'
+    for (let i = 0; i < 9; i++) {
+      ctx.beginPath()
+      ctx.ellipse(fx + side * s * .03 + (R() - .5) * s * .05, (R() - .5) * s * .2, 1.3 + R() * 1.8, 2.6 + R() * 4.5, (R() - .5) * .4, 0, TAU)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+  const R2 = mulberry(55)
+  ctx.fillStyle = 'rgba(24,32,46,.4)'
+  for (let i = 0; i < 14; i++) {
+    const px = (R2() - .5) * s * 1.4, py = (R2() - .5) * s * .7 + Math.sin(t / 900 + i) * 4
+    ctx.beginPath(); ctx.arc(px, py, .8 + R2() * 1.8, 0, TAU); ctx.fill()
+  }
+  mono(ctx, 9.5, '#A8442A'); ctx.textAlign = 'center'
+  ctx.fillText(BRIEF.labels.tornEdge, 0, -s * .32)
+  ctx.restore()
+}
+
+/* oven interactions */
+const ovenCv = $('#ovenCv')
+ovenCv.addEventListener('pointermove', e => {
+  if (e.buttons) return
+  const r = ovenCv.getBoundingClientRect(), s = Math.min(r.width, r.height) * .9
+  const mx = (e.clientX - r.left - r.width / 2) / s, my = (e.clientY - r.top - r.height / 2) / s
+  let best = -1, bd = .05
+  coil.cells.forEach((c, i) => {
+    const [px, py] = coil.spiralPt(c.u, bake.cur)
+    const d = Math.hypot(px - mx, py - my)
+    if (d < bd) { bd = d; best = i }
+  })
+  hoverCell = best
+  $('#ovNamed').innerHTML = best >= 0 ? `<b>${coil.cells[best].kind.toUpperCase()}</b>${BRIEF.labels.namedCell}` : `<b>${BRIEF.labels.specimen}</b>${BRIEF.labels.pickHint}`
+})
+ovenCv.addEventListener('pointerleave', () => { hoverCell = -1 })
+let ovDrag = null
+ovenCv.addEventListener('pointerdown', e => { ovDrag = e.clientX; try { ovenCv.setPointerCapture(e.pointerId) } catch {} })
+ovenCv.addEventListener('pointermove', e => { if (ovDrag != null && e.buttons) { ovenOff = clamp(ovenOff + (e.clientX - ovDrag) / ovenCv.clientWidth * 1.3, -.4, .4); ovDrag = e.clientX; readScroll() } })
+ovenCv.addEventListener('pointerup', () => ovDrag = null)
+document.querySelectorAll('.chip[data-k]').forEach(b => b.addEventListener('click', () => {
+  kindSel = +b.dataset.k === kindSel ? -1 : +b.dataset.k
+  document.querySelectorAll('.chip[data-k]').forEach(x => x.classList.toggle('on', +x.dataset.k === kindSel))
+}))
+
+/* headings + pullquote wipes */
+const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { threshold: .18 })
+document.querySelectorAll('.chap').forEach(el => io.observe(el)); io.observe($('#pull'))
+
+/* choreographed entrance — in capture mode the recorder steps manually,
+   so reveal the spread synchronously instead of waiting for two RAFs */
+if (CAPTURING) {
+  $('#top').classList.add('on')
+  document.querySelectorAll('.chap,#pull').forEach(el => el.classList.add('on'))
+} else {
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#top').classList.add('on')))
+}
+
+/* frame loop */
+let last = 0, paused = false
+function frame(now) {
+  if (!CAPTURING) requestAnimationFrame(frame)
+  const dt = Math.min(60, now - last); last = now; if (dt <= 0 || paused) return
+  stepWorld(now, dt)
+}
+function stepWorld(now, dt) {
+  const f = dt / 16.7
+  if (RM) bake.cur = bake.tgt; else bake.step(dt)
+  /* hold eases in/out, drives the title swatch */
+  const holdOn = hero.holding && !(pDown && pDown.moved)
+  hero.holdT = clamp(hero.holdT + (holdOn ? (1 - hero.holdT) * .16 * f : -hero.holdT * .12 * f), 0, 1)
+  document.documentElement.style.setProperty('--hold', hero.holdT.toFixed(3))
+  if (hero.holding && !RM && Math.random() < .16) {
+    const p = spine(.3 + Math.random() * .4), w = prof(.5)
+    hero.puffs.push({ x: p.x + p.nx * w * .8, y: p.y + p.ny * w * .8, vy: .4 + Math.random() * .8, r: .8 + Math.random() * 1.8, age: 0 })
+  }
+  /* tilt/shift springs back to rest */
+  hero.tiltV += -hero.tilt * .06 * f; hero.tiltV *= Math.pow(.86, f); hero.tilt += hero.tiltV * f; hero.tilt = clamp(hero.tilt, -.12, .12)
+  hero.shiftV += -hero.shift * .06 * f; hero.shiftV *= Math.pow(.86, f); hero.shift += hero.shiftV * f; hero.shift = clamp(hero.shift, -26, 26)
+  /* torn pieces spring to their separated pose */
+  stepPiece(hero.pieces[0], hero.pieces[0].k * -62, hero.pieces[0].k * 46, hero.pieces[0].k * -.34, f)
+  stepPiece(hero.pieces[1], hero.pieces[1].k * 66, hero.pieces[1].k * 40, hero.pieces[1].k * .38, f)
+  for (const c of hero.crumbs) {
+    if (c.rest) continue
+    c.age += dt / 16; c.vy += .3 * f; c.vx *= Math.pow(.99, f); c.x += c.vx * f; c.y += c.vy * f; c.rot += c.vr * f
+    if (c.y >= c.floor) { c.y = c.floor; if (c.vy > 1.5) { c.vy *= -.32; c.vx *= .5 } else { c.rest = true; c.age = Math.min(c.age, 40) } }
+  }
+  hero.crumbs = hero.crumbs.filter(c => c.age < 120)
+  for (const pf of hero.puffs) pf.age += f
+  hero.puffs = hero.puffs.filter(p => p.age < 26)
+  drawMotes(now)
+  drawHero(now)
+  drawBlock(now); drawTurns(now); drawRoll(now)
+  drawOven(now, bake.cur); drawShatter(now)
+  const b = bake.cur
+  const st = stages[Math.min(stages.length - 1, Math.floor(b * stages.length))]
+  $('#roStage').innerHTML = `${BRIEF.labels.stage} <b>${st}</b>`
+  $('#roTemp').innerHTML = `${BRIEF.labels.air} <b>${(b * 90).toFixed(0)} MIN</b>`
+  $('#roGain').innerHTML = `${BRIEF.labels.width} <b>+${(b * 40).toFixed(0)}%</b>`
+}
+if (!CAPTURING) requestAnimationFrame(frame)
+
+/* capture-mode simulation clock: script(t) and step() both drive the world
+   with this accumulated `now`, so entrance, sway and motes stay deterministic */
+let simNow = 0
+const tearNow = () => heroCv.dispatchEvent(new MouseEvent('click'))
+function script(t) {
+  /* deterministic cover choreography: specimen rises, tears into horns,
+     then bakes a fresh one; chapter figures scrub in sync underneath */
+  const cyc = t % 12
+  prog.block = clamp(cyc / 6, 0, 1)
+  prog.turns = clamp((cyc - 1) / 7, 0, 1)
+  prog.roll = clamp((cyc - 2) / 8, 0, 1)
+  prog.shatter = clamp((cyc - 4) / 6, 0, 1)
+  prog.oven = .5 + .5 * Math.sin(t * .35)
+  bake.target(prog.oven)
+  hero.holding = Math.sin(t * 1.7) > .55
+  const want = cyc < 3.2 ? 0 : cyc < 5.6 ? 1 : cyc < 10.8 ? 2 : 0
+  while (hero.torn !== want) tearNow()
+}
+window.__scene = {
+  slug: 'tempo-tension',
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6.2 },
+  coil, folds, roll, bake, hero, prog,
+  pause: b => { paused = b },
+  setOven: v => { bake.tgt = v; bake.cur = v; prog.oven = v; ovenOff = 0 },
+  setProg: (k, v) => { prog[k] = v },
+  hover: i => { hoverCell = i },
+  kind: k => { kindSel = k },
+  tear: tearNow,
+  crumbs: () => hero.crumbs.length,
+  torn: () => hero.torn,
+  state: () => ({ bake: bake.cur, tgt: bake.tgt, torn: hero.torn, crumbs: hero.crumbs.length,
+                 bands: folds.bands(prog.turns * 3), cells: coil.cells.length,
+                 cellsOpen: coil.cells.filter(c => coil.cellPath(c, bake.cur).open > .5).length,
+                 stage: stages[Math.min(stages.length - 1, Math.floor(bake.cur * stages.length))] }),
+  script,
+  inspect: () => ({ errors: window.__errs.length }),
+  step: (a = 1, b = 1 / 60) => {
+    /* lab calls step(1, 1/24) with seconds; the shoot harness calls step(16) ms */
+    let n, dtMs
+    if (a < 1) { n = 1; dtMs = a * 1000 }
+    else if (b !== undefined && b < 1) { n = a; dtMs = b * 1000 }
+    else { n = 1; dtMs = a }
+    for (let i = 0; i < n; i++) { simNow += dtMs; stepWorld(simNow, dtMs) }
+  },
+}
+</script>
+</body>
+</html>

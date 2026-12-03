@@ -1,0 +1,668 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+  <defs>
+    <!-- Sky & Water Gradients -->
+    <linearGradient id="skyGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a0933"/>
+      <stop offset="25%" stop-color="#4a154b"/>
+      <stop offset="50%" stop-color="#8c2656"/>
+      <stop offset="70%" stop-color="#d44d5c"/>
+      <stop offset="85%" stop-color="#f7882f"/>
+      <stop offset="100%" stop-color="#ffcc33"/>
+    </linearGradient>
+    
+    <linearGradient id="sunGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fff5cc"/>
+      <stop offset="50%" stop-color="#ffcc33"/>
+      <stop offset="100%" stop-color="#ff5500"/>
+    </linearGradient>
+
+    <linearGradient id="waterGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#d44d5c"/>
+      <stop offset="15%" stop-color="#8c2656"/>
+      <stop offset="40%" stop-color="#3b123b"/>
+      <stop offset="100%" stop-color="#100626"/>
+    </linearGradient>
+
+    <linearGradient id="balloonShadow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.2"/>
+      <stop offset="30%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="70%" stop-color="#000000" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#1a0933" stop-opacity="0.6"/>
+    </linearGradient>
+
+    <linearGradient id="lighthouseBeam" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#fff5cc" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffcc33" stop-opacity="0"/>
+    </linearGradient>
+
+    <linearGradient id="burnerGlow" cx="50%" cy="50%" r="50%" fx="50%" fy="50%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="30%" stop-color="#ffcc00"/>
+      <stop offset="60%" stop-color="#ff5500" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ff0000" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Clip Paths -->
+    <clipPath id="envelopeClip">
+      <path d="M 400 40 C 510 40 530 140 490 220 C 460 270 435 300 425 320 L 375 320 C 365 300 340 270 310 220 C 270 140 290 40 400 40 Z"/>
+    </clipPath>
+
+    <clipPath id="horizonClip">
+      <rect x="0" y="0" width="800" height="430"/>
+    </clipPath>
+
+    <!-- Filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    
+    <filter id="softGlow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="25" result="blur" />
+    </filter>
+
+    <!-- Reusable Elements -->
+    <g id="seagull">
+      <path d="M 0 0 Q -5 -8 -12 -4 Q -6 -2 0 3 Q 6 -2 12 -4 Q 5 -8 0 0 Z" fill="#2a0f2e"/>
+    </g>
+
+    <g id="stitch">
+      <line x1="-3" y1="-3" x2="3" y2="3" stroke="#d9c3b0" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="3" y1="-3" x2="-3" y2="3" stroke="#d9c3b0" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    
+    <g id="cloud1">
+      <path d="M 0 0 Q 20 -15 40 -5 Q 60 -25 90 -10 Q 110 -15 120 0 Z" fill="#5e1b4e" opacity="0.6"/>
+      <path d="M 10 0 Q 30 -10 50 -2 Q 70 -15 95 -5 Q 105 -10 115 0 Z" fill="#ff7733" opacity="0.4"/>
+    </g>
+    <g id="cloud2">
+      <path d="M 0 0 Q 30 -20 60 -5 Q 80 -15 100 0 Z" fill="#8c2656" opacity="0.5"/>
+    </g>
+  </defs>
+
+  <style>
+    /* CSS Animations */
+    @keyframes floatBalloon {
+      0%, 100% { transform: translate(0px, 0px) rotate(-1deg); }
+      25% { transform: translate(4px, -12px) rotate(0.5deg); }
+      50% { transform: translate(0px, -20px) rotate(1.5deg); }
+      75% { transform: translate(-4px, -8px) rotate(-0.5deg); }
+    }
+    
+    @keyframes burnerFlame {
+      0%, 100% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
+      10% { transform: scaleY(1.4) scaleX(1.1); opacity: 1; }
+      20% { transform: scaleY(0.9) scaleX(0.9); opacity: 0.8; }
+      30% { transform: scaleY(1.6) scaleX(1.2); opacity: 1; }
+      40% { transform: scaleY(1) scaleX(1); opacity: 0.9; }
+      70% { transform: scaleY(0.4) scaleX(0.7); opacity: 0.5; }
+      85% { transform: scaleY(0.3) scaleX(0.6); opacity: 0.4; }
+    }
+
+    @keyframes envelopeGlow {
+      0%, 100% { opacity: 0.3; }
+      10%, 30% { opacity: 0.8; }
+      20% { opacity: 0.5; }
+      40% { opacity: 0.3; }
+      70%, 85% { opacity: 0; }
+    }
+
+    @keyframes scarfWave {
+      0%, 100% { d: path("M 385 378 Q 360 385 345 375 Q 330 365 315 375 L 315 385 Q 330 378 345 385 Q 365 395 385 386 Z"); }
+      50% { d: path("M 385 378 Q 360 370 345 380 Q 330 390 315 380 L 315 390 Q 330 398 345 388 Q 365 380 385 386 Z"); }
+    }
+
+    @keyframes otterLook {
+      0%, 100% { transform: rotate(0deg); }
+      20%, 30% { transform: rotate(5deg) translateY(-1px); }
+      60%, 70% { transform: rotate(-4deg) translateY(1px); }
+    }
+
+    @keyframes propSpin {
+      0% { transform: scaleX(1); }
+      25% { transform: scaleX(0.1); }
+      50% { transform: scaleX(-1); }
+      75% { transform: scaleX(0.1); }
+      100% { transform: scaleX(1); }
+    }
+
+    @keyframes waterShimmer {
+      0%, 100% { transform: scaleX(1) translateX(0); opacity: 0.7; }
+      50% { transform: scaleX(1.1) translateX(-5px); opacity: 0.9; }
+    }
+
+    @keyframes boatBob {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(2px) rotate(1.5deg); }
+    }
+
+    @keyframes cloudDrift1 {
+      0% { transform: translateX(-150px); }
+      100% { transform: translateX(850px); }
+    }
+    
+    @keyframes cloudDrift2 {
+      0% { transform: translateX(850px) scale(1.5); }
+      100% { transform: translateX(-200px) scale(1.5); }
+    }
+
+    @keyframes lighthouseSweep {
+      0%, 100% { transform: rotate(-10deg) scaleY(1); opacity: 0.7; }
+      50% { transform: rotate(25deg) scaleY(0.2); opacity: 0.1; }
+    }
+
+    @keyframes gullFly {
+      0% { transform: translate(850px, 300px) scale(0.6); }
+      100% { transform: translate(-50px, 200px) scale(0.6); }
+    }
+    
+    @keyframes gullFlap {
+      0%, 100% { transform: scaleY(1); }
+      50% { transform: scaleY(-0.5); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; transform: scale(0.8); }
+      50% { opacity: 0.9; transform: scale(1.2); }
+    }
+
+    .balloon-group { animation: floatBalloon 8s ease-in-out infinite; transform-origin: 400px 250px; }
+    .flame { animation: burnerFlame 6s infinite; transform-origin: 400px 345px; }
+    .glow-overlay { animation: envelopeGlow 6s infinite; }
+    .scarf { animation: scarfWave 1.5s ease-in-out infinite; }
+    .otter-head { animation: otterLook 8s ease-in-out infinite; transform-origin: 395px 380px; }
+    .propeller { animation: propSpin 0.2s linear infinite; transform-origin: 282px 210px; }
+    .shimmer1 { animation: waterShimmer 3s ease-in-out infinite; transform-origin: 200px 450px; }
+    .shimmer2 { animation: waterShimmer 4s ease-in-out infinite reverse; transform-origin: 200px 480px; }
+    .boat1 { animation: boatBob 3s ease-in-out infinite; transform-origin: 550px 450px; }
+    .boat2 { animation: boatBob 4s ease-in-out infinite reverse; transform-origin: 120px 470px; }
+    .cloud-a { animation: cloudDrift1 60s linear infinite; }
+    .cloud-b { animation: cloudDrift1 45s linear infinite; animation-delay: -25s; }
+    .cloud-c { animation: cloudDrift2 70s linear infinite; animation-delay: -10s; }
+    .beam { animation: lighthouseSweep 10s ease-in-out infinite; transform-origin: 684px 362px; }
+    .gull-group1 { animation: gullFly 25s linear infinite; }
+    .gull-group2 { animation: gullFly 30s linear infinite; animation-delay: -12s; }
+    .gull-wing { animation: gullFlap 0.6s ease-in-out infinite; }
+    .star { animation: twinkle 3s ease-in-out infinite; }
+    .star2 { animation: twinkle 4s ease-in-out infinite; animation-delay: -1.5s; }
+  </style>
+
+  <!-- ================= SKY & BACKGROUND ================= -->
+  <rect width="800" height="430" fill="url(#skyGrad)"/>
+
+  <!-- Stars -->
+  <g fill="#fff5cc">
+    <circle cx="100" cy="50" r="1" class="star"/>
+    <circle cx="250" cy="30" r="1.5" class="star2"/>
+    <circle cx="550" cy="60" r="1" class="star"/>
+    <circle cx="700" cy="40" r="1.5" class="star2"/>
+    <circle cx="620" cy="90" r="1" class="star"/>
+    <circle cx="180" cy="100" r="1" class="star2"/>
+    <circle cx="50" cy="120" r="1.5" class="star"/>
+    <circle cx="750" cy="110" r="1" class="star"/>
+  </g>
+
+  <!-- Sun & Horizon Glow -->
+  <g clip-path="url(#horizonClip)">
+    <circle cx="200" cy="410" r="110" fill="url(#sunGrad)" filter="url(#softGlow)" opacity="0.6"/>
+    <circle cx="200" cy="410" r="75" fill="url(#sunGrad)"/>
+    
+    <!-- Drifting Clouds -->
+    <use href="#cloud1" x="0" y="180" class="cloud-a"/>
+    <use href="#cloud2" x="0" y="280" class="cloud-b"/>
+    <use href="#cloud1" x="0" y="120" class="cloud-c"/>
+    
+    <!-- Distant Mountains -->
+    <path d="M -20 430 L 80 370 L 160 400 L 280 350 L 390 410 L 450 390 L 560 430 Z" fill="#4a154b" opacity="0.7"/>
+    <path d="M 350 430 L 480 380 L 580 410 L 680 360 L 820 430 Z" fill="#3b123b" opacity="0.9"/>
+  </g>
+
+  <!-- ================= HARBOUR & WATER ================= -->
+  <rect x="0" y="430" width="800" height="170" fill="url(#waterGrad)"/>
+
+  <!-- Sun Reflection on Water -->
+  <g fill="url(#sunGrad)">
+    <ellipse cx="200" cy="435" rx="70" ry="3" class="shimmer1"/>
+    <ellipse cx="200" cy="443" rx="60" ry="3" class="shimmer2"/>
+    <ellipse cx="200" cy="452" rx="50" ry="4" class="shimmer1"/>
+    <ellipse cx="200" cy="463" rx="45" ry="4" class="shimmer2"/>
+    <ellipse cx="200" cy="475" rx="35" ry="5" class="shimmer1"/>
+    <ellipse cx="200" cy="490" rx="30" ry="5" class="shimmer2"/>
+    <ellipse cx="200" cy="508" rx="20" ry="6" class="shimmer1"/>
+    <ellipse cx="200" cy="530" rx="15" ry="6" class="shimmer2"/>
+    <ellipse cx="200" cy="555" rx="8" ry="4" class="shimmer1"/>
+  </g>
+
+  <!-- Harbour Town Silhouette (Left) -->
+  <path d="M 0 430 L 0 390 L 25 380 L 50 390 L 50 400 L 85 400 L 85 415 L 110 415 L 110 430 Z" fill="#1f0924"/>
+  <!-- Town Lights -->
+  <g fill="#ffcc33" opacity="0.8">
+    <rect x="10" y="395" width="4" height="6"/>
+    <rect x="20" y="395" width="4" height="6"/>
+    <rect x="15" y="410" width="6" height="6"/>
+    <rect x="60" y="405" width="4" height="5"/>
+    <rect x="70" y="405" width="4" height="5"/>
+    <rect x="65" y="415" width="4" height="5"/>
+    <rect x="95" y="420" width="3" height="4"/>
+  </g>
+
+  <!-- Headland & Lighthouse (Right) -->
+  <path d="M 580 430 Q 630 400 660 395 L 710 395 Q 750 405 800 410 L 800 430 Z" fill="#1a081f"/>
+  <path d="M 678 398 L 681 365 L 687 365 L 690 398 Z" fill="#1a081f"/>
+  <rect x="681" y="360" width="6" height="5" fill="#1a081f"/>
+  <path d="M 679 360 L 684 354 L 689 360 Z" fill="#1a081f"/>
+  <!-- Lighthouse Light & Beam -->
+  <circle cx="684" cy="362" r="3" fill="#fff5cc" filter="url(#glow)"/>
+  <polygon points="684,362 800,320 800,400" fill="url(#lighthouseBeam)" class="beam"/>
+  <polygon points="684,362 500,330 500,390" fill="url(#lighthouseBeam)" class="beam" style="animation-delay: -5s;"/>
+
+  <!-- Pier/Docks (Right Foreground) -->
+  <g fill="#0c0312">
+    <path d="M 650 480 L 800 460 L 800 470 L 650 490 Z"/>
+    <rect x="660" y="485" width="4" height="30"/>
+    <rect x="690" y="480" width="5" height="35"/>
+    <rect x="730" y="475" width="4" height="40"/>
+    <rect x="770" y="470" width="6" height="45"/>
+    <!-- Bollards -->
+    <rect x="655" y="476" width="3" height="5"/>
+    <rect x="710" y="468" width="3" height="5"/>
+    <rect x="760" y="461" width="3" height="5"/>
+  </g>
+
+  <!-- Boats in Harbour -->
+  <!-- Sailboat 1 -->
+  <g class="boat1">
+    <path d="M 530 450 L 570 450 L 560 458 L 540 458 Z" fill="#1a081f"/>
+    <path d="M 550 450 L 550 415 L 568 446 Z" fill="#2d1136"/>
+    <path d="M 548 450 L 548 420 L 533 446 Z" fill="#43184f"/>
+    <circle cx="545" cy="454" r="1.5" fill="#ffcc33" opacity="0.9"/>
+    <!-- Reflection -->
+    <path d="M 535 460 L 565 460 L 555 475 L 545 475 Z" fill="#1a081f" opacity="0.4" class="shimmer1"/>
+  </g>
+
+  <!-- Fishing Boat 2 -->
+  <g class="boat2">
+    <path d="M 100 470 L 140 470 L 135 478 L 105 478 Z" fill="#100626"/>
+    <rect x="110" y="462" width="12" height="8" fill="#100626"/>
+    <line x1="128" y1="470" x2="132" y2="450" stroke="#100626" stroke-width="1.5"/>
+    <rect x="113" y="464" width="4" height="4" fill="#ff9900" opacity="0.8"/>
+    <!-- Reflection -->
+    <rect x="113" y="480" width="4" height="10" fill="#ff9900" opacity="0.3" class="shimmer2"/>
+  </g>
+
+  <!-- Water Ripples / Waves -->
+  <g stroke="#f7882f" stroke-width="1" opacity="0.3" fill="none">
+    <path d="M 50 460 Q 70 457 90 460 T 130 460" class="shimmer1"/>
+    <path d="M 400 445 Q 415 443 430 445 T 460 445" class="shimmer2"/>
+    <path d="M 300 480 Q 320 477 340 480 T 380 480" class="shimmer1"/>
+    <path d="M 480 510 Q 510 506 540 510 T 600 510" class="shimmer2"/>
+    <path d="M 80 540 Q 120 535 160 540 T 240 540" class="shimmer1"/>
+    <path d="M 550 560 Q 590 555 630 560 T 710 560" class="shimmer1"/>
+  </g>
+
+  <!-- Flying Seagulls -->
+  <g class="gull-group1">
+    <g class="gull-wing"><use href="#seagull" x="0" y="0"/></g>
+    <g class="gull-wing" style="animation-delay: -0.2s;"><use href="#seagull" x="25" y="-15" transform="scale(0.8)"/></g>
+    <g class="gull-wing" style="animation-delay: -0.4s;"><use href="#seagull" x="15" y="10" transform="scale(0.7)"/></g>
+  </g>
+  <g class="gull-group2">
+    <g class="gull-wing"><use href="#seagull" x="0" y="50"/></g>
+    <g class="gull-wing" style="animation-delay: -0.3s;"><use href="#seagull" x="-20" y="65" transform="scale(0.8)"/></g>
+  </g>
+
+
+  <!-- ================= FOREGROUND: BALLOON & OTTER ================= -->
+  <g class="balloon-group">
+    
+    <!-- Rear Rigging / Ropes -->
+    <line x1="380" y1="320" x2="385" y2="390" stroke="#3d2314" stroke-width="1.5"/>
+    <line x1="420" y1="320" x2="415" y2="390" stroke="#3d2314" stroke-width="1.5"/>
+    
+    <!-- Burner Flame & Glow -->
+    <circle cx="400" cy="340" r="60" fill="url(#burnerGlow)" class="flame"/>
+    <path d="M 390 350 Q 385 320 400 305 Q 415 320 410 350 Z" fill="#ffcc00" class="flame"/>
+    <path d="M 395 350 Q 392 330 400 318 Q 408 330 405 350 Z" fill="#ffffff" class="flame"/>
+    
+    <!-- Burner Unit -->
+    <rect x="392" y="345" width="16" height="10" rx="2" fill="#4a4a4a" stroke="#2b2b2b" stroke-width="1"/>
+    <line x1="382" y1="320" x2="394" y2="345" stroke="#5c5c5c" stroke-width="2"/>
+    <line x1="418" y1="320" x2="406" y2="345" stroke="#5c5c5c" stroke-width="2"/>
+
+    <!-- ================= THE SEA OTTER ================= -->
+    <g id="otter">
+      <!-- Tail (sticking out left) -->
+      <path d="M 375 410 Q 345 415 335 405 Q 340 395 375 398 Z" fill="#5c3a21" stroke="#3d2314" stroke-width="1.5"/>
+      
+      <!-- Body -->
+      <path d="M 375 380 C 375 360 420 360 420 380 L 425 415 L 370 415 Z" fill="#754c29"/>
+      <!-- Lighter Chest Fur -->
+      <ellipse cx="395" cy="395" rx="16" ry="18" fill="#a67b5b"/>
+      
+      <!-- Left Arm (resting on basket) -->
+      <path d="M 375 382 Q 360 390 368 402 Q 375 405 380 398" fill="#754c29" stroke="#3d2314" stroke-width="1.5" stroke-linecap="round"/>
+      <!-- Clam Shell on Basket -->
+      <path d="M 355 400 Q 362 392 370 400 Z" fill="#e6ccb2" stroke="#8c6d53" stroke-width="1"/>
+      
+      <!-- Scarf (animated) -->
+      <path class="scarf" fill="#c92a2a" stroke="#801515" stroke-width="1"/>
+      <path d="M 378 375 Q 395 385 415 375 L 418 383 Q 395 392 375 383 Z" fill="#e03131" stroke="#801515" stroke-width="1"/>
+      <!-- Scarf Stripes -->
+      <line x1="385" y1="378" x2="383" y2="386" stroke="#ffd43b" stroke-width="2"/>
+      <line x1="405" y1="378" x2="407" y2="386" stroke="#ffd43b" stroke-width="2"/>
+
+      <!-- Head Group (animated) -->
+      <g class="otter-head">
+        <!-- Ears -->
+        <circle cx="378" cy="360" r="5" fill="#5c3a21" stroke="#3d2314" stroke-width="1.5"/>
+        <circle cx="378" cy="360" r="2.5" fill="#3d2314"/>
+        <circle cx="416" cy="364" r="5" fill="#5c3a21" stroke="#3d2314" stroke-width="1.5"/>
+        <circle cx="416" cy="364" r="2.5" fill="#3d2314"/>
+        
+        <!-- Main Head -->
+        <ellipse cx="396" cy="364" rx="20" ry="16" fill="#754c29" stroke="#3d2314" stroke-width="1.5"/>
+        
+        <!-- Cheeks / Muzzle (Light Fur) -->
+        <ellipse cx="388" cy="367" rx="10" ry="8" fill="#d9c3b0"/>
+        <ellipse cx="400" cy="367" rx="10" ry="8" fill="#d9c3b0"/>
+        
+        <!-- Eyes -->
+        <circle cx="386" cy="358" r="2.5" fill="#1a0900"/>
+        <circle cx="385" cy="357" r="0.8" fill="#ffffff"/>
+        <circle cx="402" cy="358" r="2.5" fill="#1a0900"/>
+        <circle cx="401" cy="357" r="0.8" fill="#ffffff"/>
+        
+        <!-- Nose -->
+        <polygon points="391,361 397,361 394,366" fill="#261405" stroke="#261405" stroke-width="1" stroke-linejoin="round"/>
+        
+        <!-- Mouth -->
+        <path d="M 394 366 Q 390 371 386 368" fill="none" stroke="#3d2314" stroke-width="1.2" stroke-linecap="round"/>
+        <path d="M 394 366 Q 398 371 402 368" fill="none" stroke="#3d2314" stroke-width="1.2" stroke-linecap="round"/>
+
+        <!-- Whiskers -->
+        <g stroke="#f5ebe6" stroke-width="1" stroke-linecap="round" opacity="0.9">
+          <line x1="380" y1="365" x2="366" y2="363"/>
+          <line x1="380" y1="368" x2="365" y2="368"/>
+          <line x1="381" y1="371" x2="368" y2="373"/>
+          <line x1="406" y1="365" x2="420" y2="363"/>
+          <line x1="406" y1="368" x2="421" y2="368"/>
+          <line x1="405" y1="371" x2="418" y2="373"/>
+        </g>
+
+        <!-- Aviator Hat -->
+        <path d="M 375 356 C 375 338 418 338 418 358 C 418 358 412 350 396 350 C 380 350 375 356 375 356 Z" fill="#4a2c11" stroke="#261405" stroke-width="1.5"/>
+        <!-- Hat Ear Flaps -->
+        <path d="M 375 355 Q 368 365 372 375 Q 377 375 378 365 Z" fill="#4a2c11" stroke="#261405" stroke-width="1.5"/>
+        <path d="M 417 357 Q 424 367 420 377 Q 415 377 414 367 Z" fill="#4a2c11" stroke="#261405" stroke-width="1.5"/>
+        <!-- Aviator Goggles (on forehead) -->
+        <line x1="375" y1="351" x2="418" y2="352" stroke="#261405" stroke-width="3"/>
+        <g stroke="#d4af37" stroke-width="2" fill="#8c6d53">
+          <circle cx="386" cy="349" r="6"/>
+          <circle cx="404" cy="349" r="6"/>
+        </g>
+        <g fill="#a5d8ff" opacity="0.7">
+          <circle cx="386" cy="349" r="4"/>
+          <circle cx="404" cy="349" r="4"/>
+        </g>
+        <path d="M 384 347 L 388 351" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/>
+        <path d="M 402 347 L 406 351" stroke="#ffffff" stroke-width="1" stroke-linecap="round"/>
+      </g>
+
+      <!-- Right Arm (reaching up to burner cord) -->
+      <path d="M 415 380 Q 428 365 420 348 Q 415 345 412 352 Q 416 365 408 378 Z" fill="#754c29" stroke="#3d2314" stroke-width="1.5"/>
+      <!-- Burner Pull Cord -->
+      <line x1="405" y1="345" x2="416" y2="350" stroke="#d9c3b0" stroke-width="1"/>
+      <circle cx="416" cy="350" r="2" fill="#c92a2a"/>
+      <!-- Paw holding cord -->
+      <circle cx="416" cy="349" r="4" fill="#5c3a21" stroke="#3d2314" stroke-width="1"/>
+    </g>
+
+    <!-- Front Rigging / Ropes -->
+    <line x1="375" y1="320" x2="365" y2="400" stroke="#5c3a21" stroke-width="2"/>
+    <line x1="425" y1="320" x2="435" y2="400" stroke="#5c3a21" stroke-width="2"/>
+    
+    <!-- Hanging Lantern -->
+    <g transform="translate(365, 395)">
+      <line x1="0" y1="0" x2="-8" y2="10" stroke="#3d2314" stroke-width="1.5"/>
+      <circle cx="-8" cy="16" r="12" fill="url(#burnerGlow)" opacity="0.6"/>
+      <path d="M -12 10 L -4 10 L -2 20 L -14 20 Z" fill="#ffdd55" stroke="#4a2c11" stroke-width="1.5"/>
+      <path d="M -10 10 L -6 10 L -7 7 L -9 7 Z" fill="#4a2c11"/>
+      <circle cx="-8" cy="15" r="2" fill="#ffffff" filter="url(#glow)"/>
+    </g>
+
+    <!-- ================= THE BASKET ================= -->
+    <g id="basket">
+      <!-- Main Basket Body -->
+      <rect x="360" y="400" width="80" height="55" rx="5" fill="#9c6644" stroke="#4a2c11" stroke-width="2"/>
+      
+      <!-- Basket Weave Texture -->
+      <g stroke="#5c3a21" stroke-width="1.5" opacity="0.8">
+        <line x1="360" y1="412" x2="440" y2="412"/>
+        <line x1="360" y1="424" x2="440" y2="424"/>
+        <line x1="360" y1="436" x2="440" y2="436"/>
+        <line x1="360" y1="448" x2="440" y2="448"/>
+        
+        <line x1="373" y1="400" x2="373" y2="455"/>
+        <line x1="386" y1="400" x2="386" y2="455"/>
+        <line x1="400" y1="400" x2="400" y2="455"/>
+        <line x1="413" y1="400" x2="413" y2="455"/>
+        <line x1="426" y1="400" x2="426" y2="455"/>
+      </g>
+      <!-- Weave Highlights -->
+      <g fill="#cfa07e" opacity="0.6">
+        <rect x="363" y="403" width="6" height="6" rx="1"/>
+        <rect x="376" y="415" width="6" height="6" rx="1"/>
+        <rect x="363" y="427" width="6" height="6" rx="1"/>
+        <rect x="376" y="439" width="6" height="6" rx="1"/>
+        <rect x="390" y="403" width="6" height="6" rx="1"/>
+        <rect x="403" y="415" width="6" height="6" rx="1"/>
+        <rect x="390" y="427" width="6" height="6" rx="1"/>
+        <rect x="403" y="439" width="6" height="6" rx="1"/>
+        <rect x="416" y="403" width="6" height="6" rx="1"/>
+      </g>
+      
+      <!-- Basket Rim -->
+      <rect x="356" y="396" width="88" height="8" rx="4" fill="#7f4f24" stroke="#4a2c11" stroke-width="2"/>
+      <path d="M 360 398 L 436 398" stroke="#b07d4f" stroke-width="1.5" stroke-linecap="round"/>
+
+      <!-- Patch on Basket -->
+      <path d="M 410 425 L 435 420 L 438 445 L 415 448 Z" fill="#5c6b73" stroke="#253237" stroke-width="1.5"/>
+      <line x1="408" y1="428" x2="414" y2="427" stroke="#d9c3b0" stroke-width="1.5"/>
+      <line x1="409" y1="436" x2="415" y2="435" stroke="#d9c3b0" stroke-width="1.5"/>
+      <line x1="411" y1="444" x2="417" y2="443" stroke="#d9c3b0" stroke-width="1.5"/>
+      <line x1="420" y1="419" x2="421" y2="425" stroke="#d9c3b0" stroke-width="1.5"/>
+      <line x1="430" y1="418" x2="431" y2="424" stroke="#d9c3b0" stroke-width="1.5"/>
+
+      <!-- Equipment: Sandbags & Anchor -->
+      <!-- Sandbag 1 -->
+      <path d="M 365 404 L 362 415 C 360 422 372 422 370 415 L 367 404 Z" fill="#d9c3b0" stroke="#5c3a21" stroke-width="1.5"/>
+      <line x1="364" y1="408" x2="368" y2="408" stroke="#5c3a21" stroke-width="1.5"/>
+      <!-- Sandbag 2 -->
+      <path d="M 432 404 L 429 415 C 427 422 439 422 437 415 L 434 404 Z" fill="#d9c3b0" stroke="#5c3a21" stroke-width="1.5"/>
+      <line x1="431" y1="408" x2="435" y2="408" stroke="#5c3a21" stroke-width="1.5"/>
+      <!-- Anchor -->
+      <g transform="translate(390, 435) rotate(15) scale(0.7)" stroke="#2b2b2b" stroke-width="3" fill="none" stroke-linecap="round">
+        <line x1="0" y1="-15" x2="0" y2="10"/>
+        <line x1="-8" y1="-8" x2="8" y2="-8"/>
+        <path d="M -12 5 C -12 15 12 15 12 5"/>
+        <circle cx="0" cy="-18" r="3"/>
+      </g>
+      <!-- Rope Coil -->
+      <path d="M 388 402 C 385 415 395 415 392 402" fill="none" stroke="#d9c3b0" stroke-width="3" stroke-linecap="round"/>
+      <path d="M 390 402 C 387 412 397 412 394 402" fill="none" stroke="#a68a71" stroke-width="2" stroke-linecap="round"/>
+    </g>
+
+
+    <!-- ================= THE BALLOON ENVELOPE ================= -->
+    <g id="envelope">
+      <!-- Base Envelope Clipped -->
+      <g clip-path="url(#envelopeClip)">
+        <!-- Background / Center Gore -->
+        <rect x="250" y="30" width="300" height="300" fill="#f4a261"/>
+        
+        <!-- Outer Left & Right Gores (Teal) -->
+        <path d="M 400 40 C 260 40 240 140 280 220 C 315 270 350 300 375 320 L 340 320 L 250 30 Z" fill="#2a9d8f"/>
+        <path d="M 400 40 C 540 40 560 140 520 220 C 485 270 450 300 425 320 L 460 320 L 550 30 Z" fill="#2a9d8f"/>
+
+        <!-- Mid-Outer Gores (Red/Rust) -->
+        <path d="M 400 40 C 300 40 285 140 320 220 C 345 270 368 300 382 320 L 368 320 C 350 300 315 270 280 220 C 240 140 260 40 400 40 Z" fill="#e76f51"/>
+        <path d="M 400 40 C 500 40 515 140 480 220 C 455 270 432 300 418 320 L 432 320 C 450 300 485 270 520 220 C 560 140 540 40 400 40 Z" fill="#e76f51"/>
+
+        <!-- Mid-Inner Gores (Cream) -->
+        <path d="M 400 40 C 335 40 325 140 350 220 C 368 270 382 300 390 320 L 382 320 C 368 300 345 270 320 220 C 285 140 300 40 400 40 Z" fill="#f7ede2"/>
+        <path d="M 400 40 C 465 40 475 140 450 220 C 432 270 418 300 410 320 L 418 320 C 432 300 455 270 480 220 C 515 140 500 40 400 40 Z" fill="#f7ede2"/>
+
+        <!-- Center Gore (Mustard Yellow) -->
+        <path d="M 400 40 C 370 40 365 140 380 220 C 388 270 394 300 396 320 L 404 320 C 406 300 412 270 420 220 C 435 140 430 40 400 40 Z" fill="#e9c46a"/>
+
+        <!-- Horizontal Seam Lines -->
+        <g fill="none" stroke="#3d2314" stroke-width="1" opacity="0.4">
+          <path d="M 270 90 Q 400 110 530 90"/>
+          <path d="M 270 150 Q 400 175 530 150"/>
+          <path d="M 290 210 Q 400 235 510 210"/>
+          <path d="M 330 270 Q 400 285 470 270"/>
+        </g>
+
+        <!-- Gore Rib Lines -->
+        <g fill="none" stroke="#3d2314" stroke-width="1.5" opacity="0.7">
+          <path d="M 400 40 C 260 40 240 140 280 220 C 315 270 350 300 375 320"/>
+          <path d="M 400 40 C 300 40 285 140 320 220 C 345 270 368 300 382 320"/>
+          <path d="M 400 40 C 335 40 325 140 350 220 C 368 270 382 300 390 320"/>
+          <path d="M 400 40 C 370 40 365 140 380 220 C 388 270 394 300 396 320"/>
+          <path d="M 400 40 C 430 40 435 140 420 220 C 412 270 406 300 404 320"/>
+          <path d="M 400 40 C 465 40 475 140 450 220 C 432 270 418 300 410 320"/>
+          <path d="M 400 40 C 500 40 515 140 480 220 C 455 270 432 300 418 320"/>
+          <path d="M 400 40 C 540 40 560 140 520 220 C 485 270 450 300 425 320"/>
+        </g>
+
+        <!-- ================= PATCHES (Inside Clip) ================= -->
+        <!-- Patch 1: Blue Denim (Top Left) -->
+        <g>
+          <path d="M 310 95 L 355 85 L 365 130 L 320 140 Z" fill="#457b9d" stroke="#1d3557" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Plaid/Texture on Patch -->
+          <line x1="315" y1="105" x2="358" y2="95" stroke="#a8dadc" stroke-width="1" opacity="0.5"/>
+          <line x1="318" y1="125" x2="362" y2="115" stroke="#a8dadc" stroke-width="1" opacity="0.5"/>
+          <line x1="325" y1="92" x2="335" y2="137" stroke="#a8dadc" stroke-width="1" opacity="0.5"/>
+          <line x1="345" y1="88" x2="355" y2="132" stroke="#a8dadc" stroke-width="1" opacity="0.5"/>
+          <!-- Stitches -->
+          <use href="#stitch" x="310" y="95"/>
+          <use href="#stitch" x="332" y="90"/>
+          <use href="#stitch" x="355" y="85"/>
+          <use href="#stitch" x="360" y="107"/>
+          <use href="#stitch" x="365" y="130"/>
+          <use href="#stitch" x="342" y="135"/>
+          <use href="#stitch" x="320" y="140"/>
+          <use href="#stitch" x="315" y="117"/>
+        </g>
+
+        <!-- Patch 2: Green Round-ish (Mid Right, with Fish Symbol) -->
+        <g>
+          <path d="M 430 160 C 450 150 480 160 485 185 C 490 210 465 230 445 225 C 425 220 410 195 420 175 Z" fill="#8ab17d" stroke="#283618" stroke-width="2"/>
+          <!-- Fish Skeleton Print -->
+          <g transform="translate(450, 192) rotate(-20) scale(0.8)" stroke="#f7ede2" stroke-width="2" fill="none" stroke-linecap="round">
+            <line x1="-15" y1="0" x2="15" y2="0"/>
+            <path d="M 15 0 L 22 -7 L 20 0 L 22 7 Z" fill="#f7ede2"/>
+            <path d="M -15 0 C -10 -8 -5 -8 0 0 C -5 8 -10 8 -15 0 Z" fill="#f7ede2"/>
+            <line x1="3" y1="-6" x2="3" y2="6"/>
+            <line x1="8" y1="-5" x2="8" y2="5"/>
+            <line x1="12" y1="-3" x2="12" y2="3"/>
+          </g>
+          <!-- Stitches (Simple dashes) -->
+          <path d="M 430 160 C 450 150 480 160 485 185 C 490 210 465 230 445 225 C 425 220 410 195 420 175 Z" fill="none" stroke="#3d2314" stroke-width="4" stroke-dasharray="2,8" stroke-linecap="round"/>
+        </g>
+
+        <!-- Patch 3: Purple Hex (Bottom Left) -->
+        <g>
+          <polygon points="340,230 370,220 390,245 380,275 350,280 330,255" fill="#9d4edd" stroke="#3c096c" stroke-width="2" stroke-linejoin="round"/>
+          <!-- Polka Dots -->
+          <circle cx="355" cy="240" r="3" fill="#e0aaff" opacity="0.6"/>
+          <circle cx="375" cy="245" r="3" fill="#e0aaff" opacity="0.6"/>
+          <circle cx="345" cy="260" r="3" fill="#e0aaff" opacity="0.6"/>
+          <circle cx="365" cy="265" r="3" fill="#e0aaff" opacity="0.6"/>
+          <!-- Stitches -->
+          <use href="#stitch" x="340" y="230"/>
+          <use href="#stitch" x="370" y="220"/>
+          <use href="#stitch" x="390" y="245"/>
+          <use href="#stitch" x="380" y="275"/>
+          <use href="#stitch" x="350" y="280"/>
+          <use href="#stitch" x="330" y="255"/>
+        </g>
+
+        <!-- Patch 4: Brown Burlap (Top Right) -->
+        <g>
+          <rect x="445" y="70" width="45" height="35" rx="3" transform="rotate(15 467 87)" fill="#b08968" stroke="#7f5539" stroke-width="2"/>
+          <path d="M 445 70 L 490 82 M 440 85 L 485 97 M 455 65 L 445 100 M 475 70 L 465 105" stroke="#7f5539" stroke-width="1" opacity="0.5"/>
+          <rect x="445" y="70" width="45" height="35" rx="3" transform="rotate(15 467 87)" fill="none" stroke="#f7ede2" stroke-width="3" stroke-dasharray="1.5,6" stroke-linecap="round"/>
+        </g>
+
+        <!-- Patch 5: Small Band-aid style patch (Center) -->
+        <g transform="translate(395, 150) rotate(-35)">
+          <rect x="-15" y="-6" width="30" height="12" rx="4" fill="#ffcad4" stroke="#9d8189" stroke-width="1.5"/>
+          <rect x="-5" y="-6" width="10" height="12" fill="#f4acb7" stroke="#9d8189" stroke-width="1"/>
+          <circle cx="-10" cy="0" r="1" fill="#9d8189"/>
+          <circle cx="10" cy="0" r="1" fill="#9d8189"/>
+        </g>
+
+        <!-- Internal Burner Glow Overlay (Animated) -->
+        <ellipse cx="400" cy="260" rx="90" ry="70" fill="url(#burnerGlow)" class="glow-overlay" style="mix-blend-mode: screen;"/>
+
+        <!-- 3D Shading & Sunset Rim Light Overlay -->
+        <rect x="250" y="30" width="300" height="300" fill="url(#balloonShadow)"/>
+        
+        <!-- Left Rim Light (From Setting Sun) -->
+        <path d="M 400 40 C 290 40 270 140 310 220 C 340 270 365 300 375 320 L 380 320 C 370 300 345 270 318 220 C 280 140 300 40 400 40 Z" fill="#ffcc33" opacity="0.5" style="mix-blend-mode: overlay;"/>
+      </g>
+
+      <!-- Envelope Outer Outline -->
+      <path d="M 400 40 C 510 40 530 140 490 220 C 460 270 435 300 425 320 L 375 320 C 365 300 340 270 310 220 C 270 140 290 40 400 40 Z" fill="none" stroke="#2b1700" stroke-width="2.5"/>
+
+      <!-- Balloon Collar / Throat -->
+      <rect x="372" y="315" width="56" height="8" rx="2" fill="#d94e34" stroke="#2b1700" stroke-width="2"/>
+      <!-- Scalloped Trim -->
+      <path d="M 372 323 Q 377 330 382 323 Q 387 330 392 323 Q 397 330 402 323 Q 407 330 412 323 Q 417 330 422 323 Q 425 330 428 323" fill="#e9c46a" stroke="#2b1700" stroke-width="1.5"/>
+
+      <!-- Top Cap -->
+      <ellipse cx="400" cy="40" rx="18" ry="4" fill="#d94e34" stroke="#2b1700" stroke-width="2"/>
+      <path d="M 400 36 L 400 25" stroke="#2b1700" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Little Flag on Top -->
+      <polygon points="400,25 420,30 400,35" fill="#e63946" stroke="#2b1700" stroke-width="1.5" stroke-linejoin="round"/>
+
+      <!-- ================= EXTERNAL BALLOON DETAILS ================= -->
+      <!-- Bunting / Pennant Flags -->
+      <g>
+        <path d="M 288 165 Q 400 210 512 165" fill="none" stroke="#3d2314" stroke-width="1.5"/>
+        <!-- Flags -->
+        <polygon points="300,170 310,174 303,185" fill="#e63946" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="320,177 330,180 324,192" fill="#ffb703" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="340,182 350,185 345,197" fill="#2a9d8f" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="360,186 370,188 365,200" fill="#f7ede2" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="380,189 390,190 385,202" fill="#9d4edd" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="400,190 410,190 405,202" fill="#e63946" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="420,190 430,189 425,201" fill="#ffb703" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="440,188 450,186 445,198" fill="#2a9d8f" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="460,185 470,182 465,194" fill="#f7ede2" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="480,180 490,177 485,189" fill="#9d4edd" stroke="#2b1700" stroke-width="1"/>
+        <polygon points="500,174 508,170 505,182" fill="#e63946" stroke="#2b1700" stroke-width="1"/>
+      </g>
+
+      <!-- Quirky Wind-Speed Propeller (Left Side) -->
+      <g>
+        <!-- Mount -->
+        <path d="M 308 215 L 285 215 L 295 205" fill="none" stroke="#4a2c11" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="282" cy="215" r="3" fill="#d94e34" stroke="#2b1700" stroke-width="1"/>
+        <line x1="282" y1="215" x2="282" y2="205" stroke="#2b1700" stroke-width="2"/>
+        <!-- Spinning Blades -->
+        <g class="propeller">
+          <ellipse cx="274" cy="205" rx="8" ry="2.5" fill="#ffcc33" stroke="#2b1700" stroke-width="1"/>
+          <ellipse cx="290" cy="205" rx="8" ry="2.5" fill="#ffcc33" stroke="#2b1700" stroke-width="1"/>
+          <circle cx="282" cy="205" r="2" fill="#e63946"/>
+        </g>
+      </g>
+
+    </g> <!-- End Envelope -->
+
+  </g> <!-- End Balloon Group -->
+
+  <!-- Foreground Framing / Vignette (Subtle) -->
+  <rect width="800" height="600" fill="none" stroke="#100626" stroke-width="8" opacity="0.3"/>
+</svg>

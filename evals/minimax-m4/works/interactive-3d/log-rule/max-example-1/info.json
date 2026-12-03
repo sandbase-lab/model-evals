@@ -1,0 +1,19 @@
+{
+ "skill": "log-rule",
+ "title": "Log Rule",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a coral reef restoration dive team in the Red Sea",
+ "entry": "index.html",
+ "minutes": 16.8,
+ "cost_usd": 0.42,
+ "tokens": {
+  "input": 3599309,
+  "cached_input": 3554316,
+  "output": 66546,
+  "reasoning": 39419
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/log-rule"
+}

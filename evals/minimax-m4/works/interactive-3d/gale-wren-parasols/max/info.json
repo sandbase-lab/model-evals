@@ -1,0 +1,18 @@
+{
+ "skill": "gale-wren-parasols",
+ "title": "Gale-Wren Parasols",
+ "category": "interactive-3d",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 14.5,
+ "cost_usd": 0.354,
+ "tokens": {
+  "input": 3083034,
+  "cached_input": 3029824,
+  "output": 51599,
+  "reasoning": 31612
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/gale-wren-parasols"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "linkedin-inbox-triage",
+ "title": "LinkedIn Inbox Triage",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.2,
+ "cost_usd": 0.2984,
+ "tokens": {
+  "input": 1441623,
+  "cached_input": 1426672,
+  "output": 69381,
+  "reasoning": 37142
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/linkedin/inbox-triage"
+}

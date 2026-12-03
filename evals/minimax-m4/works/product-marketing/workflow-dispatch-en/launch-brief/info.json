@@ -1,0 +1,16 @@
+{
+ "skill": "workflow-dispatch-en",
+ "title": "Workflow Dispatch",
+ "category": "product-marketing",
+ "variant": "launch-brief",
+ "reasoning_effort": "default",
+ "cost_usd": 0.5116,
+ "tokens": {
+  "input": 5657521,
+  "cached_input": 5579876,
+  "output": 55009,
+  "reasoning": 37638
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/workflow-dispatch"
+}

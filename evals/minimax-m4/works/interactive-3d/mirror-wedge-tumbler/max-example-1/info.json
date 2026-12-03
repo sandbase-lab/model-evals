@@ -1,0 +1,19 @@
+{
+ "skill": "mirror-wedge-tumbler",
+ "title": "Mirror Wedge Tumbler",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "an origami crane folded step by step",
+ "entry": "index.html",
+ "minutes": 18.4,
+ "cost_usd": 0.4012,
+ "tokens": {
+  "input": 3700162,
+  "cached_input": 3647976,
+  "output": 57126,
+  "reasoning": 42162
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/mirror-wedge-tumbler"
+}

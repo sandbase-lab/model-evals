@@ -1,0 +1,18 @@
+{
+ "skill": "year-recap-stats",
+ "title": "Year Recap Stats",
+ "category": "reporting",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 13.1,
+ "cost_usd": 0.222,
+ "tokens": {
+  "input": 1888807,
+  "cached_input": 1847568,
+  "output": 31176,
+  "reasoning": 21399
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/year-recap-stats"
+}

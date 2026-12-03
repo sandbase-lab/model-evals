@@ -1,0 +1,18 @@
+{
+ "skill": "wechat-article-format",
+ "title": "WeChat Article Format",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.1,
+ "cost_usd": 0.218,
+ "tokens": {
+  "input": 1580490,
+  "cached_input": 1559148,
+  "output": 39655,
+  "reasoning": 21576
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/wechat/article-format"
+}

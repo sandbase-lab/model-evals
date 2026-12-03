@@ -1,0 +1,18 @@
+{
+ "skill": "runway-routes",
+ "title": "Runway Routes: Coastline Dispatch",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 21.0,
+ "cost_usd": 0.6255,
+ "tokens": {
+  "input": 6600377,
+  "cached_input": 6538564,
+  "output": 80353,
+  "reasoning": 56654
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/games/runway-routes"
+}

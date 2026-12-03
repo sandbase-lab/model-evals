@@ -1,0 +1,18 @@
+{
+ "skill": "candlestick-chart-build",
+ "title": "Candlestick Chart Build",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 12.0,
+ "cost_usd": 0.2464,
+ "tokens": {
+  "input": 2286776,
+  "cached_input": 2244716,
+  "output": 32430,
+  "reasoning": 17079
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/reporting/candlestick-chart-build"
+}

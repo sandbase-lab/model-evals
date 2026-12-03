@@ -1,0 +1,18 @@
+{
+ "skill": "living-screencast-mascot",
+ "title": "Living Screencast Mascot",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.7,
+ "cost_usd": 0.6831,
+ "tokens": {
+  "input": 6993084,
+  "cached_input": 6920156,
+  "output": 89905,
+  "reasoning": 67323
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/living-screencast-mascot"
+}

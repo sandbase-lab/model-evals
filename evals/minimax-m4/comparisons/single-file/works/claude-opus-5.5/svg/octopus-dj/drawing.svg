@@ -1,0 +1,444 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="An octopus DJ scratching four turntables in a neon nightclub">
+<title>Octopus DJ — Four Decks</title>
+
+<defs>
+  <radialGradient id="sky" cx="50%" cy="36%" r="78%">
+    <stop offset="0%" stop-color="#3b1366"/>
+    <stop offset="55%" stop-color="#160a2f"/>
+    <stop offset="100%" stop-color="#05030d"/>
+  </radialGradient>
+
+  <linearGradient id="tg" gradientUnits="userSpaceOnUse" x1="0" y1="120" x2="0" y2="480">
+    <stop offset="0" stop-color="#eb9bff"/>
+    <stop offset=".5" stop-color="#b14ef0"/>
+    <stop offset="1" stop-color="#6d22aa"/>
+  </linearGradient>
+
+  <linearGradient id="bodyg" gradientUnits="userSpaceOnUse" x1="330" y1="130" x2="480" y2="330">
+    <stop offset="0" stop-color="#f7b6ff"/>
+    <stop offset=".55" stop-color="#c664f2"/>
+    <stop offset="1" stop-color="#7b2bbd"/>
+  </linearGradient>
+
+  <linearGradient id="deckg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#271c4c"/>
+    <stop offset="1" stop-color="#0d0a1e"/>
+  </linearGradient>
+
+  <linearGradient id="eqg" gradientUnits="userSpaceOnUse" x1="0" y1="250" x2="0" y2="400">
+    <stop offset="0" stop-color="#2ff3ff"/>
+    <stop offset="1" stop-color="#ff3fa4"/>
+  </linearGradient>
+
+  <linearGradient id="beamC" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="620">
+    <stop offset="0" stop-color="#2ff3ff" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#2ff3ff" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="beamP" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="620">
+    <stop offset="0" stop-color="#ff3fa4" stop-opacity=".55"/>
+    <stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="beamL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="620">
+    <stop offset="0" stop-color="#b6ff3f" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#b6ff3f" stop-opacity="0"/>
+  </linearGradient>
+  <linearGradient id="beamO" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="620">
+    <stop offset="0" stop-color="#ffb63f" stop-opacity=".45"/>
+    <stop offset="1" stop-color="#ffb63f" stop-opacity="0"/>
+  </linearGradient>
+
+  <radialGradient id="haze" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#ff3fa4" stop-opacity=".40"/>
+    <stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/>
+  </radialGradient>
+  <radialGradient id="haze2" cx="50%" cy="50%" r="50%">
+    <stop offset="0" stop-color="#2ff3ff" stop-opacity=".35"/>
+    <stop offset="1" stop-color="#2ff3ff" stop-opacity="0"/>
+  </radialGradient>
+
+  <filter id="glow" x="-70%" y="-70%" width="240%" height="240%">
+    <feGaussianBlur stdDeviation="6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <filter id="glowS" x="-70%" y="-70%" width="240%" height="240%">
+    <feGaussianBlur stdDeviation="2.6" result="b"/>
+    <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+
+  <!-- tentacle centre-lines (SMIL-morphed, first value == last value for a seamless loop) -->
+  <path id="t1" fill="none" d="M338,296 C296,336 232,372 120,450">
+    <animate attributeName="d" dur="1.9s" repeatCount="indefinite"
+      values="M338,296 C296,336 232,372 120,450;M338,296 C288,322 250,398 120,430;M338,296 C296,336 232,372 120,450"/>
+  </path>
+  <path id="t2" fill="none" d="M356,310 C344,356 300,392 282,448">
+    <animate attributeName="d" dur="2.4s" repeatCount="indefinite"
+      values="M356,310 C344,356 300,392 282,448;M356,310 C356,352 288,380 282,432;M356,310 C344,356 300,392 282,448"/>
+  </path>
+  <path id="t3" fill="none" d="M382,316 C378,352 372,396 385,434">
+    <animate attributeName="d" dur="1.5s" repeatCount="indefinite"
+      values="M382,316 C378,352 372,396 385,434;M382,316 C394,348 358,400 385,420;M382,316 C378,352 372,396 385,434"/>
+  </path>
+  <path id="t4" fill="none" d="M418,316 C422,352 428,394 415,434">
+    <animate attributeName="d" dur="1.7s" repeatCount="indefinite"
+      values="M418,316 C422,352 428,394 415,434;M418,316 C406,346 444,398 415,420;M418,316 C422,352 428,394 415,434"/>
+  </path>
+  <path id="t5" fill="none" d="M444,310 C456,356 500,392 518,448">
+    <animate attributeName="d" dur="2.1s" repeatCount="indefinite"
+      values="M444,310 C456,356 500,392 518,448;M444,310 C444,352 512,380 518,432;M444,310 C456,356 500,392 518,448"/>
+  </path>
+  <path id="t6" fill="none" d="M462,296 C504,336 568,372 680,450">
+    <animate attributeName="d" dur="2.6s" repeatCount="indefinite"
+      values="M462,296 C504,336 568,372 680,450;M462,296 C512,322 550,398 680,430;M462,296 C504,336 568,372 680,450"/>
+  </path>
+  <path id="t7" fill="none" d="M322,276 C280,250 250,200 232,148">
+    <animate attributeName="d" dur="2s" repeatCount="indefinite"
+      values="M322,276 C280,250 250,200 232,148;M322,276 C272,262 246,186 252,134;M322,276 C280,250 250,200 232,148"/>
+  </path>
+  <path id="t8" fill="none" d="M478,276 C520,250 550,200 568,148">
+    <animate attributeName="d" dur="2s" repeatCount="indefinite"
+      values="M478,276 C520,250 550,200 568,148;M478,276 C528,262 554,186 548,134;M478,276 C520,250 550,200 568,148"/>
+  </path>
+
+  <style><![CDATA[
+    .arm{fill:none;stroke:url(#tg);stroke-width:17;stroke-linecap:round;stroke-linejoin:round}
+    .suck{fill:none;stroke:#ffd6f8;stroke-width:6.5;stroke-linecap:round;stroke-dasharray:.5 12;opacity:.8}
+
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes scratch{
+      0%{transform:rotate(0deg)}
+      10%{transform:rotate(54deg)}
+      22%{transform:rotate(-14deg)}
+      34%{transform:rotate(32deg)}
+      46%{transform:rotate(-42deg)}
+      58%{transform:rotate(18deg)}
+      72%{transform:rotate(-26deg)}
+      86%{transform:rotate(28deg)}
+      100%{transform:rotate(0deg)}
+    }
+    .spin,.scr{transform-box:fill-box;transform-origin:50% 50%}
+    .spin{animation:spin 1.4s linear infinite}
+    .scr{animation:scratch 2s ease-in-out infinite}
+
+    @keyframes bob{0%,100%{transform:translateY(0)}45%{transform:translateY(-5px)}}
+    .octo{animation:bob .5s ease-in-out infinite}
+
+    @keyframes thump{0%,100%{transform:scale(1)}14%{transform:scale(1.1)}40%{transform:scale(1)}}
+    .thump{transform-box:fill-box;transform-origin:50% 50%;animation:thump .5s ease-out infinite}
+
+    @keyframes eq{0%,100%{transform:scaleY(.14)}50%{transform:scaleY(1)}}
+    .eq rect{fill:url(#eqg);transform-box:fill-box;transform-origin:50% 100%;animation:eq .5s ease-in-out infinite}
+    .eq rect:nth-child(2n){animation-delay:-.13s}
+    .eq rect:nth-child(3n){animation-delay:-.26s;animation-duration:1s}
+    .eq rect:nth-child(5n){animation-delay:-.38s;animation-duration:.75s}
+
+    @keyframes blink{0%,91%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+    .blink{transform-box:fill-box;transform-origin:50% 50%;animation:blink 4s ease-in-out infinite}
+    @keyframes look{0%,100%{transform:translateX(0)}25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+    .look{animation:look 2s ease-in-out infinite}
+
+    @keyframes flick{0%,100%{opacity:1}42%{opacity:1}44%{opacity:.25}46%{opacity:1}72%{opacity:1}74%{opacity:.35}76%{opacity:1}}
+    .sign{animation:flick 4s steps(1,end) infinite}
+
+    @keyframes fader{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+    .fd{animation:fader 2s ease-in-out infinite}
+    @keyframes xf{0%,100%{transform:translateX(-11px)}50%{transform:translateX(11px)}}
+    .xf{animation:xf 1s ease-in-out infinite}
+
+    @keyframes blinkled{0%,100%{opacity:1}50%{opacity:.18}}
+    .led{animation:blinkled .5s steps(1,end) infinite}
+    .led2{animation:blinkled .5s steps(1,end) infinite;animation-delay:-.25s}
+
+    @keyframes crowd{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+    .p{fill:#090513;animation:crowd .5s ease-in-out infinite}
+    .p:nth-child(2n){animation-delay:-.25s}
+    .p:nth-child(3n){animation-delay:-.12s}
+
+    @keyframes rise{0%{transform:translate(0,0);opacity:0}12%{opacity:.95}100%{transform:translate(-34px,-190px);opacity:0}}
+    .note{fill:#2ff3ff;font:700 26px/1 "Trebuchet MS",Verdana,sans-serif;animation:rise 4s linear infinite}
+
+    @keyframes hazepulse{0%,100%{opacity:.55}50%{opacity:1}}
+    .haze{animation:hazepulse 2s ease-in-out infinite}
+  ]]></style>
+</defs>
+
+<!-- ============ CLUB ============ -->
+<rect width="800" height="600" fill="url(#sky)"/>
+<ellipse class="haze" cx="180" cy="300" rx="260" ry="200" fill="url(#haze)"/>
+<ellipse class="haze" cx="640" cy="280" rx="260" ry="200" fill="url(#haze2)" style="animation-delay:-1s"/>
+
+<!-- light beams -->
+<g style="mix-blend-mode:screen">
+  <polygon points="120,-10 20,620 240,620" fill="url(#beamC)">
+    <animateTransform attributeName="transform" type="rotate" dur="5s" repeatCount="indefinite"
+      values="-12 120 -10;12 120 -10;-12 120 -10"/>
+  </polygon>
+  <polygon points="300,-10 210,620 400,620" fill="url(#beamP)">
+    <animateTransform attributeName="transform" type="rotate" dur="6.5s" repeatCount="indefinite"
+      values="14 300 -10;-14 300 -10;14 300 -10"/>
+  </polygon>
+  <polygon points="500,-10 400,620 590,620" fill="url(#beamL)">
+    <animateTransform attributeName="transform" type="rotate" dur="4.5s" repeatCount="indefinite"
+      values="-16 500 -10;16 500 -10;-16 500 -10"/>
+  </polygon>
+  <polygon points="680,-10 560,620 780,620" fill="url(#beamO)">
+    <animateTransform attributeName="transform" type="rotate" dur="7s" repeatCount="indefinite"
+      values="12 680 -10;-12 680 -10;12 680 -10"/>
+  </polygon>
+</g>
+
+<!-- equaliser wall -->
+<g class="eq" opacity=".42">
+  <rect x="40" y="250" width="28" height="150"/><rect x="86" y="250" width="28" height="150"/>
+  <rect x="132" y="250" width="28" height="150"/><rect x="178" y="250" width="28" height="150"/>
+  <rect x="224" y="250" width="28" height="150"/><rect x="270" y="250" width="28" height="150"/>
+  <rect x="316" y="250" width="28" height="150"/><rect x="362" y="250" width="28" height="150"/>
+  <rect x="408" y="250" width="28" height="150"/><rect x="454" y="250" width="28" height="150"/>
+  <rect x="500" y="250" width="28" height="150"/><rect x="546" y="250" width="28" height="150"/>
+  <rect x="592" y="250" width="28" height="150"/><rect x="638" y="250" width="28" height="150"/>
+  <rect x="684" y="250" width="28" height="150"/><rect x="730" y="250" width="28" height="150"/>
+</g>
+
+<!-- neon sign -->
+<g class="sign" filter="url(#glow)">
+  <text x="400" y="72" text-anchor="middle" fill="none" stroke="#ff3fa4" stroke-width="2.2"
+        style="font:700 42px/1 'Trebuchet MS',Verdana,sans-serif;letter-spacing:7px">OCTO·BEATS</text>
+  <path d="M250,92 H550" stroke="#2ff3ff" stroke-width="3" stroke-linecap="round" opacity=".85"/>
+</g>
+
+<!-- beat rings behind the DJ -->
+<g fill="none" stroke="#2ff3ff" stroke-width="2">
+  <circle cx="400" cy="250" r="20" opacity=".5">
+    <animate attributeName="r" values="40;320" dur="2s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".45;0" dur="2s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="400" cy="250" r="20" opacity="0" stroke="#ff3fa4">
+    <animate attributeName="r" values="40;320" dur="2s" begin="-1s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values=".45;0" dur="2s" begin="-1s" repeatCount="indefinite"/>
+  </circle>
+</g>
+
+<!-- crowd -->
+<g class="crowd">
+  <g class="p"><circle cx="30" cy="392" r="13"/><path d="M30,404 q-20,8 -22,36 h44 q-2,-28 -22,-36"/><path d="M16,404 L2,356" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="p"><circle cx="84" cy="398" r="12"/><path d="M84,409 q-19,8 -21,34 h42 q-2,-26 -21,-34"/><path d="M98,409 L112,364" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="p"><circle cx="140" cy="390" r="14"/><path d="M140,403 q-21,8 -23,38 h46 q-2,-30 -23,-38"/><path d="M124,403 L110,352" stroke="#090513" stroke-width="7" stroke-linecap="round"/><path d="M156,403 L172,358" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="p"><circle cx="196" cy="398" r="12"/><path d="M196,409 q-19,8 -21,34 h42 q-2,-26 -21,-34"/></g>
+  <g class="p"><circle cx="604" cy="396" r="13"/><path d="M604,408 q-20,8 -22,36 h44 q-2,-28 -22,-36"/><path d="M618,408 L634,360" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="p"><circle cx="660" cy="390" r="14"/><path d="M660,403 q-21,8 -23,38 h46 q-2,-30 -23,-38"/><path d="M644,403 L628,354" stroke="#090513" stroke-width="7" stroke-linecap="round"/><path d="M676,403 L692,358" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+  <g class="p"><circle cx="716" cy="398" r="12"/><path d="M716,409 q-19,8 -21,34 h42 q-2,-26 -21,-34"/></g>
+  <g class="p"><circle cx="770" cy="392" r="13"/><path d="M770,404 q-20,8 -22,36 h44 q-2,-28 -22,-36"/><path d="M784,404 L798,358" stroke="#090513" stroke-width="7" stroke-linecap="round"/></g>
+</g>
+
+<!-- floating notes -->
+<g filter="url(#glowS)">
+  <text class="note" x="150" y="330">&#9834;</text>
+  <text class="note" x="250" y="310" style="animation-delay:-1.6s;fill:#ff3fa4">&#9835;</text>
+  <text class="note" x="600" y="330" style="animation-delay:-2.7s;fill:#b6ff3f">&#9834;</text>
+  <text class="note" x="690" y="315" style="animation-delay:-3.4s">&#9835;</text>
+</g>
+
+<!-- ============ DJ BOOTH ============ -->
+<g>
+  <!-- booth front -->
+  <rect x="10" y="408" width="780" height="192" fill="#0a0718"/>
+  <path d="M10,412 H790" stroke="#ff3fa4" stroke-width="3" filter="url(#glowS)" opacity=".8"/>
+  <path d="M20,560 H780" stroke="#2ff3ff" stroke-width="2.5" filter="url(#glowS)" opacity=".55"/>
+
+  <!-- DECK 1 -->
+  <g transform="translate(115,470)">
+    <rect x="-80" y="-58" width="160" height="120" rx="12" fill="url(#deckg)" stroke="#4b3a86" stroke-width="2"/>
+    <circle r="50" fill="#07050f" stroke="#3b2d6e"/>
+    <g class="spin" style="animation-duration:1.3s">
+      <circle r="44" fill="#16121f"/>
+      <circle r="36" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="28" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="13" fill="#ff3fa4"/>
+      <circle r="2.5" fill="#07050f"/>
+      <path d="M0,-42 L0,-30" stroke="#ffe6f6" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <circle class="thump" r="52" fill="none" stroke="#ff3fa4" stroke-width="1.6" opacity=".7"/>
+    <g stroke="#cfc3f0" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M56,-40 L18,-12">
+        <animateTransform attributeName="transform" type="rotate" dur="4s" repeatCount="indefinite"
+          values="-5 56 -40;5 56 -40;-5 56 -40"/>
+      </path>
+    </g>
+    <circle cx="56" cy="-40" r="6" fill="#6d5aa8"/>
+    <rect x="-72" y="18" width="8" height="36" rx="4" fill="#07050f"/>
+    <rect class="fd" x="-78" y="38" width="20" height="10" rx="3" fill="#b6ff3f"/>
+    <circle class="led" cx="-66" cy="-44" r="4" fill="#ff3fa4"/>
+    <circle class="led2" cx="-52" cy="-44" r="4" fill="#2ff3ff"/>
+  </g>
+
+  <!-- DECK 2 -->
+  <g transform="translate(280,470)">
+    <rect x="-80" y="-58" width="160" height="120" rx="12" fill="url(#deckg)" stroke="#4b3a86" stroke-width="2"/>
+    <circle r="50" fill="#07050f" stroke="#3b2d6e"/>
+    <g class="scr">
+      <circle r="44" fill="#16121f"/>
+      <circle r="36" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="28" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="13" fill="#2ff3ff"/>
+      <circle r="2.5" fill="#07050f"/>
+      <path d="M0,-42 L0,-30" stroke="#e6fbff" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <circle class="thump" r="52" fill="none" stroke="#2ff3ff" stroke-width="1.6" opacity=".7" style="animation-delay:-.25s"/>
+    <g stroke="#cfc3f0" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M56,-40 L18,-12">
+        <animateTransform attributeName="transform" type="rotate" dur="3s" repeatCount="indefinite"
+          values="4 56 -40;-6 56 -40;4 56 -40"/>
+      </path>
+    </g>
+    <circle cx="56" cy="-40" r="6" fill="#6d5aa8"/>
+    <rect x="-72" y="18" width="8" height="36" rx="4" fill="#07050f"/>
+    <rect class="fd" x="-78" y="38" width="20" height="10" rx="3" fill="#ffb63f" style="animation-delay:-.7s"/>
+    <circle class="led2" cx="-66" cy="-44" r="4" fill="#b6ff3f"/>
+    <circle class="led" cx="-52" cy="-44" r="4" fill="#ff3fa4"/>
+  </g>
+
+  <!-- MIXER -->
+  <g transform="translate(400,470)">
+    <rect x="-33" y="-58" width="66" height="120" rx="10" fill="#1b1538" stroke="#5a46a0" stroke-width="2"/>
+    <g fill="#07050f">
+      <rect x="-25" y="-34" width="5" height="46" rx="2.5"/>
+      <rect x="-11" y="-34" width="5" height="46" rx="2.5"/>
+      <rect x="4" y="-34" width="5" height="46" rx="2.5"/>
+      <rect x="18" y="-34" width="5" height="46" rx="2.5"/>
+    </g>
+    <rect class="fd" x="-29" y="-4" width="13" height="9" rx="2" fill="#ff3fa4"/>
+    <rect class="fd" x="-15" y="-4" width="13" height="9" rx="2" fill="#2ff3ff" style="animation-delay:-.5s"/>
+    <rect class="fd" x="0" y="-4" width="13" height="9" rx="2" fill="#b6ff3f" style="animation-delay:-1s"/>
+    <rect class="fd" x="14" y="-4" width="13" height="9" rx="2" fill="#ffb63f" style="animation-delay:-1.5s"/>
+    <rect x="-26" y="30" width="52" height="7" rx="3.5" fill="#07050f"/>
+    <rect class="xf" x="-7" y="27" width="14" height="13" rx="3" fill="#e9e1ff"/>
+    <g>
+      <circle class="led" cx="-18" cy="-46" r="3.6" fill="#ff3fa4"/>
+      <circle class="led2" cx="-6" cy="-46" r="3.6" fill="#2ff3ff"/>
+      <circle class="led" cx="6" cy="-46" r="3.6" fill="#b6ff3f"/>
+      <circle class="led2" cx="18" cy="-46" r="3.6" fill="#ffb63f"/>
+    </g>
+  </g>
+
+  <!-- DECK 3 -->
+  <g transform="translate(520,470)">
+    <rect x="-80" y="-58" width="160" height="120" rx="12" fill="url(#deckg)" stroke="#4b3a86" stroke-width="2"/>
+    <circle r="50" fill="#07050f" stroke="#3b2d6e"/>
+    <g class="spin" style="animation-duration:1.7s;animation-direction:reverse">
+      <circle r="44" fill="#16121f"/>
+      <circle r="36" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="28" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="13" fill="#b6ff3f"/>
+      <circle r="2.5" fill="#07050f"/>
+      <path d="M0,-42 L0,-30" stroke="#f2ffd9" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <circle class="thump" r="52" fill="none" stroke="#b6ff3f" stroke-width="1.6" opacity=".7" style="animation-delay:-.12s"/>
+    <g stroke="#cfc3f0" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M-56,-40 L-18,-12">
+        <animateTransform attributeName="transform" type="rotate" dur="4.5s" repeatCount="indefinite"
+          values="5 -56 -40;-5 -56 -40;5 -56 -40"/>
+      </path>
+    </g>
+    <circle cx="-56" cy="-40" r="6" fill="#6d5aa8"/>
+    <rect x="64" y="18" width="8" height="36" rx="4" fill="#07050f"/>
+    <rect class="fd" x="58" y="38" width="20" height="10" rx="3" fill="#2ff3ff" style="animation-delay:-1.2s"/>
+    <circle class="led" cx="52" cy="-44" r="4" fill="#ffb63f"/>
+    <circle class="led2" cx="66" cy="-44" r="4" fill="#ff3fa4"/>
+  </g>
+
+  <!-- DECK 4 -->
+  <g transform="translate(685,470)">
+    <rect x="-80" y="-58" width="160" height="120" rx="12" fill="url(#deckg)" stroke="#4b3a86" stroke-width="2"/>
+    <circle r="50" fill="#07050f" stroke="#3b2d6e"/>
+    <g class="scr" style="animation-duration:1.6s;animation-delay:-.4s">
+      <circle r="44" fill="#16121f"/>
+      <circle r="36" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="28" fill="none" stroke="#ffffff" stroke-opacity=".07"/>
+      <circle r="13" fill="#ffb63f"/>
+      <circle r="2.5" fill="#07050f"/>
+      <path d="M0,-42 L0,-30" stroke="#fff3dd" stroke-width="2.5" stroke-linecap="round"/>
+    </g>
+    <circle class="thump" r="52" fill="none" stroke="#ffb63f" stroke-width="1.6" opacity=".7" style="animation-delay:-.37s"/>
+    <g stroke="#cfc3f0" stroke-width="4" stroke-linecap="round" fill="none">
+      <path d="M-56,-40 L-18,-12">
+        <animateTransform attributeName="transform" type="rotate" dur="3.5s" repeatCount="indefinite"
+          values="-6 -56 -40;4 -56 -40;-6 -56 -40"/>
+      </path>
+    </g>
+    <circle cx="-56" cy="-40" r="6" fill="#6d5aa8"/>
+    <rect x="64" y="18" width="8" height="36" rx="4" fill="#07050f"/>
+    <rect class="fd" x="58" y="38" width="20" height="10" rx="3" fill="#ff3fa4" style="animation-delay:-.3s"/>
+    <circle class="led2" cx="52" cy="-44" r="4" fill="#2ff3ff"/>
+    <circle class="led" cx="66" cy="-44" r="4" fill="#b6ff3f"/>
+  </g>
+</g>
+
+<!-- ============ OCTOPUS DJ ============ -->
+<g class="octo">
+  <!-- mantle -->
+  <ellipse cx="400" cy="224" rx="99" ry="90" fill="url(#bodyg)"/>
+  <ellipse cx="400" cy="300" rx="86" ry="36" fill="#8c35cc" opacity=".55"/>
+  <g fill="#ffffff" opacity=".16">
+    <ellipse cx="352" cy="162" rx="20" ry="13" transform="rotate(-24 352 162)"/>
+    <ellipse cx="398" cy="148" rx="13" ry="8"/>
+    <ellipse cx="444" cy="168" rx="10" ry="7"/>
+  </g>
+
+  <!-- eyes -->
+  <g class="blink">
+    <ellipse cx="365" cy="208" rx="25" ry="28" fill="#fdf7ff"/>
+    <ellipse cx="435" cy="208" rx="25" ry="28" fill="#fdf7ff"/>
+    <g class="look">
+      <circle cx="365" cy="212" r="11" fill="#190f2c"/>
+      <circle cx="435" cy="212" r="11" fill="#190f2c"/>
+      <circle cx="369" cy="207" r="3.6" fill="#ffffff"/>
+      <circle cx="439" cy="207" r="3.6" fill="#ffffff"/>
+    </g>
+  </g>
+
+  <!-- grin -->
+  <path d="M376,262 q24,22 48,0" fill="none" stroke="#4b1a73" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="344" cy="258" rx="12" ry="8" fill="#ff7ecb" opacity=".45"/>
+  <ellipse cx="456" cy="258" rx="12" ry="8" fill="#ff7ecb" opacity=".45"/>
+
+  <!-- headphones -->
+  <g filter="url(#glowS)">
+    <path d="M304,214 A98,98 0 0 1 496,214" fill="none" stroke="#2ff3ff" stroke-width="10" stroke-linecap="round"/>
+    <path d="M304,214 A98,98 0 0 1 496,214" fill="none" stroke="#bffbff" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  </g>
+  <g>
+    <rect x="286" y="198" width="34" height="56" rx="16" fill="#1d1340" stroke="#2ff3ff" stroke-width="3.5"/>
+    <rect x="480" y="198" width="34" height="56" rx="16" fill="#1d1340" stroke="#2ff3ff" stroke-width="3.5"/>
+    <rect class="thump" x="294" y="208" width="18" height="36" rx="9" fill="#2ff3ff" opacity=".55"/>
+    <rect class="thump" x="488" y="208" width="18" height="36" rx="9" fill="#ff3fa4" opacity=".55" style="animation-delay:-.25s"/>
+  </g>
+
+  <!-- tentacles -->
+  <g>
+    <use href="#t1" class="arm"/><use href="#t1" class="suck"/>
+    <use href="#t6" class="arm"/><use href="#t6" class="suck"/>
+    <use href="#t2" class="arm"/><use href="#t2" class="suck"/>
+    <use href="#t5" class="arm"/><use href="#t5" class="suck"/>
+    <use href="#t3" class="arm"/><use href="#t3" class="suck"/>
+    <use href="#t4" class="arm"/><use href="#t4" class="suck"/>
+    <use href="#t7" class="arm"/><use href="#t7" class="suck"/>
+    <use href="#t8" class="arm"/><use href="#t8" class="suck"/>
+  </g>
+
+  <!-- glow sticks held by the raised arms -->
+  <g filter="url(#glow)">
+    <circle cx="232" cy="148" r="11" fill="#2ff3ff">
+      <animate attributeName="cx" dur="2s" repeatCount="indefinite" values="232;252;232"/>
+      <animate attributeName="cy" dur="2s" repeatCount="indefinite" values="148;134;148"/>
+      <animate attributeName="r" dur=".5s" repeatCount="indefinite" values="11;14;11"/>
+    </circle>
+    <circle cx="568" cy="148" r="11" fill="#ff3fa4">
+      <animate attributeName="cx" dur="2s" repeatCount="indefinite" values="568;548;568"/>
+      <animate attributeName="cy" dur="2s" repeatCount="indefinite" values="148;134;148"/>
+      <animate attributeName="r" dur=".5s" repeatCount="indefinite" values="14;11;14"/>
+    </circle>
+  </g>
+</g>
+
+<!-- foreground haze -->
+<rect y="540" width="800" height="60" fill="#05030d" opacity=".45"/>
+</svg>

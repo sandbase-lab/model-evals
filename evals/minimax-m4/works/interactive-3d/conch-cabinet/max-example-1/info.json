@@ -1,0 +1,19 @@
+{
+ "skill": "conch-cabinet",
+ "title": "Conch Cabinet",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "the history of the bicycle from 1817 to e-bikes",
+ "entry": "index.html",
+ "minutes": 21.9,
+ "cost_usd": 0.5877,
+ "tokens": {
+  "input": 5359376,
+  "cached_input": 5277092,
+  "output": 83241,
+  "reasoning": 57733
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/conch-cabinet"
+}

@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="A pelican riding a bicycle">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#9fdcff"/>
+      <stop offset="1" stop-color="#e9f8ff"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e7edf1"/>
+    </linearGradient>
+    <linearGradient id="pouch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd95a"/>
+      <stop offset="1" stop-color="#f2a52b"/>
+    </linearGradient>
+    <linearGradient id="bill" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffb23f"/>
+      <stop offset="1" stop-color="#f47a2a"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="112" cy="104" r="46" fill="#fff3a8" opacity=".95"/>
+  <g fill="#fff" opacity=".9">
+    <path d="M90 210c0-17 14-30 31-30 7-18 24-30 44-30 25 0 46 18 48 42 15 1 27 13 27 28H90z"/>
+    <path d="M610 92c0-13 11-24 24-24 6-14 19-23 35-23 20 0 37 14 39 33 12 1 22 11 22 23h-120z"/>
+  </g>
+  <path d="M0 505Q200 470 400 505T800 500V600H0z" fill="#9bd59a"/>
+  <path d="M0 535Q210 505 420 535T800 528V600H0z" fill="#76bf7b"/>
+  <ellipse cx="390" cy="530" rx="285" ry="18" fill="#31553c" opacity=".22"/>
+
+  <!-- Motion lines -->
+  <g stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8">
+    <path d="M52 390h70"/>
+    <path d="M78 420h52"/>
+    <path d="M40 450h62"/>
+  </g>
+
+  <!-- Bicycle wheels -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g transform="translate(220 430)">
+      <circle r="92" stroke="#26323d" stroke-width="11"/>
+      <circle r="83" stroke="#b9c6cf" stroke-width="3"/>
+      <g stroke="#aab7c0" stroke-width="2">
+        <path d="M0-82V82"/>
+        <path d="M0-82V82" transform="rotate(30)"/>
+        <path d="M0-82V82" transform="rotate(60)"/>
+        <path d="M0-82V82" transform="rotate(120)"/>
+        <path d="M0-82V82" transform="rotate(150)"/>
+      </g>
+      <circle r="9" fill="#53616d" stroke="#26323d" stroke-width="3"/>
+    </g>
+    <g transform="translate(560 430)">
+      <circle r="92" stroke="#26323d" stroke-width="11"/>
+      <circle r="83" stroke="#b9c6cf" stroke-width="3"/>
+      <g stroke="#aab7c0" stroke-width="2">
+        <path d="M0-82V82"/>
+        <path d="M0-82V82" transform="rotate(30)"/>
+        <path d="M0-82V82" transform="rotate(60)"/>
+        <path d="M0-82V82" transform="rotate(120)"/>
+        <path d="M0-82V82" transform="rotate(150)"/>
+      </g>
+      <circle r="9" fill="#53616d" stroke="#26323d" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Rear leg -->
+  <g stroke="#e88a25" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M352 286L322 352L356 407"/>
+  </g>
+  <path d="M344 401L378 405L365 419L338 414Z" fill="#f29a2e" stroke="#25364a" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Bicycle frame -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M220 430L340 305L385 430Z" stroke="#e94f37" stroke-width="9"/>
+    <path d="M340 305L505 295L515 325L385 430" stroke="#e94f37" stroke-width="9"/>
+    <path d="M505 295L515 325L560 430" stroke="#d43d2b" stroke-width="9"/>
+    <path d="M340 305L333 284" stroke="#53616d" stroke-width="7"/>
+    <path d="M505 295L499 256L524 245L550 249" stroke="#53616d" stroke-width="7"/>
+    <path d="M539 247L559 250" stroke="#26323d" stroke-width="10"/>
+    <path d="M220 430L385 430" stroke="#45525d" stroke-width="3"/>
+    <path d="M220 421L385 406" stroke="#45525d" stroke-width="3"/>
+  </g>
+  <path d="M306 284Q334 273 364 285Q352 295 317 294Z" fill="#26323d"/>
+
+  <!-- Cranks and pedals -->
+  <circle cx="385" cy="430" r="24" fill="#f4c542" stroke="#25364a" stroke-width="4"/>
+  <circle cx="385" cy="430" r="7" fill="#25364a"/>
+  <g stroke="#25364a" stroke-width="6" stroke-linecap="round">
+    <path d="M385 430L414 452"/>
+    <path d="M385 430L356 408"/>
+  </g>
+  <path d="M399 451H431" stroke="#26323d" stroke-width="8" stroke-linecap="round"/>
+  <path d="M342 407H370" stroke="#26323d" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Front leg -->
+  <g stroke="#f29a2e" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M374 286L430 360L414 450"/>
+  </g>
+  <path d="M402 444L440 447L434 462L404 460Z" fill="#f5a33a" stroke="#25364a" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Far wing reaching the handlebar -->
+  <path d="M378 205C420 205 456 224 500 235C515 239 530 238 545 239L553 248C535 256 512 257 490 254C445 251 410 245 378 230Z" fill="#b9c5cc" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M525 239L551 240L547 247L558 251L540 257L524 252Z" fill="#3d4b57"/>
+  <path d="M430 224C452 233 476 240 500 243" fill="none" stroke="#8797a2" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Tail -->
+  <path d="M282 249C258 247 240 236 226 218L252 220L238 198L278 211Z" fill="#f5f7f8" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Beak and pouch -->
+  <path d="M450 125C520 136 580 143 632 145C606 182 550 201 500 184C470 174 456 150 450 125Z" fill="url(#pouch)" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M448 104C500 102 575 117 632 145C590 150 520 140 450 128Z" fill="url(#bill)" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M616 140Q632 140 637 153Q628 150 619 149Z" fill="#d9572b" stroke="#25364a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M478 145C520 154 566 158 606 154" fill="none" stroke="#d98a22" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+
+  <!-- Head and neck -->
+  <path d="M405 95C395 86 384 85 376 90C387 93 394 100 398 109Z" fill="#fff" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M368 225C378 190 377 150 392 121C399 97 414 82 434 82C452 82 463 96 459 113C456 128 443 136 432 144C420 156 423 187 418 225Z" fill="url(#body)" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Body -->
+  <path d="M270 225C275 176 335 155 385 180C420 198 430 250 400 282C375 307 310 310 280 280C265 265 265 245 270 225Z" fill="url(#body)" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M292 280C320 296 365 294 393 274" fill="none" stroke="#c9d3da" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Folded wing -->
+  <path d="M294 218C315 190 356 188 386 212C378 245 346 272 300 268C284 260 282 238 294 218Z" fill="#d7dfe4" stroke="#25364a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M303 252C322 256 344 249 361 233" fill="none" stroke="#8b9aa5" stroke-width="3" stroke-linecap="round"/>
+  <path d="M298 264L315 258L311 270L330 263L328 274L346 263" fill="#3d4b57" stroke="#25364a" stroke-width="3" stroke-linejoin="round"/>
+
+  <!-- Face -->
+  <circle cx="435" cy="103" r="9" fill="#ffe27a" stroke="#25364a" stroke-width="3"/>
+  <circle cx="437" cy="103" r="4.5" fill="#25364a"/>
+  <circle cx="438.5" cy="101.5" r="1.4" fill="#fff"/>
+  <path d="M423 91Q434 85 444 91" fill="none" stroke="#25364a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M405 119Q416 124 427 120" fill="none" stroke="#c5cfd6" stroke-width="3" stroke-linecap="round"/>
+</svg>

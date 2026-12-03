@@ -1,0 +1,16 @@
+{
+ "skill": "cinematic-hero-builder",
+ "title": "Cinematic Hero Builder",
+ "category": "web-design",
+ "variant": "launch-brief",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "cost_usd": 0.9833,
+ "tokens": {
+  "input": 7390286,
+  "cached_input": 7220124,
+  "output": 156817,
+  "reasoning": 118186
+ },
+ "skill_page": "https://www.sandbase.ai/skills/web-design/cinematic-hero-builder"
+}

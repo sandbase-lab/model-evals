@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="24" height="24" role="img" aria-label="grow lamp">
+  <path d="M6.5 3.5h11L20 10H4z" fill="#17222b"/>
+  <path d="M12 11.4v3.2M8.2 11.9l-1.3 2.9M15.8 11.9l1.3 2.9M5 12.6l-1.6 2.4M19 12.6l1.6 2.4" fill="none" stroke="#e0932a" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M9.6 1.4h4.8" fill="none" stroke="#17222b" stroke-width="1.7" stroke-linecap="round"/>
+</svg>

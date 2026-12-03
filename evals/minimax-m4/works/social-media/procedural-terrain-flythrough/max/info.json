@@ -1,0 +1,18 @@
+{
+ "skill": "procedural-terrain-flythrough",
+ "title": "Procedural Terrain Flythrough",
+ "category": "social-media",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 37.8,
+ "cost_usd": 0.6162,
+ "tokens": {
+  "input": 7104431,
+  "cached_input": 7046140,
+  "output": 70099,
+  "reasoning": 50024
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/procedural-terrain-flythrough"
+}

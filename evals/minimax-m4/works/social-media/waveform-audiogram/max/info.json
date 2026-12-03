@@ -1,0 +1,18 @@
+{
+ "skill": "waveform-audiogram",
+ "title": "Waveform Audiogram",
+ "category": "social-media",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 11.3,
+ "cost_usd": 0.1729,
+ "tokens": {
+  "input": 1658549,
+  "cached_input": 1621816,
+  "output": 20148,
+  "reasoning": 10461
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/waveform-audiogram"
+}

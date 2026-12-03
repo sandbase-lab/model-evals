@@ -1,0 +1,18 @@
+{
+ "skill": "gearworks-watch",
+ "title": "3D Mechanical Watch Explorer",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.2,
+ "cost_usd": 0.3764,
+ "tokens": {
+  "input": 2798885,
+  "cached_input": 2749788,
+  "output": 64388,
+  "reasoning": 36505
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/education/gearworks-watch"
+}

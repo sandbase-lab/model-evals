@@ -1,0 +1,1435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Floating Ink</title>
+<style>
+  :root {
+    --paper:#f4edda; --indigo:#2A2540; --verm:#A8323F; --teal:#4F7A52; --ochre:#E2A02A;
+    --wood0:#221910; --wood1:#33251a; --wood2:#40301f;
+    --label:#cdb897; --dim:#9b8a68; --inksel:#20304c;
+  }
+  * { box-sizing:border-box; margin:0 }
+  html, body { height:100% }
+  body {
+    color:var(--label); font-family:Georgia,"Palatino Linotype","Times New Roman",serif;
+    overflow:hidden; user-select:none; -webkit-user-select:none;
+    background:
+      repeating-linear-gradient(178.6deg, rgba(255,222,170,.028) 0 3px, transparent 3px 11px, rgba(0,0,0,.06) 11px 12px, transparent 12px 27px),
+      repeating-linear-gradient(181.2deg, rgba(0,0,0,.05) 0 1px, transparent 1px 41px),
+      linear-gradient(97deg,#3c2c1e,#322417 52%,#2a1e12);
+    background-color:var(--wood1);
+  }
+  /* a slant of morning light over the whole bench */
+  body::before {
+    content:""; position:fixed; inset:0; pointer-events:none; z-index:40;
+    background:linear-gradient(108deg, transparent 20%, rgba(255,238,205,.07) 32%, rgba(255,238,205,.03) 43%, transparent 46%, transparent 52%, rgba(255,238,205,.06) 54%, rgba(255,238,205,.02) 66%, transparent 74%);
+  }
+  button { font:inherit; color:inherit; background:none; border:0; padding:0; cursor:pointer; -webkit-appearance:none; appearance:none }
+  :focus-visible { outline:1.5px solid var(--ochre); outline-offset:3px; border-radius:3px }
+
+  /* ---------- bench: tray | rack over ledge ---------- */
+  #bench {
+    position:fixed; inset:0; display:grid;
+    grid-template-columns:minmax(0,1fr) 168px; grid-template-rows:minmax(0,1fr) auto;
+  }
+  #tray {
+    grid-area:1/1; position:relative; margin:16px 0 4px 16px; border-radius:3px;
+    box-shadow:0 0 0 1px #170e07, 0 0 0 4px #463322, 0 0 0 5px #57412c, 0 0 0 6px #1c120a, 0 20px 38px -10px rgba(0,0,0,.55);
+  }
+  #water {
+    position:absolute; inset:0; overflow:hidden; border-radius:2px; cursor:crosshair; touch-action:none;
+    background:radial-gradient(115% 85% at 28% 22%, #f7f1e1 0%, #f2ead7 48%, #e9dfc7 100%);
+  }
+  #water canvas { position:absolute; left:0; top:0; width:100%; height:100%; display:block; pointer-events:none }
+  #pulp, #sheen, .lip { position:absolute; inset:0; pointer-events:none }
+  #pulp { opacity:.55; mix-blend-mode:multiply; background-size:230px 230px }
+  #sheen {
+    background:linear-gradient(111deg, transparent 14%, rgba(255,251,238,.16) 28%, rgba(255,251,238,.05) 41%, transparent 45%, transparent 50%, rgba(255,251,238,.13) 52%, rgba(255,251,238,.04) 64%, transparent 72%);
+  }
+  .lip {
+    border-radius:2px;
+    box-shadow:inset 0 0 0 1px rgba(26,15,7,.5), inset 0 15px 26px -9px rgba(52,38,25,.45), inset 13px 0 24px -13px rgba(52,38,25,.35), inset -9px -9px 20px -12px rgba(52,38,25,.3);
+  }
+  #cur {
+    position:absolute; left:0; top:0; width:0; height:0; pointer-events:none; opacity:0;
+    transition:opacity .25s; will-change:transform; z-index:6;
+  }
+  #cur.on { opacity:1 }
+  #cur i {
+    position:absolute; left:-9px; top:-9px; width:17px; height:17px; border-radius:50%;
+    border:1.5px solid var(--inksel); box-shadow:0 0 0 1px rgba(52,38,25,.5), 0 2px 4px rgba(26,15,7,.25);
+    transition:transform .3s cubic-bezier(.3,1.5,.45,1);
+  }
+  #cur i::after { content:""; position:absolute; left:50%; top:50%; width:3px; height:3px; margin:-1.5px; border-radius:50%; background:var(--wood2) }
+  #cur.down i { transform:scale(.55) }
+  #cur.comb i { display:none }
+  #cur b { position:absolute; left:-3px; top:-3px; width:6px; height:6px; border-radius:50%; background:#e8e0cc;
+           box-shadow:0 0 0 1px rgba(52,38,25,.7); display:none }
+  #cur.comb b { display:block }
+  #skimBar {
+    position:absolute; top:-14px; bottom:-14px; left:0; width:54px; margin-left:-27px; pointer-events:none; z-index:5;
+    background:linear-gradient(90deg,#d4cab2,#f4eeda 24%,#ece3cd 72%,#c9bda3);
+    box-shadow:-9px 0 16px -6px rgba(26,15,7,.35), 6px 0 9px -6px rgba(26,15,7,.28);
+  }
+  #skimBar::after { content:""; position:absolute; inset:0 auto 0 0; width:58%; opacity:var(--stain,0);
+    background:linear-gradient(90deg,rgba(35,53,81,.45),rgba(47,125,116,.2) 55%,transparent) }
+
+  /* ---------- paper props on the water ---------- */
+  #plaque {
+    position:absolute; left:20px; top:-4px; z-index:3; pointer-events:none; width:min(272px,60%);
+    padding:16px 17px 12px; color:var(--indigo); transform:rotate(-1.2deg); transform-origin:12% 0;
+    background:linear-gradient(180deg,#f6f0e0,#f2ead7 32%,#ece2cb);
+    box-shadow:0 1px 0 rgba(255,255,255,.55) inset, 0 6px 13px -4px rgba(26,15,7,.42), 0 1px 2px rgba(26,15,7,.3);
+    clip-path:polygon(0 0,100% 0,100% 95%,96% 100%,89% 97%,82% 100%,74% 97.6%,65% 100%,56% 97.9%,47% 100%,38% 98%,29% 100%,20% 97.7%,11% 100%,5% 98%,0 100%);
+    animation:slipin 1s cubic-bezier(.2,.8,.25,1) .12s both;
+  }
+  #plaque h1 { font-weight:400; font-size:14px; font-variant:small-caps; letter-spacing:.32em; line-height:1.25; white-space:nowrap }
+  #plaque h1 span { display:block; margin-top:4px; font-size:9px; font-variant:normal; text-transform:uppercase; letter-spacing:.28em; color:#5c6377 }
+  #plaque hr { border:0; height:1px; margin:10px 0 9px; background:linear-gradient(90deg,var(--verm) 0 20px,rgba(35,53,81,.25) 20px) }
+  #plaque .line { font-style:italic; font-size:12px; line-height:1.5; color:#2c3a58 }
+  #plaque .how { margin-top:9px; font-size:9px; line-height:1.7; text-transform:uppercase; letter-spacing:.16em; color:#5a6172 }
+  #plaque .how em { font-style:normal; color:var(--verm) }
+
+  #tanzaku {
+    position:absolute; right:24px; top:-4px; z-index:3; pointer-events:none;
+    writing-mode:vertical-rl; display:flex; align-items:flex-start; gap:6px;
+    padding:19px 8px 11px 9px; color:var(--indigo); transform:rotate(.8deg); transform-origin:88% 0;
+    background:linear-gradient(90deg,#ece2cb,#f2ead7 42%,#f6f0e0);
+    box-shadow:0 6px 13px -4px rgba(26,15,7,.4), 0 1px 2px rgba(26,15,7,.3);
+    animation:slipin 1s cubic-bezier(.2,.8,.25,1) .32s both;
+  }
+  #tanzaku::before { content:""; position:absolute; top:6px; left:50%; width:5px; height:5px; margin-left:-2.5px;
+    border-radius:50%; background:var(--wood0); box-shadow:inset 0 1px 1px rgba(0,0,0,.6) }
+  #tanzaku p { margin:0 }
+  #tanzaku .a { text-orientation:upright; font-size:10.5px; letter-spacing:.4em; text-transform:uppercase }
+  #tanzaku .b { font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:#5a6172; padding-top:2px }
+  #tanzaku .seal { writing-mode:horizontal-tb; width:38px; height:38px; margin-top:10px; align-self:center;
+    mix-blend-mode:multiply; opacity:.92 }
+  @keyframes slipin { from { opacity:0; translate:0 -16px } to { opacity:1; translate:0 0 } }
+
+  #whisper {
+    position:absolute; left:50%; bottom:16px; z-index:3; pointer-events:none; max-width:84%;
+    padding:7px 14px; font-style:italic; font-size:12px; color:var(--indigo); text-align:center;
+    background:#f2ead7; box-shadow:0 4px 11px -3px rgba(26,15,7,.4), 0 1px 2px rgba(26,15,7,.25);
+    transform:translate(-50%,12px) rotate(-.6deg); opacity:0;
+    transition:opacity .5s, transform .55s cubic-bezier(.2,.8,.25,1);
+  }
+  #whisper.on { opacity:1; transform:translate(-50%,0) rotate(-.6deg) }
+
+  /* ---------- drying rack ---------- */
+  #rack {
+    grid-area:1/2/3/3; position:relative; display:flex; flex-direction:column; align-items:center;
+    min-height:0; padding:6px 10px 12px; border-left:1px solid rgba(205,184,151,.1);
+    background:linear-gradient(90deg, rgba(0,0,0,.18), transparent 18%);
+  }
+  #rack h2 { margin:2px 0 12px; font-weight:400; font-size:9.5px; letter-spacing:.3em; text-transform:uppercase; color:var(--label); white-space:nowrap }
+  #rack h2 span { color:var(--dim) }
+  #rack h2::after { content:""; display:block; width:20px; height:1px; margin:8px auto 0; background:var(--verm) }
+  #prints { flex:1; min-height:0; width:100%; display:flex; flex-direction:column; align-items:center; gap:18px; position:relative; z-index:1 }
+  #slots { position:absolute; left:0; right:0; top:54px; bottom:12px; display:flex; flex-direction:column; align-items:center; gap:18px; overflow:hidden; pointer-events:none }
+  #slots i { flex:none; width:118px; height:78px; border:1px dashed rgba(205,184,151,.16) }
+  #slots i:nth-child(odd) { transform:rotate(-1.5deg) } #slots i:nth-child(even) { transform:rotate(1.1deg) }
+  #rackEmpty { position:absolute; left:0; right:0; top:80px; padding:0 24px; text-align:center; font-style:italic; font-size:11px; line-height:1.5; color:var(--dim); transition:opacity .6s }
+  #rack.has #rackEmpty { opacity:0 }
+  .print { flex:none; display:block; transform:rotate(var(--rot,0deg)); filter:drop-shadow(0 2px 2px rgba(0,0,0,.5)) drop-shadow(0 7px 7px rgba(0,0,0,.3)); transition:transform .5s cubic-bezier(.2,.8,.25,1), filter .4s }
+  .print:hover { transform:rotate(0deg) scale(1.06); filter:drop-shadow(0 4px 3px rgba(0,0,0,.45)) drop-shadow(0 13px 13px rgba(0,0,0,.35)) }
+  .print canvas { display:block; width:100%; height:100% }
+  .print.landed { animation:land .6s cubic-bezier(.3,1.5,.45,1) }
+  @keyframes land { from { scale:1.08 } to { scale:1 } }
+
+  /* ---------- ledge: the tool bench ---------- */
+  #ledge {
+    grid-area:2/1; display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between;
+    gap:4px 12px; padding:14px 18px 8px 8px;
+  }
+  .grp { display:flex; align-items:flex-end; gap:4px; position:relative }
+  .grp + .grp::before { content:""; position:absolute; left:-11px; top:6px; bottom:20px; width:1px;
+    background:linear-gradient(180deg,transparent,rgba(205,184,151,.2),transparent) }
+  .tool {
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:6px; min-width:62px; padding:0 3px 8px;
+    font-size:9.5px; line-height:1.3; letter-spacing:.16em; text-transform:uppercase; text-align:center; color:var(--label);
+    animation:rise .85s cubic-bezier(.2,.8,.25,1) both; animation-delay:calc(var(--i)*50ms + 200ms);
+    transition:color .3s;
+  }
+  .tool .k { color:var(--dim); margin-right:.4em }
+  .tool .obj { height:46px; display:grid; place-items:center; transition:transform .4s cubic-bezier(.3,1.5,.45,1), filter .4s;
+    filter:drop-shadow(0 3px 2px rgba(0,0,0,.45)) drop-shadow(0 7px 7px rgba(0,0,0,.25)) }
+  .tool svg { display:block; overflow:visible }
+  .tool::after { content:""; position:absolute; left:50%; bottom:0; width:4px; height:4px; margin-left:-2px; border-radius:50%;
+    background:var(--verm); transform:scale(0); transition:transform .35s cubic-bezier(.3,1.5,.45,1) }
+  .tool[aria-pressed="true"] { color:#f4edda }
+  .tool[aria-pressed="true"]::after { transform:scale(1) }
+  .tool[aria-pressed="true"] .obj { transform:translateY(-4px); filter:drop-shadow(0 6px 3px rgba(0,0,0,.4)) drop-shadow(0 12px 11px rgba(0,0,0,.3)) }
+  .tool:hover { color:#f4edda }
+  .tool:hover .obj { transform:translateY(-3px) rotate(-2deg) }
+  .tool:active .obj { transform:translateY(0) scale(.97); transition-duration:.1s }
+  .bowl svg { width:44px; height:44px }
+  .bowl .rip { transform-origin:22px 22px; transform:scale(.3); opacity:0 }
+  .bowl:hover .rip, .bowl[aria-pressed="true"] .rip { animation:rip 1.5s ease-out 1 }
+  @keyframes rip { 0% { transform:scale(.25); opacity:.7 } 100% { transform:scale(1); opacity:0 } }
+  @keyframes rise { from { opacity:0; transform:translateY(14px) } to { opacity:1; transform:none } }
+  .nudge .obj { animation:nudge .5s ease }
+  @keyframes nudge { 0%,100% { transform:translateX(0) } 25% { transform:translateX(-4px) rotate(-2deg) } 60% { transform:translateX(4px) rotate(1.5deg) } }
+  .fanning svg { animation:wave 2.6s cubic-bezier(.45,.05,.3,1) 1 }
+  @keyframes wave { 0%,100% { transform:rotate(0) } 18% { transform:rotate(-18deg) } 40% { transform:rotate(14deg) } 62% { transform:rotate(-10deg) } 82% { transform:rotate(6deg) } }
+
+  /* ---------- enlarged print ---------- */
+  #box { position:fixed; inset:0; z-index:60; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px;
+    background:rgba(30,19,11,.86); cursor:zoom-out }
+  #box[hidden] { display:none }
+  #boxcv { filter:drop-shadow(0 3px 4px rgba(0,0,0,.5)) drop-shadow(0 24px 38px rgba(0,0,0,.5)) }
+  #boxT { font-size:11px; letter-spacing:.3em; text-transform:uppercase; color:#ecdfc6 }
+  #boxD { font-style:italic; font-size:13px; color:#c9b68f }
+  #boxClose { position:absolute; top:16px; right:18px; width:38px; height:38px; display:grid; place-items:center; color:#ecdfc6; transition:transform .45s }
+  #boxClose:hover { transform:rotate(90deg) }
+
+  @media (max-width:820px) {
+    #bench { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr) auto 88px }
+    #tray { margin:10px 10px 2px }
+    #ledge { padding:10px 6px 2px; gap:4px 0; justify-content:center }
+    .grp { flex:1 0 100%; justify-content:space-around }
+    .grp + .grp::before { display:none }
+    .tool { flex:1 1 0; min-width:0; font-size:8.5px; letter-spacing:.08em; gap:4px }
+    .tool .k { display:block; margin:0 }
+    .tool .obj { height:38px }
+    .bowl svg { width:34px; height:34px }
+    #rack { grid-area:3/1; flex-direction:row; align-items:center; gap:12px; padding:0 6px 6px; border-left:0; background:none }
+    #rack h2 { margin:0; writing-mode:vertical-rl; transform:rotate(180deg); font-size:8px; letter-spacing:.12em }
+    #rack h2::after { display:none }
+    #prints { flex-direction:row; justify-content:flex-start; height:100%; gap:12px }
+    #slots { left:26px; top:0; bottom:4px; flex-direction:row; align-items:center; gap:12px }
+    #slots i { width:44px; height:58px }
+    #rackEmpty { left:auto; right:8px; top:50%; transform:translateY(-50%); padding:0; text-align:right; font-size:10px }
+    #plaque { left:12px; width:min(220px,64%); padding:13px 12px 10px }
+    #plaque h1 { font-size:12px; letter-spacing:.26em }
+    #plaque .line { font-size:11px } #plaque .how { font-size:8px; letter-spacing:.12em }
+    #tanzaku { right:12px; padding:16px 6px 8px 7px }
+    #tanzaku .b { display:none } #tanzaku .seal { width:28px; height:28px }
+    #whisper { bottom:10px; font-size:11px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #plaque, #tanzaku, .tool, .print.landed, .fanning svg, .nudge .obj, .bowl .rip { animation:none !important }
+    .tool .obj, .print, #whisper { transition-duration:.01s !important }
+  }
+</style>
+</head>
+<body>
+<main id="bench">
+  <section id="tray">
+    <div id="water" tabindex="0" role="application" aria-label="A basin of quiet water. Tap to drop ink, press to swell it, drag for a tine or comb; arrows move, space drops.">
+      <canvas id="inkCv"></canvas>
+      <canvas id="caus"></canvas>
+      <div id="pulp"></div>
+      <div id="sheen"></div>
+      <div class="lip"></div>
+      <div id="cur"><i></i><b></b><b></b><b></b><b></b><b></b></div>
+    </div>
+
+    <header id="plaque">
+      <h1 id="t1"></h1>
+      <hr>
+      <p class="line" id="line"></p>
+      <p class="how hint" id="how"></p>
+    </header>
+
+    <aside id="tanzaku" aria-hidden="true">
+      <p class="a" id="tanA"></p>
+      <p class="b" id="tanB"></p>
+      <canvas class="seal" id="seal" width="76" height="76"></canvas>
+    </aside>
+
+    <p id="whisper" role="status" aria-live="polite"></p>
+  </section>
+
+  <div id="ledge" role="toolbar" aria-label="Ink bowls and workshop tools">
+    <div class="grp" id="bowls" role="group" aria-label="Inks"></div>
+    <div class="grp" role="group" aria-label="Tools">
+      <button class="tool" data-tool="stylus" aria-pressed="true" id="tStylus" style="--i:5"></button>
+      <button class="tool" data-tool="comb" aria-pressed="false" id="tComb" style="--i:6"></button>
+      <button class="tool" id="fanBtn" style="--i:7"></button>
+    </div>
+    <div class="grp" role="group" aria-label="Paper">
+      <button class="tool" id="printBtn" style="--i:8"></button>
+      <button class="tool" id="skimBtn" style="--i:9"></button>
+    </div>
+    <div class="grp" role="group" aria-label="Sound">
+      <button class="tool" id="soundBtn" aria-pressed="false" style="--i:10"></button>
+    </div>
+  </div>
+
+  <aside id="rack" aria-label="Rack where lifted sheets dry">
+    <h2 id="rackT"></h2>
+    <div id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <p id="rackEmpty"></p>
+    <div id="prints"></div>
+  </aside>
+</main>
+
+<div id="box" hidden role="dialog" aria-modal="true">
+  <button id="boxClose" aria-label="close"></button>
+  <canvas id="boxcv"></canvas>
+  <div id="boxT"></div>
+  <div id="boxD"></div>
+</div>
+
+<script>
+/* tray.js — an ink-floating tray: a pool of drops, each a closed outline of
+ * hundreds of vertices, all pushing one another. The mechanism is a field
+ * of mutually-displacing rings, not a fluid sim:
+ *
+ *   `pushAll(cx,cy,dA)` — a new blob of area dA appearing at C shoves every
+ *   other vertex radially: `P' = C + (P−C)·√(1 + dA/|P−C|²)`. Nearby rings
+ *   deform, far ones slide — concentric rings hold while you keep dropping.
+ *   `tineStep` — dragging a stylus or comb teeth slides vertices *along*
+ *   the stroke, strength exp(-dist/lam) falling off from the path; comb mode
+ *   folds the normal coordinate so several parallel teeth act at once.
+ *   `swirlStep` — a divergence-free curl field (sin·cos lattice + counter-
+ *   eddy m2): the whole sheet gyres without any vertex gaining net radius.
+ *   `resampleAll` — stretched segments split, crowded vertices merge, so
+ *   thousand-vertex outlines stay smooth after hard pulls.
+ *   `makePrint` — the same drops sampled mirrored into a seeded deckled
+ *   paper edge (rng phases, not the live rng) + fibre speckle + chop.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+/* n vertices on a circle, walked by repeated rotation of one radius vector
+ * (one cos/sin pair for the whole ring instead of one per vertex) */
+function circlePts(x, y, r, n) {
+  const out = [], turnC = Math.cos(TAU / n), turnS = Math.sin(TAU / n)
+  let ox = r, oy = 0
+  while (out.length < n * 2) {
+    out.push(x + ox, y + oy)
+    const nx = ox * turnC - oy * turnS
+    oy = ox * turnS + oy * turnC; ox = nx
+  }
+  return out
+}
+
+class Tray {
+  /* W×H water in centred coords; `u` = px scale */
+  constructor(W, H, R) {
+    this.W = W; this.H = H
+    this.u = Math.min(W, H) / 720
+    this.R = R || mulberry(7)
+    this.drops = []        /* {pts:[x,y…], ink, ghost, grow} */
+    this.growers = []      /* {drop, x,y, r,r0,R, t0,dur, mode, skip} */
+    this.strokes = []      /* {mode, x,y, q:[…], done, auto} */
+    this.swirl = null      /* {t0,dur,dir,m2} */
+    this.geom = false      /* needs resample */
+    this.cap = 150
+  }
+  liveCount() { let n = 0; for (const d of this.drops) if (!d.ghost) n++; return n }
+  /* ---- displacement fields ---- */
+  pushAll(cx, cy, dA, skipG) {
+    const sk = skipG ? skipG.skip : null
+    for (const d of this.drops) {
+      if (sk && sk.indexOf(d) >= 0) continue
+      const p = d.pts
+      for (let i = 0; i < p.length; i += 2) {
+        let dx = p[i] - cx, dy = p[i + 1] - cy, q = dx * dx + dy * dy
+        if (q < 1e-6) { dx = .001; dy = 0; q = 1e-6 }
+        const s = Math.sqrt(1 + dA / q)
+        p[i] = cx + dx * s; p[i + 1] = cy + dy * s
+      }
+    }
+    for (const g of this.growers) {
+      if (g === skipG || (sk && sk.indexOf(g.drop) >= 0)) continue
+      let dx = g.x - cx, dy = g.y - cy, q = dx * dx + dy * dy
+      if (q < 1e-6) continue
+      const s = Math.sqrt(1 + dA / q); g.x = cx + dx * s; g.y = cy + dy * s
+    }
+    this.geom = true
+  }
+  /* a stylus pulled A→B: vertices slide along the stroke, exp falloff */
+  tineStep(ax, ay, bx, by, mode) {
+    const { u, drops } = this
+    const dx = bx - ax, dy = by - ay, L = Math.hypot(dx, dy)
+    if (L < 1e-3) return
+    const mx = dx / L, my = dy / L, nx = -my, ny = mx
+    const comb = mode === 'comb'
+    const lam = (comb ? 8 : 13) * u, sp = 30 * u, cut = lam * 7
+    const gain = .8 * L, fx = mx * gain, fy = my * gain
+    for (const d of drops) {
+      const p = d.pts
+      for (let i = 0; i < p.length; i += 2) {
+        const px = p[i] - ax, py = p[i + 1] - ay
+        let v = px * nx + py * ny
+        if (comb) { let kk = Math.round(v / sp); if (kk > 2) kk = 2; else if (kk < -2) kk = -2; v -= kk * sp }
+        if (v > cut || v < -cut) continue
+        const uu = px * mx + py * my
+        const du = uu < 0 ? -uu : (uu > L ? uu - L : 0)
+        if (du > cut) continue
+        const f = Math.exp(-Math.sqrt(du * du + v * v) / lam)
+        p[i] += fx * f; p[i + 1] += fy * f
+      }
+    }
+    this.geom = true
+  }
+  /* divergence-free curl: one slow gyre + counter-eddy m2 — the sheet
+   * rotates without any vertex gaining net radius */
+  swirlStep(amt, dir, m2) {
+    const { W, H, drops } = this
+    const kx = Math.PI / W, ky = Math.PI / H, sc = dir * amt * Math.min(W, H) / Math.PI
+    for (const d of drops) {
+      const p = d.pts
+      for (let i = 0; i < p.length; i += 2) {
+        const X = (p[i] + W / 2) * kx, Y = (p[i + 1] + H / 2) * ky
+        const sX = Math.sin(X), cX = Math.cos(X), sY = Math.sin(Y), cY = Math.cos(Y)
+        const s2X = 2 * sX * cX, c2X = 1 - 2 * sX * sX, s2Y = 2 * sY * cY, c2Y = 1 - 2 * sY * sY
+        p[i] += sc * (sX * cY * ky + m2 * 2 * ky * s2X * c2Y)
+        p[i + 1] -= sc * (cX * sY * kx + m2 * 2 * kx * c2X * s2Y)
+      }
+    }
+    this.geom = true
+  }
+  /* keep outlines smooth under deformation: split stretched segments,
+   * merge crowded ones (adaptive budget keeps a full tray responsive) */
+  resampleAll() {
+    let total = 0
+    for (const d of this.drops) total += d.pts.length >> 1
+    const maxL = 4.5 * Math.max(1, total / 70000), minL = 1.05
+    const max2 = maxL * maxL, tiny2 = minL * minL * .2
+    const bx = this.W / 2 + 90, by = this.H / 2 + 90
+    for (const d of this.drops) {
+      const p = d.pts, n = p.length
+      let need = false, i, j, x0, y0, x1, y1, l2
+      for (i = 0; i < n; i += 2) {
+        j = i + 2; if (j >= n) j = 0
+        x0 = p[i]; y0 = p[i + 1]; x1 = p[j]; y1 = p[j + 1]
+        l2 = (x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)
+        if (l2 > max2) {
+          if ((x0 > -bx && x0 < bx && y0 > -by && y0 < by) || (x1 > -bx && x1 < bx && y1 > -by && y1 < by)) { need = true; break }
+        } else if (l2 < tiny2 && !d.grow && n > 48) { need = true; break }
+      }
+      if (!need) continue
+      const out = []
+      let lx = 0, ly = 0, m, t, c, first = true
+      for (i = 0; i < n; i += 2) {
+        j = i + 2; if (j >= n) j = 0
+        x0 = p[i]; y0 = p[i + 1]; x1 = p[j]; y1 = p[j + 1]
+        if (first || d.grow || ((x0 - lx) * (x0 - lx) + (y0 - ly) * (y0 - ly)) >= minL * minL) { out.push(x0, y0); lx = x0; ly = y0; first = false }
+        l2 = (x1 - x0) * (x1 - x0) + (y1 - y0) * (y1 - y0)
+        if (l2 > max2 && ((x0 > -bx && x0 < bx && y0 > -by && y0 < by) || (x1 > -bx && x1 < bx && y1 > -by && y1 < by))) {
+          m = Math.min(12, Math.ceil(Math.sqrt(l2) / maxL))
+          for (c = 1; c < m; c++) { t = c / m; out.push(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t) }
+        }
+      }
+      if (out.length >= 16) d.pts = out
+    }
+  }
+  /* ---- drops ---- */
+  newDrop(x, y, inkIdx) {
+    if (this.liveCount() >= this.cap) return null
+    this.pushAll(x, y, 4, null)
+    const d = { pts: circlePts(x, y, 2, 260), ink: inkIdx, ghost: false, grow: true }
+    this.drops.push(d)
+    /* a drop born inside a still-swelling ring rides on it (skipped push) */
+    for (const o of this.growers) {
+      const rr = Math.max(o.r, o.mode === 'anim' ? o.R : 0)
+      if ((x - o.x) * (x - o.x) + (y - o.y) * (y - o.y) < rr * rr) o.skip.push(d)
+    }
+    const g = { drop: d, x, y, r: 2, r0: 2, R: 2, t0: 0, dur: 600, mode: 'anim', skip: [] }
+    this.growers.push(g)
+    return g
+  }
+  tapDrop(x, y, inkIdx, R, now) {
+    const g = this.newDrop(x, y, inkIdx)
+    if (!g) return null
+    g.R = R || ((24 + this.R() * 10) * this.u)
+    g.mode = 'anim'; g.t0 = now
+    return g
+  }
+  instantDrop(x, y, inkIdx, R) {
+    this.pushAll(x, y, R * R, null)
+    this.drops.push({ pts: circlePts(x, y, R, Math.max(260, Math.round(R * 1.6))), ink: inkIdx, ghost: false, grow: false })
+  }
+  release(g, now) {
+    if (!g || g.mode !== 'hold') return
+    g.mode = 'anim'; g.r0 = g.r; g.R = g.r * 1.06 + 2; g.t0 = now; g.dur = 420
+  }
+  settleAll() {
+    for (const g of this.growers) g.drop.grow = false
+    this.growers.length = 0; this.strokes.length = 0
+  }
+  /* advance growers + strokes + swirl by wall-clock `now` (ms) and dt */
+  step(now, dt, eDrop) {
+    for (let k = 0; k < this.growers.length; k++) {
+      const g = this.growers[k]
+      let r, done = false
+      if (g.mode === 'anim') {
+        const p = Math.min(1, (now - g.t0) / g.dur)
+        r = g.r0 + (g.R - g.r0) * eDrop(p); done = p >= 1
+      } else {
+        r = Math.min(.32 * Math.min(this.W, this.H), (12 + 84 * Math.pow((now - g.t0) / 1000, .62)) * this.u)
+      }
+      if (r > g.r) {
+        /* swell in small steps so bands stay smooth over a long frame */
+        const n = Math.min(28, Math.ceil((r - g.r) / 3))
+        for (let i = 1; i <= n; i++) {
+          const rr = i === n ? r : g.r + (r - g.r) / (n - i + 1)
+          this.pushAll(g.x, g.y, rr * rr - g.r * g.r, g); g.r = rr
+          if (n > 1) this.resampleAll()
+        }
+      }
+      if (done) { g.drop.grow = false; this.growers.splice(k, 1); k--; this.geom = true }
+    }
+    /* strokes: consume queued path points at a fixed step budget */
+    for (let k = this.strokes.length - 1; k >= 0; k--) {
+      const s = this.strokes[k]
+      const step = (s.mode === 'comb' ? 3 : 4.6) * this.u, budget = s.auto ? 300 : 16
+      let b = budget
+      while (b > 0 && s.q.length) {
+        const tx = s.q[0], ty = s.q[1]
+        const dx = tx - s.x, dy = ty - s.y, L = Math.hypot(dx, dy)
+        if (L < .5) { s.q.splice(0, 2); continue }
+        const m = Math.min(step, L), nx = s.x + dx / L * m, ny = s.y + dy / L * m
+        this.tineStep(s.x, s.y, nx, ny, s.mode); s.x = nx; s.y = ny; s.ang = Math.atan2(dy, dx)
+        b--; this.resampleAll()
+      }
+      if (s.done && !s.q.length) this.strokes.splice(k, 1)
+    }
+    /* swirl envelope */
+    if (this.swirl) {
+      const p = (now - this.swirl.t0) / this.swirl.dur
+      if (p >= 1) this.swirl = null
+      else { const e = Math.sin(Math.PI * p); this.swirlStep(1.9 * this.u * e * e * dt / 16.7, this.swirl.dir, this.swirl.m2) }
+    }
+    if (this.geom) { this.resampleAll(); this.geom = false }
+  }
+  fan(now) {
+    if (!this.drops.length || this.swirl) return false
+    this.swirl = { t0: now, dur: 2600, dir: this._fanDir = -(this._fanDir || 1), m2: (this.R() < .5 ? -1 : 1) * .28 }
+    return true
+  }
+  /* centroid of a drop (for assertions) */
+  centroid(d) {
+    const p = d.pts; let x = 0, y = 0, n = p.length / 2
+    for (let i = 0; i < p.length; i += 2) { x += p[i]; y += p[i + 1] }
+    return [x / n, y / n]
+  }
+  ghostify() { for (const d of this.drops) d.ghost = true }
+  clear() { this.drops.length = 0; this.growers.length = 0; this.strokes.length = 0; this.swirl = null }
+}
+
+/* traced outline helpers (canvas-agnostic): an empty path treats the
+ * first lineTo as its starting point, so one loop lays the whole ring */
+function tracePath(c, ring) {
+  const n = ring.length
+  c.beginPath()
+  for (let k = 0; k < n; k += 2) c.lineTo(ring[k], ring[k + 1])
+  c.closePath()
+}
+
+/* Deckled sheet edge as one Path2D: walk the four sides of the sheet as
+ * (start, direction, inward normal) and push each sample inward by a
+ * depth built from three slow harmonics plus a little grain. */
+const SIDES = [[0, 0, 1, 0, 0, 1], [1, 0, 0, 1, -1, 0], [1, 1, -1, 0, 0, -1], [0, 1, 0, -1, 1, 0]]
+const HARMONICS = [[.6, .085], [.38, .23], [.2, .61]]
+function deckle(cw, ch, rand, depthScale, stride) {
+  const waves = HARMONICS.map(([amp, freq]) => [amp, freq, rand() * 9])
+  const depth = k => {
+    let sum = 1 + (rand() - .5) * .16
+    for (const [amp, freq, phase] of waves) sum += amp * Math.sin(k * freq + phase)
+    return Math.max(0, depthScale * sum)
+  }
+  const edge = new Path2D()
+  let k = 0
+  for (const [sx, sy, dx, dy, nx, ny] of SIDES) {
+    const len = dx ? cw : ch, ox = sx * cw, oy = sy * ch
+    for (let t = 0; t < len; t += stride) {
+      const inset = depth(++k)
+      edge.lineTo(ox + dx * t + nx * inset, oy + dy * t + ny * inset)
+    }
+  }
+  edge.closePath()
+  return edge
+}
+/* pulp grain: [count per px of the long side, rgb, alpha ceiling, max extra size] */
+const GRAIN = [[3, '243,236,221', .22, 1.6], [1.5, '80,60,34', .07, 1]]
+function grain(c, cw, ch, big, rand) {
+  for (const [per, rgb, ceil, extra] of GRAIN) {
+    for (let left = big * per; left > 0; left--) {
+      c.fillStyle = `rgba(${rgb},${(rand() * ceil).toFixed(3)})`
+      c.fillRect(rand() * cw, rand() * ch, 1 + rand() * extra, 1 + rand() * extra)
+    }
+  }
+}
+/* pale fibres: a short bent hair from a random root along a random heading */
+function fibres(c, cw, ch, big, sc, rand) {
+  c.lineWidth = Math.max(.6, sc * .6)
+  for (let left = big / 7; left > 0; left--) {
+    const fx = rand() * cw, fy = rand() * ch, heading = rand() * 6.28, reach = (8 + rand() * 22) * sc
+    const ux = Math.cos(heading) * reach, uy = Math.sin(heading) * reach
+    c.strokeStyle = `rgba(243,236,221,${(.05 + rand() * .13).toFixed(3)})`
+    const bendX = (rand() * 8 - 4) * sc, bendY = (rand() * 8 - 4) * sc
+    c.beginPath(); c.moveTo(fx, fy)
+    c.quadraticCurveTo(fx + ux / 2 + bendX, fy + uy / 2 + bendY, fx + ux, fy + uy)
+    c.stroke()
+  }
+}
+/* the workshop chop: a unit-square glyph path scaled to the stamp */
+const CHOP_GLYPH = 'M.5 .14 V.86 M.42 .5 H.58 M.5 .36 q.18 -.02 .26 -.16 M.5 .64 q-.18 -.02 -.26 -.16 M.38 .86 H.62'
+function chop(c, x, y, side, paper) {
+  c.save(); c.translate(x, y); c.rotate(-.04); c.globalAlpha = .9
+  c.fillStyle = '#C4452D'; c.fillRect(0, 0, side, side)
+  c.scale(side, side)
+  c.strokeStyle = paper; c.lineWidth = .09; c.lineCap = 'round'; c.lineJoin = 'round'
+  c.stroke(new Path2D(CHOP_GLYPH))
+  c.restore()
+}
+
+/* A pulled print: sample the live drops (mirrored, as a sheet lifts) into
+ * a seeded deckled edge + fibre speckle. rng keyed to the sheet count so
+ * repeated pulls of the same tray differ only by paper, not ink. */
+function makePrint(x0, y0, w, h, seed, trayW, trayH, draw, PAPER) {
+  const sc = Math.min(2, 1300 / Math.max(w, h))
+  const cv = Object.assign(document.createElement('canvas'), { width: Math.round(w * sc), height: Math.round(h * sc) })
+  const cw = cv.width, ch = cv.height, big = Math.max(cw, ch), rand = mulberry(seed * 977 + 13)
+  const lip = big * .0036, edge = deckle(cw, ch, rand, lip, big / 300)
+  const c = cv.getContext('2d')
+  c.save(); c.clip(edge)
+  c.fillStyle = PAPER; c.fillRect(0, 0, cw, ch)
+  /* mirror: the sheet is laid face-down, so the tray reads flipped left-right */
+  c.save(); c.setTransform(-sc, 0, 0, sc, cw + sc * (x0 - trayW / 2), sc * (trayH / 2 - y0))
+  c.globalAlpha = .95; draw(c); c.restore()
+  grain(c, cw, ch, big, rand)
+  fibres(c, cw, ch, big, sc, rand)
+  const side = big * .034
+  chop(c, cw - lip * 4 - side * 1.7, ch - lip * 4 - side * 1.7, side, PAPER)
+  c.strokeStyle = 'rgba(150,125,88,.3)'; c.lineWidth = sc * 1.2; c.stroke(edge)
+  c.restore()
+  return cv
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "Floating Ink",
+  "subtitle": "Hollow Reed workshop",
+  "line": "Each drop shoulders its neighbours aside, and the water keeps the score.",
+  "how": "Tap to drop *·* hold to swell\nDrag a tine or comb · lift a print",
+  "houseA": "Hollow Reed",
+  "houseB": "Hand-marbled papers · Tray seven",
+  "seal": [
+   "H",
+   "R"
+  ],
+  "hint": "Tap to drop ink. Hold and it swells. Drag to pull a tine or comb; wave the fan; then lift a print.",
+  "ui": {
+   "stylus": "Tine",
+   "comb": "Comb",
+   "fan": "Fan",
+   "print": "Lift a print",
+   "skim": "Skim the water",
+   "sound": "Sound off",
+   "soundOn": "Sound on",
+   "close": "close",
+   "inkLabel": "ink",
+   "rack": "Drying rack",
+   "rackEmpty": "Lifted sheets\ndry here.",
+   "sheetTitle": "Sheet No. {n} · Hollow Reed ledger",
+   "sheetDesc": "{inks} floated on still water. No two sheets come up the same."
+  },
+  "inks": [
+   {
+    "name": "nightshade",
+    "c": "#2A2540"
+   },
+   {
+    "name": "madder",
+    "c": "#A8323F"
+   },
+   {
+    "name": "lichen",
+    "c": "#4F7A52"
+   },
+   {
+    "name": "marigold",
+    "c": "#E2A02A"
+   },
+   {
+    "name": "gall water",
+    "c": "#F3ECDD",
+    "gall": true
+   }
+  ],
+  "whisper": {
+   "still": "Nothing afloat yet — no colour for the fan to turn.",
+   "fanning": "The fan is already turning the water.",
+   "empty": "The water is bare; drop a little ink first.",
+   "alreadyClear": "The water is already clear.",
+   "clear": "Skimmed clean. A fresh tray.",
+   "drying": "Sheet No. {n} hangs to dry; a pale shadow stays on the water."
+  },
+  "aria": {
+   "water": "A tray of still water. Tap to drop ink, hold to swell it, drag for a tine or comb; arrow keys move, space drops.",
+   "ledge": "Ink bowls and workshop tools",
+   "inks": "Inks",
+   "tools": "Tools",
+   "paper": "Paper",
+   "sound": "Sound",
+   "rack": "Rack where lifted sheets dry"
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "title": "浮墨",
+  "subtitle": "空苇工坊",
+  "line": "每一滴都把邻墨挤向一旁，水面替你记着这笔账。",
+  "how": "轻点落墨 *·* 按住渐晕\n拖动簪尖或梳齿 · 揭纸留样",
+  "houseA": "空苇堂",
+  "houseB": "手作浮墨纸 · 七号盘",
+  "seal": [
+   "空",
+   "苇"
+  ],
+  "hint": "轻点落水即滴墨；按住会慢慢晕开；拖动以簪或梳勾纹；摇扇成风；再揭一纸留样。",
+  "ui": {
+   "stylus": "簪",
+   "comb": "梳",
+   "fan": "扇",
+   "print": "揭一纸",
+   "skim": "拂净水面",
+   "sound": "静音",
+   "soundOn": "有声",
+   "close": "合上",
+   "inkLabel": "墨",
+   "rack": "晾纸架",
+   "rackEmpty": "揭下的纸\n晾在这里。",
+   "sheetTitle": "第{n}纸 · 空苇堂纸帐",
+   "sheetDesc": "{inks}浮于静水。一纸一纹，不复重样。"
+  },
+  "inks": [
+   {
+    "name": "茄紫",
+    "c": "#2A2540"
+   },
+   {
+    "name": "茜红",
+    "c": "#A8323F"
+   },
+   {
+    "name": "苔绿",
+    "c": "#4F7A52"
+   },
+   {
+    "name": "金盏",
+    "c": "#E2A02A"
+   },
+   {
+    "name": "胆水",
+    "c": "#F3ECDD",
+    "gall": true
+   }
+  ],
+  "whisper": {
+   "still": "水面还没有颜色，扇也吹不动。",
+   "fanning": "风已经起来了。",
+   "empty": "水面还是空的，先点几滴墨。",
+   "alreadyClear": "水面本来就清。",
+   "clear": "拂净了，又是一盘新水。",
+   "drying": "第{n}纸挂上了架，水面还留着一层浅影。"
+  },
+  "aria": {
+   "water": "一盘静水。点一下落墨，按住让墨圈胀大，拖动用簪尖或梳齿勾纹；方向键移动，空格落墨。",
+   "ledge": "墨碗与工具",
+   "inks": "墨色",
+   "tools": "工具",
+   "paper": "纸",
+   "sound": "声音",
+   "rack": "揭下的纸晾干的地方"
+  }
+ }
+}
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+if (BRIEF.lang) document.documentElement.lang = BRIEF.lang
+const $ = s => document.querySelector(s)
+document.title = BRIEF.title
+$('#t1').innerHTML = ''
+$('#t1').appendChild(document.createTextNode(BRIEF.title))
+const sub = document.createElement('span'); sub.textContent = BRIEF.subtitle || ''; $('#t1').appendChild(sub)
+$('#line').textContent = BRIEF.line
+$('#how').innerHTML = BRIEF.how.replace(/</g,'&lt;').replace(/\*(.+?)\*/g,'<em>$1</em>').replace(/\n/g,'<br>')
+$('#tanA').textContent = BRIEF.houseA
+$('#tanB').textContent = BRIEF.houseB
+$('#rackT').innerHTML = BRIEF.ui.rack + ' <span id="rackN"></span>'
+$('#rackEmpty').innerHTML = BRIEF.ui.rackEmpty.replace(/\n/g,'<br>')
+{ const A = BRIEF.aria || {}, set = (sel, k) => { if (A[k]) $(sel).setAttribute('aria-label', A[k]) }
+  set('#water', 'water'); set('#ledge', 'ledge'); set('#bowls', 'inks'); set('#rack', 'rack')
+  const g = document.querySelectorAll('#ledge > .grp[role="group"]:not(#bowls)')
+  ;['tools', 'paper', 'sound'].forEach((k, i) => { if (A[k] && g[i]) g[i].setAttribute('aria-label', A[k]) })
+  if (BRIEF.ui.close) $('#boxClose').setAttribute('aria-label', BRIEF.ui.close) }
+$('#boxClose').innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20"><path d="M4 4l12 12M16 4L4 16" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>'
+
+/* ---------- small svg icon factory (our own pictograms) ---------- */
+const NS = 'http://www.w3.org/2000/svg'
+function svgIcon(vb, parts) {
+  const s = document.createElementNS(NS,'svg'); s.setAttribute('viewBox',vb); s.setAttribute('aria-hidden','true')
+  for (const [tag, at] of parts) {
+    const el = document.createElementNS(NS,tag)
+    for (const k in at) { if (k === 'html') el.innerHTML = at[k]; else el.setAttribute(k, at[k]) }
+    s.appendChild(el)
+  }
+  return s
+}
+/* ceramic ink bowl */
+function bowlIcon(c, gall) {
+  const parts = [
+    ['circle',{cx:22,cy:22,r:21,fill:'#e8dfc8'}],
+    ['circle',{cx:22,cy:22,r:21,fill:'none',stroke:'#b3a384','stroke-width':1}],
+    ['circle',{cx:22,cy:22,r:16.5,fill:'#f6efdc'}],
+    ['circle',{cx:22,cy:22,r:15,fill:c}],
+    ['path',{d:'M9 22a13 13 0 0 1 13-13v15a13 13 0 0 0-13-2z',fill:'#000','fill-opacity':'.14'}],
+    ['path',{d:'M11.5 15.5A11 11 0 0 1 20 10',fill:'none',stroke:'#fff','stroke-opacity':gall?'.9':'.5','stroke-width':2,'stroke-linecap':'round'}],
+    ['circle',{class:'rip',cx:22,cy:22,r:13.5,fill:'none',stroke:'#fff','stroke-opacity':'.5','stroke-width':'1'}]
+  ]
+  if (gall) parts.push(['circle',{cx:22,cy:22,r:14.5,fill:'none',stroke:'#a59877','stroke-opacity':'.6','stroke-width':'.8'}])
+  return svgIcon('0 0 44 44', parts)
+}
+/* bamboo stylus, laid diagonal */
+const icoStylus = () => svgIcon('0 0 80 16', [
+  ['path',{d:'M2 8 L20 4.5 L78 3 Q80 8 78 13 L20 11.5 Z',fill:'#c9a061'}],
+  ['path',{d:'M2 8 L20 4.5 L20 11.5 Z',fill:'#233551'}],
+  ['path',{d:'M2 8 L12 6 L12 10 Z',fill:'#e8dfc8'}],
+  ['path',{d:'M40 4.4v7.2M58 3.8v8.4',stroke:'#8a6a3c','stroke-width':'1'}],
+  ['path',{d:'M21 6 L77 4.8',stroke:'#fff','stroke-opacity':'.35','stroke-width':'.7'}]
+])
+/* comb: wooden bar + teeth */
+const icoComb = () => svgIcon('0 0 66 34', [
+  ['rect',{x:2,y:2,width:62,height:9,rx:2,fill:'#b98d54'}],
+  ['rect',{x:2,y:2,width:62,height:9,rx:2,fill:'none',stroke:'#7d5c33','stroke-width':'1'}],
+  ['path',{d:'M8 13v17M20 13v17M32 13v17M44 13v17M56 13v17',stroke:'#e4dcc8','stroke-width':'1.8','stroke-linecap':'round'}],
+  ['g',{fill:'#233551',html:'<circle cx="8" cy="30" r="2"/><circle cx="20" cy="30" r="2"/><circle cx="32" cy="30" r="2"/><circle cx="44" cy="30" r="2"/><circle cx="56" cy="30" r="2"/>'}],
+  ['path',{d:'M6 4h54',stroke:'#fff','stroke-opacity':'.3','stroke-width':'.8'}]
+])
+/* paper fan */
+const icoFan = () => svgIcon('0 0 46 50', [
+  ['rect',{x:21,y:30,width:4,height:18,rx:2,fill:'#c9a061'}],
+  ['path',{d:'M23 3 C37 3 43 12 43 20 C43 30 34 37 23 38 C12 37 3 30 3 20 C3 12 9 3 23 3Z',fill:'#f2ead7',stroke:'#ab9a70','stroke-width':'1'}],
+  ['path',{d:'M23 38L5 15M23 38L10 8M23 38L17 4M23 38V3M23 38L29 4M23 38L36 8M23 38L41 15M23 38L4 24M23 38L42 24',stroke:'#8f7d58','stroke-opacity':'.4','stroke-width':'.7'}],
+  ['path',{d:'M13 20 q2-5 7-3 q2-5 8-2 q5-2 6 3 q4 1 2 4 H14 q-3-1-1-2Z',fill:'#233551','fill-opacity':'.8'}],
+  ['circle',{cx:35,cy:11,r:2.6,fill:'#b8492e'}]
+])
+/* stack of papers */
+const icoStack = () => svgIcon('0 0 60 44', [
+  ['rect',{x:5,y:7,width:50,height:32,fill:'#d6cbb2',transform:'rotate(4 30 23)'}],
+  ['rect',{x:5,y:6,width:50,height:32,fill:'#e6dcc4',transform:'rotate(-3 30 22)'}],
+  ['rect',{x:5,y:4,width:50,height:32,fill:'#f2ead7'}],
+  ['path',{d:'M13 12h18M13 17h11',stroke:'#233551','stroke-opacity':'.3','stroke-width':'1'}],
+  ['rect',{x:44,y:9,width:7,height:7,fill:'#b8492e','fill-opacity':'.85'}],
+  ['path',{d:'M55 4v32H5',fill:'none',stroke:'#000','stroke-opacity':'.12'}]
+])
+/* skim strip with ink stain */
+const icoStrip = () => svgIcon('0 0 68 34', [
+  ['g',{transform:'rotate(-7 34 17)',html:
+    '<rect x="2" y="9" width="64" height="13" fill="#ece2ca"/>' +
+    '<path d="M2 22l64 0v-3.5c-8 2.2-15-.9-24 .8-9 1.8-15-1.8-25 .5-7 1.6-11-1-15 .5Z" fill="#233551" fill-opacity=".5"/>' +
+    '<path d="M33 20c5-1.3 9 .9 13 .4v2.6H33Z" fill="#2f7d74" fill-opacity=".55"/>' +
+    '<path d="M3 9h62" stroke="#fff" stroke-opacity=".55"/>'}]
+])
+/* brass bell */
+const icoBell = on => svgIcon('0 0 40 40', [
+  ['circle',{cx:19,cy:19,r:13,fill:'#caa044'}],
+  ['circle',{cx:19,cy:19,r:13,fill:'none',stroke:'#f4e2a8','stroke-opacity':'.6','stroke-width':'.8'}],
+  ['circle',{cx:19,cy:19,r:9.5,fill:'#4a3514'}],
+  ['circle',{cx:15,cy:14,r:3,fill:'#f4e2a8','fill-opacity':'.5'}],
+  ['path',{d:'M25 24 L36 36',stroke:'#8e6637','stroke-width':'3','stroke-linecap':'round'}],
+  ['circle',{cx:25,cy:24,r:2.2,fill:'#e6dcc4'}],
+  ['path',{d:'M4 12a18 18 0 0 0 0 15M1 9a23 23 0 0 0 0 21M34 12a18 18 0 0 1 0 15M37 9a23 23 0 0 1 0 21',
+    fill:'none',stroke:'#cdb897','stroke-width':'1','stroke-linecap':'round','stroke-opacity':on?'.8':'0',style:'transition:stroke-opacity .4s'}]
+])
+
+/* ---------- labels ---------- */
+function mkLabel(txt, key) {
+  const s = document.createElement('span')
+  if (key) { const k = document.createElement('span'); k.className = 'k'; k.textContent = key; s.appendChild(k) }
+  s.appendChild(document.createTextNode(txt))
+  return s
+}
+function mkTool(btn, icon, txt, key) {
+  const o = document.createElement('span'); o.className = 'obj'; o.appendChild(icon)
+  btn.appendChild(o); btn.appendChild(mkLabel(txt, key))
+}
+mkTool($('#tStylus'), icoStylus(), BRIEF.ui.stylus, 'S')
+mkTool($('#tComb'),   icoComb(),   BRIEF.ui.comb,   'C')
+mkTool($('#fanBtn'),  icoFan(),    BRIEF.ui.fan,    'F')
+mkTool($('#printBtn'),icoStack(),  BRIEF.ui.print,  'P')
+mkTool($('#skimBtn'), icoStrip(),  BRIEF.ui.skim,   'K')
+mkTool($('#soundBtn'),icoBell(false), BRIEF.ui.sound, 'M')
+const soundBtn = $('#soundBtn')
+
+/* ---------- seal stamp: two stacked glyphs knocked out of a roughened square ---------- */
+;(() => {
+  const c = $('#seal').getContext('2d'), s = 76, r = mulberry(97)
+  c.save()
+  /* roughened square outline */
+  c.beginPath()
+  const jag = (x,y)=>[x+(r()-.5)*3, y+(r()-.5)*3]
+  let [x,y] = jag(6,6); c.moveTo(x,y)
+  for (let i=1;i<=8;i++){ const t=i/8; if(i%2){ c.lineTo(6+t*64+(r()-.5)*2, 6+(r()-.5)*2) } }
+  c.lineTo(70,6); c.lineTo(70,70); c.lineTo(6,70); c.closePath(); c.clip()
+  c.fillStyle = '#b8492e'; c.fillRect(0,0,s,s)
+  /* knock glyphs out */
+  c.globalCompositeOperation = 'destination-out'
+  c.font = '700 26px Georgia,serif'; c.textAlign='center'; c.textBaseline='middle'
+  const g1 = BRIEF.seal[0] || 'U', g2 = BRIEF.seal[1] || 'K'
+  c.fillText(g1, 38, 24); c.fillText(g2, 38, 52)
+  /* wear holes */
+  for (let i=0;i<10;i++){ c.beginPath(); c.arc(8+r()*60, 8+r()*60, .6+r()*1.6, 0, 7); c.fill() }
+  c.restore()
+})()
+
+const INKS = BRIEF.inks
+const water = $('#water'), inkCv = $('#inkCv'), ctx = inkCv.getContext('2d')
+const causCv = $('#caus'), cctx = causCv.getContext('2d')
+const cur = $('#cur'), whisperEl = $('#whisper'), rack = $('#rack'), printsEl = $('#prints')
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = mq.matches
+if (mq.addEventListener) mq.addEventListener('change', e => { calm = e.matches })
+
+let W = 100, H = 100, dpr = 1
+const R = mulberry(41)
+let tray = null
+let ink = 0, tool = 'stylus', busy = false, dirty = true, printNo = 0
+let cimg = null
+const ptrs = {}
+let lastMX = 0, lastMY = 0, curAng = 0
+
+const eDrop = t => t < .5 ? 4 * t * t * (1.6 - t) : 1 - Math.pow(1 - t, 2.4)
+
+function size() {
+  const r = water.getBoundingClientRect()
+  W = r.width; H = r.height
+  dpr = Math.min(2, devicePixelRatio || 1)
+  for (const c of [inkCv]) { c.width = W * dpr; c.height = H * dpr }
+  causCv.width = Math.ceil(W / 8); causCv.height = Math.ceil(H / 8)
+  if (!tray) tray = new Tray(W, H, R)
+  else { tray.W = W; tray.H = H; tray.u = Math.min(W, H) / 720 }
+  cimg = cctx.createImageData(causCv.width, causCv.height)
+  const bs = cur.querySelectorAll('b'), sp = 26 * tray.u
+  bs.forEach((b, i) => b.style.transform = `translateY(${((i - 2.5) * sp).toFixed(1)}px)`)
+  dirty = true
+}
+
+/* ---------- paper pulp tile (baked once): speckle, short fibres, a few hairs ---------- */
+;(() => {
+  const c = document.createElement('canvas'); c.width = c.height = 230
+  const g = c.getContext('2d'), r = mulberry(41)
+  for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(98,76,46,${(r() * .075).toFixed(3)})`; g.fillRect(r() * 230, r() * 230, 1 + r() * 1.3, 1 + r() * 1.3) }
+  g.lineWidth = .55
+  for (let i = 0; i < 95; i++) {
+    const x = r() * 230, y = r() * 230, a = r() * 6.28, l = 6 + r() * 18
+    g.strokeStyle = `rgba(112,88,54,${(.04 + r() * .08).toFixed(3)})`
+    g.beginPath(); g.moveTo(x, y)
+    g.quadraticCurveTo(x + Math.cos(a) * l * .5 + r() * 5 - 2.5, y + Math.sin(a) * l * .5 + r() * 5 - 2.5, x + Math.cos(a) * l, y + Math.sin(a) * l)
+    g.stroke()
+  }
+  g.lineWidth = .8
+  for (let i = 0; i < 12; i++) {
+    const x = r() * 230, y = r() * 230, a = r() * 6.28, l = 30 + r() * 60
+    g.strokeStyle = `rgba(122,96,58,${(.05 + r() * .06).toFixed(3)})`
+    g.beginPath(); g.moveTo(x, y)
+    g.bezierCurveTo(x + Math.cos(a) * l * .3 + r() * 10 - 5, y + Math.sin(a) * l * .3 + r() * 10 - 5,
+                    x + Math.cos(a) * l * .7 + r() * 10 - 5, y + Math.sin(a) * l * .7 + r() * 10 - 5,
+                    x + Math.cos(a) * l, y + Math.sin(a) * l)
+    g.stroke()
+  }
+  $('#pulp').style.backgroundImage = `url(${c.toDataURL()})`
+})()
+
+/* ---------- caustics: low-res interference under the ink ----------
+ * Three travelling sine sheets summed per cell; the folded sum |a| near
+ * zero is a bright filament, far from zero a faint warm shadow. The
+ * column-only and row-only parts of each sheet are tabulated per frame,
+ * so each cell is three table look-ups and three sines. */
+const LIT = [255, 251, 238], SHADE = [58, 42, 30]
+let colWave = null
+function caustics(t) {
+  const cols = causCv.width, rows = causCv.height, px = cimg.data, cell = .135 / tray.u
+  if (!colWave || colWave.length !== cols * 3) colWave = new Float64Array(cols * 3)
+  for (let i = 0; i < cols; i++) {
+    const s = i * cell
+    colWave[i * 3] = s * 1.3 + t * .5
+    colWave[i * 3 + 1] = Math.sin(s * 1.9 - t * .25) * 1.3
+    colWave[i * 3 + 2] = s * .8
+  }
+  for (let j = 0, o = 0; j < rows; j++) {
+    const r = j * cell, bend = Math.sin(r * 1.7 + t * .3) * 1.2, drift = r * 1.1 - t * .4, diag = r * .8 + t * .33
+    for (let i = 0; i < cols; i++, o += 4) {
+      const fold = Math.abs(Math.sin(colWave[i * 3] + bend) + Math.sin(drift + colWave[i * 3 + 1]) + Math.sin(colWave[i * 3 + 2] + diag))
+      const glow = 1 - fold * .6, tone = glow > 0 ? LIT : SHADE
+      px.set(tone, o)
+      px[o + 3] = glow > 0 ? glow * glow * 64 : Math.min(1, -glow) * 13
+    }
+  }
+  cctx.putImageData(cimg, 0, 0)
+}
+
+/* ---------- ink painting: outline → offscreen → 3-pass bleed composite ----------
+ * Each drop is painted into `raw` as a flat fill with a pale rim, then the
+ * composite stacks: a wide blurred pass (wet halo), a medium blurred pass
+ * (feathered edge), and a core pass where the fill is modulated by a soft
+ * vertical luminosity gradient so big washes read thin near the middle and
+ * denser at the rim — plus a faint darker wet edge line. */
+const raw = document.createElement('canvas'), rctx = raw.getContext('2d')
+const core = document.createElement('canvas'), cctx2 = core.getContext('2d')
+function inkPaint(c, d, scale) {
+  const col = INKS[d.ink].c, gall = INKS[d.ink].gall
+  tracePath(c, d.pts)
+  c.fillStyle = col; c.fill()
+  c.lineJoin = 'round'; c.lineWidth = 1.3 * scale
+  c.strokeStyle = gall ? 'rgba(122,100,64,.45)' : 'rgba(14,10,8,.4)'
+  c.stroke()
+}
+/* One drop painted with a thin-wash interior: same outline, but the fill is a
+ * radial gradient centred on the drop — colour nearly flat at the rim, lifted
+ * toward the paper tint in the middle so big blobs read as thin ink. */
+function inkPaintWash(c, d) {
+  const p = d.pts; let cx = 0, cy = 0, n = p.length / 2
+  for (let i = 0; i < p.length; i += 2) { cx += p[i]; cy += p[i + 1] }
+  cx /= n; cy /= n
+  let mr = 0
+  for (let i = 0; i < p.length; i += 2) { const dx = p[i] - cx, dy = p[i + 1] - cy; const q = dx * dx + dy * dy; if (q > mr) mr = q }
+  mr = Math.sqrt(mr) || 1
+  const col = INKS[d.ink].c, gall = INKS[d.ink].gall
+  const g = c.createRadialGradient(cx, cy, mr * .18, cx, cy, mr)
+  g.addColorStop(0, 'rgba(255,251,238,.16)')
+  g.addColorStop(.55, 'rgba(255,251,238,.05)')
+  g.addColorStop(1, 'rgba(255,251,238,0)')
+  tracePath(c, d.pts); c.fillStyle = col; c.fill()
+  c.save(); tracePath(c, d.pts); c.clip(); c.fillStyle = g; c.fillRect(cx - mr, cy - mr, mr * 2, mr * 2); c.restore()
+  c.lineJoin = 'round'; c.lineWidth = 1.3
+  c.strokeStyle = gall ? 'rgba(122,100,64,.45)' : 'rgba(14,10,8,.4)'
+  c.stroke()
+}
+function drawDrops(c, ghost) {
+  const w = inkCv.width, h = inkCv.height
+  const list = tray.drops.filter(d => !!d.ghost === ghost)
+  if (!list.length) return
+  raw.width = w; raw.height = h
+  rctx.setTransform(1,0,0,1,0,0); rctx.clearRect(0,0,w,h)
+  rctx.setTransform(dpr,0,0,dpr, W/2*dpr, H/2*dpr)
+  for (const d of list) inkPaint(rctx, d, dpr)
+  c.setTransform(1,0,0,1,0,0)
+  const blur = (px, alpha, src) => { c.globalAlpha = alpha; c.filter = `blur(${px}px)`; c.drawImage(src,0,0); c.filter = 'none' }
+  blur(9*dpr/2, ghost ? .26 : .30, raw)   /* wet halo — ink bleeding outward */
+  blur(2.6*dpr/2, ghost ? .4 : .5, raw)   /* feathered rim */
+  /* core: wash-modulated fill at full strength */
+  core.width = w; core.height = h
+  cctx2.setTransform(1,0,0,1,0,0); cctx2.clearRect(0,0,w,h)
+  cctx2.setTransform(dpr,0,0,dpr, W/2*dpr, H/2*dpr)
+  for (const d of list) inkPaintWash(cctx2, d)
+  c.globalAlpha = ghost ? .55 : .96; c.drawImage(core,0,0); c.globalAlpha = 1
+}
+let ghostA = .13
+/* two passes onto the water: the faded ghost of pulled sheets (painted
+ * into its own layer so it can fade as one), then the live ink on top */
+const ghostLayer = document.createElement('canvas'), ghostCtx = ghostLayer.getContext('2d')
+const wipe = (c, cv) => { c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, cv.width, cv.height) }
+function render() {
+  dirty = false
+  wipe(ctx, inkCv)
+  if (tray.drops.find(d => d.ghost)) {
+    if (ghostLayer.width !== inkCv.width) ghostLayer.width = inkCv.width
+    if (ghostLayer.height !== inkCv.height) ghostLayer.height = inkCv.height
+    wipe(ghostCtx, ghostLayer)
+    drawDrops(ghostCtx, true)
+    ctx.save(); ctx.globalAlpha = ghostA; ctx.drawImage(ghostLayer, 0, 0); ctx.restore()
+  }
+  drawDrops(ctx, false)
+}
+
+/* ---------- pointer ---------- */
+const pos = e => { const r = water.getBoundingClientRect(); return [e.clientX - r.left - W / 2, e.clientY - r.top - H / 2] }
+function showCur(x, y, ang) {
+  cur.classList.add('on')
+  cur.style.transform = `translate(${(x + W / 2).toFixed(1)}px,${(y + H / 2).toFixed(1)}px) rotate(${(tool === 'comb' ? (ang || 0) : 0).toFixed(3)}rad)`
+}
+water.addEventListener('pointerdown', e => {
+  if (busy || e.button > 0) return
+  e.preventDefault()
+  try { water.setPointerCapture(e.pointerId) } catch (_) {}
+  const p = pos(e)
+  ptrs[e.pointerId] = { x0: p[0], y0: p[1], x: p[0], y: p[1], t0: performance.now(), state: 'pending', g: null, s: null }
+  cur.classList.add('down')
+  if (e.pointerType === 'mouse') showCur(p[0], p[1], curAng)
+})
+water.addEventListener('pointermove', e => {
+  const q = pos(e), x = q[0], y = q[1]
+  if (e.pointerType === 'mouse') {
+    const mdx = x - lastMX, mdy = y - lastMY
+    if (mdx * mdx + mdy * mdy > 36) { curAng = Math.atan2(mdy, mdx); lastMX = x; lastMY = y }
+    showCur(x, y, curAng)
+  }
+  const p = ptrs[e.pointerId]; if (!p || busy) return
+  p.x = x; p.y = y
+  const dx = x - p.x0, dy = y - p.y0, d2 = dx * dx + dy * dy
+  if (p.state === 'pending' && d2 > 30) {
+    p.state = 'stroke'; p.s = { mode: tool, x: p.x0, y: p.y0, q: [x, y], done: false }
+    tray.strokes.push(p.s); tick()
+  } else if (p.state === 'grow' && d2 > 120) {
+    tray.release(p.g, performance.now())
+    p.state = 'stroke'; p.s = { mode: tool, x, y, q: [], done: false }
+    tray.strokes.push(p.s)
+  } else if (p.state === 'stroke') {
+    const s = p.s, n = s.q.length, lx = n ? s.q[n - 2] : s.x, ly = n ? s.q[n - 1] : s.y
+    if ((x - lx) * (x - lx) + (y - ly) * (y - ly) > 5) s.q.push(x, y)
+  }
+})
+function endPtr(e) {
+  const p = ptrs[e.pointerId]; if (!p) return
+  delete ptrs[e.pointerId]
+  cur.classList.remove('down')
+  if (busy) return
+  if (p.state === 'pending') { const g = tray.tapDrop(p.x0, p.y0, ink, null, performance.now()); if (g) plink(g.R) }
+  else if (p.state === 'grow') { plink(p.g.r); tray.release(p.g, performance.now()) }
+  else if (p.state === 'stroke') p.s.done = true
+}
+water.addEventListener('pointerup', endPtr)
+water.addEventListener('pointercancel', endPtr)
+water.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !ptrs[e.pointerId]) cur.classList.remove('on') })
+water.addEventListener('blur', () => cur.classList.remove('on'))
+water.addEventListener('contextmenu', e => e.preventDefault())
+/* a press that has stayed put past HOLD_MS turns into a swelling drop */
+const HOLD_MS = 130
+function promoteHolds(now) {
+  for (const p of Object.values(ptrs)) {
+    if (p.state !== 'pending' || now - p.t0 <= HOLD_MS) continue
+    p.g = tray.newDrop(p.x0, p.y0, ink)
+    p.state = p.g ? 'grow' : 'void'
+    if (p.g) Object.assign(p.g, { mode: 'hold', t0: now })
+  }
+}
+water.addEventListener('keydown', e => {
+  const st = e.shiftKey ? 48 : 16
+  const kb = water._kb || (water._kb = { x: 0, y: 0 })
+  let used = true
+  if (e.key === 'ArrowLeft') kb.x -= st
+  else if (e.key === 'ArrowRight') kb.x += st
+  else if (e.key === 'ArrowUp') kb.y -= st
+  else if (e.key === 'ArrowDown') kb.y += st
+  else if (e.key === ' ' || e.key === 'Enter') { if (!busy) { const g = tray.tapDrop(kb.x, kb.y, ink, null, performance.now()); if (g) plink(g.R) } }
+  else used = false
+  if (used) {
+    e.preventDefault()
+    kb.x = clamp(kb.x, -W / 2 + 8, W / 2 - 8); kb.y = clamp(kb.y, -H / 2 + 8, H / 2 - 8)
+    showCur(kb.x, kb.y, 0)
+  }
+})
+
+/* ---------- ledge ---------- */
+const bowlWrap = $('#bowls')
+INKS.forEach((ik, i) => {
+  const b = document.createElement('button')
+  b.className = 'tool bowl'; b.type = 'button'; b.style.setProperty('--i', i)
+  mkTool(b, bowlIcon(ik.c, ik.gall), ik.name, String(i + 1))
+  b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false')
+  b.setAttribute('aria-label', BRIEF.ui.inkLabel + ' ' + ik.name)
+  b.addEventListener('click', () => { pickInk(i); tick() })
+  bowlWrap.appendChild(b)
+})
+function pickInk(i) {
+  ink = i
+  bowlWrap.querySelectorAll('.bowl').forEach((b, k) => b.setAttribute('aria-pressed', k === i ? 'true' : 'false'))
+  document.documentElement.style.setProperty('--inksel', INKS[i].gall ? '#fffaf0' : INKS[i].c)
+}
+function pickTool(t) {
+  tool = t
+  document.querySelectorAll('[data-tool]').forEach(b => b.setAttribute('aria-pressed', b.dataset.tool === t ? 'true' : 'false'))
+  cur.classList.toggle('comb', t === 'comb')
+}
+document.querySelectorAll('[data-tool]').forEach(b => b.addEventListener('click', () => { pickTool(b.dataset.tool); tick() }))
+function nudge(el) { el.classList.remove('nudge'); void el.offsetWidth; el.classList.add('nudge') }
+
+let hushAt = 0   /* the note fades once the frame clock passes this */
+function whisper(msg) { whisperEl.textContent = msg; whisperEl.classList.add('on'); hushAt = performance.now() + 3200 }
+$('#fanBtn').addEventListener('click', () => {
+  if (busy) return
+  if (!tray.drops.length) { whisper(BRIEF.whisper.still); nudge($('#fanBtn')); return }
+  if (!tray.fan(performance.now())) { whisper(BRIEF.whisper.fanning); return }
+  const f = $('#fanBtn'); f.classList.remove('fanning'); void f.offsetWidth; f.classList.add('fanning'); swoosh(2.4,.5)
+})
+$('#skimBtn').addEventListener('click', () => {
+  if (busy) return
+  if (!tray.drops.length) { whisper(BRIEF.whisper.alreadyClear || BRIEF.whisper.clear); nudge($('#skimBtn')); return }
+  busy = true; tray.settleAll(); tray.swirl = null
+  const done = () => { tray.clear(); inkCv.style.clipPath = ''; dirty = true; busy = false; whisper(BRIEF.whisper.clear) }
+  if (calm) { done(); return }
+  const el = document.createElement('div'); el.id = 'skimBar'
+  water.insertBefore(el, water.querySelector('.lip'))
+  swoosh(1.5,.9)
+  const t0 = performance.now(), dur = 1400
+  const tw = now => {
+    const p = Math.min(1, (now - t0) / dur), x = -66 + (W + 132) * p
+    el.style.transform = `translateX(${x.toFixed(1)}px) rotate(${(1.6 - 3.2 * p).toFixed(2)}deg)`
+    el.style.setProperty('--stain', Math.min(1, p * 1.6).toFixed(2))
+    inkCv.style.clipPath = `inset(0 0 0 ${Math.max(0, x).toFixed(1)}px)`
+    if (p < 1) requestAnimationFrame(tw)
+    else { el.remove(); done() }
+  }
+  requestAnimationFrame(tw)
+})
+$('#printBtn').addEventListener('click', pullPrint)
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return
+  const k = e.key.toLowerCase()
+  if (k === 'escape' && !$('#box').hidden) { closeBox(); return }
+  if (!$('#box').hidden) return
+  if (k >= '1' && k <= String(INKS.length)) { pickInk(+k - 1); tick() }
+  else if (k === 's') { pickTool('stylus'); tick() }
+  else if (k === 'c') { pickTool('comb'); tick() }
+  else if (k === 'f') $('#fanBtn').click()
+  else if (k === 'p') pullPrint()
+  else if (k === 'k') $('#skimBtn').click()
+  else if (k === 'm') toggleSound()
+})
+
+/* ---------- sound (silent until asked) ---------- */
+let ac = null, soundOn = false, noiseBuf = null
+function toggleSound() {
+  soundOn = !soundOn
+  if (soundOn && !ac) {
+    const AC = window.AudioContext || window.webkitAudioContext
+    if (AC) {
+      ac = new AC()
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate)
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1
+    }
+  }
+  if (ac && soundOn) ac.resume()
+  soundBtn.setAttribute('aria-pressed', soundOn ? 'true' : 'false')
+  soundBtn.querySelector('.obj').replaceChild(icoBell(soundOn), soundBtn.querySelector('svg'))
+  const lbl = soundBtn.querySelectorAll('span')[1]
+  if (lbl) { const k = lbl.querySelector('.k'); lbl.textContent = ''; if (k) lbl.appendChild(k); lbl.appendChild(document.createTextNode(soundOn ? BRIEF.ui.soundOn : BRIEF.ui.sound)) }
+  if (soundOn) plink(30)
+}
+/* every sound is a source shaped by envelope lists of [kind, value, at]:
+ * 's' set, 'l' linear ramp, 'x' exponential ramp, `at` seconds from now */
+const RAMP = { s: 'setValueAtTime', l: 'linearRampToValueAtTime', x: 'exponentialRampToValueAtTime' }
+const shape = (param, t, steps) => steps.forEach(([k, v, at]) => param[RAMP[k]](v, t + at))
+function voice(make, len, env) {
+  if (!soundOn || !ac) return
+  const t = ac.currentTime, amp = ac.createGain(), [src, out] = make(t)
+  shape(amp.gain, t, env)
+  out.connect(amp); amp.connect(ac.destination)
+  src.start(t); src.stop(t + len)
+}
+const osc = (type, steps) => t => { const o = ac.createOscillator(); o.type = type; shape(o.frequency, t, steps); return [o, o] }
+/* a drop landing: pitch falls as the drop gets bigger */
+function plink(r) {
+  const f = clamp(1150 - r * 5, 320, 1200)
+  voice(osc('sine', [['s', f * .55, 0], ['x', f * 1.5, .07], ['x', f, .3]]), .45, [['s', 0, 0], ['l', .16, .012], ['x', .0008, .42]])
+}
+const tick = () => voice(osc('triangle', [['s', 1900, 0], ['x', 900, .05]]), .1, [['s', .05, 0], ['x', .0008, .09]])
+/* air over water: looped noise through a sweeping band-pass */
+function swoosh(dur, vol) {
+  voice(t => {
+    const n = ac.createBufferSource(), band = ac.createBiquadFilter()
+    n.buffer = noiseBuf; n.loop = true; band.type = 'bandpass'; band.Q.value = .8
+    shape(band.frequency, t, [['s', 500, 0], ['x', 2400, dur * .6], ['x', 700, dur]])
+    n.connect(band); return [n, band]
+  }, dur + .05, [['s', .0001, 0], ['x', .05 * vol, dur * .35], ['x', .0001, dur]])
+}
+let lastSwish = 0
+function swish() { const n = performance.now(); if (n - lastSwish < 500) return; lastSwish = n; swoosh(.45, .35) }
+
+/* ---------- pulling a print ---------- */
+function inkList() {
+  const seen = new Set()
+  for (const d of tray.drops) if (!d.ghost) seen.add(INKS[d.ink].name)
+  const names = [...seen]
+  return names.length > 1 ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] : (names[0] || '')
+}
+function pullPrint() {
+  if (busy) return
+  if (!tray.liveCount()) { whisper(BRIEF.whisper.empty); nudge($('#printBtn')); return }
+  busy = true
+  tray.settleAll(); tray.resampleAll(); render()
+  const m = Math.round(Math.max(12, Math.min(W, H) * .045)), w = W - 2 * m, h = H - 2 * m
+  const n = ++printNo
+  const cv = makePrint(m, m, w, h, n, W, H, c => {
+    /* re-render into the print's ctx with the same bleeding look */
+    const w0 = inkCv.width, h0 = inkCv.height
+    const rr = document.createElement('canvas'); rr.width = w0; rr.height = h0
+    const rc = rr.getContext('2d'); rc.setTransform(dpr,0,0,dpr, W/2*dpr, H/2*dpr)
+    for (const d of tray.drops) if (!d.ghost) inkPaint(rc, d, dpr)
+    /* rr is the whole tray in centred coords at device pixels: place it at the tray
+     * centre and size it in tray units, so the sheet samples the full tray at any DPR */
+    c.globalAlpha = .95; c.drawImage(rr, -W / 2, -H / 2, W, H); c.globalAlpha = 1
+  }, '#F4EDDA')
+  const btn = document.createElement('button')
+  btn.className = 'print'; btn.type = 'button'
+  const fit = Math.min(128 / w, 168 / h), ts = [Math.round(w * fit), Math.round(h * fit)]   /* sheet fitted into a 128×168 slot */
+  const rot = +((R() * 7 - 3.5) + (R() < .5 ? -1 : 1) * .8).toFixed(2)
+  btn.style.width = ts[0] + 'px'; btn.style.height = ts[1] + 'px'
+  btn.style.setProperty('--rot', rot + 'deg')
+  btn.setAttribute('aria-label', BRIEF.ui.sheetTitle.replace('{n}', n))
+  cv.style.width = '100%'; cv.style.height = '100%'
+  btn.appendChild(cv)
+  btn._info = { n, inks: inkList() }
+  btn.addEventListener('click', () => openBox(btn))
+  printsEl.insertBefore(btn, printsEl.firstChild)
+  rack.classList.add('has'); btn.classList.add('landed')
+  const pr = printsEl.getBoundingClientRect(), max = Math.max(2, Math.floor((pr.height + 18) / (btn.offsetHeight + 18)))
+  while (printsEl.children.length > max) printsEl.removeChild(printsEl.lastChild)
+  $('#rackN').textContent = '· ' + printsEl.children.length
+  const gh = () => { tray.ghostify(); dirty = true }
+  if (calm) gh(); else { ghostA = 1; const t0 = performance.now(); const fade = now => { const p = Math.min(1, (now - t0) / 800); ghostA = 1 - .87 * p; dirty = true; if (p < 1) requestAnimationFrame(fade) }; requestAnimationFrame(fade); gh() }
+  whisper(BRIEF.whisper.drying.replace('{n}', n))
+  busy = false
+}
+/* ---------- enlarged print ---------- */
+const box = $('#box'), boxcv = $('#boxcv')
+let boxBtn = null
+function openBox(btn) {
+  const src = btn.querySelector('canvas'); if (!src) return
+  boxBtn = btn
+  boxcv.width = src.width; boxcv.height = src.height
+  boxcv.getContext('2d').drawImage(src, 0, 0)
+  const a = src.width / src.height
+  let bw = Math.min(innerWidth * .86, 880), bh = bw / a
+  if (bh > innerHeight * .7) { bh = innerHeight * .7; bw = bh * a }
+  boxcv.style.width = Math.round(bw) + 'px'; boxcv.style.height = Math.round(bh) + 'px'
+  $('#boxT').textContent = BRIEF.ui.sheetTitle.replace('{n}', btn._info.n)
+  $('#boxD').textContent = BRIEF.ui.sheetDesc.replace('{inks}', btn._info.inks)
+  box.hidden = false
+}
+function closeBox() { box.hidden = true; boxBtn = null }
+box.addEventListener('click', e => { if (e.target === box || e.target === $('#boxClose') || e.target.closest('#boxClose')) closeBox() })
+
+/* ---------- intro: drops + one comb pass ---------- */
+/* the opening score, in percent of the tray: "ink across down radius";
+ * the first three share one site, the next three another, one stray */
+const OPENING = '0 -19 7 28|4 -19 7 20|1 -18.5 7.5 13.5|3 -18.5 7.5 7.5|2 15 -12 24|0 15.5 -11.5 16|4 15.5 -11.5 9.5|3 -4 -19 6|1 6 17 5.5'
+function introPlan() {
+  const land = W >= H, S = Math.min(W, H) * (land ? 1 : 1.06)
+  /* in a tall tray the score is turned a quarter: across reads down */
+  const site = land ? (a, b) => [a * W, b * H] : (a, b) => [b * W * 1.2, a * H * .95]
+  const drops = OPENING.split('|').map(row => {
+    const [k, a, b, r] = row.split(' ').map(Number)
+    return [k, ...site(a / 100, b / 100), r / 100 * S]
+  })
+  return { land, drops }
+}
+/* the comb runs the long axis of the tray, weaving across the short one */
+function combPath(p, land) {
+  const run = land ? W : H, along = -run / 2 - 60 + (run + 120) * p
+  const weave = Math.sin(p * Math.PI * 2.3 - .9) * .17 * (land ? H : W)
+  return land ? [along, weave + .03 * H] : [weave - .03 * W, along]
+}
+function buildInstant() {
+  const pl = introPlan()
+  for (const d of pl.drops) tray.instantDrop(d[1], d[2], d[0], d[3])
+  tray.resampleAll()
+  const n = Math.ceil((pl.land ? W : H) / 2.5)
+  let a = combPath(0, pl.land)
+  for (let k = 1; k <= n; k++) {
+    const b = combPath(k / n, pl.land)
+    tray.tineStep(a[0], a[1], b[0], b[1], 'comb'); a = b
+    if (k % 2 === 0) tray.resampleAll()
+  }
+  tray.resampleAll(); dirty = true
+}
+let intro = null
+function stepIntro(dt) {
+  if (!intro) return
+  intro.t += dt
+  const t = intro.t, pl = intro.plan
+  while (intro.i < pl.drops.length && t >= 160 + intro.i * 285) {
+    const d = pl.drops[intro.i++]
+    tray.tapDrop(d[1], d[2], d[0], d[3], performance.now())
+  }
+  const t1 = 160 + pl.drops.length * 285 + 120
+  if (t >= t1 && !intro.done) {
+    const p = Math.min(1, (t - t1) / 1600)
+    const q = combPath(p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2, pl.land)
+    if (!intro.s) {
+      intro.s = { mode: 'comb', x: q[0], y: q[1], q: [], done: false, auto: true }
+      tray.strokes.push(intro.s); swoosh(1.6,.5)
+    } else intro.s.q.push(q[0], q[1])
+    if (p >= 1) { intro.s.done = true; intro.done = true }
+  }
+}
+
+/* ---------- main loop ---------- */
+let last = 0, fc = 0, lastNow = 0, rafId = 0
+function frame(now) {
+  rafId = requestAnimationFrame(frame)
+  frameBody(now)
+}
+function frameBody(now) {
+  const dt = Math.min(50, now - last || 16); last = now; fc++; lastNow = now
+  if (hushAt && now >= hushAt) { hushAt = 0; whisperEl.classList.remove('on') }
+  if (intro) stepIntro(dt)
+  promoteHolds(now)
+  tray.step(now, dt, eDrop)
+  if (tray.geom) { tray.resampleAll(); tray.geom = false }
+  if (dirty || tray.drops.length) render()
+  if (!calm && (fc & 1)) caustics(now * .00055)
+}
+size()
+if (window.ResizeObserver) new ResizeObserver(() => {
+  const r = water.getBoundingClientRect()
+  if (Math.abs(r.width - W) > .5 || Math.abs(r.height - H) > .5) { size(); dirty = true }
+}).observe(water)
+else addEventListener('resize', () => { size(); dirty = true })
+pickInk(0); pickTool('stylus')
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (calm || CAPTURING) buildInstant()
+else { intro = { t: 0, i: 0, plan: introPlan(), s: null, done: false } }
+render()
+if (!CAPTURING) rafId = requestAnimationFrame(frame)
+
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+window.__scene = {
+  tray: () => tray, slug: 'suminagashi-tray',
+  drop: (x, y, i, Rr) => tray.tapDrop(x, y, i == null ? ink : i, Rr, performance.now()),
+  hold: (x, y, i) => { const g = tray.newDrop(x, y, i == null ? ink : i); if (g) { g.mode = 'hold'; g.t0 = performance.now() } return g },
+  release: (g) => tray.release(g, performance.now()),
+  comb: (ax, ay, bx, by) => tray.tineStep(ax, ay, bx, by, 'comb'),
+  stylus: (ax, ay, bx, by) => tray.tineStep(ax, ay, bx, by, 'stylus'),
+  fan: () => tray.fan(performance.now()),
+  step: (dt) => tray.step(lastNow + dt * 16.7, dt * 16.7, eDrop),
+  resample: () => tray.resampleAll(),
+  pull: () => pullPrint(),
+  skim: () => $('#skimBtn').click(),
+  ghostAlpha: () => ghostA,
+  counts: () => ({ drops: tray.drops.length, live: tray.liveCount(), growers: tray.growers.length, strokes: tray.strokes.length, prints: printsEl.children.length, verts: tray.drops.reduce((a, d) => a + d.pts.length / 2, 0) }),
+  centroid: (i) => tray.centroid(tray.drops[i]),
+  bbox: (i) => { const p = tray.drops[i].pts; let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (let k = 0; k < p.length; k += 2) { x0 = Math.min(x0, p[k]); x1 = Math.max(x1, p[k]); y0 = Math.min(y0, p[k + 1]); y1 = Math.max(y1, p[k + 1]) } return [x0, y0, x1, y1] },
+  printPixels: (n) => { const b = printsEl.children[n - 1] || printsEl.firstChild; const c = b && b.querySelector('canvas'); return c ? c.toDataURL().length : 0 },
+  state: () => ({ W, H, ink, tool, busy, printNo, swirl: !!tray.swirl }),
+  skipIntro: () => { if (intro && !intro.done) { intro = null; buildInstant(); dirty = true } },
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script(t) { /* slow comb pass across the tray, then settle */
+    const span = Math.min(W, H)
+    if (t < 4) return
+    const p = Math.min(1, (t - 4) / 7)
+    const x = -W / 2 - 40 + (W + 80) * p
+    tray.tineStep(x, -H * .1 + Math.sin(p * 4) * H * .12, x + 12, -H * .1 + Math.sin(p * 4 + .2) * H * .12, 'comb')
+    dirty = true
+  },
+  stepFrames: (n = 1, dt = 16.7) => { for (let i = 0; i < n; i++) frameBody(lastNow + dt) },
+  inspect: () => ({ errors: window.__errs.length }),
+}
+</script>
+</body>
+</html>

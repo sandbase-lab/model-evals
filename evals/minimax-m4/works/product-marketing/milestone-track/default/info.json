@@ -1,0 +1,17 @@
+{
+ "skill": "milestone-track",
+ "title": "Milestone Track",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 16.2,
+ "cost_usd": 0.3296,
+ "tokens": {
+  "input": 3030423,
+  "cached_input": 2975696,
+  "output": 44201,
+  "reasoning": 24132
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/milestone-track"
+}

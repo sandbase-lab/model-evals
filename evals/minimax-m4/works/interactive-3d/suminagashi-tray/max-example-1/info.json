@@ -1,0 +1,19 @@
+{
+ "skill": "suminagashi-tray",
+ "title": "Suminagashi Tray",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a bustling Istanbul spice bazaar",
+ "entry": "index.html",
+ "minutes": 23.1,
+ "cost_usd": 0.6394,
+ "tokens": {
+  "input": 6879714,
+  "cached_input": 6816796,
+  "output": 80085,
+  "reasoning": 54434
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/suminagashi-tray"
+}

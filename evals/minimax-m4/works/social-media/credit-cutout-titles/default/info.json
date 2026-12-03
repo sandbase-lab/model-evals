@@ -1,0 +1,18 @@
+{
+ "skill": "credit-cutout-titles",
+ "title": "Credit Cutout Titles",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.1,
+ "cost_usd": 0.5492,
+ "tokens": {
+  "input": 3903046,
+  "cached_input": 3708388,
+  "output": 67129,
+  "reasoning": 48794
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/credit-cutout-titles"
+}

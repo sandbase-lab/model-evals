@@ -1,0 +1,18 @@
+{
+ "skill": "printed-strand-curtain",
+ "title": "Printed Strand Curtain",
+ "category": "reporting",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 22.0,
+ "cost_usd": 0.4115,
+ "tokens": {
+  "input": 3893438,
+  "cached_input": 3843256,
+  "output": 57788,
+  "reasoning": 47178
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/printed-strand-curtain"
+}

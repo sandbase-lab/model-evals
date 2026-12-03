@@ -1,0 +1,18 @@
+{
+ "skill": "burin-plate-engrave",
+ "title": "Burin Plate Engrave",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 24.1,
+ "cost_usd": 0.4184,
+ "tokens": {
+  "input": 3845392,
+  "cached_input": 3784752,
+  "output": 58272,
+  "reasoning": 43814
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/burin-plate-engrave"
+}

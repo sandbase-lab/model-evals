@@ -1,0 +1,17 @@
+{
+ "skill": "broadsheet-wire-slides",
+ "title": "Broadsheet Wire Slides",
+ "category": "research",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 18.8,
+ "cost_usd": 0.5941,
+ "tokens": {
+  "input": 6063498,
+  "cached_input": 5982292,
+  "output": 74199,
+  "reasoning": 52191
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/research/broadsheet-wire-slides"
+}

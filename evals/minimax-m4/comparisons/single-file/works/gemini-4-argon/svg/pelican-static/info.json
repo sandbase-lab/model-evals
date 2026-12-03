@@ -1,0 +1,14 @@
+{
+ "task": "pelican-static",
+ "model": "gemini-4-argon",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 2.7,
+ "cost_usd": 0.2422,
+ "tokens": {
+  "input": 58,
+  "cached_input": null,
+  "output": 12096,
+  "reasoning": 0
+ }
+}

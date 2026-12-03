@@ -1,0 +1,18 @@
+{
+ "skill": "conch-cabinet",
+ "title": "Conch Cabinet",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.6,
+ "cost_usd": 0.2478,
+ "tokens": {
+  "input": 2398857,
+  "cached_input": 2352700,
+  "output": 30087,
+  "reasoning": 16422
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/conch-cabinet"
+}

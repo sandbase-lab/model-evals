@@ -1,0 +1,1183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tidewater No. 14 — a seven-scale slide rule</title>
+<style>
+:root{
+  --vellum:#dbe3e6; --vellum-hi:#eef3f4; --gridA:rgba(26,72,96,.16); --gridB:rgba(26,72,96,.065);
+  --ink:#1b2126; --ink-soft:#4d585f; --ink-faint:#7f8b92;
+  --vermil:#ae3324; --steel:#30566f; --paper:#fbfaf3; --paper-edge:#d1d3c9;
+  --tab:#bfd0d6; --tab-ink:#1b3843; --nickel-a:#dcdad3; --nickel-b:#a3a097;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Noto Serif CJK SC",Georgia,serif;
+  --mono:"SF Mono",ui-monospace,Menlo,"PingFang SC",monospace;
+  --caps:"Avenir Next","Futura","PingFang SC","Hiragino Sans GB",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--vellum);-webkit-text-size-adjust:100%}
+body{min-height:100vh;color:var(--ink);font-family:var(--serif);-webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(90% 70% at 70% 0%,rgba(255,255,255,.5),rgba(255,255,255,0) 70%),
+    repeating-linear-gradient(0deg,var(--gridA) 0 1px,transparent 1px 96px),
+    repeating-linear-gradient(90deg,var(--gridA) 0 1px,transparent 1px 96px),
+    repeating-linear-gradient(0deg,var(--gridB) 0 1px,transparent 1px 16px),
+    repeating-linear-gradient(90deg,var(--gridB) 0 1px,transparent 1px 16px),
+    var(--vellum)}
+.desk{max-width:1520px;margin:0 auto;padding:14px clamp(14px,2.6vw,34px) 18px}
+.masthead{display:flex;align-items:flex-end;justify-content:space-between;gap:18px}
+.titleblock h1{font-weight:600;font-size:clamp(22px,2.3vw,30px);line-height:1.05;letter-spacing:.01em}
+.titleblock h1::after{content:"";display:block;width:2.4em;height:2px;margin-top:6px;background:var(--vermil)}
+.titleblock p{margin-top:6px;font-style:italic;font-size:clamp(12px,1.05vw,14px);color:var(--ink-soft);max-width:44em}
+.maker{position:relative;flex:none;display:flex;align-items:stretch;gap:0;border-radius:5px;padding:7px 18px 7px 22px;
+  background:linear-gradient(170deg,var(--nickel-a),#c4c1b8 46%,var(--nickel-b));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.75),inset 0 -1px 0 rgba(0,0,0,.18),0 2px 5px rgba(40,34,20,.25);color:#2a2822}
+.maker::before,.maker::after{content:"";position:absolute;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,#f4f2ec,#6f6c64 70%)}
+.maker::before{left:7px}.maker::after{right:6px}
+.maker-name{display:flex;flex-direction:column;justify-content:center;padding-right:14px;margin-right:12px;border-right:1px solid rgba(40,38,32,.35)}
+.maker-name b{white-space:nowrap;font:600 12px/1.1 var(--caps);letter-spacing:.2em;text-transform:uppercase}
+.maker-name span{font:500 8.5px/1.4 var(--caps);letter-spacing:.3em;text-transform:uppercase;opacity:.7}
+.maker dl{display:flex;gap:14px;align-items:center}
+.maker dl div{display:flex;flex-direction:column;gap:2px}
+.maker dt{font:500 7.5px/1 var(--caps);letter-spacing:.24em;text-transform:uppercase;opacity:.62}
+.maker dd{white-space:nowrap;font:600 11px/1.1 var(--mono);letter-spacing:.04em}
+
+.bed{position:relative;margin-top:10px}
+#rule{display:block;width:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;outline:none}
+#rule:focus-visible{box-shadow:0 0 0 2px rgba(48,86,111,.5);border-radius:6px}
+#rule.grab{cursor:grabbing}
+.hint{margin:2px auto 0;text-align:center;font-style:italic;font-size:clamp(11.5px,1vw,13px);color:var(--ink-soft);max-width:60em;transition:opacity 1.2s}
+.hint.dim{opacity:.5}
+
+.lower{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(14px,1.8vw,26px);margin-top:12px;align-items:start}
+.ex-tabs{display:flex;gap:4px;padding-left:10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.ex-tabs::-webkit-scrollbar{display:none}
+.ex-tab{appearance:none;border:0;cursor:pointer;flex:none;text-align:left;padding:6px 11px 6px;border-radius:7px 7px 0 0;
+  background:var(--tab);color:var(--tab-ink);font:600 12.5px/1.1 var(--mono);box-shadow:inset 0 -3px 4px rgba(20,40,40,.08);
+  transition:background .25s,transform .25s;transform:translateY(3px)}
+.ex-tab small{display:block;font:600 8px/1 var(--caps);letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:4px}
+.ex-tab:hover{transform:translateY(0)}
+.ex-tab[aria-pressed="true"]{background:var(--paper);transform:translateY(0);box-shadow:0 -2px 0 var(--vermil) inset,0 -1px 3px rgba(30,25,15,.12)}
+.ex-tab:focus-visible{outline:2px solid var(--steel);outline-offset:1px}
+.ex-tab .tick{display:inline-block;width:5px;height:5px;border-radius:50%;margin-left:6px;vertical-align:middle;background:currentColor;opacity:0}
+.ex-tab.live .tick{opacity:.8;animation:blink 1.1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+
+.sheet{position:relative;background:var(--paper);border:1px solid var(--paper-edge);border-radius:2px 4px 4px 4px;
+  padding:12px clamp(12px,1.4vw,20px) 12px;box-shadow:0 1px 0 #fff inset,0 10px 22px -14px rgba(40,32,16,.45)}
+.sheet::before{content:"";position:absolute;left:clamp(12px,1.4vw,20px);right:clamp(12px,1.4vw,20px);top:40px;height:1px;background:repeating-linear-gradient(90deg,var(--paper-edge) 0 5px,transparent 5px 9px)}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;padding-bottom:12px}
+.sheet-head h2{font:600 10.5px/1 var(--caps);letter-spacing:.26em;text-transform:uppercase;color:var(--steel)}
+.sheet-head span{font:italic 12px/1.2 var(--serif);color:var(--ink-faint)}
+.glass-read{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:0;margin:2px 0 8px;border:1px solid var(--paper-edge);border-radius:3px;overflow:hidden}
+.glass-read>div{padding:6px 8px 7px;border-left:1px solid var(--paper-edge);background:linear-gradient(#fffdf6,#f6f0de);transition:background .35s}
+.glass-read>div:first-child{border-left:0}
+.glass-read>div.slide{background:linear-gradient(#f9f4e4,#efe6cc)}
+.glass-read>div.on{background:linear-gradient(#fdf0e6,#f6dccb)}
+.glass-read dt{display:flex;align-items:baseline;gap:5px;font:700 11px/1 var(--serif)}
+.glass-read dt i{font:italic 400 10px/1 var(--serif);color:var(--ink-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.glass-read dd{margin-top:5px;font:600 clamp(14px,1.45vw,19px)/1 var(--mono);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.glass-read dd.off{font-size:10px;font-weight:400;color:var(--ink-faint);letter-spacing:0;padding-top:4px}
+.glass-read>div.ci dd{color:var(--vermil)}
+.glass-read>div.on dd{color:var(--vermil)}
+.moves{list-style:none;counter-reset:mv;min-height:84px;font-size:13px;line-height:1.48}
+.moves li{counter-increment:mv;position:relative;padding-left:24px;color:var(--ink-faint);transition:color .3s}
+.moves li::before{content:counter(mv);position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;border:1px solid currentColor;
+  font:600 9px/14px var(--mono);text-align:center}
+.moves li.done{color:var(--ink-soft)}
+.moves li.now{color:var(--ink)}
+.moves li.now::before{background:var(--vermil);border-color:var(--vermil);color:#fff}
+.moves li b{font-family:var(--mono);font-weight:600;color:var(--vermil)}
+.moves.free li{color:var(--ink-soft)}
+.tally{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:8px;padding-top:9px;border-top:1px solid var(--paper-edge)}
+#eq{font:600 clamp(15px,1.5vw,19px)/1.1 var(--mono);color:var(--ink)}
+#eq u{text-decoration:none;color:var(--vermil);border-bottom:2px solid var(--vermil)}
+.mine{display:flex;align-items:center;gap:6px;padding:4px 4px 4px 10px;border-radius:999px;background:#e2e8e7;box-shadow:inset 0 1px 2px rgba(60,45,20,.18)}
+.mine label{font:600 8.5px/1 var(--caps);letter-spacing:.2em;text-transform:uppercase;color:var(--ink-soft);margin-right:2px}
+.mine input{width:52px;border:0;border-radius:6px;padding:5px 6px;background:var(--paper);font:600 13px/1 var(--mono);color:var(--ink);text-align:center;
+  box-shadow:0 1px 0 rgba(255,255,255,.8),inset 0 0 0 1px var(--paper-edge)}
+.mine input:focus{outline:2px solid var(--steel);outline-offset:0}
+.opsw,.work{appearance:none;border:0;cursor:pointer;font:600 13px/1 var(--mono)}
+.opsw{width:26px;height:26px;border-radius:50%;background:transparent;color:var(--ink)}
+.opsw:hover{background:rgba(255,255,255,.6)}
+.work{padding:7px 13px;border-radius:999px;background:var(--steel);color:#f4f1e6;font:600 9.5px/1 var(--caps);letter-spacing:.18em;text-transform:uppercase}
+.work:hover{background:#244458}
+.opsw:focus-visible,.work:focus-visible{outline:2px solid var(--vermil);outline-offset:2px}
+
+.leaflet{position:relative;background:#fbf8ef;border:1px solid var(--paper-edge);padding:12px clamp(14px,1.5vw,20px) 11px;transform:rotate(.45deg);
+  box-shadow:0 14px 24px -16px rgba(40,32,16,.5),2px 2px 0 rgba(255,255,255,.7) inset}
+.leaflet::after{content:"";position:absolute;right:-1px;top:-1px;width:26px;height:26px;background:linear-gradient(225deg,var(--vellum) 50%,#c9d4d7 50%);box-shadow:-1px 1px 2px rgba(0,0,0,.08)}
+.lf-top{display:flex;justify-content:space-between;font:600 8.5px/1 var(--caps);letter-spacing:.24em;text-transform:uppercase;color:var(--ink-soft);
+  padding-bottom:7px;border-bottom:2px solid var(--ink);margin-right:20px}
+.lf-top span:last-child{color:var(--vermil)}
+.leaflet h2{margin-top:9px;font-weight:600;font-size:clamp(15px,1.35vw,18px);line-height:1.15}
+.lf-formula{margin-top:5px;font:italic 600 clamp(14px,1.3vw,17px)/1.2 var(--serif);color:var(--steel)}
+#lengths{display:block;width:100%;height:62px;margin:6px 0 4px}
+.leaflet p{font-size:12px;line-height:1.42;color:#3d382e;margin-top:5px;hyphens:auto}
+.leaflet p:first-of-type::first-letter{float:left;font:600 30px/.9 var(--serif);color:var(--steel);margin:3px 5px 0 0}
+.lf-foot{margin-top:8px;padding-top:6px;border-top:1px dashed var(--paper-edge);font:italic 10.5px/1.3 var(--serif);color:var(--ink-faint)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media (max-width:980px){
+  .lower{grid-template-columns:1fr}
+  .leaflet{transform:none}
+}
+@media (max-width:640px){
+  .masthead{flex-direction:column;align-items:flex-start;gap:10px}
+  .maker{padding:6px 14px 6px 18px}
+  .maker dl{gap:10px}
+  .maker-name b{font-size:10.5px;letter-spacing:.14em}
+  .maker-name{padding-right:10px;margin-right:9px}
+  .maker dd{font-size:10px}
+  .glass-read{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .glass-read>div:nth-child(5){border-left:0}
+  .glass-read>div:nth-child(n+5){border-top:1px solid var(--paper-edge)}
+  .tally{flex-direction:column;align-items:stretch}
+  .mine{justify-content:space-between}
+}
+@media (prefers-reduced-motion:reduce){.ex-tab.live .tick{animation:none}}
+</style>
+</head>
+<body>
+<main class="desk">
+  <header class="masthead">
+    <div class="titleblock"><h1 id="ttl"></h1><p id="sub"></p></div>
+    <div class="maker" id="maker" role="note">
+      <div class="maker-name"><b id="mk-name"></b><span id="mk-trade"></span></div>
+      <dl id="mk-rows"></dl>
+    </div>
+  </header>
+  <section class="bed" id="rulewrap">
+    <canvas id="rule" tabindex="0" role="img"></canvas>
+  </section>
+  <p class="hint" id="hint"></p>
+  <div class="lower">
+    <section class="worksheet" id="worksheet">
+      <nav class="ex-tabs" id="tabs"></nav>
+      <div class="sheet">
+        <div class="sheet-head"><h2 id="c-title"></h2><span id="c-note"></span></div>
+        <dl class="glass-read" id="cells"></dl>
+        <ol class="moves" id="moves"></ol>
+        <div class="tally">
+          <span id="eq"></span>
+          <form class="mine" id="mine" novalidate>
+            <label for="av" id="own-label"></label>
+            <input id="av" inputmode="decimal" autocomplete="off" value="4.6">
+            <button type="button" class="opsw" id="opsw">×</button>
+            <input id="bv" inputmode="decimal" autocomplete="off" value="1.5">
+            <button type="submit" class="work" id="work"></button>
+          </form>
+        </div>
+      </div>
+    </section>
+    <aside class="leaflet" id="leaflet">
+      <div class="lf-top"><span id="lf-kick"></span><span id="lf-no"></span></div>
+      <h2 id="lf-title"></h2>
+      <div class="lf-formula" id="lf-formula"></div>
+      <canvas id="lengths" aria-hidden="true"></canvas>
+      <div id="lf-body"></div>
+      <div class="lf-foot" id="lf-foot"></div>
+    </aside>
+  </div>
+</main>
+<div class="sr" id="live" role="status"></div>
+
+<script type="module">
+/* log-rule — a log-scale calculating instrument.
+ *
+ * The mechanism, rewritten: a value→position mapping `X(v) = log10(v)`
+ * (one decade per unit of rule). The stock carries D (1 decade) plus
+ * A (2 decades) and K (3 decades) folded scales; the slide carries C
+ * and CI (C reversed); a cursor hairline reads across all of them.
+ * Arithmetic is positional: multiplication slides C's index under a
+ * D-value so the cursor lands on lg(a)+lg(b); division reverses it;
+ * A/K read squares/cubes under the same hairline, CI reads reciprocals,
+ * L reads the mantissa. Movers are second-order — spring pull with
+ * inertia, clamped ends with a rubber-band overshoot. No network.
+ */
+
+const TAU = Math.PI * 2
+const lg = v => Math.log(v) / Math.LN10
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+
+/* Position of value v on a `dec`-decade scale of width `upd` units.
+ * X(1)=0, X(10)=1·upd on a one-decade rule. */
+const X = (v, upd = 1000) => lg(v) * upd
+
+/* Value at rule position x (inverse of X). */
+const V = (x, upd = 1000) => Math.pow(10, x / upd)
+
+/* Folded scales on the stock: A = two decades (squares), K = three
+ * (cubes). Their position for value v compresses by the decade count. */
+const XA = (v, upd = 500) => lg(v) * upd      /* A: 1..100        */
+const XK = (v, upd = 333.333) => lg(v) * upd  /* K: 1..1000       */
+const XCI = (v, upd = 1000) => 1000 - lg(v) * upd  /* CI: reversed */
+
+/* ------------------------------------------------------------------ */
+/* A mover: pos along the rule, spring easing, clamped with overshoot.  */
+/* ------------------------------------------------------------------ */
+class Mover {
+  constructor(opts = {}) {
+    this.pos = opts.pos ?? 0
+    this.vel = 0
+    this.min = opts.min ?? 0
+    this.max = opts.max ?? 1000
+    this.tau = opts.tau ?? 300        /* spring time-constant ms   */
+    this.t = opts.t0 ?? 0
+    this.target = null
+  }
+  /* Direct drag: rubber-band outside [min,max]. */
+  drag(raw) {
+    if (raw < this.min) raw = this.min + (raw - this.min) * .28
+    else if (raw > this.max) raw = this.max + (raw - this.max) * .28
+    this.pos = raw; this.target = null
+  }
+  /* Tween to a target over `dur` ms (spring start, settle near end). */
+  tweenTo(to, dur = 420) {
+    this.target = { to, from: this.pos, t0: this.t, dur }
+    this.vel = 0
+  }
+  step(dtMs) {
+    this.t += dtMs
+    if (this.target) {
+      const k = Math.min(1, (this.t - this.target.t0) / this.target.dur)
+      const e = .5 - .5 * Math.cos(Math.PI * k)
+      this.pos = this.target.from + (this.target.to - this.target.from) * e
+      if (k >= 1) { this.pos = this.target.to; this.target = null; this.vel = 0 }
+    } else {
+      /* settle: exponential approach to clamp + velocity decay */
+      const over = this.pos < this.min ? this.pos - this.min
+                 : this.pos > this.max ? this.pos - this.max : 0
+      if (over) {
+        this.vel += -over * (dtMs / (this.tau * .6))
+        this.vel *= Math.exp(-dtMs / (this.tau * .5))
+        this.pos += this.vel * dtMs / this.tau
+        if (Math.abs(over) < .08 && Math.abs(this.vel) < .004) {
+          this.pos = clamp(this.pos, this.min, this.max); this.vel = 0
+        }
+      } else this.vel *= Math.exp(-dtMs / this.tau)
+    }
+  }
+  run(ms) { for (let t = 0; t < ms; t += 16) this.step(16) }
+  get idle() { return !this.target && Math.abs(this.vel) < .01 }
+}
+
+/* ------------------------------------------------------------------ */
+/* The instrument: stock scales + slide + cursor.                       */
+/* ------------------------------------------------------------------ */
+class Rule {
+  constructor(opts = {}) {
+    this.upd = opts.upd ?? 1000
+    this.slide = new Mover({ min: -1000, max: 1000, tau: 330, pos: 0 })
+    this.cursor = new Mover({ min: 0, max: 1000, tau: 170, pos: 0 })
+    this.t = 0
+  }
+  step(ms) { this.t += ms; this.slide.step(ms); this.cursor.step(ms) }
+  run(ms) { for (let k = 0; k < ms; k += 16) this.step(16) }
+
+  /* Readout: the figure each scale shows at the cursor line.
+   * Stock scales (K, A, D, L) read at the cursor's own position c.
+   * Slide scales (B, CI, C) read at u = c - s, the hairline measured
+   * from the slide's left index; they show nothing once the hairline
+   * has left the slide. CI is engraved 10 → 1, so its figure at u is
+   * 10^(1 - u/upd) and the reciprocal of C's figure is that over ten. */
+  read() {
+    const s = this.slide.pos, cRaw = this.cursor.pos
+    const c = clamp(cRaw, 0, this.upd), u = c - s
+    const onSlide = u >= -1e-6 && u <= this.upd + 1e-6
+    const uu = clamp(u, 0, this.upd)
+    const dVal = V(c, this.upd)
+    const cVal = V(uu, this.upd)
+    const bVal = V(uu, this.upd / 2)
+    const ciFig = V(this.upd - uu, this.upd)     /* engraved figure, 1..10 */
+    const ciVal = ciFig / 10                     /* 1/C, decimal placed    */
+    const aVal = V(c, this.upd / 2)
+    const kVal = V(c, this.upd / 3)
+    const lVal = c / this.upd
+    return { s, c, cRaw, u, dVal, cVal, bVal, ciFig, ciVal, aVal, kVal, lVal, onSlide }
+  }
+
+  /* ---- arithmetic: position-level operations --------------------- */
+  /* Set the C index (1 or 10 end) under D's `a`. left=false uses the
+   * right index (C's 10), which shifts the slide the other way. */
+  setIndex(a, left = true) {
+    const xa = X(a, this.upd)
+    this.slide.tweenTo(left ? xa : xa - 1000)
+  }
+  /* Put the hairline on C's `b` → reads a·b on D. */
+  mulCursor(b) { this.cursor.tweenTo(this.slide.pos + X(b, this.upd)) }
+  /* Put the hairline on D's `v`. */
+  dCursor(v) { this.cursor.tweenTo(X(v, this.upd)) }
+
+  /* Multiply a×b: index under a, hairline to b on C → D shows a·b. */
+  multiply(a, b, left = true) {
+    this.setIndex(a, left); this.run(500)
+    this.mulCursor(b); this.run(500)
+    const r = this.read()
+    /* the product reads at the hairline on D: c = lg(a)+lg(b) even
+     * when c runs past 1000 — V(c) carries the order of magnitude;
+     * `digits` is what a real rule shows (mantissa only, 1..10). */
+    const prod = V(r.cRaw, this.upd)
+    const digits = r.onSlide ? prod : V(r.cRaw - 1000, this.upd)
+    return { product: prod, digits, via: r.u }
+  }
+  /* Divide a÷b: hairline on a(D), slide b(C) under it → index reads. */
+  divide(a, b) {
+    this.dCursor(a); this.run(500)
+    this.slide.tweenTo(this.cursor.pos - X(b, this.upd)); this.run(500)
+    /* answer under C's index (pos s) on D */
+    const idx = this.slide.pos
+    return { quotient: V(idx, this.upd) }
+  }
+  /* Square/cube/reciprocal/log need only the cursor line. */
+  square(v) { this.dCursor(v); this.run(500); return this.read().aVal }
+  cube(v)   { this.dCursor(v); this.run(500); return this.read().kVal }
+  /* CI rides on the slide: close it first so C and D agree, then read. */
+  recip(v)  { this.slide.tweenTo(0); this.dCursor(v); this.run(500); return this.read().ciVal }
+  mant(v)   { this.dCursor(v); this.run(500); return this.read().lVal }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Tidewater No. 14 — a seven-scale slide rule",
+  "title": "Tidewater No. 14",
+  "sub": "A rule that multiplies by adding lengths: set the index, walk the glass, read the answer",
+  "hint": "Drag the middle strip to slide it, drag the stock above or below it to walk the glass. Hold anywhere on the rule for a loupe.",
+  "aria": {
+   "rule": "A seven-scale slide rule on a drafting board: the middle strip slides and a glass cursor with a red hairline reads across every scale",
+   "lessons": "Worked exercises",
+   "readout": "Figures under the red hairline",
+   "leaflet": "Instruction sheet",
+   "plate": "Maker's plate"
+  },
+  "plate": {
+   "maker": "Tidewater Rule Works",
+   "trade": "Calculating Instruments",
+   "rows": [
+    [
+     "Pattern",
+     "No. 14"
+    ],
+    [
+     "Face",
+     "Seven scales"
+    ],
+    [
+     "Length",
+     "25 cm"
+    ]
+   ]
+  },
+  "engrave": {
+   "left": [
+    "TIDEWATER",
+    "PATTERN 14"
+   ],
+   "right": [
+    "IVORY",
+    "25 CM"
+   ]
+  },
+  "card": {
+   "title": "Under the glass",
+   "note": "Three figures at best · you place the decimal point",
+   "cols": {
+    "K": "cube",
+    "A": "square",
+    "B": "sq on slide",
+    "CI": "1/x",
+    "C": "x on slide",
+    "D": "x",
+    "L": "lg x"
+   },
+   "off": "off the slide",
+   "idle": "The rule is yours. Let it rest for a few seconds and the exercises pick up again."
+  },
+  "lessons": {
+   "mul": {
+    "tab": "2.4 × 3.6",
+    "kick": "Ex. 1",
+    "steps": [
+     "Shut the rule so both indexes stand on 1.",
+     "Slide the left C index over {a} on D.",
+     "Walk the glass along to {b} on C.",
+     "Under the red line, D reads {r}."
+    ]
+   },
+   "big": {
+    "tab": "6 × 7",
+    "kick": "Ex. 2",
+    "steps": [
+     "From the left index the glass would run off the end, so borrow the right index instead.",
+     "Bring C's 10 over {a} on D.",
+     "Walk the glass along to {b} on C.",
+     "D reads {r}; a decade was borrowed, so the answer is {x}."
+    ]
+   },
+   "div": {
+    "tab": "8.4 ÷ 3.5",
+    "kick": "Ex. 3",
+    "steps": [
+     "Set the glass on {a} on D.",
+     "Slide {b} on C under the red line.",
+     "Carry the glass back to the C index.",
+     "D under the index reads {r}."
+    ]
+   },
+   "sq": {
+    "tab": "4.2²",
+    "kick": "Ex. 4",
+    "steps": [
+     "Shut the slide.",
+     "Set the glass on {a} on D.",
+     "Read straight up on A: {r}.",
+     "Read A down to D and you are back at the root."
+    ]
+   },
+   "cube": {
+    "tab": "1.9³",
+    "kick": "Ex. 5",
+    "steps": [
+     "Set the glass on {a} on D.",
+     "K, along the top edge, reads {r}.",
+     "K packs three decades into one length."
+    ]
+   },
+   "inv": {
+    "tab": "1 ÷ 8",
+    "kick": "Ex. 6",
+    "steps": [
+     "Shut the slide.",
+     "Set the glass on {a} on C.",
+     "CI runs the other way and reads {r}.",
+     "You place the point yourself: {x}."
+    ]
+   },
+   "log": {
+    "tab": "lg 7",
+    "kick": "Ex. 7",
+    "steps": [
+     "Set the glass on {a} on D.",
+     "L is ruled in even tenths and reads {r}.",
+     "That is the mantissa: lg {a} = {x}."
+    ]
+   },
+   "own": {
+    "tab": "",
+    "kick": "",
+    "steps": [
+     "Shut the rule.",
+     "Set the slide for {a}.",
+     "Bring the glass to {b}.",
+     "Read D: {r}."
+    ]
+   }
+  },
+  "own": {
+   "label": "Try your own",
+   "work": "Run it",
+   "mul": "times",
+   "div": "divided by",
+   "aria_a": "first figure",
+   "aria_b": "second figure"
+  },
+  "leaflet": {
+   "kick": "The idea",
+   "no": "Sheet 14 · i",
+   "title": "Adding lengths multiplies figures",
+   "formula": "lg(a × b) = lg a + lg b",
+   "paras": [
+    "A slide rule is a table of logarithms cut into a ruler. The distance from the left index to the mark for a figure is that figure's common logarithm, so the stretch from 1 to 2 is exactly as long as the stretch from 3 to 6.",
+    "Sliding the middle strip lays one length against another. Put the index over a, find b on the slide, and the hairline stands at the end of both lengths together, which is where a × b is engraved. Run the motion backwards and the same trick divides.",
+    "Three figures is all the rule promises, and the decimal point is yours to place. The folded scales repeat the trick: A and B give squares, K gives cubes, CI gives reciprocals, and L prints the logarithm itself."
+   ],
+   "diagram": {
+    "a": "lg a",
+    "b": "lg b",
+    "sum": "a × b"
+   },
+   "foot": "Keep the slide out of the damp · wipe the glass with a soft cloth"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+document.title = BRIEF.docTitle || BRIEF.title || ''
+const CAPTURING = QS.has('capture')
+const faults = []
+addEventListener('error', (e) => faults.push(String(e.message || e)))
+
+const $ = (s) => document.querySelector(s)
+const mk = (tag, cls, txt) => { const n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n }
+const AR = BRIEF.aria || {}
+
+/* ---------------- copy ---------------- */
+$('#ttl').textContent = BRIEF.title || ''
+$('#sub').textContent = BRIEF.sub || ''
+$('#hint').textContent = BRIEF.hint || ''
+const PL = BRIEF.plate || { rows: [] }
+$('#mk-name').textContent = PL.maker || ''
+$('#mk-trade').textContent = PL.trade || ''
+$('#maker').setAttribute('aria-label', AR.plate || '')
+for (const [k, v] of PL.rows || []) { const d = mk('div'); d.append(mk('dt', '', k), mk('dd', '', v)); $('#mk-rows').append(d) }
+const CARD = BRIEF.card || { cols: {} }
+$('#c-title').textContent = CARD.title || ''
+$('#c-note').textContent = CARD.note || ''
+$('#cells').setAttribute('aria-label', AR.readout || '')
+$('#tabs').setAttribute('aria-label', AR.lessons || '')
+const OWN = BRIEF.own || {}
+$('#own-label').textContent = OWN.label || ''
+$('#work').textContent = OWN.work || ''
+$('#av').setAttribute('aria-label', OWN.aria_a || '')
+$('#bv').setAttribute('aria-label', OWN.aria_b || '')
+const LF = BRIEF.leaflet || { paras: [] }
+$('#leaflet').setAttribute('aria-label', AR.leaflet || '')
+$('#lf-kick').textContent = LF.kick || ''
+$('#lf-no').textContent = LF.no || ''
+$('#lf-title').textContent = LF.title || ''
+$('#lf-formula').textContent = LF.formula || ''
+for (const p of LF.paras || []) $('#lf-body').append(mk('p', '', p))
+$('#lf-foot').textContent = LF.foot || ''
+const cv = $('#rule'), gx = cv.getContext('2d')
+cv.setAttribute('aria-label', AR.rule || '')
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let still = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { still = motionQuery.matches })
+
+/* ---------------- seeded noise for the ivory grain ---------------- */
+function grainSeq(seed) {
+  let h = seed >>> 0
+  return () => { h ^= h << 13; h >>>= 0; h ^= h >> 17; h ^= h << 5; h >>>= 0; return h / 4294967296 }
+}
+
+/* ---------------- geometry of the instrument (css px) ---------------- */
+const UPD = 1000
+let G = null
+function layoutRule(W) {
+  const narrow = W < 640
+  const H = Math.round(clamp(W * (narrow ? .5 : .236), 176, Math.min(340, Math.max(176, innerHeight * .38))))
+  const top = H * .115, body = H * .76
+  const up = body * .285, sl = body * .405, lo = body - up - sl
+  const x0 = W * (narrow ? .11 : .1), len = W * (narrow ? .8 : .78)
+  return {
+    W, H, narrow, top, bot: top + body, x0, len, ppu: len / UPD,
+    bx0: W * .014, bx1: W * .986, brace: Math.max(10, W * .018),
+    upTop: top, upBot: top + up, slTop: top + up, slBot: top + up + sl, loTop: top + up + sl, loBot: top + body,
+    fs: clamp(Math.min(up, lo) * .2, 7.5, 12.5),
+  }
+}
+
+/* ---------------- graduations ----------------
+ * For each unit interval [m, m+1) inside a decade we pick the finest step
+ * from STEP_LADDER that still leaves `gap` px between neighbouring strokes.
+ * A stroke's rank comes from its value in hundredths:
+ *   3 whole numbers · 2 halves · 1 tenths · 0 everything finer.          */
+const STEP_LADDER = [1, 2, 5, 10, 20, 25, 50, 100]   /* hundredths of a unit */
+function logMarks(decades, pxDecade, gap) {
+  const out = []
+  for (let dec = 0; dec < decades; dec++) {
+    const scale = 10 ** dec
+    for (let m = 1; m <= 9; m++) {
+      const span = (lg(m + 1) - lg(m)) * pxDecade
+      let step = 100
+      for (const s of STEP_LADDER) if (span * s / 100 >= gap) { step = s; break }
+      for (let h = 0; h < 100; h += step) {
+        const hund = m * 100 + h
+        const rank = h === 0 ? 3 : h % 50 === 0 ? 2 : h % 10 === 0 ? 1 : 0
+        out.push({ at: (dec + lg(hund / 100)) / decades, val: (hund / 100) * scale, rank, lead: m, dec })
+      }
+    }
+  }
+  out.push({ at: 1, val: 10 ** decades, rank: 3, lead: 10, dec: decades })
+  return out
+}
+function evenMarks(pxWhole, gap) {
+  const out = []
+  let per = 1000
+  for (const n of [1000, 500, 200, 100, 50]) if (pxWhole / n >= gap) { per = n; break }
+  for (let i = 0; i <= per; i++) {
+    const f = i / per, th = Math.round(f * 1000)
+    const rank = th % 100 === 0 ? 3 : th % 50 === 0 ? 2 : th % 10 === 0 ? 1 : 0
+    out.push({ at: f, val: f, rank })
+  }
+  return out
+}
+
+/* the seven scales: where they live, which way strokes hang, how they read */
+const FACE = [
+  { id: 'K', band: 'up', row: 0, dir: 1, dec: 3, side: 'x³' },
+  { id: 'A', band: 'up', row: 1, dir: -1, dec: 2, side: 'x²' },
+  { id: 'B', band: 'sl', row: 0, dir: 1, dec: 2, side: 'x²' },
+  { id: 'CI', band: 'sl', row: 1, dir: 1, dec: 1, back: true, red: true, side: '1/x' },
+  { id: 'C', band: 'sl', row: 2, dir: -1, dec: 1, side: 'x' },
+  { id: 'D', band: 'lo', row: 0, dir: 1, dec: 1, side: 'x' },
+  { id: 'L', band: 'lo', row: 1, dir: -1, even: true, side: 'lg' },
+]
+const INK = '#1e1a14', VERMIL = '#ae3324'
+
+function numeral(v, sc) {
+  if (sc.even) return v === 0 ? '0' : v === 1 ? '1' : ('.' + Math.round(v * 10))
+  if (v >= 10 && sc.dec === 1) return '10'
+  return String(Math.round(v * 100) / 100)
+}
+
+/* label picking: important figures first, then the rest wherever they still fit */
+function placeLabels(cands, ctx, taken) {
+  const clear = (l, r) => taken.every(([a, b]) => r + 3 < a || l - 3 > b)
+  const keep = []
+  for (const pass of [0, 1, 2]) for (const c of cands) {
+    if (c.pass !== pass) continue
+    const w = ctx.measureText(c.text).width, l = c.x - w / 2, r = c.x + w / 2
+    if (clear(l, r)) { taken.push([l, r]); keep.push(c) }
+  }
+  return keep
+}
+
+function engraveScale(ctx, sc, g, rowTop, rowH, xShift) {
+  const len = g.len, x0 = g.x0 + xShift
+  const marks = sc.even ? evenMarks(len, 2.4) : logMarks(sc.dec, len / sc.dec, 2.2)
+  const base = sc.dir > 0 ? rowTop + .5 : rowTop + rowH - .5
+  const tall = [rowH * .13, rowH * .2, rowH * .27, rowH * .4]
+  const col = sc.red ? VERMIL : INK
+  const widths = [.75, .85, 1, 1.25]
+  for (let rank = 0; rank < 4; rank++) {
+    ctx.beginPath()
+    for (const mkr of marks) {
+      if (mkr.rank !== rank) continue
+      const f = sc.back ? 1 - mkr.at : mkr.at
+      const px = Math.round((x0 + f * len) * g.dpr) / g.dpr + .5 / g.dpr
+      ctx.moveTo(px, base); ctx.lineTo(px, base + sc.dir * tall[rank])
+    }
+    ctx.lineWidth = widths[rank]; ctx.strokeStyle = col; ctx.stroke()
+  }
+  /* baseline */
+  ctx.beginPath(); ctx.moveTo(x0, base); ctx.lineTo(x0 + len, base)
+  ctx.lineWidth = .6; ctx.strokeStyle = col; ctx.globalAlpha = .55; ctx.stroke(); ctx.globalAlpha = 1
+
+  /* numerals */
+  const fs = g.fs
+  const bigF = `600 ${fs}px "Iowan Old Style",Palatino,Georgia,serif`
+  const smallF = `${Math.max(6.5, fs * .78)}px "Iowan Old Style",Palatino,Georgia,serif`
+  const cands = []
+  for (const mkr of marks) {
+    const f = sc.back ? 1 - mkr.at : mkr.at, x = x0 + f * len
+    if (sc.even) { if (mkr.rank === 3) cands.push({ x, text: numeral(mkr.val, sc), pass: mkr.val === 0 || mkr.val === 1 ? 0 : 1, big: true, rank: 3 }); continue }
+    if (mkr.rank === 3) cands.push({ x, text: numeral(mkr.val, sc), pass: [1, 2, 3, 5, 10].includes(mkr.lead) ? 0 : 1, big: true, rank: 3 })
+    else if (sc.dec === 1 && mkr.rank >= 1 && mkr.lead === 1) cands.push({ x, text: numeral(mkr.val, sc), pass: 2, big: false, rank: mkr.rank })
+    else if (sc.dec === 1 && mkr.rank === 2 && mkr.lead <= 4) cands.push({ x, text: numeral(mkr.val, sc), pass: 2, big: false, rank: 2 })
+  }
+  ctx.textAlign = 'center'; ctx.fillStyle = col
+  const taken = []
+  ctx.font = bigF
+  const big = placeLabels(cands.filter((c) => c.big), ctx, taken)
+  ctx.font = smallF
+  const small = placeLabels(cands.filter((c) => !c.big), ctx, taken)
+  const ty = (rank) => sc.dir > 0 ? base + tall[rank] + fs * .95 : base - tall[rank] - fs * .3
+  ctx.textBaseline = 'alphabetic'
+  ctx.font = bigF
+  for (const c of big) ctx.fillText(c.text, c.x, ty(3))
+  ctx.font = smallF; ctx.globalAlpha = .85
+  for (const c of small) ctx.fillText(c.text, c.x, ty(c.rank))
+  ctx.globalAlpha = 1
+
+  /* π marks on C, D, A and B */
+  if (!sc.even && !sc.back && sc.dec <= 2) {
+    const f = lg(Math.PI) / sc.dec, x = Math.round((x0 + f * len) * g.dpr) / g.dpr + .5 / g.dpr
+    ctx.beginPath(); ctx.moveTo(x, base); ctx.lineTo(x, base + sc.dir * tall[2]); ctx.strokeStyle = VERMIL; ctx.lineWidth = 1.1; ctx.stroke()
+    ctx.font = `italic ${Math.max(7, fs * .85)}px Georgia,serif`; ctx.fillStyle = VERMIL
+    ctx.fillText('π', x + fs * .55, sc.dir > 0 ? base + tall[2] * .9 : base - tall[2] * .6)
+  }
+  /* letter at the left, rule of the scale at the right */
+  const mid = rowTop + rowH * .55
+  ctx.textBaseline = 'middle'
+  ctx.font = `700 ${fs * 1.12}px "Iowan Old Style",Palatino,Georgia,serif`; ctx.fillStyle = col; ctx.textAlign = 'right'
+  ctx.fillText(sc.id, x0 - fs * 1.4, mid)
+  ctx.font = `italic ${fs * (g.narrow ? .8 : .92)}px Georgia,serif`; ctx.globalAlpha = .8
+  if (g.narrow) { ctx.textAlign = 'center'; ctx.fillText(sc.side, x0 + len + (g.bx1 - g.brace - g.x0 - len) * .62, mid) }
+  else { ctx.textAlign = 'left'; ctx.fillText(sc.side, x0 + len + fs * (sc.even ? 1.3 : 1 + sc.dec * .75), mid) }
+  ctx.globalAlpha = 1; ctx.textBaseline = 'alphabetic'
+}
+
+/* ---------------- baking ---------------- */
+let stockC = null, slideC = null, slideSpan = null
+function ivory(ctx, x, y, w, h, tone, rnd) {
+  const gr = ctx.createLinearGradient(0, y, 0, y + h)
+  gr.addColorStop(0, tone[0]); gr.addColorStop(.5, tone[1]); gr.addColorStop(1, tone[2])
+  ctx.fillStyle = gr; ctx.fillRect(x, y, w, h)
+  /* celluloid grain: faint horizontal streaks */
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip()
+  for (let i = 0; i < w * h / 90; i++) {
+    const sx = x + rnd() * w, sy = y + rnd() * h, sw = 6 + rnd() * 40
+    ctx.fillStyle = rnd() < .5 ? 'rgba(120,96,50,.045)' : 'rgba(255,255,255,.07)'
+    ctx.fillRect(sx, sy, sw, .7)
+  }
+  ctx.restore()
+}
+function offscreen(w, h, dpr) {
+  const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr)
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return [c, ctx]
+}
+function nickel(ctx, x, y, w, h, r) {
+  const gr = ctx.createLinearGradient(0, y, 0, y + h)
+  gr.addColorStop(0, '#eeede8'); gr.addColorStop(.35, '#bdbab1'); gr.addColorStop(.6, '#d6d4cc'); gr.addColorStop(1, '#7f7c73')
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill()
+  ctx.strokeStyle = 'rgba(40,38,30,.55)'; ctx.lineWidth = .8; ctx.stroke()
+}
+function screw(ctx, x, y, r) {
+  const gr = ctx.createRadialGradient(x - r * .3, y - r * .3, 0, x, y, r)
+  gr.addColorStop(0, '#f6f5f0'); gr.addColorStop(1, '#5f5c55')
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
+  ctx.strokeStyle = 'rgba(30,28,24,.7)'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(x - r * .7, y + r * .2); ctx.lineTo(x + r * .7, y - r * .2); ctx.stroke()
+}
+
+function bake() {
+  const g = G, dpr = g.dpr, rnd = grainSeq(4271)
+  /* stock: shadow, two ivory bands, the groove, braces, engraving */
+  const [sc, s] = offscreen(g.W, g.H, dpr)
+  s.save(); s.shadowColor = 'rgba(46,36,18,.38)'; s.shadowBlur = g.H * .07; s.shadowOffsetY = g.H * .035
+  s.fillStyle = '#d8ceb2'; s.beginPath(); s.roundRect(g.bx0, g.top, g.bx1 - g.bx0, g.bot - g.top, 4); s.fill(); s.restore()
+  /* groove */
+  const gg = s.createLinearGradient(0, g.slTop, 0, g.slBot)
+  gg.addColorStop(0, '#2c2419'); gg.addColorStop(.15, '#5d4c34'); gg.addColorStop(.85, '#6b583c'); gg.addColorStop(1, '#2e261a')
+  s.fillStyle = gg; s.fillRect(g.bx0, g.slTop, g.bx1 - g.bx0, g.slBot - g.slTop)
+  s.fillStyle = 'rgba(255,235,190,.12)'; s.fillRect(g.bx0, g.slTop + (g.slBot - g.slTop) * .48, g.bx1 - g.bx0, 1)
+  ivory(s, g.bx0, g.upTop, g.bx1 - g.bx0, g.upBot - g.upTop, ['#fbf5e3', '#f3ead1', '#e6dbbd'], rnd)
+  ivory(s, g.bx0, g.loTop, g.bx1 - g.bx0, g.loBot - g.loTop, ['#f2e8cd', '#f3ead1', '#e2d6b6'], rnd)
+  /* chamfer lines */
+  s.fillStyle = 'rgba(255,255,255,.7)'; s.fillRect(g.bx0, g.upTop, g.bx1 - g.bx0, 1)
+  s.fillStyle = 'rgba(70,52,26,.45)'; s.fillRect(g.bx0, g.upBot - 1, g.bx1 - g.bx0, 1); s.fillRect(g.bx0, g.loBot - 1, g.bx1 - g.bx0, 1)
+  s.fillStyle = 'rgba(255,255,255,.55)'; s.fillRect(g.bx0, g.loTop, g.bx1 - g.bx0, 1)
+  for (const f of FACE) {
+    if (f.band === 'sl') continue
+    const [t, b] = f.band === 'up' ? [g.upTop, g.upBot] : [g.loTop, g.loBot]
+    const rh = (b - t) / 2
+    engraveScale(s, f, g, t + f.row * rh, rh, 0)
+  }
+  /* end braces: nickel caps riveted across each stock band */
+  for (const [x, w] of [[g.bx0 - 2, g.brace], [g.bx1 - g.brace + 2, g.brace]]) {
+    for (const [t, b] of [[g.upTop - 2, g.upBot + 1], [g.loTop - 1, g.loBot + 2]]) {
+      nickel(s, x, t, w, b - t, 2.5); screw(s, x + w / 2, (t + b) / 2, Math.min(w * .26, 4.2))
+    }
+  }
+  /* maker's engraving in the right margin */
+  const E = BRIEF.engrave || {}
+  const mx = (g.x0 + g.len + g.fs * 4.2 + g.bx1 - g.brace) / 2, room = g.bx1 - g.brace - (g.x0 + g.len + g.fs * 3.2)
+  s.textAlign = 'center'; s.fillStyle = 'rgba(40,32,20,.62)'
+  const capF = `600 ${Math.max(6.5, g.fs * .66)}px "Avenir Next",Futura,"PingFang SC",sans-serif`
+  s.font = capF
+  const fitsAll = (E.left || []).concat(E.right || []).every((t) => s.measureText(t).width < room - 6)
+  if (fitsAll && room > 40) {
+    const lineH = g.fs * .95
+    ;(E.left || []).forEach((t, i) => s.fillText(t, mx, g.upTop + (g.upBot - g.upTop) * .42 + i * lineH))
+    ;(E.right || []).forEach((t, i) => s.fillText(t, mx, g.loTop + (g.loBot - g.loTop) * .42 + i * lineH))
+  }
+  stockC = sc
+
+  /* slide: one strip, the length of the stock body */
+  const sh = g.slBot - g.slTop, sw = g.bx1 - g.bx0
+  const [lc, l] = offscreen(sw, sh, dpr)
+  ivory(l, 0, 1, sw, sh - 2, ['#f7f0dc', '#f9f3e2', '#ede3c6'], rnd)
+  l.fillStyle = 'rgba(255,255,255,.8)'; l.fillRect(0, 1, sw, 1)
+  l.fillStyle = 'rgba(60,44,22,.5)'; l.fillRect(0, sh - 2, sw, 1)
+  /* tongue ends */
+  l.fillStyle = 'rgba(60,44,22,.35)'; l.fillRect(0, 1, 1, sh - 2); l.fillRect(sw - 1, 1, 1, sh - 2)
+  const rh = (sh - 2) / 3
+  const shiftG = { ...g, x0: g.x0 - g.bx0 }
+  for (const f of FACE) if (f.band === 'sl') engraveScale(l, f, shiftG, 1 + f.row * rh, rh, 0)
+  /* index arrows in red at C's 1 and 10 */
+  for (const at of [0, 1]) {
+    const x = shiftG.x0 + at * g.len
+    l.fillStyle = VERMIL; l.beginPath(); l.moveTo(x - 3, sh - 2); l.lineTo(x + 3, sh - 2); l.lineTo(x, sh - 7); l.fill()
+  }
+  slideC = lc; slideSpan = { w: sw, h: sh }
+  glassFill = null
+}
+
+/* ---------------- sizing ---------------- */
+function sizeAll() {
+  const W = Math.max(300, cv.parentElement.clientWidth)
+  const dpr = CAPTURING ? Math.min(2, devicePixelRatio || 1) : Math.min(2, devicePixelRatio || 1)
+  G = { ...layoutRule(W), dpr }
+  cv.style.height = G.H + 'px'
+  cv.width = Math.round(W * dpr); cv.height = Math.round(G.H * dpr)
+  bake()
+  sizeLengths()
+  dirty = true
+}
+
+/* ---------------- the instrument ---------------- */
+const rule = new Rule()
+rule.slide.pos = 182; rule.cursor.pos = 640   /* left where the last user put it */
+const ux = (u) => G.x0 + u * G.ppu            /* rule units -> css x */
+const xu = (x) => (x - G.x0) / G.ppu
+
+const look = { loupe: 0, loupeX: 0, loupeY: 0, lift: 0, pressed: false, pressAt: 0, glow: 0 }
+let glassFill = null
+function drawCursor(ctx, at) {
+  const g = G, x = ux(at), gw = Math.max(30, g.W * .032)
+  const yT = g.top - g.top * .62, yB = g.bot + g.top * .62
+  /* glass */
+  if (!glassFill) {
+    glassFill = ctx.createLinearGradient(-gw / 2, 0, gw / 2, 0)
+    glassFill.addColorStop(0, 'rgba(210,228,232,.30)'); glassFill.addColorStop(.18, 'rgba(255,255,255,.34)')
+    glassFill.addColorStop(.3, 'rgba(214,230,234,.14)'); glassFill.addColorStop(1, 'rgba(190,212,218,.26)')
+  }
+  ctx.save(); ctx.translate(x, 0)
+  ctx.fillStyle = 'rgba(30,24,14,.12)'; ctx.fillRect(-gw / 2 + 3, yT + 4, gw, yB - yT)   /* its shadow */
+  ctx.fillStyle = glassFill; ctx.fillRect(-gw / 2, yT, gw, yB - yT)
+  ctx.strokeStyle = 'rgba(70,90,96,.55)'; ctx.lineWidth = 1; ctx.strokeRect(-gw / 2 + .5, yT, gw - 1, yB - yT)
+  /* nickel bridges with a screw each side */
+  const bh = g.top * .5
+  nickel(ctx, -gw / 2 - 4, yT - 1, gw + 8, bh, 3); nickel(ctx, -gw / 2 - 4, yB - bh + 1, gw + 8, bh, 3)
+  for (const yy of [yT - 1 + bh / 2, yB + 1 - bh / 2]) { screw(ctx, -gw / 2 + 2, yy, Math.min(3.2, bh * .3)); screw(ctx, gw / 2 - 2, yy, Math.min(3.2, bh * .3)) }
+  /* hairline */
+  const hx = Math.round(x * g.dpr) / g.dpr - x + .5 / g.dpr
+  ctx.fillStyle = VERMIL; ctx.globalAlpha = .92; ctx.fillRect(hx - .55, yT + bh - 1, 1.1, yB - yT - 2 * bh + 2); ctx.globalAlpha = 1
+  if (look.glow > .01) { ctx.fillStyle = `rgba(174,51,36,${.18 * look.glow})`; ctx.fillRect(hx - 3, yT + bh, 6, yB - yT - 2 * bh) }
+  ctx.restore()
+}
+
+function render() {
+  const g = G; if (!g) return
+  gx.setTransform(1, 0, 0, 1, 0, 0); gx.clearRect(0, 0, cv.width, cv.height)
+  gx.drawImage(stockC, 0, 0)
+  /* the slide, lifted a hair while held */
+  const sx = (g.bx0 + rule.slide.pos * g.ppu) * g.dpr, lift = look.lift * 1.5
+  if (lift > .05) { gx.fillStyle = `rgba(20,14,6,${.25 * look.lift})`; gx.fillRect(sx + 2 * g.dpr, (g.slTop + 2) * g.dpr, slideC.width, slideC.height) }
+  gx.drawImage(slideC, Math.round(sx), Math.round((g.slTop - lift) * g.dpr))
+  gx.setTransform(g.dpr, 0, 0, g.dpr, 0, 0)
+  drawCursor(gx, rule.cursor.pos)
+  if (look.loupe > .02) drawLoupe()
+}
+
+/* the loupe copies a patch of the finished frame into a scratch canvas, then paints it back enlarged */
+const lens = document.createElement('canvas'), lensCtx = lens.getContext('2d')
+function drawLoupe() {
+  const g = G, a = look.loupe, R = Math.min(g.H * .3, 90) * (.6 + .4 * a), mag = 2.3
+  const cx = clamp(look.loupeX, R + 4, g.W - R - 4), cy = clamp(look.loupeY, R * .7, g.H - R * .7)
+  const d = g.dpr, half = R / mag, side = Math.ceil(2 * half * d)
+  if (lens.width !== side) { lens.width = side; lens.height = side }
+  lensCtx.fillStyle = '#efe6cc'; lensCtx.fillRect(0, 0, side, side)
+  lensCtx.drawImage(cv, Math.round((cx - half) * d), Math.round((cy - half) * d), side, side, 0, 0, side, side)
+  gx.save(); gx.globalAlpha = a
+  gx.beginPath(); gx.arc(cx, cy, R, 0, Math.PI * 2); gx.save(); gx.clip()
+  gx.imageSmoothingQuality = 'high'
+  gx.drawImage(lens, cx - R, cy - R, 2 * R, 2 * R)
+  const sheen = gx.createRadialGradient(cx - R * .4, cy - R * .45, 0, cx, cy, R)
+  sheen.addColorStop(0, 'rgba(255,255,255,.26)'); sheen.addColorStop(.5, 'rgba(255,255,255,0)'); sheen.addColorStop(1, 'rgba(40,50,56,.2)')
+  gx.fillStyle = sheen; gx.fillRect(cx - R, cy - R, 2 * R, 2 * R)
+  gx.restore()
+  gx.lineWidth = 5; gx.strokeStyle = '#8d8a80'; gx.beginPath(); gx.arc(cx, cy, R + 2, 0, Math.PI * 2); gx.stroke()
+  gx.lineWidth = 1.2; gx.strokeStyle = '#eeede7'; gx.beginPath(); gx.arc(cx, cy, R + .5, Math.PI * 1.05, Math.PI * 1.6); gx.stroke()
+  gx.restore()
+}
+
+/* ---------------- readout card ---------------- */
+const fmt = (v) => !isFinite(v) ? '—' : v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v >= 1 ? v.toFixed(2) : v.toFixed(3)
+const CELL_ORDER = ['K', 'A', 'B', 'CI', 'C', 'D', 'L']
+const cells = {}
+for (const id of CELL_ORDER) {
+  const box = mk('div', id === 'CI' ? 'ci slide' : (id === 'B' || id === 'C') ? 'slide' : '')
+  const dt = mk('dt'); dt.append(mk('b', '', id), mk('i', '', (CARD.cols || {})[id] || ''))
+  const dd = mk('dd', '', '')
+  box.append(dt, dd); $('#cells').append(box); cells[id] = { box, dd, last: '' }
+}
+function figures(r) {
+  return {
+    K: fmt(r.kVal), A: fmt(r.aVal), D: fmt(r.dVal), L: r.lVal.toFixed(3),
+    B: r.onSlide ? fmt(r.bVal) : null, CI: r.onSlide ? fmt(r.ciFig) : null, C: r.onSlide ? fmt(r.cVal) : null,
+  }
+}
+function paintCells(r) {
+  const f = figures(r)
+  for (const id of CELL_ORDER) {
+    const c = cells[id], t = f[id] == null ? (CARD.off || '—') : f[id]
+    if (t !== c.last) { c.dd.textContent = t; c.dd.classList.toggle('off', f[id] == null); c.last = t }
+  }
+}
+
+/* ---------------- worked exercises ---------------- */
+const LESSON_ORDER = ['mul', 'big', 'div', 'sq', 'cube', 'inv', 'log']
+const FIGS = { mul: [2.4, 3.6], big: [6, 7], div: [8.4, 3.5], sq: [4.2], cube: [1.9], inv: [8], log: [7] }
+const READS = { mul: 'D', big: 'D', div: 'D', own: 'D', sq: 'A', cube: 'K', inv: 'CI', log: 'L' }
+const LS = BRIEF.lessons || {}
+const mant = (v) => { let m = Math.abs(v) || 1; while (m >= 10) m /= 10; while (m < 1) m *= 10; return m }
+
+/* each move: which step it narrates, where the slide and/or glass go, how long, and the pause after */
+function choreograph(kind, a, b) {
+  const A = X(mant(a)), B = b != null ? X(mant(b)) : 0
+  const close = { k: 0, slide: 0, glass: 0, ms: 750, rest: 380 }
+  switch (kind) {
+    case 'mul': return [close, { k: 1, slide: A, ms: 1050, rest: 380 }, { k: 2, glass: () => rule.slide.pos + B, ms: 1050, rest: 320 }, { k: 3, ms: 0, rest: 2800 }]
+    case 'big': return [{ ...close, rest: 900 }, { k: 1, slide: A - UPD, ms: 1200, rest: 380 }, { k: 2, glass: () => rule.slide.pos + B, ms: 1050, rest: 320 }, { k: 3, ms: 0, rest: 3200 }]
+    case 'div': return [{ k: 0, glass: A, ms: 950, rest: 380 }, { k: 1, slide: () => rule.cursor.pos - B, ms: 1150, rest: 420 }, { k: 2, glass: () => rule.slide.pos, ms: 900, rest: 320 }, { k: 3, ms: 0, rest: 2800 }]
+    case 'sq': return [{ ...close, glass: undefined }, { k: 1, glass: A, ms: 1050, rest: 320 }, { k: 2, ms: 0, rest: 1700 }, { k: 3, ms: 0, rest: 1900 }]
+    case 'cube': return [{ k: 0, glass: A, ms: 1050, rest: 320 }, { k: 1, ms: 0, rest: 1800 }, { k: 2, ms: 0, rest: 1900 }]
+    case 'inv': return [{ ...close, glass: undefined }, { k: 1, glass: A, ms: 1050, rest: 320 }, { k: 2, ms: 0, rest: 1700 }, { k: 3, ms: 0, rest: 1800 }]
+    case 'log': return [{ k: 0, glass: A, ms: 1050, rest: 320 }, { k: 1, ms: 0, rest: 1800 }, { k: 2, ms: 0, rest: 1900 }]
+  }
+  return []
+}
+function ownPlan(op, a, b) {
+  const A = X(mant(a)), B = X(mant(b))
+  if (op === 'mul') {
+    const viaRight = A + B > UPD
+    return [{ k: 0, slide: 0, glass: 0, ms: 650, rest: 300 }, { k: 1, slide: viaRight ? A - UPD : A, ms: 1000, rest: 300 },
+      { k: 2, glass: () => rule.slide.pos + B, ms: 1000, rest: 300 }, { k: 3, ms: 0, rest: 3600 }]
+  }
+  const s = A - B
+  return [{ k: 0, glass: A, ms: 900, rest: 300 }, { k: 1, slide: () => rule.cursor.pos - B, ms: 1000, rest: 300 },
+    { k: 2, glass: () => s < 0 ? rule.slide.pos + UPD : rule.slide.pos, ms: 900, rest: 300 }, { k: 3, ms: 0, rest: 3600 }]
+}
+const exact = (kind, a, b, op) => kind === 'mul' || kind === 'big' ? a * b : kind === 'div' ? a / b : kind === 'sq' ? a * a
+  : kind === 'cube' ? a ** 3 : kind === 'inv' ? 1 / a : kind === 'log' ? lg(a) : op === 'div' ? a / b : a * b
+const sym = (kind, a, b, op) => {
+  const A = fmtIn(a), B = fmtIn(b)
+  return kind === 'mul' || kind === 'big' ? `${A} × ${B}` : kind === 'div' ? `${A} ÷ ${B}` : kind === 'sq' ? `${A}²`
+    : kind === 'cube' ? `${A}³` : kind === 'inv' ? `1 ÷ ${A}` : kind === 'log' ? `lg ${A}` : op === 'div' ? `${A} ÷ ${B}` : `${A} × ${B}`
+}
+function fmtIn(v) { return v == null ? '' : String(Math.round(v * 1000) / 1000) }
+const fmtExact = (v) => Math.abs(v - Math.round(v)) < 1e-9 && v < 1e5 ? String(Math.round(v)) : fmt(v)
+
+const tabBtns = {}
+for (const id of LESSON_ORDER) {
+  const L = LS[id] || {}
+  const b = mk('button', 'ex-tab'); b.type = 'button'; b.dataset.lesson = id; b.setAttribute('aria-pressed', 'false')
+  const sm = mk('small', '', L.kick || ''); b.append(sm, document.createTextNode(L.tab || id), mk('span', 'tick'))
+  b.addEventListener('click', () => { startLesson(id, true) })
+  $('#tabs').append(b); tabBtns[id] = b
+}
+
+const SHOW = { kind: null, a: 0, b: 0, op: 'mul', plan: [], i: -1, until: 0, k: -1, done: false }
+const clock = { t: 0, userUntil: 0, loopAt: LESSON_ORDER.indexOf('mul') }
+function startLesson(kind, byHand, a, b, op) {
+  const figs = FIGS[kind] || [a, b]
+  SHOW.kind = kind; SHOW.a = figs[0]; SHOW.b = figs[1]; SHOW.op = op || 'mul'
+  SHOW.plan = kind === 'own' ? ownPlan(SHOW.op, SHOW.a, SHOW.b) : choreograph(kind, SHOW.a, SHOW.b)
+  SHOW.i = -1; SHOW.until = clock.t; SHOW.k = -1; SHOW.done = false
+  if (byHand) clock.userUntil = 0
+  if (kind !== 'own') clock.loopAt = LESSON_ORDER.indexOf(kind)
+  for (const id of LESSON_ORDER) { tabBtns[id].setAttribute('aria-pressed', String(id === kind)); tabBtns[id].classList.toggle('live', id === kind) }
+  drags.free = false
+  writeMoves(true)
+}
+function resolve(v) { return typeof v === 'function' ? v() : v }
+function advanceShow() {
+  if (!SHOW.kind || drags.free) return
+  if (clock.t < SHOW.until) return
+  SHOW.i++
+  if (SHOW.i >= SHOW.plan.length) {
+    if (SHOW.kind === 'own') { SHOW.done = true; SHOW.kind = SHOW.kind; SHOW.until = Infinity; return }
+    clock.loopAt = (clock.loopAt + 1) % LESSON_ORDER.length
+    startLesson(LESSON_ORDER[clock.loopAt]); return
+  }
+  const mv = SHOW.plan[SHOW.i], ms = still ? 1 : mv.ms
+  if (mv.slide !== undefined) rule.slide.tweenTo(resolve(mv.slide), ms || 1)
+  if (mv.glass !== undefined) rule.cursor.tweenTo(resolve(mv.glass), ms || 1)
+  SHOW.k = mv.k
+  SHOW.until = clock.t + (ms + mv.rest * (still ? 1.6 : 1)) / 1000
+  if (SHOW.i === SHOW.plan.length - 1) SHOW.done = true
+  writeMoves(true)
+}
+
+let movesKey = ''
+function writeMoves(force) {
+  const ol = $('#moves'), r = rule.read()
+  if (drags.free) {
+    const key = 'free'
+    if (key !== movesKey || force) { ol.replaceChildren(mk('li', '', CARD.idle || '')); ol.classList.add('free'); movesKey = key; $('#eq').textContent = '' }
+    for (const id of CELL_ORDER) cells[id].box.classList.remove('on')
+    return
+  }
+  ol.classList.remove('free')
+  const kind = SHOW.kind; if (!kind) return
+  const L = LS[kind] || { steps: [] }, sc = READS[kind]
+  const fig = figures(r)[sc]
+  const xv = exact(kind, SHOW.a, SHOW.b, SHOW.op)
+  const key = kind + SHOW.k + '|' + fig + '|' + SHOW.done
+  if (key === movesKey && !force) return
+  movesKey = key
+  const lis = (L.steps || []).map((tpl, i) => {
+    const li = mk('li', i < SHOW.k ? 'done' : i === SHOW.k ? 'now' : '')
+    const parts = tpl.split(/(\{[abrx]\})/)
+    for (const p of parts) {
+      if (p === '{a}') li.append(mk('b', '', fmtIn(SHOW.a)))
+      else if (p === '{b}') li.append(mk('b', '', fmtIn(SHOW.b)))
+      else if (p === '{r}') li.append(mk('b', '', fig == null ? '…' : fig))
+      else if (p === '{x}') li.append(mk('b', '', fmtExact(xv)))
+      else if (p) li.append(document.createTextNode(p))
+    }
+    return li
+  })
+  ol.replaceChildren(...lis)
+  for (const id of CELL_ORDER) cells[id].box.classList.toggle('on', id === sc && SHOW.k >= 1)
+  const eq = $('#eq'); eq.replaceChildren(document.createTextNode(sym(kind, SHOW.a, SHOW.b, SHOW.op) + ' = '))
+  if (SHOW.done) eq.append(mk('u', '', fmtExact(xv))); else eq.append(document.createTextNode('…'))
+}
+
+/* ---------------- leaflet sketch: the two lengths end to end ---------------- */
+const lcv = $('#lengths'), lx = lcv.getContext('2d')
+let lenKey = ''
+function sizeLengths() { const w = lcv.clientWidth || 300, d = Math.min(2, devicePixelRatio || 1); lcv.width = Math.round(w * d); lcv.height = Math.round(62 * d); lenKey = '' }
+function drawLengths() {
+  const s = rule.slide.pos, c = rule.cursor.pos
+  const key = Math.round(s) + ',' + Math.round(c); if (key === lenKey) return; lenKey = key
+  const d = lcv.width / (lcv.clientWidth || 300), w = lcv.width / d, h = 62
+  lx.setTransform(d, 0, 0, d, 0, 0); lx.clearRect(0, 0, w, h)
+  const pad = 10, span = w - 2 * pad, at = (u) => pad + (u + UPD) / (2 * UPD) * span
+  /* a two-decade log axis, .1 to 10, drawn in pencil */
+  lx.strokeStyle = 'rgba(60,54,42,.55)'; lx.lineWidth = .8; lx.beginPath(); lx.moveTo(pad, h - 16); lx.lineTo(w - pad, h - 16)
+  for (let dec = -1; dec < 1; dec++) for (let m = 1; m <= 10; m++) { const x = at((dec + lg(m)) * UPD), t = m === 1 || m === 10 ? 6 : 3; lx.moveTo(x, h - 16); lx.lineTo(x, h - 16 + t) }
+  lx.stroke()
+  lx.fillStyle = 'rgba(60,54,42,.7)'; lx.font = '9px "SF Mono",Menlo,monospace'; lx.textAlign = 'center'
+  for (const [u, t] of [[-UPD, '0.1'], [0, '1'], [UPD, '10']]) lx.fillText(t, at(u), h - 2)
+  const D = LF.diagram || {}
+  const bar = (u0, u1, y, col, label) => {
+    const xa = at(u0), xb = at(u1)
+    lx.strokeStyle = col; lx.lineWidth = 3; lx.lineCap = 'round'; lx.beginPath(); lx.moveTo(xa, y); lx.lineTo(xb, y); lx.stroke()
+    lx.lineWidth = 1; lx.beginPath(); lx.moveTo(xb, y - 4); lx.lineTo(xb, y + 4); lx.stroke()
+    lx.fillStyle = col; lx.font = 'italic 10.5px Georgia,serif'; lx.fillText(label, (xa + xb) / 2, y - 5)
+  }
+  const u = c - s
+  bar(0, s, 14, '#30566f', D.a || '')
+  bar(s, s + u, 30, '#ae3324', D.b || '')
+  lx.setLineDash([2, 3]); lx.strokeStyle = 'rgba(33,29,23,.55)'; lx.lineWidth = 1
+  lx.beginPath(); lx.moveTo(at(c), 34); lx.lineTo(at(c), h - 16); lx.stroke(); lx.setLineDash([])
+  lx.fillStyle = '#211d17'; lx.font = 'italic 600 10.5px Georgia,serif'; lx.textAlign = at(c) > w - 50 ? 'right' : 'left'
+  lx.fillText(D.sum || '', at(c) + (at(c) > w - 50 ? -4 : 4), h - 20)
+}
+
+/* ---------------- hands on the rule ---------------- */
+const drags = { who: null, grab: 0, id: null, free: false, moved: false, downX: 0, downY: 0 }
+function localPt(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+function takeOver() { drags.free = true; clock.userUntil = clock.t + 6.5; for (const id of LESSON_ORDER) tabBtns[id].classList.remove('live'); writeMoves(true); $('#hint').classList.add('dim') }
+function onSlideBand(p) {
+  const left = G.bx0 + rule.slide.pos * G.ppu
+  return p.y >= G.slTop - 2 && p.y <= G.slBot + 2 && p.x >= left && p.x <= left + slideSpan.w
+}
+function grab(p) {
+  takeOver()
+  drags.moved = false; drags.downX = p.x; drags.downY = p.y
+  look.pressed = true; look.pressAt = clock.t; look.loupeX = p.x; look.loupeY = p.y
+  if (onSlideBand(p)) { drags.who = 'slide'; drags.grab = xu(p.x) - rule.slide.pos; rule.slide.target = null }
+  else { drags.who = 'glass'; drags.grab = 0; rule.cursor.tweenTo(xu(p.x), 240) }
+  cv.classList.add('grab')
+}
+function haul(p) {
+  if (!drags.who) return
+  if (Math.abs(p.x - drags.downX) + Math.abs(p.y - drags.downY) > 3) drags.moved = true
+  look.loupeX = p.x; look.loupeY = p.y
+  if (drags.who === 'slide') rule.slide.drag(xu(p.x) - drags.grab)
+  else rule.cursor.drag(xu(p.x))
+  clock.userUntil = clock.t + 6.5
+}
+function letGo() {
+  if (!drags.who) return
+  drags.who = null; look.pressed = false; cv.classList.remove('grab')
+  clock.userUntil = clock.t + 6.5
+}
+cv.addEventListener('pointerdown', (e) => { if (e.button > 0) return; drags.id = e.pointerId; try { cv.setPointerCapture(e.pointerId) } catch {} ; grab(localPt(e)); e.preventDefault() })
+cv.addEventListener('pointermove', (e) => { if (drags.who && e.pointerId === drags.id) haul(localPt(e)) })
+for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) cv.addEventListener(ev, () => letGo())
+cv.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+  takeOver(); const d = (e.key === 'ArrowLeft' ? -1 : 1) * (e.altKey ? 1 : 6)
+  const m = e.shiftKey ? rule.slide : rule.cursor
+  m.drag(clamp(m.pos + d, m.min, m.max)); e.preventDefault()
+})
+const own = { op: 'mul' }
+$('#opsw').addEventListener('click', () => { own.op = own.op === 'mul' ? 'div' : 'mul'; $('#opsw').textContent = own.op === 'mul' ? '×' : '÷'; $('#opsw').setAttribute('aria-label', OWN[own.op] || '') })
+$('#opsw').setAttribute('aria-label', OWN.mul || '')
+$('#mine').addEventListener('submit', (e) => {
+  e.preventDefault()
+  const a = parseFloat(String($('#av').value).replace(',', '.')), b = parseFloat(String($('#bv').value).replace(',', '.'))
+  if (!(a > 0) || !(b > 0)) return
+  for (const id of LESSON_ORDER) tabBtns[id].setAttribute('aria-pressed', 'false')
+  startLesson('own', true, a, b, own.op)
+})
+
+/* ---------------- time ---------------- */
+let dirty = true
+function tick(dt) {
+  clock.t += dt
+  if (drags.free && !drags.who && clock.t > clock.userUntil) {
+    drags.free = false; startLesson(LESSON_ORDER[(clock.loopAt + 1) % LESSON_ORDER.length])
+  }
+  advanceShow()
+  rule.step(dt * 1000)
+  const held = look.pressed && (clock.t - look.pressAt > .16 || drags.moved)
+  look.loupe += ((held ? 1 : 0) - look.loupe) * Math.min(1, dt * 9)
+  look.lift += (((drags.who === 'slide') ? 1 : 0) - look.lift) * Math.min(1, dt * 10)
+  const moving = !rule.slide.idle || !rule.cursor.idle
+  look.glow += ((moving ? 1 : 0) - look.glow) * Math.min(1, dt * 4)
+}
+let lastPaint = ''
+function paintDom() {
+  const r = rule.read()
+  paintCells(r)
+  writeMoves(false)
+  drawLengths()
+  const key = r.dVal.toFixed(3)
+  if (key !== lastPaint && !drags.who) { lastPaint = key }
+}
+function frame(now) {
+  const dt = Math.min(.05, last ? (now - last) / 1000 : 1 / 60); last = now
+  tick(dt); render(); paintDom()
+  requestAnimationFrame(frame)
+}
+let last = 0
+let resizeT = 0
+addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(() => { sizeAll(); render() }, 120) })
+
+/* ---------------- hooks for checks and the cover recorder ---------------- */
+const COVER = { done: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.done.has(id)) { COVER.done.add(id); fn() } }
+const pt = (u, band) => ({ x: ux(u), y: band === 'slide' ? (G.slTop + G.slBot) / 2 : (G.loTop + G.loBot) / 2 })
+window.__scene = {
+  slug: 'log-rule',
+  ready: true,
+  cover: { fps: 24, frames: 408, posterAt: 5.6 },
+  rule, X, V, lg, clamp, slide: rule.slide, cursor: rule.cursor,
+  read: () => rule.read(),
+  set: (who, pos) => { (who === 'slide' ? rule.slide : rule.cursor).pos = pos },
+  tween: (who, to, dur) => (who === 'slide' ? rule.slide : rule.cursor).tweenTo(to, dur),
+  run: (ms) => rule.run(ms),
+  /* step(n, dt): advance n whole frames and draw. step(dt) with a single fractional argument advances by dt seconds. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { tick(a); render(); paintDom(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render(); paintDom()
+  },
+  /* cover: the exercises run on their own; around 13 s a hand takes the slide and the loupe comes up */
+  script(t) {
+    const a = 13.2, b = 15.4
+    once('grab', t >= a, () => { COVER.anchor = rule.slide.pos + 420; grab(pt(COVER.anchor, 'slide')) })
+    if (t >= a && t <= b && drags.who) {
+      const u = (t - a) / (b - a)
+      haul({ x: ux(COVER.anchor) + Math.sin(u * Math.PI) * G.len * .2, y: (G.slTop + G.slBot) / 2 })
+    }
+    once('drop', t > b, () => letGo())
+  },
+  multiply: (a, b, l) => rule.multiply(a, b, l),
+  divide: (a, b) => rule.divide(a, b),
+  square: (v) => rule.square(v), cube: (v) => rule.cube(v),
+  recip: (v) => rule.recip(v), mant: (v) => rule.mant(v),
+  lesson: (id) => startLesson(id, true),
+  geom: () => { const r = cv.getBoundingClientRect(); return { left: r.left, top: r.top, W: G.W, H: G.H, slTop: G.slTop, slBot: G.slBot, loTop: G.loTop, loBot: G.loBot, upTop: G.upTop, upBot: G.upBot, x0: G.x0, len: G.len, ppu: G.ppu } },
+  cells: () => Object.fromEntries(CELL_ORDER.map((id) => [id, cells[id].dd.textContent])),
+  state: () => ({ s: rule.slide.pos, c: rule.cursor.pos, t: rule.t, lesson: SHOW.kind, step: SHOW.k, free: drags.free, held: drags.who, loupe: look.loupe, lift: look.lift }),
+  inspect: () => ({ errors: faults.length }),
+}
+
+sizeAll()
+startLesson('mul')
+if (CAPTURING) { tick(1 / 60); render(); paintDom() } else { render(); paintDom(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+ "skill": "clipping-dossier",
+ "title": "Clipping Dossier",
+ "category": "motion",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a typhoon forming and tracking across the Philippine Sea (meteorology)",
+ "entry": "build/index.html",
+ "minutes": 35.5,
+ "cost_usd": 0.6361,
+ "tokens": {
+  "input": 6631186,
+  "cached_input": 6534564,
+  "output": 74863,
+  "reasoning": 56042
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/clipping-dossier"
+}

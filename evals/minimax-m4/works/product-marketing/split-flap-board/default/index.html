@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1920,height=1080">
+<title>split-flap-board</title>
+<style>
+@font-face{font-family:'JetBrains Mono';font-weight:100 800;src:url('assets/fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2')}
+@import url('assets/fonts/noto.css');
+html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:#0b0e14}
+#sf-canvas{display:block;width:1920px;height:1080px}
+</style>
+</head>
+<body>
+<div data-composition-id="split-flap-board" data-start="0" data-duration="20" data-width="1920" data-height="1080" style="width:1920px;height:1080px;position:relative">
+<canvas id="sf-canvas" width="1920" height="1080"></canvas>
+</div>
+<script src="assets/gsap.min.js"></script>
+<script>
+(function(){
+var cv = document.getElementById('sf-canvas');
+var ctx = cv.getContext('2d');
+var C = {"palette":{"bg":"#0b0e14","tile":"#1b2029","tileLo":"#151a22","tileHi":"#232a36","char":"#e8f0ff","charBright":"#ffffff","amber":"#ffc23d","green":"#3ddc97","red":"#ff5a4f"},"pages":[{"header":"DUSK SESSION","rows":[{"time":"21:45","target":"MOON CRATERS","dome":"D-1","status":"green"},{"time":"22:00","target":"SATURN RINGS","dome":"D-2","status":"green"},{"time":"22:15","target":"PLEIADES","dome":"W-1","status":"amber","blink":true},{"time":"22:35","target":"JUPITER MOONS","dome":"D-2","status":"green"},{"time":"22:55","target":"DOUBLE STAR","dome":"W-2","status":"red"},{"time":"23:10","target":"ALBIREO","dome":"W-1","status":"green"}]},{"header":"DEEP SKY","rows":[{"time":"23:30","target":"RING NEBULA","dome":"D-1","status":"green"},{"time":"23:50","target":"ANDROMEDA","dome":"D-1","status":"green"},{"time":"00:10","target":"ORION NEBULA","dome":"W-1","status":"amber"},{"time":"00:30","target":"STAR CLUSTER","dome":"D-2","status":"green"},{"time":"00:50","target":"DARK NEBULA","dome":"W-2","status":"red"},{"time":"01:10","target":"WHIRLPOOL","dome":"D-1","status":"green"}]},{"header":"AFTER MIDNIGHT","rows":[{"time":"01:40","target":"MILKY WAY","dome":"ROOF","status":"green"},{"time":"02:10","target":"COMET TAIL","dome":"D-1","status":"amber","blink":true},{"time":"02:40","target":"PLANET RISE","dome":"D-2","status":"red"},{"time":"03:10","target":"DAWN GLOW","dome":"ROOF","status":"green"}]}],"cols":24,"colSpec":[{"key":"time","label":"TIME","start":0,"len":5},{"key":"target","label":"TARGET","start":6,"len":13},{"key":"dome","label":"DOME","start":20,"len":4}],"boardTitle":"STARGAZING","clockSec":78000,"lampLabel":"SKY","seed":23,"duration":20,"lang":"en"};
+var scene = (function buildScene(cfg) {
+  var W = 1920, H = 1080;
+  var P = cfg.palette;
+  var pages = cfg.pages;
+  var dur = cfg.duration;
+
+  function rng(seed) {
+    var a = seed >>> 0;
+    return function () {
+      a |= 0; a = (a + 0x6D2B79F5) | 0;
+      var t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var R = rng(cfg.seed || 7);
+  var CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-·/. ';
+  var CJKSET = '的一是不了人在有他这中大来上国个到说们为子和你要地道出也时年得就那都要下以生会自着去之过家学对可她里后小么心多天而能好都然没日于起还发成事只作当想看文无开手十用主行方又如前所本见经头面公同三已老从动两长';
+
+  // ----- board geometry -----
+  var M = { l: 96, r: 96, top: 172, bot: 96 };
+  var colSpec = cfg.colSpec;                 // [{key,label,start,len}] — start = first tile column
+  var cols = cfg.cols;                       // total tile columns = sum(len) + separators
+  var rows = 0;
+  for (var pi0 = 0; pi0 < pages.length; pi0++) rows = Math.max(rows, pages[pi0].rows.length);
+  var gap = 6;
+  var tw = Math.floor((W - M.l - M.r - (cols - 1) * gap) / cols);
+  var th = Math.floor(Math.min(88, (H - M.top - M.bot - (rows - 1) * gap) / rows));
+  var boardH = rows * (th + gap) - gap;
+  var top = M.top + ((H - M.top - M.bot) - boardH) / 2;
+  var lampX = W - M.r + 20;
+  var PAGE0_START = 0.55;
+
+  // ----- per-page tile schedule -----
+  // begin: when a tile starts flapping; span: flap duration; land = begin+span.
+  // Rows clatter in as waves: later rows start later, columns sweep l→r.
+  var schedule = [];
+  for (var pi = 0; pi < pages.length; pi++) {
+    var page = pages[pi];
+    var pStart = PAGE0_START + pi * ((dur - PAGE0_START - 1.6) / pages.length);
+    var cells = [];
+    for (var r = 0; r < rows; r++) {
+      var row = page.rows[r];
+      // row text: each field padded to its column span, single-space separator
+      var text = '';
+      for (var fi = 0; fi < colSpec.length; fi++) {
+        var spec = colSpec[fi];
+        var v = row ? String(row[spec.key] || '') : '';
+        if (v.length > spec.len) v = v.slice(0, spec.len);
+        while (v.length < spec.len) v += ' ';
+        text += (fi ? ' ' : '') + v;
+      }
+      var cellsR = [];
+      for (var c = 0; c < cols; c++) {
+        var ch = text[c] || ' ';
+        cellsR.push({
+          c: c, r: r, ch: ch,
+          cjk: /[一-鿿]/.test(ch),
+          begin: pStart + c * 0.045 + R() * 0.25 + r * 0.55,
+          flaps: 6 + Math.floor(R() * 10),
+          blankFirst: R() < 0.15
+        });
+      }
+      cells.push(cellsR);
+    }
+    schedule.push({ page: page, start: pStart, cells: cells });
+  }
+  var lastLand = 0;
+  for (var s0 = 0; s0 < schedule.length; s0++)
+    for (var rr0 = 0; rr0 < schedule[s0].cells.length; rr0++)
+      for (var cc0 = 0; cc0 < schedule[s0].cells[rr0].length; cc0++) {
+        var tc = schedule[s0].cells[rr0][cc0];
+        tc.span = tc.flaps / 13;
+        tc.land = tc.begin + tc.span;
+        if (tc.land > lastLand) lastLand = tc.land;
+      }
+  var hold = dur - 1.6;
+  if (lastLand > hold) {
+    var k = (hold - PAGE0_START) / (lastLand - PAGE0_START);
+    for (var s1 = 0; s1 < schedule.length; s1++) {
+      schedule[s1].start = PAGE0_START + (schedule[s1].start - PAGE0_START) * k;
+      for (var rr1 = 0; rr1 < schedule[s1].cells.length; rr1++)
+        for (var cc1 = 0; cc1 < schedule[s1].cells[rr1].length; cc1++) {
+          var t2 = schedule[s1].cells[rr1][cc1];
+          t2.begin = PAGE0_START + (t2.begin - PAGE0_START) * k;
+          t2.span *= k;
+          t2.land = t2.begin + t2.span;
+        }
+    }
+  }
+
+  function tileRect(c, r) {
+    return [M.l + c * (tw + gap), top + r * (th + gap), tw, th];
+  }
+
+  function drawTile(ctx, x, y, w2, h2, ch, st, si, t) {
+    var rr = 4;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y); ctx.arcTo(x + w2, y, x + w2, y + h2, rr);
+    ctx.arcTo(x + w2, y + h2, x, y + h2, rr);
+    ctx.arcTo(x, y + h2, x, y, rr); ctx.arcTo(x, y, x + w2, y, rr);
+    ctx.closePath(); ctx.clip();
+
+    var g = ctx.createLinearGradient(x, y, x, y + h2);
+    g.addColorStop(0, P.tileLo); g.addColorStop(0.48, P.tile); g.addColorStop(0.52, P.tile); g.addColorStop(1, P.tileHi);
+    ctx.fillStyle = g; ctx.fillRect(x, y, w2, h2);
+    ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(x, y, w2, 1.5);
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(x, y + h2 - 2, w2, 2);
+    ctx.fillStyle = 'rgba(0,0,0,0.55)'; ctx.fillRect(x, y + h2 / 2 - 1, w2, 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.06)'; ctx.fillRect(x, y + h2 / 2 + 1, w2, 1);
+
+    if (ch && ch !== ' ') {
+      var sq = st.squash;
+      var fs = h2 * 0.62;
+      ctx.font = '800 ' + Math.round(fs) + 'px "JetBrains Mono", "Noto Sans SC", monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      var cy = y + h2 / 2 + h2 * 0.02;
+      ctx.fillStyle = st.brighten ? P.charBright : P.char;
+      ctx.save();
+      ctx.translate(x + w2 / 2, cy);
+      ctx.scale(1, Math.max(0.08, sq));
+      ctx.fillText(ch, 0, fs * 0.04);
+      ctx.restore();
+      if (sq < 0.9) {
+        ctx.fillStyle = 'rgba(0,0,0,' + (0.35 * (1 - sq)).toFixed(3) + ')';
+        ctx.fillRect(x, y + h2 / 2 - (1 - sq) * h2 * 0.32, w2, (1 - sq) * h2 * 0.32);
+      }
+    }
+    ctx.restore();
+  }
+
+  function drawLamp(ctx, x, y, r, color, on) {
+    ctx.save();
+    if (on) { ctx.shadowColor = color; ctx.shadowBlur = 14; }
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fillStyle = on ? color : 'rgba(255,255,255,0.07)';
+    ctx.fill();
+    if (on) {
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.28)';
+      ctx.beginPath(); ctx.arc(x - r * 0.25, y - r * 0.3, r * 0.3, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  function draw(ctx, t) {
+    ctx.fillStyle = P.bg; ctx.fillRect(0, 0, W, H);
+    var vg = ctx.createRadialGradient(W / 2, H / 2, H * 0.4, W / 2, H / 2, W * 0.75);
+    vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
+
+    var hIn = Math.min(1, t / 0.4);
+    if (hIn > 0) {
+      ctx.save();
+      ctx.globalAlpha = hIn;
+      var cur0 = schedule[0];
+      for (var q = schedule.length - 1; q >= 0; q--) if (t >= schedule[q].start) { cur0 = schedule[q]; break; }
+      var pi0 = schedule.indexOf(cur0);
+      ctx.font = '700 34px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = P.amber;
+      ctx.fillText(cfg.boardTitle + ' · ' + cur0.page.header + ' · ' + (pi0 + 1) + '/' + pages.length, M.l, 66);
+      var secs = Math.floor(cfg.clockSec + t) % 86400;
+      var hh = String(Math.floor(secs / 3600)); if (hh.length < 2) hh = '0' + hh;
+      var mm = String(Math.floor((secs % 3600) / 60)); if (mm.length < 2) mm = '0' + mm;
+      var ss = String(secs % 60); if (ss.length < 2) ss = '0' + ss;
+      ctx.textAlign = 'right';
+      ctx.fillStyle = P.char;
+      ctx.font = '800 44px "JetBrains Mono", monospace';
+      ctx.fillText(hh + ' ' + mm, W - M.r - 64, 66);
+      ctx.font = '700 24px "JetBrains Mono", monospace';
+      ctx.fillStyle = P.amber;
+      ctx.fillText(ss, W - M.r, 70);
+      ctx.fillStyle = 'rgba(255,255,255,0.10)';
+      ctx.fillRect(M.l, 96, W - M.l - M.r, 2);
+      ctx.restore();
+    }
+
+    if (hIn > 0.5) {
+      ctx.save();
+      ctx.globalAlpha = (hIn - 0.5) * 2;
+      ctx.font = '600 19px "JetBrains Mono", monospace';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(255,255,255,0.34)';
+      for (var c2 = 0; c2 < colSpec.length; c2++) {
+        var col2 = colSpec[c2];
+        if (!col2.label) continue;
+        var xr = tileRect(col2.start, 0);
+        ctx.fillText(col2.label, xr[0] + 2, M.top - 26);
+      }
+      if (cfg.lampLabel) ctx.fillText(cfg.lampLabel, lampX - 14, M.top - 26);
+      ctx.restore();
+    }
+
+    var cur = schedule[0], curIdx = 0;
+    for (var q2 = schedule.length - 1; q2 >= 0; q2--) if (t >= schedule[q2].start - 0.02) { cur = schedule[q2]; curIdx = q2; break; }
+    var prev = curIdx > 0 ? schedule[curIdx - 1] : null;
+
+    var si = 0;
+    for (var r2 = 0; r2 < rows; r2++) {
+      for (var c3 = 0; c3 < cols; c3++) {
+        var cell = cur.cells[r2][c3];
+        var tr = tileRect(c3, r2);
+        var set = cell.cjk ? CJKSET : CHARSET;
+        if (t < cell.begin) {
+          var pch = prev ? prev.cells[r2][c3].ch : ' ';
+          drawTile(ctx, tr[0], tr[1], tr[2], tr[3], pch, { squash: 1, brighten: false }, si, t);
+        } else if (t < cell.land) {
+          var ph = (t - cell.begin) / cell.span;
+          var step = Math.floor(ph * cell.flaps);
+          var frac = ph * cell.flaps - step;
+          var squash = Math.abs(frac - 0.5) * 2;
+          var idx = Math.floor((t - cell.begin) * 13 + si) % set.length;
+          var ch2 = (cell.blankFirst && step === 0) ? ' ' : set[idx];
+          drawTile(ctx, tr[0], tr[1], tr[2], tr[3], ch2, { squash: 0.35 + squash * 0.65, brighten: frac < 0.5 }, si, t);
+        } else {
+          var s3 = (t - cell.land) / 0.12;
+          var sq2 = s3 < 1 ? 1 + Math.sin(s3 * Math.PI) * 0.14 : 1;
+          drawTile(ctx, tr[0], tr[1], tr[2], tr[3], cell.ch, { squash: sq2, brighten: s3 < 1 }, si, t);
+        }
+        si++;
+      }
+    }
+
+    for (var r3 = 0; r3 < rows; r3++) {
+      var row3 = cur.page.rows[r3];
+      var status = row3 && row3.status ? row3.status : 'off';
+      var col3 = status === 'green' ? P.green : status === 'red' ? P.red : status === 'amber' ? P.amber : null;
+      var on = !!col3 && (!row3.blink || (t % 0.5) < 0.25);
+      var yr = tileRect(0, r3);
+      drawLamp(ctx, lampX, yr[1] + yr[3] / 2, 7, col3 || '#666', on);
+    }
+  }
+
+  function cues() {
+    var out = [];
+    for (var s2 = 0; s2 < schedule.length; s2++) {
+      var lands = {};
+      for (var rr2 = 0; rr2 < schedule[s2].cells.length; rr2++)
+        for (var cc2 = 0; cc2 < schedule[s2].cells[rr2].length; cc2++) {
+          var kk = schedule[s2].cells[rr2][cc2].land.toFixed(2);
+          lands[kk] = (lands[kk] || 0) + 1;
+        }
+      for (var kk2 in lands) out.push({ t: +kk2, kind: 'flap', n: lands[kk2] });
+    }
+    for (var p2 = 1; p2 < schedule.length; p2++) out.push({ t: schedule[p2].start, kind: 'whoosh' });
+    out.push({ t: dur - 1.5, kind: 'chime' });
+    out.sort(function (a, b) { return a.t - b.t; });
+    return out;
+  }
+
+  return { draw: draw, cues: cues, W: W, H: H };
+})(C);
+var st = { t: 0 };
+var tl = gsap.timeline({ paused: true });
+tl.eventCallback('onUpdate', function () { scene.draw(ctx, st.t); });
+tl.to(st, { t: C.duration, duration: C.duration, ease: 'none' }, 0);
+window.__timelines = window.__timelines || {};
+window.__timelines['split-flap-board'] = tl;
+window.addEventListener('hf-seek', function (e) {
+  var d = e && e.detail;
+  if (d && typeof d.time === 'number') { tl.totalTime(Math.min(d.time, C.duration), true); var f = tl.eventCallback('onUpdate'); if (f) f(); }
+});
+scene.draw(ctx, 0);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HALO — The AI Note-Taking Ring</title>
+  <style>
+    :root {
+      --bg-base: #060609;
+      --bg-surface: #0e0e14;
+      --bg-card: rgba(20, 20, 29, 0.65);
+      --border-dim: rgba(255, 255, 255, 0.08);
+      --border-bright: rgba(255, 255, 255, 0.2);
+      --text-main: #f4f4f8;
+      --text-muted: #9494a8;
+      --accent-cyan: #00f0ff;
+      --accent-purple: #7000ff;
+      --accent-amber: #ffaa00;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    body {
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Ambient Background Glows */
+    .ambient-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      filter: blur(140px);
+      opacity: 0.15;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .glow-1 {
+      top: -200px;
+      left: -100px;
+      background: var(--accent-purple);
+    }
+    .glow-2 {
+      top: 30%;
+      right: -250px;
+      background: var(--accent-cyan);
+    }
+
+    /* Typography & Utilities */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border-dim);
+      color: var(--accent-cyan);
+      margin-bottom: 24px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-cyan);
+      box-shadow: 0 0 8px var(--accent-cyan);
+      animation: pulse 2s infinite;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+      font-weight: 700;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #b8b8d0 50%, var(--accent-cyan) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 64px auto;
+    }
+
+    .section-header h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      margin-bottom: 16px;
+    }
+
+    .section-header p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      border: 1px solid transparent;
+    }
+
+    .btn-primary {
+      background: var(--text-main);
+      color: var(--bg-base);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(0, 240, 255, 0.4);
+      background: #ffffff;
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border-color: var(--border-dim);
+      backdrop-filter: blur(10px);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--border-bright);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    /* Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(6, 6, 9, 0.75);
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 72px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.35rem;
+      letter-spacing: 0.15em;
+      color: var(--text-main);
+      text-decoration: none;
+    }
+
+    .logo-ring {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 3px solid var(--accent-cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.5), inset 0 0 6px rgba(0, 240, 255, 0.5);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--text-main);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 150px 0 90px;
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 48px;
+      align-items: center;
+    }
+
+    .hero-content h1 {
+      font-size: clamp(2.75rem, 5.5vw, 4.5rem);
+      margin-bottom: 24px;
+    }
+
+    .hero-content p {
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 36px;
+      max-width: 540px;
+    }
+
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border-dim);
+    }
+
+    .stat-val {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    /* Animated Product Render */
+    .hero-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .render-stage {
+      position: relative;
+      width: 100%;
+      max-width: 460px;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ring-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      animation: float 6s ease-in-out infinite;
+    }
+
+    .orbit-ring-1 {
+      transform-origin: center;
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .orbit-ring-2 {
+      transform-origin: center;
+      animation: spinReverse 18s linear infinite;
+    }
+
+    .voice-wave {
+      animation: wavePulse 2.4s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .sensor-node {
+      animation: sensorGlow 2s ease-in-out infinite alternate;
+    }
+
+    /* Interactive Demo Card */
+    .live-transcript-card {
+      margin-top: -20px;
+      background: rgba(14, 14, 20, 0.85);
+      border: 1px solid var(--border-bright);
+      backdrop-filter: blur(16px);
+      border-radius: 16px;
+      padding: 16px 20px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .live-transcript-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-cyan);
+    }
+
+    .transcript-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-cyan);
+      margin-bottom: 8px;
+    }
+
+    . equalizer {
+      display: flex;
+      gap: 3px;
+      align-items: center;
+      height: 12px;
+    }
+
+    .eq-bar {
+      width: 2px;
+      background: var(--accent-cyan);
+      border-radius: 2px;
+      animation: eqAnim 1s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(1) { height: 6px; animation-delay: 0.1s; }
+    .eq-bar:nth-child(2) { height: 12px; animation-delay: 0.3s; }
+    .eq-bar:nth-child(3) { height: 8px; animation-delay: 0.2s; }
+    .eq-bar:nth-child(4) { height: 10px; animation-delay: 0.4s; }
+
+    .transcript-body {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .transcript-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 4px;
+      background: rgba(112, 0, 255, 0.25);
+      border: 1px solid rgba(112, 0, 255, 0.5);
+      color: #d4b2ff;
+    }
+
+    /* Bento Feature Grid */
+    section {
+      padding: 100px 0;
+      position: relative;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-auto-rows: minmax(260px, auto);
+      gap: 24px;
+    }
+
+    .bento-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 24px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border-bright);
+      transform: translateY(-4px);
+    }
+
+    .bento-span-2 {
+      grid-column: span 2;
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      color: var(--accent-cyan);
+    }
+
+    .bento-card h3 {
+      font-size: 1.4rem;
+      margin-bottom: 10px;
+    }
+
+    .bento-card p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .bento-visual {
+      margin-top: 24px;
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--border-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.85rem;
+    }
+
+    .flow-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      font-family: monospace;
+    }
+
+    /* Pricing Section */
+    .pricing-controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 48px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .finish-selector {
+      display: inline-flex;
+      background: var(--bg-surface);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid var(--border-dim);
+    }
+
+    .finish-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+
+    .finish-btn.active {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-main);
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      align-items: stretch;
+    }
+
+    .price-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 28px;
+      padding: 38px 32px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .price-card.featured {
+      background: linear-gradient(180deg, rgba(0, 240, 255, 0.07) 0%, rgba(20, 20, 29, 0.8) 100%);
+      border-color: var(--accent-cyan);
+      box-shadow: 0 20px 50px rgba(0, 240, 255, 0.08);
+      transform: scale(1.03);
+    }
+
+    .popular-tag {
+      position: absolute;
+      top: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent-cyan);
+      color: var(--bg-base);
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 4px 14px;
+      border-radius: 999px;
+    }
+
+    .tier-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .tier-desc {
+      color: var(--text-muted);
+      font-size: 0.88rem;
+      margin-bottom: 24px;
+    }
+
+    .price-amount {
+      font-size: 3rem;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .price-sub {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border-dim);
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-bottom: 36px;
+      flex-grow: 1;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      color: #d4d4e0;
+    }
+
+    .check-icon {
+      color: var(--accent-cyan);
+      flex-shrink: 0;
+      margin-top: 3px;
+    }
+
+    /* FAQ Accordion */
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border-dim);
+      border-radius: 16px;
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: border-color 0.2s;
+    }
+
+    details.faq-item[open] {
+      border-color: var(--border-bright);
+    }
+
+    summary.faq-question {
+      padding: 22px 26px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      user-select: none;
+    }
+
+    summary.faq-question::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--border-bright);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.25s ease, background 0.25s;
+    }
+
+    details[open] .faq-icon {
+      transform: rotate(45deg);
+      background: var(--text-main);
+      color: var(--bg-base);
+    }
+
+    .faq-answer {
+      padding: 0 26px 24px;
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.04);
+      padding-top: 16px;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border-dim);
+      padding: 64px 0 40px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+
+    /* Keyframe Animations */
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-14px) rotate(1.5deg); }
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.2); }
+    }
+
+    @keyframes wavePulse {
+      0%, 100% { opacity: 0.35; transform: scale(0.96); }
+      50% { opacity: 0.95; transform: scale(1.04); }
+    }
+
+    @keyframes sensorGlow {
+      0% { opacity: 0.4; filter: drop-shadow(0 0 2px var(--accent-cyan)); }
+      100% { opacity: 1; filter: drop-shadow(0 0 10px var(--accent-cyan)); }
+    }
+
+    @keyframes eqAnim {
+      0%, 100% { transform: scaleY(0.4); }
+      50% { transform: scaleY(1.2); }
+    }
+
+    /* Responsive Media Queries */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        text-align: center;
+      }
+      .hero-content p {
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .hero-cta {
+        justify-content: center;
+      }
+      .bento-grid {
+        grid-template-columns: 1fr;
+      }
+      .bento-span-2 {
+        grid-column: span 1;
+      }
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        max-width: 480px;
+        margin: 0 auto;
+      }
+      .price-card.featured {
+        transform: none;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .nav-links {
+        display: none;
+      }
+      .hero {
+        padding-top: 120px;
+      }
+      .hero-stats {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+
+  <!-- Navigation -->
+  <header>
+    <div class="container nav-inner">
+      <a href="#" class="logo">
+        <span class="logo-ring"></span>
+        HALO
+      </a>
+      <ul class="nav-links">
+        <li><a href="#features">Architecture</a></li>
+        <li><a href="#pricing">Editions</a></li>
+        <li><a href="#faq">Specs & FAQ</a></li>
+      </ul>
+      <a href="#pricing" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.85rem;">Reserve Batch 01</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-content">
+        <div class="badge">
+          <span class="badge-dot"></span>
+          Gen-2 Neural Bone Conduction
+        </div>
+        <h1>Capture fleeting thoughts at the <span class="gradient-text">speed of a whisper.</span></h1>
+        <p>Halo is an ultralight Grade-5 titanium ring that listens only when your thumb touches its capacitive bevel—turning sub-vocal whispers into structured notes, tasks, and calendar events.</p>
+        
+        <div class="hero-cta">
+          <a href="#pricing" class="btn btn-primary">
+            Pre-order Halo — $249
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <button id="cycleDemoBtn" class="btn btn-secondary">
+            Test Whisper AI
+          </button>
+        </div>
+
+        <div class="hero-stats">
+          <div>
+            <div class="stat-val">2.4g</div>
+            <div class="stat-label">Aerospace Titanium</div>
+          </div>
+          <div>
+            <div class="stat-val">7 Days</div>
+            <div class="stat-label">Continuous Standby</div>
+          </div>
+          <div>
+            <div class="stat-val">&lt;120ms</div>
+            <div class="stat-label">On-Device Latency</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated SVG Ring Render -->
+      <div class="hero-visual">
+        <div class="render-stage">
+          <svg class="ring-svg" viewBox="0 0 500 500" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Titanium Outer Gradient -->
+              <linearGradient id="titaniumBody" x1="100" y1="120" x2="400" y2="380" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#f8f8ff" />
+                <stop offset="22%" stop-color="#8b8ea3" />
+                <stop offset="50%" stop-color="#1e2029" />
+                <stop offset="78%" stop-color="#5c6075" />
+                <stop offset="100%" stop-color="#0d0e14" />
+              </linearGradient>
+
+              <!-- Inner Gold/Copper Conduction Liner -->
+              <linearGradient id="innerAlloy" x1="150" y1="170" x2="350" y2="330" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#15161e" />
+                <stop offset="45%" stop-color="#3c4054" />
+                <stop offset="75%" stop-color="#00f0ff" stop-opacity="0.6" />
+                <stop offset="100%" stop-color="#0a0b10" />
+              </linearGradient>
+
+              <!-- Cyan Rim Glow -->
+              <linearGradient id="cyanEdge" x1="80" y1="250" x2="420" y2="250" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#00f0ff" />
+                <stop offset="50%" stop-color="#7000ff" />
+                <stop offset="100%" stop-color="#00f0ff" />
+              </linearGradient>
+
+              <radialGradient id="coreAura" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.28" />
+                <stop offset="60%" stop-color="#7000ff" stop-opacity="0.08" />
+                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+              </radialGradient>
+
+              <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="6" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+              </filter>
+            </defs>
+
+            <!-- Ambient Core Aura -->
+            <circle cx="250" cy="250" r="210" fill="url(#coreAura)" />
+
+            <!-- Orbiting Telemetry Rings -->
+            <g class="orbit-ring-1">
+              <circle cx="250" cy="250" r="195" stroke="rgba(255,255,255,0.08)" stroke-width="1" stroke-dasharray="6 10" />
+              <circle cx="250" cy="55" r="4" fill="#00f0ff" filter="url(#neonGlow)" />
+            </g>
+            <g class="orbit-ring-2">
+              <ellipse cx="250" cy="250" rx="215" ry="110" transform="rotate(-25 250 250)" stroke="rgba(0, 240, 255, 0.15)" stroke-width="1" stroke-dasharray="12 24" />
+            </g>
+
+            <!-- Back Half of Inner Ring -->
+            <g transform="rotate(-16 250 250)">
+              <!-- Shadow beneath ring -->
+              <ellipse cx="250" cy="340" rx="130" ry="32" fill="rgba(0,0,0,0.65)" filter="blur(16px)" />
+
+              <!-- Outer Titanium Chassis -->
+              <path d="M90 230 C90 155, 410 155, 410 230 L410 278 C410 355, 90 355, 90 278 Z" fill="url(#titaniumBody)" stroke="rgba(255,255,255,0.22)" stroke-width="1.5" />
+
+              <!-- Inner Bore Cutout / Depth -->
+              <ellipse cx="250" cy="230" rx="160" ry="66" fill="#181a24" stroke="url(#cyanEdge)" stroke-width="2" />
+              <ellipse cx="250" cy="233" rx="134" ry="52" fill="url(#innerAlloy)" />
+
+              <!-- Neural Acoustic Wave inside the Ring -->
+              <g class="voice-wave" filter="url(#neonGlow)">
+                <path d="M150 233 Q 175 200, 200 233 T 250 233 T 300 233 T 350 233" stroke="#00f0ff" stroke-width="2.5" fill="none" />
+                <path d="M165 233 Q 190 258, 215 233 T 265 233 T 315 233" stroke="#7000ff" stroke-width="2" fill="none" />
+              </g>
+
+              <!-- Front Lower Bevel Highlight -->
+              <path d="M90 230 C90 308, 410 308, 410 230 L410 276 C410 355, 90 355, 90 276 Z" fill="url(#titaniumBody)" />
+
+              <!-- Capacitive Touch Indentation & Micro-Sensors -->
+              <ellipse cx="250" cy="306" rx="44" ry="12" fill="#0d0f17" stroke="rgba(0,240,255,0.6)" stroke-width="1.5" />
+              <circle class="sensor-node" cx="232" cy="306" r="3.5" fill="#00f0ff" />
+              <circle class="sensor-node" cx="250" cy="306" r="4.5" fill="#00f0ff" />
+              <circle class="sensor-node" cx="268" cy="306" r="3.5" fill="#00f0ff" />
+
+              <!-- Specular Rim Line -->
+              <path d="M98 255 C135 322, 365 322, 402 255" stroke="rgba(255,255,255,0.45)" stroke-width="1.5" stroke-linecap="round" fill="none" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Interactive Live Note Card -->
+        <div class="live-transcript-card" id="transcriptCard" title="Click to simulate next voice capture">
+          <div class="transcript-header">
+            <span>Tap-to-Whisper Active</span>
+            <div class="equalizer">
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+              <div class="eq-bar"></div>
+            </div>
+          </div>
+          <div class="transcript-body" id="transcriptText">
+            "Remind Sarah to finalize the Q3 deck before Thursday's flight to Tokyo."
+          </div>
+          <span class="transcript-tag" id="transcriptAction">⚡ Auto-filed to Linear &amp; Calendar • Thu 9:00 AM</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Feature Bento Grid -->
+  <section id="features">
+    <div class="container">
+      <div class="section-header">
+        <div class="badge">Zero Screen Distraction</div>
+        <h2>Engineered for silent cognition.</h2>
+        <p>Phones pull you out of the moment. Halo stays invisible until inspiration strikes, capturing audio through bone vibration even in a 95dB crowded room.</p>
+      </div>
+
+      <div class="bento-grid">
+        <!-- Feature 1 (Span 2) -->
+        <div class="bento-card bento-span-2">
+          <div>
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </div>
+            <h3>Sub-Vocal Bone Conduction</h3>
+            <p>Raise your hand near your collarbone and barely move your lips. Dual piezoelectric accelerometers isolate vocal-cord micro-vibrations while rejecting ambient wind and chatter.</p>
+          </div>
+          <div class="bento-visual">
+            <span class="flow-pill">38dB Whisper Input</span>
+            <span style="color: var(--accent-cyan);">⎯⎯⎯ Neural Denoise ⎯⎯⎯▶</span>
+            <span class="flow-pill">99.4% Word Accuracy</span>
+          </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="bento-card">
+          <div>
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <h3>Hardware Air-Gap</h3>
+            <p>No "always-listening" wake words. The microphone circuit is physically disconnected until your thumb bridges the capacitive titanium bevel.</p>
+          </div>
+          <div class="bento-visual" style="justify-content: center; color: #52ffa8;">
+            ● Physical Circuit Interlock Verified
+          </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="bento-card">
+          <div>
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </div>
+            <h3>Haptic Confirmation</h3>
+            <p>A subtle micro-linear actuator pulses once when recording starts and twice when your thought is safely encrypted and stored on-ring.</p>
+          </div>
+        </div>
+
+        <!-- Feature 4 (Span 2) -->
+        <div class="bento-card bento-span-2">
+          <div>
+            <div class="card-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+            </div>
+            <h3>Instant Semantic Routing</h3>
+            <p>Halo doesn't dump raw transcripts into a graveyard app. Its custom language model classifies intent—routing tasks to Todoist, ideas to Notion, and meetings directly onto your calendar.</p>
+          </div>
+          <div class="bento-visual">
+            <span class="flow-pill">Notion</span>
+            <span class="flow-pill">Obsidian</span>
+            <span class="flow-pill">Linear</span>
+            <span class="flow-pill">Apple Reminders</span>
+            <span class="flow-pill">Webhooks</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  <section id="pricing">
+    <div class="container">
+      <div class="section-header">
+        <div class="badge">Founders Batch 01</div>
+        <h2>Choose your Halo edition.</h2>
+        <p>Every order ships with a complimentary sizing kit and magnetic USB-C charging puck.</p>
+      </div>
+
+      <div class="pricing-controls">
+        <span>Select Titanium Finish:</span>
+        <div class="finish-selector" id="finishSelector">
+          <button class="finish-btn active" data-finish="Raw Titanium">Raw Titanium</button>
+          <button class="finish-btn" data-finish="Obsidian DLC">Obsidian DLC</button>
+          <button class="finish-btn" data-finish="Brushed Gold">Brushed Gold</button>
+        </div>
+      </div>
+
+      <div class="pricing-grid">
+        <!-- Tier 1 -->
+        <div class="price-card">
+          <div class="tier-name">Halo Core</div>
+          <div class="tier-desc">Essential hardware with unlimited local transcription.</div>
+          <div class="price-amount">$249</div>
+          <div class="price-sub">One-time purchase • No monthly fee</div>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Halo Gen-2 Ring (<span class="selected-finish-label">Raw Titanium</span>)</li>
+            <li><span class="check-icon">✓</span> Unlimited on-device Whisper transcription</li>
+            <li><span class="check-icon">✓</span> 16GB offline flash memory (1,200 hrs)</li>
+            <li><span class="check-icon">✓</span> Apple Health &amp; Markdown export</li>
+          </ul>
+          <a href="# reserve" class="btn btn-secondary">Reserve Core</a>
+        </div>
+
+        <!-- Tier 2 (Featured) -->
+        <div class="price-card featured">
+          <div class="popular-tag">Most Popular</div>
+          <div class="tier-name">Halo Neural</div>
+          <div class="tier-desc">Full autonomous AI routing &amp; semantic memory graph.</div>
+          <div class="price-amount">$299</div>
+          <div class="price-sub">Includes 1 year of Neural Cloud ($6/mo after)</div>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Halo Gen-2 Ring (<span class="selected-finish-label">Raw Titanium</span>)</li>
+            <li><span class="check-icon">✓</span> Everything in Halo Core</li>
+            <li><span class="check-icon">✓</span> Two-way sync with Notion, Obsidian &amp; Linear</li>
+            <li><span class="check-icon">✓</span> Daily evening digest &amp; action-item extraction</li>
+            <li><span class="check-icon">✓</span> Ask-your-memory semantic search</li>
+          </ul>
+          <a href="#reserve" class="btn btn-primary">Reserve Neural</a>
+        </div>
+
+        <!-- Tier 3 -->
+        <div class="price-card">
+          <div class="tier-name">Halo Founders</div>
+          <div class="tier-desc">Lifetime AI membership &amp; sapphire-coated chassis.</div>
+          <div class="price-amount">$449</div>
+          <div class="price-sub">One-time purchase • Lifetime Neural Cloud</div>
+          <ul class="feature-list">
+            <li><span class="check-icon">✓</span> Custom laser-engraved inner band</li>
+            <li><span class="check-icon">✓</span> Lifetime Neural Cloud subscription ($0/mo forever)</li>
+            <li><span class="check-icon">✓</span> Dual desktop + travel charging docks</li>
+            <li><span class="check-icon">✓</span> Priority Batch-01 shipping in 14 days</li>
+          </ul>
+          <a href="#reserve" class="btn btn-secondary">Claim Founders</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ Accordion Section -->
+  <section id="faq">
+    <div class="container">
+      <div class="section-header">
+        <div class="badge">Engineering Specs</div>
+        <h2>Frequently asked questions.</h2>
+      </div>
+
+      <div class="faq-container">
+        <details class="faq-item" open>
+          <summary class="faq-question">
+            How does Halo record my voice without other people hearing me?
+            <span class="faq-icon">+</span>
+          </summary>
+          <div class="faq-answer">
+            Halo combines a high-SNR directional mems microphone with a bone-conduction vibration sensor pressed against your finger phalanx. When you hold your hand near your mouth and whisper barely above a breath, Halo reconstructs full-spectrum speech while people three feet away hear nothing.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">
+            What happens if my phone isn't nearby?
+            <span class="faq-icon">+</span>
+          </summary>
+          <div class="faq-answer">
+            Halo includes 16GB of encrypted flash storage directly inside the ring. You can go for a run, swim, or leave your phone at home—up to 1,200 voice notes are stored offline and automatically sync via Bluetooth 5.4 LE the moment you're back in range.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">
+            Is Halo waterproof and durable enough for daily wear?
+            <span class="faq-icon">+</span>
+          </summary>
+          <div class="faq-answer">
+            Yes. The ring is CNC-machined from aerospace Grade-5 titanium with a seamless potted interior rated to IP68 and 100 meters (10 ATM) of water resistance. Wear it in the shower, ocean, or weight room without worry.
+          </div>
+        </details>
+
+        <details class="faq-item">
+          <summary class="faq-question">
+            How do I find my exact ring size?
+            <span class="faq-icon">+</span>
+          </summary>
+          <div class="faq-answer">
+            Within 48 hours of placing your reservation, we mail you a complimentary Halo Sizing Kit containing sizes 5 through 13. Wear your preferred test ring for 24 hours, confirm your size in the Halo web portal, and your titanium ring ships out.
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container footer-inner">
+      <div class="logo" style="font-size: 1.1rem;">
+        <span class="logo-ring" style="width: 16px; height: 16px;"></span>
+        HALO LABS INC.
+      </div>
+      <div>Designed in San Francisco &amp; Zurich • All rights reserved © 2025</div>
+    </div>
+  </footer>
+
+  <script>
+    // Interactive Whisper Demo Cycler
+    const samples = [
+      {
+        text: '"Remind Sarah to finalize the Q3 deck before Thursday\'s flight to Tokyo."',
+        action: '⚡ Auto-filed to Linear & Calendar • Thu 9:00 AM'
+      },
+      {
+        text: '"Book idea: The architecture of silent interfaces and ambient computing."',
+        action: '📓 Appended to Obsidian Vault → /Ideas/Reading-List.md'
+      },
+      {
+        text: '"Pick up espresso beans, oat milk, and magnesium glycinate on the way home."',
+        action: '🛒 Added 3 items to Apple Reminders • Location Trigger: Whole Foods'
+      },
+      {
+        text: '"Log 4 sets of weighted pull-ups at 35 pounds, felt strong on the last rep."',
+        action: '❤️ Synced to Apple Health & Strava Training Log'
+      }
+    ];
+
+    let sampleIndex = 0;
+    const transcriptText = document.getElementById('transcriptText');
+    const transcriptAction = document.getElementById('transcriptAction');
+    const transcriptCard = document.getElementById('transcriptCard');
+    const cycleDemoBtn = document.getElementById('cycleDemoBtn');
+
+    function cycleSample() {
+      sampleIndex = (sampleIndex + 1) % samples.length;
+      transcriptCard.style.transform = 'scale(0.97)';
+      setTimeout(() => {
+        transcriptText.textContent = samples[sampleIndex].text;
+        transcriptAction.textContent = samples[sampleIndex].action;
+        transcriptCard.style.transform = '';
+      }, 150);
+    }
+
+    transcriptCard.addEventListener('click', cycleSample);
+    cycleDemoBtn.addEventListener('click', cycleSample);
+
+    // Titanium Finish Selector in Pricing
+    const finishBtns = document.querySelectorAll('.finish-btn');
+    const finishLabels = document.querySelectorAll('.selected-finish-label');
+
+    finishBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        finishBtns.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const finish = btn.getAttribute('data-finish');
+        finishLabels.forEach(label => {
+          label.textContent = finish;
+        });
+      });
+    });
+  </script>
+</body>
+</html>

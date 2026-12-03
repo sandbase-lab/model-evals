@@ -1,0 +1,18 @@
+{
+ "skill": "mirror-wedge-tumbler",
+ "title": "Mirror Wedge Tumbler",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 70.7,
+ "cost_usd": 0.3324,
+ "tokens": {
+  "input": 3322441,
+  "cached_input": 3272228,
+  "output": 41494,
+  "reasoning": 26780
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/mirror-wedge-tumbler"
+}

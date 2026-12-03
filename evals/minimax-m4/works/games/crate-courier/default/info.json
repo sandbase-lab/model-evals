@@ -1,0 +1,18 @@
+{
+ "skill": "crate-courier",
+ "title": "Crate Courier: A 3D Warehouse Crate-Pushing Puzzle",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 32.5,
+ "cost_usd": 0.4635,
+ "tokens": {
+  "input": 5069866,
+  "cached_input": 5009848,
+  "output": 53227,
+  "reasoning": 33448
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/crate-courier"
+}

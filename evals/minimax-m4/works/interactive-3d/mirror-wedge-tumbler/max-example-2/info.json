@@ -1,0 +1,19 @@
+{
+ "skill": "mirror-wedge-tumbler",
+ "title": "Mirror Wedge Tumbler",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "the anatomy of a hummingbird in flight",
+ "entry": "index.html",
+ "minutes": 14.1,
+ "cost_usd": 0.2869,
+ "tokens": {
+  "input": 2433725,
+  "cached_input": 2383924,
+  "output": 41247,
+  "reasoning": 29148
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/mirror-wedge-tumbler"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "wheat-before-rain",
+ "title": "Wheat Before Rain",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.7,
+ "cost_usd": 0.1637,
+ "tokens": {
+  "input": 1209351,
+  "cached_input": 1172596,
+  "output": 24410,
+  "reasoning": 13668
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/wheat-before-rain"
+}

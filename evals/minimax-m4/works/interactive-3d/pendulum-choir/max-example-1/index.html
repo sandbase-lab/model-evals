@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Kite Choir</title>
+<style>
+:root{
+  --paper:#F7F0E1; --ink:#2A2118; --red:#C2352B; --blue:#1B6E8C; --faint:#8A7862;
+  --serif:Georgia,"Times New Roman",serif; --ink-rgb:42,33,24;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{
+  margin:0;color:var(--ink);font-family:var(--serif);font-size:17px;line-height:1.5;
+  font-variant-numeric:oldstyle-nums;background:var(--paper);
+  background-image:repeating-linear-gradient(90deg,rgba(var(--ink-rgb),.03) 0 1px,transparent 1px 29px),
+    repeating-linear-gradient(0deg,rgba(var(--ink-rgb),.02) 0 1px,transparent 1px 3px);
+  min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden;
+}
+.daylight{position:fixed;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,rgba(27,110,140,.09),rgba(27,110,140,0) 40%,rgba(232,135,43,.06) 100%)}
+header{padding:24px 5vw 6px;text-align:center}
+header h1{font-size:clamp(25px,3.8vw,40px);font-weight:400;font-variant:small-caps;letter-spacing:.17em}
+header .sub{font-style:italic;opacity:.72;font-size:15px;margin-top:6px}
+header .plateno{font-size:12px;letter-spacing:.22em;text-transform:uppercase;opacity:.55;margin-top:9px}
+.hint{font-style:italic;font-size:13px;line-height:1.5;color:var(--blue);max-width:720px;margin:8px auto 0;opacity:.9}
+main{display:flex;gap:clamp(16px,3vw,42px);padding:14px 4vw 28px;flex:1;align-items:flex-start;justify-content:center;flex-wrap:wrap}
+.plate{flex:1 1 560px;max-width:760px;min-width:0}
+.figure{position:relative;border:1.5px solid var(--ink);background:var(--paper);
+  box-shadow:0 22px 38px -22px rgba(var(--ink-rgb),.5),inset 0 0 0 6px var(--paper),inset 0 0 0 7.5px var(--ink)}
+canvas,svg,button,.bench,.figcap,.readout{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#front{display:block;width:100%;height:min(54vh,520px);touch-action:pan-y}
+.trace{position:relative;border-top:1.5px solid var(--ink);margin-top:8px;background:var(--paper)}
+#over{display:block;width:100%;height:118px;touch-action:pan-y}
+.figcap{font-style:italic;font-size:12.5px;color:var(--faint);letter-spacing:.02em;padding:4px 2px 0}
+.figcap b{font-style:normal;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:var(--ink);font-weight:400;margin-right:.6em}
+.readout{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-top:11px;font-style:italic;font-size:15.5px}
+.readout .lead{font-size:12.5px;opacity:.6}
+.caption{margin-top:11px;font-size:15.5px;line-height:1.62;border-top:1px solid rgba(var(--ink-rgb),.3);padding-top:11px;min-height:4.6em}
+.caption .num{font-variant-numeric:lining-nums}
+.bench{flex:0 1 292px;min-width:264px;display:flex;flex-direction:column;gap:17px}
+.bench h2{font-size:12px;letter-spacing:.28em;text-transform:uppercase;font-weight:400;opacity:.6;border-bottom:1px solid rgba(var(--ink-rgb),.3);padding-bottom:8px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.tbtn{display:flex;align-items:center;gap:8px;border:1.5px solid var(--ink);background:var(--paper);color:var(--ink);
+  font:inherit;font-size:12.5px;letter-spacing:.13em;text-transform:uppercase;padding:8px 12px;cursor:pointer}
+.tbtn:hover{background:#fff}
+.tbtn:focus-visible{outline:1.5px solid var(--red);outline-offset:2px}
+.tbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.slabel{font-size:11px;letter-spacing:.18em;text-transform:uppercase;opacity:.6;display:flex;justify-content:space-between}
+.slabel output{font-style:italic;text-transform:none;letter-spacing:0;color:var(--red)}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:22px;cursor:ew-resize;background-color:transparent;
+  background-image:repeating-linear-gradient(90deg,rgba(var(--ink-rgb),.4) 0 1px,transparent 1px calc((100% - 1px)/11));background-size:100% 5px;background-repeat:no-repeat;background-position:0 100%}
+input[type=range]:focus{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{border-color:var(--ink)}
+input[type=range]::-webkit-slider-runnable-track{height:1.5px;background:var(--ink)}
+input[type=range]::-moz-range-track{height:1.5px;background:var(--ink)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:10px;height:18px;margin-top:-8px;background:var(--paper);border:1.5px solid var(--red)}
+input[type=range]::-moz-range-thumb{width:8px;height:16px;background:var(--paper);border:1.5px solid var(--red)}
+.clock{display:block;margin:0 auto;width:min(240px,80%);height:auto}
+.moments{display:flex;flex-wrap:wrap;gap:6px}
+.moments .tbtn{padding:6px 9px;font-size:11.5px}
+.noteline{font-style:italic;font-size:13.5px;opacity:.72;line-height:1.5}
+@media (max-width:760px){.bench{flex-basis:100%;min-width:0}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="daylight" aria-hidden="true"></div>
+<header>
+  <h1 id="ttl"></h1>
+  <p class="sub" id="sub"></p>
+  <p class="plateno" id="plateno"></p>
+  <p class="hint" id="hint"></p>
+</header>
+<main>
+  <section class="plate" data-aria="plateAria">
+    <div class="figure"><canvas id="front" data-aria="frontAria"></canvas></div>
+    <p class="figcap"><b data-t="fig1No"></b><span data-t="fig1"></span></p>
+    <div class="trace"><canvas id="over" data-aria="overAria"></canvas></div>
+    <p class="figcap"><b data-t="fig2No"></b><span data-t="fig2"></span></p>
+    <div class="readout"><span id="readcap"></span><span class="lead" id="readlead"></span></div>
+    <div class="caption" id="caption"></div>
+  </section>
+  <aside class="bench" data-aria="benchAria">
+    <svg class="clock" id="clock" viewBox="-130 -130 260 260" data-aria="clockAria"></svg>
+    <div>
+      <h2 data-t="hPiece"></h2>
+      <div class="row">
+        <button class="tbtn" id="play" type="button" aria-pressed="true" data-t="pause"></button>
+        <button class="tbtn" id="again" type="button" data-t="again"></button>
+      </div>
+    </div>
+    <div>
+      <h2 data-t="hPace"></h2>
+      <div class="row" id="paces"></div>
+    </div>
+    <div>
+      <h2 data-t="hChoir"></h2>
+      <div class="row" id="counts"></div>
+    </div>
+    <div>
+      <h2 data-t="hPosition"></h2>
+      <div class="slabel"><span data-t="scrub"></span><output id="posv">0.0 s</output></div>
+      <input type="range" id="pos" min="0" max="59.9" step="0.1" value="0" data-aria="scrub">
+    </div>
+    <div>
+      <h2 data-t="hMoments"></h2>
+      <div class="moments" id="moments"></div>
+    </div>
+    <p class="noteline" id="noteline"></p>
+  </aside>
+</main>
+<script type="module">
+/* choir.js — mechanism for pendulum-choir.
+ * Analytic superposition: N pendulums each cut to a whole number of
+ * beats per cycle, θ_i(t) = A·cos(2π·n_i·t/C). Nothing integrates —
+ * every bob is a closed-form function of the one clock t. The family
+ * lives in the *choreography*: a gather-blend `blend` pulls every
+ * bob toward the common start amplitude as the release bar closes
+ * (catch → hold → lift → free), so the row can be gathered and let
+ * go without discontinuous snaps.
+ *
+ * Time is injected: `step(dt)` advances the piece's clock through the
+ * phase machine; `seek(sec)` and `jump` re-pin it. Deterministic —
+ * angle depends only on t and the counts table. */
+
+const TAU = Math.PI * 2, G = 9.81
+const DEF = {
+  C: 60,          /* cycle seconds: the piece's minute */
+  base: 44,       /* slowest bob's beats per cycle (n_i = base + i) */
+  A: 0.30,        /* release amplitude, radians */
+  counts: [8, 12, 16],
+}
+/* the small bar's rest angle parked above the beam */
+const PARK = 1.72
+
+/* the row: bob i makes base+i whole beats per cycle */
+function buildRow(N, def = DEF) {
+  const row = []
+  for (let i = 0; i < N; i++) {
+    const n = def.base + i, T = def.C / n
+    row.push({ n, T, L: G * (T / TAU) ** 2, len: 0 })  /* len filled by layout */
+  }
+  return row
+}
+
+/* closed-form angle of bob i at clock t; blend pulls all toward A */
+const angle = (row, i, t, blend = 0, def = DEF) =>
+  def.A * (1 - blend) * Math.cos(TAU * row[i].n * t / def.C) + def.A * blend
+
+/* grouping analysis: at time t the bobs' phases modulo the cycle sort
+ * into g clusters — the pattern names the piece speaks with.
+ * neighbour lead between consecutive bobs is exactly t/C swings. */
+function lead(row, t, def = DEF) { return t / def.C }
+function phaseOf(row, i, t, def = DEF) { /* position in the swing, 0..1 */
+  return (row[i].n * t / def.C) % 1          /* swings elapsed mod 1 */
+}
+function groups(row, t, def = DEF, eps = 0.1) {
+  /* bobs whose swing-phase agrees within eps of a beat are one voice */
+  const xs = row.map((_, i) => phaseOf(row, i, t, def)).sort((a, b) => a - b)
+  let g = 1
+  for (let i = 1; i < xs.length; i++) if (xs[i] - xs[i - 1] > eps) g++
+  return g
+}
+/* expected groups at the piece's named moments: the piece's table */
+const MOMENTS = [
+  [0, 'unison', 1], [15, 'four-part', 4], [20, 'three-part', 3],
+  [30, 'alternating', 2], [40, 'three-part', 3], [45, 'four-part', 4],
+]
+function patternName(t, phase = 'free') {
+  if (phase === 'hold') return 'held'
+  if (phase === 'catch' || phase === 'drag') return 'gathering'
+  const d = a => Math.abs(t - a)
+  if (t < 1.1 || t > 58.9) return 'unison'
+  if (d(30) < 1.3) return 'alternating'
+  if (d(20) < 1.05 || d(40) < 1.05) return 'three-part'
+  if (d(15) < .85 || d(45) < .85) return 'four-part'
+  if (t < 11) return 'rolling'
+  if (t > 49) return 'closing'
+  return 'dispersed'
+}
+
+/* The Piece — the phase machine. The bar (angle p, 0 = down through
+ * the bobs … 1 = parked at PARK) is what touches the clock: catching
+ * pulls blend to 1 (all bobs swung up together), lifting eases it off.
+ * `step` is the only writer of t; renderers read `state()`. */
+class Piece {
+  constructor(N = 12, def = DEF) {
+    this.def = def; this.set(N)
+    this.t = 0; this.speed = 1; this.playing = true
+    this.phase = 'hold'; this.ph = 0; this.p = 1; this.pFrom = 1
+    this.blend = 1; this.hold = 1.6
+    this.cycles = 0; this.returned = 0; this._pcyc = 0
+  }
+  set(N) { this.N = N; this.row = buildRow(N, this.def) }
+  /* choreography primitives (durations in piece-seconds, scaled by
+   * nothing — they are theatrical, not physical) */
+  gather() {                              /* user presses "again" */
+    if (this.phase === 'catch' || this.phase === 'hold') return
+    this.phase = 'catch'; this.ph = 0; this.pFrom = this.p
+  }
+  release() {                             /* bar lets go (also seek) */
+    if (this.phase === 'free') return
+    this.phase = 'lift'; this.ph = 0; this.pFrom = this.p
+  }
+  grab(p) {                               /* drag the bar to position p */
+    this.phase = 'drag'; this.p = Math.max(0, Math.min(1, p))
+    this.blend = ss(.3, .96, this.p)
+  }
+  ungrab() {                              /* drag released: throw or lift */
+    if (this.p > .45) this.gather(); else this.release()
+  }
+  play(v) { this.playing = v === undefined ? !this.playing : v; if (v && this.phase === 'hold') this.hold = 0 }
+  seek(sec) {                             /* re-pin within the cycle */
+    const cy = Math.floor(this.t / this.def.C) * this.def.C
+    this.t = cy + Math.max(0, Math.min(this.def.C - 1e-3, sec))
+    if (this.phase === 'hold' || this.phase === 'catch') this.release()
+  }
+  jump(sec) { this.t = Math.max(0, sec); if (this.phase === 'hold' || this.phase === 'catch') this.release() }
+  step(dt) {
+    const C = this.def.C
+    if (this.phase === 'catch') {
+      this.ph += dt / .62
+      const q = Math.min(1, this.ph)
+      this.p = this.pFrom + (1 - this.pFrom) * ease(q)
+      this.blend = Math.max(this.blend, ss(.18, 1, q))
+      if (q >= 1) { this.phase = 'hold'; this.p = 1; this.blend = 1; this.t = Math.floor(this.t / C) * C; this.hold = 1.5 }
+    } else if (this.phase === 'hold') {
+      this.p = 1; this.blend = 1; this.hold -= dt
+      if (this.hold <= 0 && this.playing) this.release()
+    } else if (this.phase === 'lift') {
+      this.ph += dt / 1.05
+      const q = Math.min(1, this.ph)
+      this.p = this.pFrom * (1 - ease(q)); this.blend = Math.max(0, this.blend - dt * 4)
+      if (q >= 1) { this.phase = 'free'; this.p = 0; this.blend = 0 }
+    } else if (this.phase === 'drag') {
+      this.blend = ss(.3, .96, this.p)
+    } else {
+      this.blend = Math.max(0, this.blend - dt * 4)
+    }
+    const prev = this.t
+    if (this.playing && this.phase !== 'hold') this.t += dt * this.speed
+    const cyc = Math.floor(this.t / C)
+    if (cyc > this._pcyc && this.phase !== 'hold') { this.returned++; }
+    this._pcyc = cyc
+    this.cycles = cyc
+    return { wrapped: Math.floor(this.t / C) !== Math.floor(prev / C), t: this.t }
+  }
+  run(sec) { let w = false; const n = Math.ceil(sec * 240); for (let i = 0; i < n; i++) w = this.step(1 / 240).wrapped || w; return w }
+  /* bar geometry: pivot above beam centre; ends sweep an arc */
+  barEnds(x0, span, oy, Lmax) {
+    const rb = this.row.length ? this.row[this.row.length - 1].len * .5 : Lmax * .5
+    const phi = PARK + (this.def.A - PARK) * this.p
+    const dx = -Math.sin(phi) * rb, dy = Math.cos(phi) * rb
+    return { x0, x1: x0 + span, y: oy + dy * .9, phi, lift: this.p }
+  }
+  bobState(i, xs, oy, lens, KC, KS) {
+    const th = angle(this.row, i, this.t % this.def.C, this.blend, this.def)
+    const L = lens[i], z = L * Math.sin(th), y = L * Math.cos(th)
+    return { x: xs[i] - KC * z, y: oy + y + KS * z, z, th, r: 0 }
+  }
+  state() {
+    return {
+      N: this.N, t: this.t % this.def.C, clock: this.t, phase: this.phase,
+      blend: this.blend, bar: this.p, cycles: this.cycles, returned: this.returned,
+      pattern: patternName(this.t % this.def.C, this.phase),
+      counts: this.row.map(r => r.n), playing: this.playing,
+    }
+  }
+}
+const ss = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v) }
+const ease = q => q < .5 ? 4 * q * q * q : 1 - (-2 * q + 2) ** 3 / 2
+
+
+/* ---------- language: both briefs ride in the page, ?lang picks one ---------- */
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "The Kite Choir",
+  "note": "Twelve paper kites on one rooftop in Ahmedabad, each line a whole beat quicker than its neighbour — one minute to scatter across the sky, the same minute to come home.",
+  "plate": "a one-minute fugue for graded kite lines",
+  "hint": "Press gather the kites to drop the batten onto the row and watch the counts part. Scrub the minute, jump to a named moment, or change the pace and the number of kites.",
+  "ui": {
+   "plateNoPrefix": "Uttarayan · ",
+   "plateAria": "The figure",
+   "frontAria": "front view: a bamboo spar over a rooftop terrace, with a row of paper kites on lines",
+   "overAria": "from above: the kites as points along a line, drawing the wave",
+   "benchAria": "The reel bench",
+   "clockAria": "seconds dial drawn as a kite reel",
+   "fig1No": "Part I",
+   "fig1": "face on — lines from the spar down to the kites, and the batten above that gathers and lets go",
+   "fig2No": "Part II",
+   "fig2": "from above — the shadows the row throws on the terrace, a travelling line too quick for the eye to follow",
+   "hPiece": "the flight",
+   "hPace": "pace",
+   "hChoir": "kites",
+   "hPosition": "position",
+   "hMoments": "moments",
+   "pause": "pause",
+   "play": "play",
+   "again": "gather the kites",
+   "scrub": "scrub the minute",
+   "paces": [
+    "half",
+    "as flown",
+    "double",
+    "gale"
+   ],
+   "dialWord": "SEC",
+   "barCatch": "gathering the lines…",
+   "barLift": "letting go…",
+   "patterns": {
+    "held": "held at the spar",
+    "gathering": "gathering",
+    "unison": "unison",
+    "alternating": "alternating",
+    "three-part": "three-part",
+    "four-part": "four-part",
+    "rolling": "rolling wave",
+    "closing": "closing",
+    "dispersed": "scattered sky"
+   },
+   "moment": "{s}s · {name}",
+   "leadHint": "line to line: {lead} beat",
+   "capHead": "{t} seconds into minute {c}: ",
+   "capHold": "the batten holds {n} kites at the ready.",
+   "capCatch": "the batten gathers the row — every line falls back to the same beat.",
+   "capLift": "let go; the counts begin to part.",
+   "capFreeOne": "{g} voice sounding — {pattern}. ",
+   "capFreeMany": "{g} clusters sounding — {pattern}. ",
+   "capLate": "the longest line has almost done its {n} beats.",
+   "capTail": "the slowest kite counts {slow}, the quickest {fast}.",
+   "noteline": "Each kite line is trimmed to fit a whole number of beats into the minute — {long} for the longest, {short} for the shortest — so at the sixtieth second every kite finishes its last beat at once and the whole row strikes one downbeat together.",
+   "numWords": [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine",
+    "ten",
+    "eleven",
+    "twelve",
+    "thirteen",
+    "fourteen",
+    "fifteen",
+    "sixteen",
+    "seventeen",
+    "eighteen",
+    "nineteen",
+    "twenty"
+   ]
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+document.title = BRIEF.docTitle || ''
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', e => errs.push(String(e.message || e)))
+
+const $ = id => document.getElementById(id)
+const UI = BRIEF.ui || {}
+/* fill {name} slots in a brief string; html mode escapes the brief text first */
+const esc = v => String(v).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))
+const fill = (key, vars = {}, html = false) => {
+  const str = UI[key] || ''
+  return (html ? esc(str) : str).replace(/\{(\w+)\}/g, (_, k) => k in vars ? vars[k] : '')
+}
+const pname = k => (UI.patterns && UI.patterns[k]) || k
+document.querySelectorAll('[data-t]').forEach(e => { e.textContent = UI[e.dataset.t] || '' })
+document.querySelectorAll('[data-aria]').forEach(e => { e.setAttribute('aria-label', UI[e.dataset.aria] || '') })
+$('ttl').textContent = BRIEF.docTitle || ''
+$('sub').textContent = BRIEF.note || ''
+$('plateno').textContent = BRIEF.plate ? `${UI.plateNoPrefix || ''}${BRIEF.plate}` : ''
+$('hint').textContent = BRIEF.hint || ''
+
+/* reduced motion: half pace and no fading trail; follows the setting live */
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+const front = $('front'), fx = front.getContext('2d')
+const over = $('over'), ox = over.getContext('2d')
+const piece = new Piece(12)
+const PACES = [.5,1,2,4].map((v,i)=>[v,(UI.paces||[])[i]||String(v)])
+let paceIdx = 1
+const FONT = getComputedStyle(document.body).fontFamily
+const DPR = () => Math.min(devicePixelRatio||1,2)
+const sheet = (w,h) => Object.assign(document.createElement('canvas'),{width:Math.max(1,Math.ceil(w)),height:Math.max(1,Math.ceil(h))})
+/* a small seeded generator so the timber grain is the same on every load */
+const grainRand = seed => () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff }
+
+/* ---------- layout ---------- */
+let W=0,H=0,WH=0,x0=0,span=0,oy=0,beamH=10,Lmax=0,lpm=1,xs=[],lens=[],R=9,poleL=0,poleR=0
+let frameLayer=null, kiteSprites=[]
+const KC = .8*Math.cos(.19), KS = .8*Math.sin(.19)   /* oblique depth to lower-left */
+function layout(){
+  const dpr = DPR()
+  W = front.clientWidth; H = front.clientHeight; WH = over.clientHeight
+  front.width = W*dpr; front.height = H*dpr
+  over.width = W*dpr; over.height = WH*dpr
+  lens = piece.row.map(r => r.L)
+  Lmax = Math.min(H*.56, W*.5)
+  lpm = Lmax / lens[0]
+  piece.row.forEach((r,i)=> r.len = lens[i]*lpm)
+  beamH = Math.max(9, Lmax*.055)
+  oy = beamH + 14
+  const margin = Math.max(Lmax*.5, 54)
+  span = Math.min(W - 2*margin, Lmax*3.6)
+  x0 = (W - span)/2
+  R = Math.max(7, Math.min(span/(piece.N-1)*.42, Lmax*.07))
+  xs = piece.row.map((_,i) => x0 + span*i/(piece.N-1))
+  /* the poles stand clear of the widest swing, so no kite ever crosses them */
+  const reach = KC*Lmax*Math.sin(DEF.A) + R*1.15 + 8
+  poleL = Math.max(6, x0 - reach); poleR = Math.min(W-15, x0 + span + reach)
+  bakeFrame(); bakeSprites()
+}
+
+/* ---------- baked layers: the rooftop, the bamboo and the paper ---------- */
+const BAMBOO = { dark:'#6E5225', mid:'#B48B45', light:'#DDBE7C', deep:'#8A6A30' }
+const ROOF = ['#E2C39A','#EFE0C6','#B4533A','#D8A98A','#E8D2AE']
+/* twelve paper kites, one colour each: [face, bow, tail] */
+const KITES = [
+  ['#E8872B','#F7C36B','#C2352B'], ['#C2265B','#F0A3BC','#F2B705'], ['#1B8A9B','#9AD9E2','#F2B705'],
+  ['#6E9E32','#CFE39A','#C2265B'], ['#E9B20A','#FBE694','#1B8A9B'], ['#2E3E8E','#AAB6EA','#E8872B'],
+  ['#C2352B','#F2A79E','#E9B20A'], ['#7D3E9E','#D7B2E8','#9AD9E2'], ['#1463A8','#9CC8EC','#F2B705'],
+  ['#F4EEDF','#FFFFFF','#C2265B'], ['#0F7B6E','#9FD9BE','#E8872B'], ['#D9591F','#F5B79F','#1463A8'],
+]
+const INK = '#2A2118'
+/* a small seeded generator so the rooftops are the same on every load */
+function bamboo(q, x, y, w, h, upright, seed){
+  const lg = upright ? q.createLinearGradient(x,0,x+w,0) : q.createLinearGradient(0,y,0,y+h)
+  lg.addColorStop(0,BAMBOO.dark); lg.addColorStop(.28,BAMBOO.mid); lg.addColorStop(.6,BAMBOO.light); lg.addColorStop(1,BAMBOO.deep)
+  q.fillStyle = lg; q.fillRect(x,y,w,h)
+  /* the rings a culm grows, and the pale band under each */
+  const rnd = grainRand(seed), along = upright ? h : w, across = upright ? w : h
+  q.save(); q.beginPath(); q.rect(x,y,w,h); q.clip()
+  q.lineWidth = Math.max(.8, across*.1)
+  for (let s = across*1.4 + rnd()*across; s < along - 2; s += across*(2.2 + rnd()*1.9)) {
+    q.strokeStyle = 'rgba(58,40,16,.55)'
+    q.beginPath()
+    if (upright) { q.moveTo(x,y+s); q.lineTo(x+w,y+s) } else { q.moveTo(x+s,y); q.lineTo(x+s,y+h) }
+    q.stroke()
+    q.strokeStyle = 'rgba(248,236,204,.4)'
+    q.beginPath()
+    if (upright) { q.moveTo(x,y+s+1.4); q.lineTo(x+w,y+s+1.4) } else { q.moveTo(x+s+1.4,y); q.lineTo(x+s+1.4,y+h) }
+    q.stroke()
+  }
+  q.restore()
+  q.strokeStyle = 'rgba(42,33,24,.8)'; q.lineWidth = 1; q.strokeRect(x+.5,y+.5,w-1,h-1)
+}
+/* a paper kite seen face on: nose at the top, where the line is tied */
+function paperKite(q, cx, cy, hw, hh, c){
+  const top = cy, mid = cy + hh*.56, bot = cy + hh*1.9
+  q.beginPath(); q.moveTo(cx,top); q.lineTo(cx+hw,mid); q.lineTo(cx,bot); q.lineTo(cx-hw,mid); q.closePath()
+  q.fillStyle = c[0]; q.fill()
+  /* the shaded half of the fold */
+  q.beginPath(); q.moveTo(cx,top); q.lineTo(cx,bot); q.lineTo(cx-hw,mid); q.closePath()
+  q.fillStyle = 'rgba(42,33,24,.10)'; q.fill()
+  /* the spine and the bow */
+  q.strokeStyle = 'rgba(42,33,24,.45)'; q.lineWidth = Math.max(.6, hw*.06)
+  q.beginPath(); q.moveTo(cx,top); q.lineTo(cx,bot); q.stroke()
+  q.strokeStyle = c[1]; q.lineWidth = Math.max(.9, hw*.1)
+  q.beginPath(); q.moveTo(cx-hw,mid); q.quadraticCurveTo(cx, mid-hh*.42, cx+hw, mid); q.stroke()
+  q.strokeStyle = 'rgba(42,33,24,.7)'; q.lineWidth = Math.max(.7, hw*.06)
+  q.beginPath(); q.moveTo(cx,top); q.lineTo(cx+hw,mid); q.lineTo(cx,bot); q.lineTo(cx-hw,mid); q.closePath(); q.stroke()
+  /* the knot the line is tied to */
+  q.fillStyle = INK; q.beginPath(); q.arc(cx, top, Math.max(1, hw*.09), 0, TAU); q.fill()
+}
+let floorY = 0
+function bakeFrame(){
+  const dpr = DPR()
+  frameLayer = sheet(W*dpr, H*dpr)
+  const q = frameLayer.getContext('2d'); q.setTransform(dpr,0,0,dpr,0,0)
+  floorY = Math.round(H*.86)
+  const parTop = floorY - 34, nearTop = parTop - 14
+  /* a January morning sky: pale blue overhead, warm haze over the rooftops */
+  const sky = q.createLinearGradient(0,0,0,floorY)
+  sky.addColorStop(0,'#A6D6E7'); sky.addColorStop(.55,'#D6EBEB'); sky.addColorStop(1,'#F8EBD2')
+  q.fillStyle = sky; q.fillRect(0,0,W,H)
+  /* far kites, already up over the old city */
+  const far = grainRand(41)
+  for (let k = 0; k < 15; k++) {
+    const kx = W*(.03 + .94*far()), ky = parTop - 6 - far()*46, s = 2 + far()*2.4
+    q.save(); q.translate(kx, ky); q.rotate((far()-.5)*.9); q.globalAlpha = .45 + far()*.3
+    q.fillStyle = KITES[k % KITES.length][0]
+    q.beginPath(); q.moveTo(0,-s*1.3); q.lineTo(s,s*.1); q.lineTo(0,s*1.5); q.lineTo(-s,s*.1); q.closePath(); q.fill()
+    q.strokeStyle = 'rgba(42,33,24,.4)'; q.lineWidth = .6
+    q.beginPath(); q.moveTo(0,s*1.5); q.lineTo(s*.4, s*1.5+s*1.3); q.stroke()
+    q.restore()
+  }
+  /* the old city behind this terrace: flat roofs, parapets, a stair head or two */
+  const roofs = grainRand(97)
+  let rx = -12
+  while (rx < W + 12) {
+    const rw = 44 + roofs()*72, rh = 20 + roofs()*30, top = parTop - rh
+    const base = ROOF[Math.floor(roofs()*ROOF.length)]
+    q.fillStyle = base; q.fillRect(rx, top, rw, floorY - top)
+    q.fillStyle = 'rgba(42,33,24,.09)'; q.fillRect(rx + rw - 7, top, 7, floorY - top)
+    q.fillStyle = 'rgba(255,255,255,.35)'; q.fillRect(rx, top, rw, 2.5)
+    q.strokeStyle = 'rgba(42,33,24,.3)'; q.lineWidth = .8; q.strokeRect(rx+.5, top+.5, rw-1, floorY-top-1)
+    if (roofs() < .45) {
+      const bw = 12 + roofs()*14, bh = 7 + roofs()*9, bx = rx + 5 + roofs()*Math.max(1, rw-bw-10)
+      q.fillStyle = base; q.fillRect(bx, top-bh, bw, bh)
+      q.strokeRect(bx+.5, top-bh+.5, bw-1, bh)
+    }
+    rx += rw + (roofs() < .3 ? 5 + roofs()*16 : 0)
+  }
+  /* the next roof along, where the neighbours are flying */
+  q.fillStyle = '#E6CDA6'; q.fillRect(0, nearTop, W, floorY - nearTop)
+  q.fillStyle = 'rgba(255,255,255,.4)'; q.fillRect(0, nearTop, W, 2.5)
+  q.strokeStyle = 'rgba(42,33,24,.35)'; q.lineWidth = .8
+  q.beginPath(); q.moveTo(0,nearTop+.5); q.lineTo(W,nearTop+.5); q.stroke()
+  const fly = [[.09,.92],[.17,1.06],[.81,1.02],[.9,.9]]
+  fly.forEach(([fxp, sc], k) => {
+    const px = W*fxp, py = nearTop, h = 15*sc
+    q.globalAlpha = .8; q.fillStyle = k % 2 ? '#3A2E4A' : '#5A2E2A'
+    q.beginPath(); q.moveTo(px-3.2*sc, py); q.lineTo(px-2.3*sc, py-h*.62); q.lineTo(px+2.3*sc, py-h*.62); q.lineTo(px+3.2*sc, py); q.closePath(); q.fill()
+    q.beginPath(); q.arc(px, py-h*.8, 2.5*sc, 0, TAU); q.fill()
+    q.strokeStyle = q.fillStyle; q.lineWidth = 1.5*sc; q.lineCap = 'round'
+    q.beginPath(); q.moveTo(px+1.5*sc, py-h*.55); q.lineTo(px+6*sc, py-h*.95); q.stroke()
+    q.globalAlpha = .45; q.strokeStyle = INK; q.lineWidth = .6
+    const kx = px + 24*sc, ky = py - h*1.95
+    q.beginPath(); q.moveTo(px+6*sc, py-h*.95); q.lineTo(kx, ky); q.stroke()
+    q.globalAlpha = .85; q.fillStyle = KITES[(k*3+2) % KITES.length][0]
+    q.beginPath(); q.moveTo(kx, ky-3.6*sc); q.lineTo(kx+2.8*sc, ky); q.lineTo(kx, ky+4.2*sc); q.lineTo(kx-2.8*sc, ky); q.closePath(); q.fill()
+    q.globalAlpha = 1; q.lineCap = 'butt'
+  })
+  /* this terrace: a low parapet, then the tiled floor the poles stand on */
+  const pg = q.createLinearGradient(0,parTop,0,floorY)
+  pg.addColorStop(0,'#EDD6B2'); pg.addColorStop(1,'#D3B188')
+  q.fillStyle = pg; q.fillRect(0,parTop,W,floorY-parTop)
+  q.fillStyle = 'rgba(255,255,255,.5)'; q.fillRect(0,parTop,W,3)
+  q.strokeStyle = 'rgba(42,33,24,.5)'; q.lineWidth = 1
+  q.beginPath(); q.moveTo(0,parTop+.5); q.lineTo(W,parTop+.5); q.moveTo(0,floorY+.5); q.lineTo(W,floorY+.5); q.stroke()
+  const fl = q.createLinearGradient(0,floorY,0,H)
+  fl.addColorStop(0,'#C89B6D'); fl.addColorStop(1,'#E5C79F')
+  q.fillStyle = fl; q.fillRect(0,floorY,W,H-floorY)
+  q.strokeStyle = 'rgba(42,33,24,.15)'; q.lineWidth = .8
+  q.beginPath()
+  for (let k = -10; k <= 10; k++) { q.moveTo(W/2 + k*W*.04, floorY); q.lineTo(W/2 + k*W*.15, H) }
+  for (const f of [.2,.48,.82]) { q.moveTo(0, floorY + (H-floorY)*f); q.lineTo(W, floorY + (H-floorY)*f) }
+  q.stroke()
+  /* a reel and a few spare kites left on the floor */
+  const fy = floorY + (H-floorY)*.55
+  q.save(); q.translate(Math.max(46, poleL*.62), fy); q.scale(1,.42)
+  ;[[0,0,'#E9B20A'],[-13,4,'#C2265B'],[12,5,'#1B8A9B']].forEach(([ox,oy,c]) => {
+    q.fillStyle = c; q.strokeStyle = 'rgba(42,33,24,.6)'; q.lineWidth = 1
+    q.beginPath(); q.moveTo(ox, oy-15); q.lineTo(ox+13, oy+2); q.lineTo(ox, oy+19); q.lineTo(ox-13, oy+2); q.closePath(); q.fill(); q.stroke()
+  })
+  q.restore()
+  const sx = Math.min(W-48, poleR + (W-poleR)*.5), sy = fy
+  q.strokeStyle = INK; q.lineWidth = 1.1; q.fillStyle = '#E7D2A8'
+  q.beginPath(); q.arc(sx, sy, 11, 0, TAU); q.fill(); q.stroke()
+  q.beginPath(); q.arc(sx, sy, 4, 0, TAU); q.stroke()
+  for (let k = 0; k < 6; k++) { const a = k/6*TAU; q.beginPath(); q.moveTo(sx+Math.cos(a)*4, sy+Math.sin(a)*4); q.lineTo(sx+Math.cos(a)*11, sy+Math.sin(a)*11); q.stroke() }
+  q.beginPath(); q.moveTo(sx+11, sy); q.lineTo(sx+22, sy+3); q.stroke()
+  /* the two bamboo poles and the spar they carry */
+  const postW = 9
+  bamboo(q, poleL, oy-beamH, postW, floorY-(oy-beamH), true, 7)
+  bamboo(q, poleR, oy-beamH, postW, floorY-(oy-beamH), true, 11)
+  bamboo(q, poleL-12, oy-beamH, (poleR-poleL)+postW+24, beamH, false, 3)
+  /* twine lashings where the spar crosses the poles */
+  q.strokeStyle = 'rgba(42,33,24,.6)'; q.lineWidth = 1
+  ;[poleL+postW/2, poleR+postW/2].forEach(px => {
+    for (let k = -2; k <= 2; k++) { q.beginPath(); q.moveTo(px-6, oy-beamH+k*3.2); q.lineTo(px+6, oy-beamH+k*3.2+2); q.stroke() }
+  })
+  /* a loop of twine on the spar for every line */
+  xs.forEach(x => {
+    q.strokeStyle = 'rgba(42,33,24,.7)'; q.lineWidth = 1
+    q.beginPath(); q.arc(x, oy+1.5, Math.max(1.6, R*.17), 0, TAU); q.stroke()
+  })
+}
+function bakeSprites(){
+  const dpr = DPR(), pad = 3
+  kiteSprites = KITES.map(c => {
+    const hw = R*1.02, hh = R*1.9, w = (hw+pad)*2, h = hh*1.9 + pad*2
+    const s = sheet(w*dpr, h*dpr)
+    const q = s.getContext('2d'); q.setTransform(dpr,0,0,dpr,0,0)
+    paperKite(q, hw+pad, pad, hw, hh, c)
+    return { c: s, w, h, cx: hw+pad, pad, hw, hh }
+  })
+}
+new ResizeObserver(() => { layout(); if (CAPTURING) draw() }).observe(front)
+new ResizeObserver(()=>{WH=over.clientHeight}).observe(over)
+
+/* ---------- drawing: front ---------- */
+function drawFront(){
+  const dpr = DPR()
+  fx.setTransform(1,0,0,1,0,0); fx.clearRect(0,0,front.width,front.height)
+  fx.drawImage(frameLayer, 0, 0)
+  fx.setTransform(dpr,0,0,dpr,0,0)
+  /* lines + kites, far to near */
+  const st = piece.state(), lensNow = piece.row.map(r=>r.len)
+  const tc = piece.t % piece.def.C
+  const bobs = piece.row.map((_,i)=>{ const b = piece.bobState(i,xs,oy,lensNow,KC,KS); b.r = R*(1+.1*b.z/Lmax); return b })
+  fx.lineCap = 'round'
+  for (const i of bobs.map((b,i)=>i).sort((a,b)=>bobs[a].z-bobs[b].z)){
+    const b = bobs[i], sp = kiteSprites[i % kiteSprites.length], col = KITES[i % KITES.length], f = b.r/R
+    /* the line: cotton manjha, thin against the sky */
+    fx.strokeStyle = 'rgba(42,33,24,.72)'; fx.lineWidth = Math.max(.8, R*.07)
+    fx.beginPath(); fx.moveTo(xs[i],oy); fx.lineTo(b.x,b.y); fx.stroke()
+    /* the kite hangs nose-up from the end of its line, its tail trailing the swing */
+    const dx = b.x-xs[i], dy = b.y-oy, a = Math.atan2(-dx, dy)
+    fx.save(); fx.translate(b.x,b.y); fx.rotate(a); fx.scale(f,f)
+    const ph = TAU*piece.row[i].n*tc/piece.def.C
+    const sway = (-Math.sin(ph)*.9 + .28*Math.sin(3*ph+i)) * (1-piece.blend) * R*.85
+    const ty = sp.hh*1.9
+    fx.strokeStyle = col[2]; fx.lineWidth = Math.max(1, R*.11)
+    fx.beginPath(); fx.moveTo(0,ty)
+    fx.quadraticCurveTo(sway*.3, ty+R*.5, sway*.75, ty+R*.9)
+    fx.quadraticCurveTo(sway*1.2, ty+R*1.25, sway*1.7, ty+R*1.6)
+    fx.stroke()
+    fx.fillStyle = col[2]
+    fx.beginPath(); fx.moveTo(sway*1.7, ty+R*1.6-2.4); fx.lineTo(sway*1.7+2.6, ty+R*1.6); fx.lineTo(sway*1.7, ty+R*1.6+2.4); fx.lineTo(sway*1.7-2.6, ty+R*1.6); fx.closePath(); fx.fill()
+    fx.drawImage(sp.c, -sp.cx, -sp.pad, sp.w, sp.h)
+    fx.restore()
+  }
+  /* the batten that gathers the row */
+  const be = piece.barEnds(x0, span, oy, Lmax)
+  const y = be.y, bw = Math.max(4, R*.3)
+  fx.strokeStyle = 'rgba(42,33,24,.75)'; fx.lineWidth = 1.1
+  fx.beginPath(); fx.moveTo(be.x0,oy-beamH*.3); fx.lineTo(be.x0,y); fx.moveTo(be.x1,oy-beamH*.3); fx.lineTo(be.x1,y); fx.stroke()
+  const g = fx.createLinearGradient(0,y-bw/2,0,y+bw/2)
+  g.addColorStop(0,'#FBF5E6'); g.addColorStop(.55,'#E9DCC0'); g.addColorStop(1,'#C9B48C')
+  fx.fillStyle = g; fx.strokeStyle = 'rgba(42,33,24,.9)'; fx.lineWidth = 1.1
+  fx.beginPath(); fx.rect(be.x0, y-bw/2, be.x1-be.x0, bw); fx.fill(); fx.stroke()
+  /* the manjha wound along it */
+  fx.strokeStyle = 'rgba(194,53,43,.75)'; fx.lineWidth = .9
+  fx.beginPath()
+  const step = (be.x1-be.x0)/26
+  for (let s = be.x0 + step; s < be.x1 - 2; s += step) { fx.moveTo(s, y-bw/2); fx.lineTo(s+step*.5, y+bw/2) }
+  fx.stroke()
+  /* a paper pennant at each end of the batten */
+  ;[be.x0,be.x1].forEach((x,k)=>{
+    const dir = k ? -1 : 1
+    fx.fillStyle = KITES[k ? 4 : 1][0]; fx.strokeStyle = 'rgba(42,33,24,.75)'; fx.lineWidth = .8
+    fx.beginPath(); fx.moveTo(x, y-bw*.5); fx.lineTo(x+dir*R*.85, y+bw*.3); fx.lineTo(x, y+bw*1.7); fx.closePath(); fx.fill(); fx.stroke()
+  })
+  fx.lineCap = 'butt'
+  if (st.bar > .02 && st.bar < .98){ /* batten mid-swing caption */
+    fx.fillStyle='rgba(27,110,140,.9)'; fx.font='italic 12px '+FONT
+    fx.textAlign='center'; fx.fillText(st.phase==='catch'?UI.barCatch:UI.barLift, W/2, y-12)
+  }
+}
+
+/* ---------- drawing: from above ---------- */
+function drawOver(){
+  const dpr = DPR()
+  ox.setTransform(dpr,0,0,dpr,0,0); ox.clearRect(0,0,W,WH)
+  const cy = WH*.55, amp = WH*.4
+  /* the two lines the row swings between, and the centre line */
+  ox.strokeStyle='rgba(27,110,140,.45)'; ox.setLineDash([2,5]); ox.lineWidth=.8
+  ox.beginPath(); ox.moveTo(x0-14,cy-amp); ox.lineTo(x0+span+14,cy-amp)
+  ox.moveTo(x0-14,cy+amp); ox.lineTo(x0+span+14,cy+amp); ox.stroke()
+  ox.setLineDash([])
+  ox.strokeStyle='rgba(42,33,24,.55)'; ox.lineWidth=1
+  ox.beginPath(); ox.moveTo(x0-14,cy); ox.lineTo(x0+span+14,cy); ox.stroke()
+  /* fading history: the line of shadows a breath ago */
+  if (!calm) for(let j=6;j>=1;j--){
+    const tt = piece.t - j*.05
+    ox.strokeStyle=`rgba(27,110,140,${.30*(1-j/7)})`; ox.lineWidth=1
+    ox.beginPath()
+    piece.row.forEach((r,i)=>{
+      const y = cy + Math.sin(angle(piece.row,i,tt,piece.blend))*lpm*amp/Lmax
+      i ? ox.lineTo(xs[i],y) : ox.moveTo(xs[i],y)
+    })
+    ox.stroke()
+  }
+  /* the live line */
+  const ys = piece.row.map((r,i)=> cy + Math.sin(angle(piece.row,i,piece.t%piece.def.C,piece.blend))*lpm*amp/Lmax)
+  ox.strokeStyle=INK; ox.lineWidth=1.4
+  ox.beginPath()
+  ys.forEach((y,i)=> i ? ox.lineTo(xs[i],y) : ox.moveTo(xs[i],y))
+  ox.stroke()
+  /* each kite's shadow, in its own colour */
+  ys.forEach((y,i)=>{
+    const s = 4.2
+    ox.fillStyle = KITES[i % KITES.length][0]; ox.strokeStyle='rgba(42,33,24,.6)'; ox.lineWidth=.6
+    ox.beginPath(); ox.moveTo(xs[i], y-s*1.3); ox.lineTo(xs[i]+s, y); ox.lineTo(xs[i], y+s*1.3); ox.lineTo(xs[i]-s, y); ox.closePath()
+    ox.fill(); ox.stroke()
+  })
+}
+
+/* ---------- the clock dial ---------- */
+const NS='http://www.w3.org/2000/svg'
+let hand=null, clockT=null
+function buildClock(){
+  const c=$('clock')
+  const el=(n,a,p)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||c).appendChild(e);return e}
+  /* the reel: two rims, the spokes of the spool, and sixty ticks for the minute */
+  el('circle',{r:112,fill:'none',stroke:INK,'stroke-width':1.5})
+  el('circle',{r:104,fill:'none',stroke:INK,'stroke-width':.6})
+  el('circle',{r:56,fill:'none',stroke:'#8A7862','stroke-width':.6})
+  for(let s=0;s<4;s++){
+    const a=s/4*TAU+TAU/8
+    el('line',{x1:Math.sin(a)*9,y1:-Math.cos(a)*9,x2:Math.sin(a)*56,y2:-Math.cos(a)*56,stroke:'#8A7862','stroke-width':.7,opacity:.75})
+  }
+  for(let s=0;s<60;s++){
+    const a=s/60*TAU, r1=s%5===0?92:98
+    el('line',{x1:Math.sin(a)*r1,y1:-Math.cos(a)*r1,x2:Math.sin(a)*102,y2:-Math.cos(a)*102,stroke:INK,'stroke-width':s%5===0?1.1:.5,opacity:.85})
+  }
+  MOMENTS.forEach((m,k)=>{
+    const a=m[0]/60*TAU
+    const g=el('g',{transform:`translate(${(Math.sin(a)*80).toFixed(2)},${(-Math.cos(a)*80).toFixed(2)}) rotate(${(m[0]/60*360).toFixed(1)})`})
+    el('path',{d:'M0 -5.4 L3.8 0 L0 5.8 L-3.8 0 Z',fill:KITES[k % KITES.length][0],stroke:INK,'stroke-width':.7},g)
+    const t=el('text',{x:Math.sin(a)*66,y:-Math.cos(a)*66+4,'text-anchor':'middle','font-size':9.5,fill:INK,style:'font-variant-numeric:lining-nums'})
+    t.textContent = m[0]===0?'0':String(m[0])
+  })
+  el('text',{y:-36,'text-anchor':'middle','font-size':8,fill:'#8A7862','letter-spacing':'2'}).textContent=UI.dialWord||''
+  /* the hand: a pointer with a small kite at its tip */
+  hand = el('g',{})
+  el('path',{d:'M0 14 L-1.4 0 L0 -82 L1.4 0 Z',fill:INK},hand)
+  el('path',{d:'M0 -95 L4.6 -87 L0 -79 L-4.6 -87 Z',fill:'#C2352B',stroke:INK,'stroke-width':.6},hand)
+  el('circle',{r:4,fill:'#C2352B'})
+  clockT = el('text',{y:44,'text-anchor':'middle','font-size':19,fill:INK,style:'font-variant-numeric:lining-nums'})
+}
+
+buildClock()
+
+/* ---------- instruments ---------- */
+const playBtn=$('play')
+const syncPlay = () => { playBtn.textContent = piece.playing?UI.pause:UI.play; playBtn.setAttribute('aria-pressed',piece.playing) }
+playBtn.onclick = ()=>{ piece.play(); syncPlay() }
+$('again').onclick = ()=>piece.gather()
+PACES.forEach((p,i)=>{
+  const b=document.createElement('button'); b.className='tbtn'; b.type='button'; b.textContent=p[1]
+  b.setAttribute('aria-pressed', i===paceIdx)
+  b.onclick=()=>{paceIdx=i;piece.speed=p[0];[...$('paces').children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')}
+  $('paces').appendChild(b)
+})
+DEF.counts.forEach(n=>{
+  const b=document.createElement('button'); b.className='tbtn'; b.type='button'; b.textContent=n
+  b.setAttribute('aria-pressed', n===piece.N)
+  b.onclick=()=>{piece.set(n);layout();piece.gather();[...$('counts').children].forEach(x=>x.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed','true')}
+  $('counts').appendChild(b)
+})
+$('pos').oninput = e=>{ piece.seek(+e.target.value) }
+MOMENTS.forEach(m=>{
+  const b=document.createElement('button'); b.className='tbtn'; b.type='button'; b.textContent=fill('moment',{s:m[0],name:pname(m[1])})
+  b.onclick=()=>piece.seek(m[0]+.01)
+  $('moments').appendChild(b)
+})
+$('noteline').textContent = fill('noteline',{long:piece.row[0].n, short:piece.row[piece.row.length-1].n})
+
+/* ---------- captions ---------- */
+const WORDS=UI.numWords||[]
+const wn = n => n<=20?WORDS[n]:String(n)
+let lastCap = '', lastRead = '', lastLead = ''
+function caption(){
+  const st = piece.state(), g = groups(piece.row, st.t)
+  const read = pname(st.pattern), ld = fill('leadHint',{lead:lead(piece.row,st.t).toFixed(3)})
+  if (read !== lastRead) $('readcap').textContent = lastRead = read
+  if (ld !== lastLead) $('readlead').textContent = lastLead = ld
+  const cyc = Math.floor(piece.t/piece.def.C)+1, num = v => `<span class="num">${v}</span>`
+  const first = piece.row[0].n, lastN = piece.row[piece.row.length-1].n
+  const cap =
+    fill('capHead',{t:num(st.t.toFixed(1)), c:num(cyc)},true)+
+    (st.phase==='hold' ? fill('capHold',{n:esc(wn(st.N))},true) :
+     st.phase==='catch'||st.phase==='drag' ? fill('capCatch',{},true) :
+     st.phase==='lift' ? fill('capLift',{},true) :
+     fill(g===1?'capFreeOne':'capFreeMany',{g:esc(wn(g)), pattern:esc(pname(st.pattern))},true)+
+     (st.t>50 ? fill('capLate',{n:first},true) : fill('capTail',{slow:first, fast:lastN},true)))
+  if (cap !== lastCap) $('caption').innerHTML = lastCap = cap
+  $('posv').textContent = st.t.toFixed(1)+' s'
+  $('pos').value = st.t
+  hand.setAttribute('transform',`rotate(${(st.t*6).toFixed(2)})`)
+  clockT.textContent = st.t.toFixed(1)
+}
+function draw(){ drawFront(); drawOver(); caption() }
+
+/* ---------- frame loop ---------- */
+let last = 0
+function frame(now){
+  const dt = last ? Math.min(.1,(now-last)/1000) : 1/60; last = now
+  piece.step(calm ? dt*.5 : dt)
+  draw()
+  requestAnimationFrame(frame)
+}
+
+/* ---------- cover choreography ----------
+ * 18 s at 24 fps: the bar holds the row, lets go, the counts part through the rolling wave,
+ * four-part and three-part figures, the pace eases into the alternating figure at the half
+ * minute, then the bar gathers the row again so the loop closes on the opening frame. */
+const COVER = { fired: new Set(), init: false }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+const coverPace = t => t < 3.4 ? 1 : t < 5.4 ? 1 + 2.1*ss(3.4,5.4,t) : t < 11.6 ? 3.1 : t < 13.6 ? 3.1 - 2.1*ss(11.6,13.6,t) : 1
+
+/* ---------- test and capture hooks ---------- */
+window.__scene = {
+  slug: 'pendulum-choir',
+  ready: false,
+  cover: { fps: 24, frames: 432, posterAt: 14.3 },
+  piece, DEF, MOMENTS, buildRow, angle, lead, groups, patternName,
+  get t(){ return piece.t }, get phase(){ return piece.phase },
+  /* step(n, dt): advance n whole frames and draw. step(dt) with one fractional argument
+   * advances the piece by dt, as the mechanism checks drive it. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { const r = piece.step(a); draw(); return r }
+    for (let k = 0; k < a; k++) piece.step(b || 1/60)
+    draw()
+  },
+  script(t) {
+    if (!COVER.init) {
+      COVER.init = true
+      piece.set(12); layout()
+      Object.assign(piece, { t: 0, speed: 1, playing: true, phase: 'hold', ph: 0, p: 1, pFrom: 1, blend: 1, hold: 1.6, cycles: 0, returned: 0, _pcyc: 0 })
+    }
+    piece.speed = coverPace(t)
+    once('gather', t >= 16, () => piece.gather())
+  },
+  run: s => piece.run(s),
+  seek: s => piece.seek(s), jump: s => piece.jump(s),
+  setN: n => { piece.set(n); layout() },
+  setSpeed: v => { piece.speed = v },
+  gather: () => piece.gather(), release: () => piece.release(),
+  grab: p => piece.grab(p), ungrab: () => piece.ungrab(),
+  play: v => { piece.play(v); syncPlay() },
+  state: () => ({ ...piece.state(), groups: groups(piece.row, piece.t % piece.def.C), speed: piece.speed, calm }),
+  inspect: () => ({ errors: errs.length }),
+}
+
+layout()
+if (CAPTURING) draw(); else { draw(); requestAnimationFrame(frame) }
+window.__scene.ready = true
+</script>
+</body>
+</html>

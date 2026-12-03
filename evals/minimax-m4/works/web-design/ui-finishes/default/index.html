@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Thistlewick Observatory — Winter Sky Passes</title>
+<meta name="description" content="A fictional dark-sky observatory selling winter passes. Built as an example of the ui-finishes Skill.">
+<style>
+/*! ui-finishes 0.1.0 | MIT | no dependencies
+ * Material finishes for buttons, cards, glass and surfaces. Pure CSS except the text-roll
+ * duplication in ui-finishes.js. Every interactive finish has rest, hover, keyboard focus and
+ * pressed states; hover-only effects never hide content on touch screens; motion stops with
+ * prefers-reduced-motion. Colours are custom properties, set them per page or per element.
+ */
+@property --uf-angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+:root {
+  --uf-ease: cubic-bezier(.2, .8, .2, 1);
+  --uf-radius: 999px;
+  --uf-pad: 15px 24px;
+  --uf-font: 600 15px/1 inherit;
+  --uf-focus: #4d8dff;            /* keyboard focus ring */
+  --uf-ink: #111;                 /* label colour on light finishes */
+  --uf-paper: #fff;               /* label colour on dark finishes */
+  --uf-accent: #ff5a1f;           /* fill, ring and halo colour */
+  --uf-accent-2: #7c5cff;
+}
+
+/* shared button base ------------------------------------------------------------------------ */
+:is(.uf-metal, .uf-halo, .uf-jewel, .uf-roll, .uf-fill, .uf-offset, .uf-ring) {
+  position: relative; isolation: isolate; display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: var(--uf-pad); border: 0; border-radius: var(--uf-radius);
+  font: var(--uf-font); font-family: inherit; letter-spacing: .01em; text-decoration: none; white-space: nowrap; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .35s var(--uf-ease), box-shadow .35s var(--uf-ease), background-color .35s var(--uf-ease), color .35s var(--uf-ease);
+}
+:is(.uf-metal, .uf-halo, .uf-jewel, .uf-roll, .uf-fill, .uf-offset, .uf-ring):focus-visible {
+  outline: 2px solid var(--uf-focus); outline-offset: 3px;
+}
+:is(.uf-metal, .uf-halo, .uf-jewel, .uf-roll, .uf-fill, .uf-ring):active { transform: translateY(1px) scale(.985); }
+
+/* liquid metal: brushed gradient, a sheen that sweeps across on hover ----------------------- */
+.uf-metal {
+  color: #15171a;
+  background: linear-gradient(180deg, #f4f6f8 0%, #c9ced4 38%, #9aa1a9 52%, #dfe3e7 72%, #b4bac1 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(0,0,0,.25), 0 1px 2px rgba(0,0,0,.35), 0 8px 22px -10px rgba(0,0,0,.55);
+  overflow: hidden;
+}
+.uf-metal::after {
+  content: ""; position: absolute; inset: -40% auto -40% -60%; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.85) 50%, transparent);
+  transform: translateX(0) skewX(-18deg); transition: transform .8s var(--uf-ease);
+}
+.uf-metal:hover::after, .uf-metal:focus-visible::after { transform: translateX(420%) skewX(-18deg); }
+.uf-metal:hover { transform: translateY(-1px); filter: brightness(1.06) saturate(1.1); box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(0,0,0,.25), 0 2px 4px rgba(0,0,0,.35), 0 14px 30px -12px rgba(0,0,0,.6); }
+
+/* halo pill: a soft coloured glow that breathes in on hover --------------------------------- */
+.uf-halo { color: var(--uf-paper); background: #111317; box-shadow: 0 0 0 1px rgba(255,255,255,.14) inset; }
+.uf-halo::before {
+  content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, var(--uf-accent), var(--uf-accent-2));
+  filter: blur(14px); opacity: .45; transition: opacity .45s var(--uf-ease), filter .45s var(--uf-ease);
+}
+.uf-halo:hover::before, .uf-halo:focus-visible::before { opacity: .9; filter: blur(20px); }
+
+/* jewel pill: faceted highlight and an inner light --------------------------------------------- */
+.uf-jewel {
+  color: #fff;
+  /* Kept dark enough that a white label stays at 4.5:1 or more over the whole pill. */
+  background: radial-gradient(120% 140% at 30% 0%, rgba(255,255,255,.38), transparent 40%), linear-gradient(180deg, color-mix(in srgb, var(--uf-accent) 74%, #000), color-mix(in srgb, var(--uf-accent) 52%, #000));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.7), inset 0 -6px 12px rgba(0,0,0,.25), 0 10px 24px -10px color-mix(in srgb, var(--uf-accent) 80%, #000);
+  text-shadow: 0 1px 1px rgba(0,0,0,.25);
+}
+.uf-jewel:hover { transform: translateY(-1px); box-shadow: inset 0 1px 1px rgba(255,255,255,.8), inset 0 -6px 12px rgba(0,0,0,.2), 0 16px 30px -12px color-mix(in srgb, var(--uf-accent) 85%, #000); }
+
+/* text roll with a rotating arrow chip -------------------------------------------------------- */
+.uf-roll { color: var(--uf-paper); background: #111; padding-right: 8px; }
+.uf-roll:hover, .uf-roll:focus-visible { background: color-mix(in srgb, var(--uf-accent) 22%, #111); }
+.uf-roll .uf-roll-text { display: inline-grid; overflow: clip; overflow-clip-margin: 2px; line-height: 1.15; }
+.uf-roll .uf-roll-text > span { grid-area: 1 / 1; transition: transform .55s var(--uf-ease); }
+.uf-roll .uf-roll-text > span + span { transform: translateY(105%); }
+.uf-roll:hover .uf-roll-text > span:first-child, .uf-roll:focus-visible .uf-roll-text > span:first-child { transform: translateY(-105%); }
+.uf-roll:hover .uf-roll-text > span + span, .uf-roll:focus-visible .uf-roll-text > span + span { transform: none; }
+.uf-roll .uf-chip { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--uf-accent); color: #fff; transition: transform .55s var(--uf-ease); }
+.uf-roll:hover .uf-chip, .uf-roll:focus-visible .uf-chip { transform: rotate(-45deg) scale(1.08); }
+
+/* sliding fill: colour wipes in from the left (or from below with .uf-up) ----------------------- */
+.uf-fill { color: var(--uf-ink); background: transparent; box-shadow: inset 0 0 0 1.5px currentColor; overflow: hidden; }
+.uf-fill::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: var(--uf-ink);
+  transform: scaleX(0); transform-origin: 0 50%; transition: transform .5s var(--uf-ease);
+}
+.uf-fill.uf-up::before { transform: scaleY(0); transform-origin: 50% 100%; }
+.uf-fill:hover, .uf-fill:focus-visible { color: var(--uf-paper); box-shadow: inset 0 0 0 1.5px var(--uf-ink); }
+.uf-fill:hover::before, .uf-fill:focus-visible::before { transform: none; }
+
+/* hard offset shadow: lifts on hover, presses flat on click ----------------------------------- */
+.uf-offset { --uf-radius: 10px; color: var(--uf-ink); background: var(--uf-accent); box-shadow: 0 0 0 2px var(--uf-ink), 5px 5px 0 0 var(--uf-ink); }
+.uf-offset:hover { transform: translate(-2px, -2px); box-shadow: 0 0 0 2px var(--uf-ink), 7px 7px 0 0 var(--uf-ink); }
+.uf-offset:active { transform: translate(5px, 5px); box-shadow: 0 0 0 2px var(--uf-ink), 0 0 0 0 var(--uf-ink); }
+
+/* animated gradient ring (add .uf-ring-hover to spin only on hover) --------------------------- */
+.uf-ring { color: var(--uf-paper); background: #0e0f12; }
+.uf-ring::before {
+  content: ""; position: absolute; inset: -2px; z-index: -1; border-radius: inherit; padding: 2px; pointer-events: none;
+  background: conic-gradient(from var(--uf-angle), var(--uf-accent), var(--uf-accent-2), transparent 55%, var(--uf-accent));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation: uf-spin 3.2s linear infinite;
+}
+.uf-ring.uf-ring-hover::before { animation-play-state: paused; }
+.uf-ring.uf-ring-hover:hover::before, .uf-ring.uf-ring-hover:focus-visible::before { animation-play-state: running; }
+@keyframes uf-spin { to { --uf-angle: 360deg; } }
+
+/* media card: image zoom, frosted veil, icon chip that grows into a label --------------------- */
+.uf-card { position: relative; display: block; overflow: hidden; border-radius: 18px; color: #fff; text-decoration: none; isolation: isolate; background: #222; }
+.uf-card img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform 1s var(--uf-ease), filter .6s var(--uf-ease); }
+.uf-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(0,0,0,.55)); pointer-events: none; }
+.uf-card .uf-card-body { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 18px; }
+.uf-card .uf-pill {
+  display: inline-flex; align-items: center; gap: 0; height: 40px; min-width: 40px; padding: 0 12px; border-radius: 999px; overflow: hidden;
+  background: rgba(255,255,255,.22); backdrop-filter: blur(10px) saturate(1.4); -webkit-backdrop-filter: blur(10px) saturate(1.4);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); font: 600 13px/1 inherit; font-family: inherit; white-space: nowrap;
+}
+.uf-card .uf-pill b { display: inline-block; max-width: 0; opacity: 0; font-weight: 600; transition: max-width .5s var(--uf-ease), opacity .4s var(--uf-ease), margin .5s var(--uf-ease); }
+.uf-card:hover img, .uf-card:focus-visible img { transform: scale(1.06); }
+.uf-card:hover .uf-pill b, .uf-card:focus-visible .uf-pill b { max-width: 12em; opacity: 1; margin-right: 8px; }
+.uf-card:focus-visible { outline: 2px solid var(--uf-focus); outline-offset: 3px; }
+/* Touch screens have no hover: show the label from the start. */
+@media (hover: none) { .uf-card .uf-pill b { max-width: 12em; opacity: 1; margin-right: 8px; } }
+
+/* frosted glass over pictures or video -------------------------------------------------------- */
+.uf-glass {
+  position: relative; color: #fff;
+  background: linear-gradient(180deg, rgba(255,255,255,.16), rgba(255,255,255,.06)), rgba(20, 22, 28, .28);
+  backdrop-filter: blur(18px) saturate(1.5); -webkit-backdrop-filter: blur(18px) saturate(1.5);
+  border-radius: 20px; box-shadow: 0 20px 50px -24px rgba(0,0,0,.55);
+}
+/* hairline rim: bright at the top-left, fading out */
+.uf-glass::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(255,255,255,.75), rgba(255,255,255,.08) 40%, rgba(255,255,255,.04) 60%, rgba(255,255,255,.4));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+.uf-glass.uf-light { color: #111; background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(255,255,255,.5)); }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .uf-glass { background: rgba(20, 22, 28, .82); } .uf-glass.uf-light { background: rgba(255,255,255,.9); }
+}
+.uf-chip { display: inline-flex; align-items: center; gap: 8px; min-height: 32px; padding: 0 14px; border-radius: 999px; font: 500 13px/1 inherit; font-family: inherit; }
+
+/* textures ----------------------------------------------------------------------------------- */
+/* Film grain: an overlay layer; put .uf-grain on any positioned element. */
+.uf-grain { position: relative; }
+.uf-grain::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 3; opacity: var(--uf-grain, .16); mix-blend-mode: overlay; border-radius: inherit;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1.4 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+/* Dot grid background */
+.uf-dots { background-image: radial-gradient(circle at 1px 1px, var(--uf-dot, rgba(0,0,0,.22)) 1px, transparent 1.4px); background-size: var(--uf-dot-step, 18px) var(--uf-dot-step, 18px); }
+/* Halftone fade on a picture: dots that grow toward one edge */
+.uf-halftone { -webkit-mask-image: radial-gradient(circle, #000 42%, transparent 46%), linear-gradient(#000, #000); -webkit-mask-size: 7px 7px, 100% 62%; -webkit-mask-repeat: repeat, no-repeat; mask-image: radial-gradient(circle, #000 42%, transparent 46%), linear-gradient(#000, #000); mask-size: 7px 7px, 100% 62%; mask-repeat: repeat, no-repeat; }
+/* Noise inside type: grain clipped to the letters */
+.uf-noise-type {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.55'/></svg>"), linear-gradient(var(--uf-type-a, #111), var(--uf-type-b, #444));
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.uf-metal, .uf-halo, .uf-jewel, .uf-roll, .uf-fill, .uf-offset, .uf-ring, .uf-card), :is(.uf-metal, .uf-halo, .uf-jewel, .uf-roll, .uf-fill, .uf-offset, .uf-ring, .uf-card) *,
+  :is(.uf-metal, .uf-halo, .uf-ring)::before, :is(.uf-metal, .uf-fill)::after, .uf-fill::before { transition-duration: .01ms !important; animation: none !important; }
+}
+</style>
+<style>
+:root {
+  --night: #070a12;
+  --night-2: #0d1322;
+  --line: rgba(255,255,255,.12);
+  --text: #e9edf5;
+  --muted: #9ba7bd;
+  --paper: #f2eee6;
+  --paper-ink: #14171c;
+  --paper-muted: #4c5565;
+  --display: "Iowan Old Style", "Palatino Linotype", Palatino, "Bitstream Charter", Charter, "Liberation Serif", Georgia, serif;
+  --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  --uf-accent: #ff6a2b;
+  --uf-accent-2: #6f7dff;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--night); color: var(--text); font: 400 16px/1.6 var(--sans); -webkit-font-smoothing: antialiased; }
+img { max-width: 100%; }
+h1, h2, h3 { margin: 0; font-family: var(--display); font-weight: 600; letter-spacing: -.015em; line-height: 1.08; }
+p { margin: 0; }
+.wrap { width: min(1160px, 100% - 48px); margin-inline: auto; }
+.kicker { font: 600 12px/1.4 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 18px; max-width: 56ch; }
+.section { padding: 96px 0; }
+.section-head { display: grid; gap: 14px; margin-bottom: 40px; }
+.display { font-size: clamp(38px, 6vw, 76px); }
+.display-sm { font-size: clamp(28px, 3.6vw, 44px); }
+
+/* ---- nav --------------------------------------------------------------------------------- */
+.nav-bar { position: relative; z-index: 5; padding: 20px 0 0; }
+.nav { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 10px 12px 10px 18px; border-radius: 999px; background: rgba(9,11,18,.74); }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: var(--text); font: 600 15px/1 var(--sans); text-decoration: none; letter-spacing: .01em; }
+.brand svg { display: block; }
+.nav-links { display: flex; align-items: center; gap: 6px; }
+.nav-links .uf-chip { color: var(--text); background: rgba(255,255,255,.07); text-decoration: none; min-height: 36px; }
+.nav-links .uf-chip:hover { background: rgba(255,255,255,.16); }
+
+/* ---- hero -------------------------------------------------------------------------------- */
+.hero { position: relative; overflow: hidden; padding: 88px 0 84px; margin-top: -76px; }
+.hero-media { position: absolute; inset: 0; }
+.hero-media img { width: 100%; height: 100%; object-fit: cover; object-position: 55% 62%; display: block; }
+.hero-scrim { position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(6,8,14,.94) 0%, rgba(6,8,14,.82) 38%, rgba(6,8,14,.34) 66%, rgba(6,8,14,0) 100%),
+  linear-gradient(180deg, rgba(6,8,14,.78) 0%, rgba(6,8,14,0) 24%, rgba(6,8,14,.42) 100%); }
+.hero-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .8fr); gap: 40px; align-items: end; }
+.hero-copy { display: grid; gap: 22px; padding-top: 76px; }
+.hero-note { justify-self: end; width: min(340px, 100%); padding: 22px 24px; display: grid; gap: 8px; background: rgba(9,11,18,.74); }
+.hero-note h2 { font-size: 19px; }
+.hero-note p { font-size: 14px; color: #d7deeb; }
+.hero-note .live { display: inline-flex; align-items: center; gap: 8px; font: 600 12px/1 var(--sans); letter-spacing: .1em; text-transform: uppercase; color: #7ff0c8; }
+.hero-note .live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #35e2ac; box-shadow: 0 0 0 4px rgba(53,226,172,.22); }
+.cta-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; padding-top: 6px; }
+.facts { display: flex; flex-wrap: wrap; gap: 28px; margin: 8px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+.facts div { display: grid; gap: 2px; }
+.facts dt { font: 600 22px/1.2 var(--display); color: var(--text); }
+.facts dd { margin: 0; font-size: 13px; color: var(--muted); }
+
+/* ---- media cards -------------------------------------------------------------------------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.uf-card { aspect-ratio: 4 / 3; }
+.uf-card h3 { font-size: 22px; max-width: 12ch; }
+
+/* ---- light band --------------------------------------------------------------------------- */
+/* background-color, not the shorthand: the shorthand would reset the dot grid from .uf-dots. */
+.band-light { background-color: var(--paper); color: var(--paper-ink); padding: 96px 0; --uf-dot: rgba(20,23,28,.2); --uf-dot-step: 18px; }
+.band-light .kicker { color: var(--paper-muted); }
+.band-grid { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 56px; align-items: center; }
+.band-light h2 { --uf-type-a: #14171c; --uf-type-b: #3a4252; }
+.steps { list-style: none; margin: 26px 0 30px; padding: 0; display: grid; gap: 14px; max-width: 46ch; }
+.steps li { display: grid; grid-template-columns: 76px 1fr; gap: 14px; padding-top: 14px; border-top: 1px solid rgba(20,23,28,.16); color: var(--paper-muted); }
+.steps b { font: 600 15px/1.6 var(--sans); color: var(--paper-ink); font-variant-numeric: tabular-nums; }
+.sketch { margin: 0; display: grid; gap: 12px; }
+.sketch img { width: 100%; height: auto; display: block; }
+.sketch figcaption { font-size: 13px; color: var(--paper-muted); }
+.uf-offset { --uf-accent: #ffb224; --uf-ink: #14171c; }
+
+/* ---- passes ------------------------------------------------------------------------------- */
+.tiers { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; align-items: stretch; }
+.tier { display: flex; flex-direction: column; gap: 14px; padding: 26px 24px 24px; background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02)), rgba(13,19,34,.72); }
+.tier h3 { font-size: 24px; }
+.tier .price { font: 600 34px/1 var(--display); }
+.tier .price span { font: 400 13px/1.4 var(--sans); color: var(--muted); margin-left: 8px; }
+.tier ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px; font-size: 15px; color: #c8d1e0; flex: 1; align-content: start; }
+.tier li { display: grid; grid-template-columns: 18px 1fr; gap: 10px; }
+.tier li::before { content: "✦"; color: #7ff0c8; font-size: 11px; line-height: 1.9; }
+.tier .uf-chip { align-self: start; background: rgba(255,255,255,.1); color: #ffd08a; }
+.tier .uf-fill { --uf-ink: #f2f5fa; --uf-paper: #0a0d14; justify-self: start; margin-top: 6px; }
+.tier.featured { background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.04)), rgba(18,26,46,.8); box-shadow: 0 20px 50px -24px rgba(0,0,0,.55), 0 0 0 1px rgba(127,240,200,.28); }
+.tier.featured .uf-ring { --uf-accent: #35e2ac; --uf-accent-2: #6f7dff; justify-self: start; margin-top: 6px; }
+
+/* ---- closing ------------------------------------------------------------------------------ */
+.closing { position: relative; overflow: hidden; padding: 92px 0; }
+.closing-pic { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; }
+.closing-scrim { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,10,18,.72), rgba(7,10,18,.9)); }
+.closing-inner { position: relative; z-index: 1; display: grid; gap: 18px; justify-items: center; text-align: center; }
+.closing-inner p { color: var(--muted); }
+/* The halo glow paints over the pill, so its accents are kept dark enough for a white label. */
+.closing .uf-halo { --uf-accent: #1a9a78; --uf-accent-2: #4046c4; margin-top: 6px; }
+
+.foot { padding: 34px 0 56px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 16px 28px; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.foot a { color: var(--text); text-underline-offset: 3px; }
+
+@media (max-width: 900px) {
+  .hero { padding: 64px 0 64px; margin-top: 0; }
+  .hero-grid, .band-grid { grid-template-columns: 1fr; }
+  .hero-copy { padding-top: 0; }
+  .hero-note { justify-self: start; }
+  .nav-links { display: none; }
+  .section, .band-light { padding: 64px 0; }
+  .facts { gap: 18px 24px; }
+}
+</style>
+</head>
+<body id="top">
+
+<div class="nav-bar">
+  <nav class="wrap uf-glass nav" aria-label="Primary">
+    <a class="brand" href="#top">
+      <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="11.5" fill="none" stroke="#e9edf5" stroke-width="1.5"/><path d="M4 17 A9 9 0 0 1 22 17" fill="none" stroke="#35e2ac" stroke-width="1.8"/><path d="M13 17 L17.5 7.5" stroke="#e9edf5" stroke-width="1.6" stroke-linecap="round"/><circle cx="17.5" cy="7.5" r="1.8" fill="#ffd08a"/></svg>
+      Thistlewick Observatory
+    </a>
+    <div class="nav-links">
+      <a class="uf-chip" href="#skies">The skies</a>
+      <a class="uf-chip" href="#night">How a night works</a>
+      <a class="uf-chip" href="#passes">Passes</a>
+    </div>
+  </nav>
+</div>
+
+<main>
+  <section class="hero">
+    <div class="hero-media uf-grain" style="--uf-grain:.2">
+      <img src="img/hero-sky.svg" alt="Aurora over the observatory ridge at night">
+      <div class="hero-scrim"></div>
+    </div>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="kicker">Winter season · 1 December – 28 February</p>
+        <h1 class="display uf-noise-type" style="--uf-type-a:#ffffff;--uf-type-b:#c3cfe6">Three skies, one dome, and no town light for forty miles.</h1>
+        <p class="lede">Thistlewick opens its dome four nights a week through the winter. A pass gets you the refractor, the warming room and the ridge path, for as many clear nights as you can stand.</p>
+        <div class="cta-row">
+          <a class="uf-metal" href="#passes">Book a winter pass</a>
+          <a class="uf-roll" href="#skies"><span class="uf-roll-label">See the three skies</span><span class="uf-chip" aria-hidden="true">→</span></a>
+        </div>
+        <dl class="facts">
+          <div><dt>4 nights</dt><dd>every week, weather permitting</dd></div>
+          <div><dt>12 inch</dt><dd>refractor under the dome</dd></div>
+          <div><dt>40 miles</dt><dd>to the nearest street light</dd></div>
+        </dl>
+      </div>
+      <aside class="uf-glass hero-note">
+        <span class="live">Tonight at Thistlewick</span>
+        <h2>Clear, and the moon is nearly new.</h2>
+        <p>Seeing 4 of 5 · moon 12% waxing · −4°C on the ridge.</p>
+        <p>Doors 19:40, first light 20:15.</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="skies" class="section wrap">
+    <div class="section-head">
+      <p class="kicker">What you can see</p>
+      <h2 class="display-sm">The three skies of a Thistlewick winter</h2>
+      <p class="lede">Every pass includes all three. The sky decides the order.</p>
+    </div>
+    <div class="cards">
+      <a class="uf-card" href="#passes">
+        <img src="img/card-deepsky.svg" alt="A nebula field with one bright star and a star cluster">
+        <div class="uf-card-body"><h3>Deep-sky night</h3><span class="uf-pill"><b>View the night</b>→</span></div>
+      </a>
+      <a class="uf-card" href="#passes">
+        <img src="img/card-moon.svg" alt="A waxing moon with craters against a field of stars">
+        <div class="uf-card-body"><h3>The moon, close up</h3><span class="uf-pill"><b>View the moon</b>→</span></div>
+      </a>
+      <a class="uf-card" href="#passes">
+        <img src="img/card-aurora.svg" alt="Green aurora curtains above still water">
+        <div class="uf-card-body"><h3>Aurora watch</h3><span class="uf-pill"><b>View the aurora</b>→</span></div>
+      </a>
+    </div>
+  </section>
+
+  <section id="night" class="band-light uf-dots">
+    <div class="wrap band-grid">
+      <div>
+        <p class="kicker">How a night works</p>
+        <h2 class="display-sm uf-noise-type">Four hours, one dome, no hurry.</h2>
+        <ol class="steps">
+          <li><b>19:40</b><span>Doors, cocoa and the sky map for the month.</span></li>
+          <li><b>20:15</b><span>First light. The dome opens and the refractor goes on target.</span></li>
+          <li><b>22:30</b><span>Warming room, logbook, and the last look down the ridge path.</span></li>
+        </ol>
+        <a class="uf-offset" href="#passes">Read the field notes</a>
+      </div>
+      <figure class="sketch uf-grain" style="--uf-grain:.14">
+        <img class="uf-halftone" src="img/sketch-dome.svg" alt="Line drawing of the observatory dome, its telescope and a crescent moon">
+        <figcaption>The dome from the south path, as drawn in the logbook.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="passes" class="section wrap">
+    <div class="section-head">
+      <p class="kicker">Winter passes</p>
+      <h2 class="display-sm">Pick the nights you want</h2>
+      <p class="lede">Passes are for one person unless noted. Bring warm boots: the dome is unheated.</p>
+    </div>
+    <div class="tiers">
+      <article class="uf-glass tier">
+        <h3>Stargazer</h3>
+        <p class="price">£18<span>per night</span></p>
+        <ul>
+          <li>One night, any open evening</li>
+          <li>Shared time on the refractor</li>
+          <li>Sky map and cocoa included</li>
+        </ul>
+        <a class="uf-fill" href="#passes">Choose Stargazer</a>
+      </article>
+      <article class="uf-glass tier featured">
+        <span class="uf-chip">Most booked</span>
+        <h3>Observer</h3>
+        <p class="price">£34<span>per night</span></p>
+        <ul>
+          <li>Six nights across the season</li>
+          <li>Priority on the refractor</li>
+          <li>Bring your own camera mount</li>
+        </ul>
+        <a class="uf-ring" href="#passes">Choose Observer</a>
+      </article>
+      <article class="uf-glass tier">
+        <h3>Private dome</h3>
+        <p class="price">£240<span>per night, up to six</span></p>
+        <ul>
+          <li>The dome to yourselves</li>
+          <li>An astronomer with you all night</li>
+          <li>Any night, solstice week included</li>
+        </ul>
+        <a class="uf-fill" href="#passes">Choose Private dome</a>
+      </article>
+    </div>
+  </section>
+
+  <section class="closing">
+    <img class="closing-pic" src="img/hero-sky.svg" alt="">
+    <div class="closing-scrim"></div>
+    <div class="wrap closing-inner">
+      <h2 class="display-sm">The dome opens again on Thursday.</h2>
+      <p>Eleven passes are left for the solstice week.</p>
+      <a class="uf-halo" href="#passes">Book a winter pass</a>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Thistlewick Observatory is a fictional venue invented for this page. Prices, times and skies are made up.</p>
+  <p><a href="#skies">The skies</a> · <a href="#night">How a night works</a> · <a href="#passes">Passes</a> · <a href="#top">Back to the top</a></p>
+</footer>
+
+<script>
+/*! ui-finishes 0.1.0 | MIT
+ * Only needed for .uf-roll: wraps the label in two stacked copies so it can roll on hover.
+ * The second copy is aria-hidden; without this script the button shows its plain label.
+ */
+(() => {
+  'use strict'
+  const wire = () => {
+    for (const el of document.querySelectorAll('.uf-roll:not([data-uf-ready])')) {
+      const label = el.querySelector('.uf-roll-label') || [...el.childNodes].find((n) => n.nodeType === 3 && n.textContent.trim())
+      if (!label) continue
+      const text = label.textContent.trim()
+      const box = document.createElement('span'); box.className = 'uf-roll-text'
+      const a = document.createElement('span'); a.textContent = text
+      const b = document.createElement('span'); b.textContent = text; b.setAttribute('aria-hidden', 'true')
+      box.append(a, b)
+      label.replaceWith(box)
+      el.dataset.ufReady = '1'
+    }
+  }
+  window.uiFinishes = { refresh: wire }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire)
+  else wire()
+})()
+</script>
+</body>
+</html>

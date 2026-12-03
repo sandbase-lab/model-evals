@@ -1,0 +1,18 @@
+{
+ "skill": "synthwave-outrun-drive",
+ "title": "Synthwave Outrun Drive",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 30.7,
+ "cost_usd": 0.4302,
+ "tokens": {
+  "input": 4384443,
+  "cached_input": 4324424,
+  "output": 53547,
+  "reasoning": 35906
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/synthwave-outrun-drive"
+}

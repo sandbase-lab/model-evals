@@ -1,0 +1,18 @@
+{
+ "skill": "frosted-glass-explode",
+ "title": "Frosted Glass Explode",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.4,
+ "cost_usd": 0.3758,
+ "tokens": {
+  "input": 3772605,
+  "cached_input": 3697928,
+  "output": 42308,
+  "reasoning": 31955
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/frosted-glass-explode"
+}

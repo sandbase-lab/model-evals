@@ -1,0 +1,18 @@
+{
+ "skill": "sprite-diorama-tiltshift",
+ "title": "Sprite Diorama Tilt-Shift",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 41.6,
+ "cost_usd": 0.4997,
+ "tokens": {
+  "input": 5032921,
+  "cached_input": 4977256,
+  "output": 66548,
+  "reasoning": 47762
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/sprite-diorama-tiltshift"
+}

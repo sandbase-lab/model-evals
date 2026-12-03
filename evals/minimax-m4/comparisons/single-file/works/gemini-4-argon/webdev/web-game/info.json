@@ -1,0 +1,14 @@
+{
+ "task": "web-game",
+ "model": "gemini-4-argon",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 1.8,
+ "cost_usd": 0.174,
+ "tokens": {
+  "input": 91,
+  "cached_input": null,
+  "output": 8684,
+  "reasoning": 0
+ }
+}

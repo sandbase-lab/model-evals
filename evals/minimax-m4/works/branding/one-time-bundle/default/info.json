@@ -1,0 +1,18 @@
+{
+ "skill": "one-time-bundle",
+ "title": "One-Time Bundle",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "build/index.html",
+ "minutes": 15.5,
+ "cost_usd": 0.2771,
+ "tokens": {
+  "input": 2876252,
+  "cached_input": 2816608,
+  "output": 28550,
+  "reasoning": 19145
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/one-time-bundle"
+}

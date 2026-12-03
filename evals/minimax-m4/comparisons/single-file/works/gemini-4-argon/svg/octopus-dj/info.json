@@ -1,0 +1,14 @@
+{
+ "task": "octopus-dj",
+ "model": "gemini-4-argon",
+ "category": "svg",
+ "entry": "drawing.svg",
+ "minutes": 3.0,
+ "cost_usd": 0.2727,
+ "tokens": {
+  "input": 102,
+  "cached_input": null,
+  "output": 13614,
+  "reasoning": 0
+ }
+}

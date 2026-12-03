@@ -1,0 +1,18 @@
+{
+ "skill": "thread-maze",
+ "title": "Thread Maze",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 17.5,
+ "cost_usd": 0.266,
+ "tokens": {
+  "input": 2396978,
+  "cached_input": 2351936,
+  "output": 36247,
+  "reasoning": 23583
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/thread-maze"
+}

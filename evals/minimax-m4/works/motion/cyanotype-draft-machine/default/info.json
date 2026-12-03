@@ -1,0 +1,18 @@
+{
+ "skill": "cyanotype-draft-machine",
+ "title": "Cyanotype Draft Machine",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 46.8,
+ "cost_usd": 0.7596,
+ "tokens": {
+  "input": 5607710,
+  "cached_input": 5510164,
+  "output": 130993,
+  "reasoning": 114332
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/cyanotype-draft-machine"
+}

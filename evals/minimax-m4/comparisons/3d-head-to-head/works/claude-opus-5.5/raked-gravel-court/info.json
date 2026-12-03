@@ -1,0 +1,10 @@
+{
+ "skill": "raked-gravel-court",
+ "title": "Raked Gravel Court",
+ "model": "claude-opus-5.5",
+ "entry": "index.html",
+ "minutes": 11.7,
+ "cost_is_estimate": true,
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/raked-gravel-court"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "indigo-ledger",
+ "title": "Indigo usage billing",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.8,
+ "cost_usd": 0.9,
+ "tokens": {
+  "input": 10229828,
+  "cached_input": 10121716,
+  "output": 99173,
+  "reasoning": 52421
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/indigo-ledger"
+}

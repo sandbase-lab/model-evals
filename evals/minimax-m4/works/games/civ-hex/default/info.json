@@ -1,0 +1,18 @@
+{
+ "skill": "civ-hex",
+ "title": "Civ Hex: A Night-Empire Hex-Map 4X",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.3,
+ "cost_usd": 0.2967,
+ "tokens": {
+  "input": 2897036,
+  "cached_input": 2848376,
+  "output": 37218,
+  "reasoning": 22817
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/civ-hex"
+}

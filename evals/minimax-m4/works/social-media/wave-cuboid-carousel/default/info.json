@@ -1,0 +1,18 @@
+{
+ "skill": "wave-cuboid-carousel",
+ "title": "Wave Cuboid Carousel",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.8,
+ "cost_usd": 0.3764,
+ "tokens": {
+  "input": 3601836,
+  "cached_input": 3540096,
+  "output": 48379,
+  "reasoning": 31729
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/wave-cuboid-carousel"
+}

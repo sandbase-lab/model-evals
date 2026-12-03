@@ -1,0 +1,17 @@
+{
+ "skill": "lumen-grid",
+ "title": "Lumen Grid",
+ "category": "interactive-3d",
+ "variant": "launch-brief",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "cost_usd": 0.3185,
+ "tokens": {
+  "input": 3029693,
+  "cached_input": 2967444,
+  "output": 38806,
+  "reasoning": 23731
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/lumen-grid"
+}

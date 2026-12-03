@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoltGrid | EV Network Analytics</title>
+    <style>
+        :root {
+            --bg-main: #090d16;
+            --bg-panel: #111827;
+            --bg-card: #1f2937;
+            --border-color: #374151;
+            --text-main: #f9fafb;
+            --text-muted: #9ca3af;
+            --accent-blue: #38bdf8;
+            --accent-green: #10b981;
+            --accent-purple: #a855f7;
+            --accent-amber: #f59e0b;
+            --accent-red: #ef4444;
+            --glow-blue: 0 0 15px rgba(56, 189, 248, 0.3);
+            --font-sans: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            --font-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            font-family: var(--font-sans);
+            line-height: 1.5;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        /* Header & Controls */
+        header {
+            background-color: var(--bg-panel);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+            background: rgba(17, 24, 39, 0.85);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: var(--text-main);
+        }
+
+        .brand-icon {
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-green));
+            border-radius: 6px;
+            display: grid;
+            place-items: center;
+            box-shadow: var(--glow-blue);
+        }
+
+        .brand-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: var(--bg-main);
+        }
+
+        .live-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-green);
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 999px;
+            margin-left: 1rem;
+            font-family: var(--font-mono);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 6px rgba(16, 185, 129, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+        }
+
+        .controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 0.25rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .filter-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .filter-btn:hover {
+            color: var(--text-main);
+        }
+
+        .filter-btn.active {
+            background: var(--bg-panel);
+            color: var(--accent-blue);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        select.filter-select {
+            background-color: var(--bg-card);
+            color: var(--text-main);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 2rem 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.7rem center;
+            background-size: 1em;
+        }
+
+        select.filter-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        /* Dashboard Grid */
+        main {
+            flex: 1;
+            padding: 1.5rem 2rem;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-template-rows: auto 420px 300px;
+            gap: 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* KPI Cards */
+        .kpi-card {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .kpi-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--accent-blue);
+        }
+        .kpi-card:nth-child(2)::before { background: var(--accent-green); }
+        .kpi-card:nth-child(3)::before { background: var(--accent-purple); }
+        .kpi-card:nth-child(4)::before { background: var(--accent-amber); }
+
+        .kpi-header {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .kpi-value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            margin: 0.5rem 0;
+            color: var(--text-main);
+        }
+
+        .kpi-trend {
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        .trend-up { color: var(--accent-green); }
+        .trend-down { color: var(--accent-red); }
+
+        /* Panels */
+        .panel {
+            background-color: var(--bg-panel);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .panel-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .panel-body {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Specific Grid Placements */
+        .map-panel {
+            grid-column: span 3;
+            grid-row: 2;
+        }
+
+        .donut-panel {
+            grid-column: span 1;
+            grid-row: 2;
+        }
+
+        .line-panel {
+            grid-column: span 2;
+            grid-row: 3;
+        }
+
+        .bar-panel {
+            grid-column: span 2;
+            grid-row: 3;
+        }
+
+        /* Map Overlay UI */
+        .map-legend {
+            position: absolute;
+            bottom: 1rem;
+            left: 1rem;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(4px);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 0.75rem;
+            border-radius: 8px;
+            display: flex;
+            gap: 1rem;
+            font-size: 0.75rem;
+            pointer-events: none;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .map-tooltip {
+            position: absolute;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid var(--accent-blue);
+            box-shadow: var(--glow-blue);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s;
+            z-index: 10;
+            min-width: 180px;
+        }
+
+        .map-tooltip h4 {
+            color: var(--accent-blue);
+            margin-bottom: 0.25rem;
+            font-family: var(--font-mono);
+        }
+
+        .map-tooltip p {
+            margin: 0.15rem 0;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+        .map-tooltip p span {
+            color: var(--text-main);
+            font-weight: 500;
+        }
+
+        /* Donut Legend */
+        .donut-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        .donut-canvas-wrap {
+            flex: 1;
+            position: relative;
+        }
+        .donut-legend {
+            padding: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            main {
+                grid-template-columns: repeat(2, 1fr);
+                grid-template-rows: auto auto 400px 350px 300px;
+            }
+            .map-panel { grid-column: span 2; grid-row: 3; }
+            .donut-panel { grid-column: span 2; grid-row: 4; }
+            .line-panel { grid-column: span 1; grid-row: 5; }
+            .bar-panel { grid-column: span 1; grid-row: 5; }
+        }
+
+        @media (max-width: 768px) {
+            main {
+                grid-template-columns: 1fr;
+                grid-template-rows: auto;
+                padding: 1rem;
+            }
+            .kpi-card, .map-panel, .donut-panel, .line-panel, .bar-panel {
+                grid-column: span 1 !important;
+                grid-row: auto !important;
+            }
+            .map-panel { height: 350px; }
+            .donut-panel { height: 350px; }
+            .line-panel, .bar-panel { height: 280px; }
+            header { padding: 1rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <div class="brand-icon">
+                <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            VOLTGRID OS
+            <div class="live-badge">
+                <div class="live-dot"></div>
+                LIVE TELEMETRY
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="filter-group" id="region-filters">
+                <button class="filter-btn active" data-region="ALL">All Sectors</button>
+                <button class="filter-btn" data-region="NORTH">Sector North</button>
+                <button class="filter-btn" data-region="CENTRAL">Central Core</button>
+                <button class="filter-btn" data-region="SOUTH">South Ind.</button>
+            </div>
+
+            <select class="filter-select" id="tier-filter">
+                <option value="ALL">All Charger Tiers</option>
+                <option value="HYPER">HyperCharge (350kW)</option>
+                <option value="FAST">FastCharge (150kW)</option>
+                <option value="LEVEL2">Level 2 (22kW)</option>
+            </select>
+        </div>
+    </header>
+
+    <main>
+        <!-- KPIs -->
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span>ACTIVE SESSIONS</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <div class="kpi-value" id="kpi-sessions">0</div>
+            <div class="kpi-trend trend-up">
+                <span>&#9650; 12.4%</span> vs last hour
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span>REAL-TIME LOAD</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+            </div>
+            <div class="kpi-value" id="kpi-power">0.0 MW</div>
+            <div class="kpi-trend trend-up">
+                <span>&#9650; 8.1%</span> peak capacity
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span>NETWORK UTILIZATION</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <div class="kpi-value" id="kpi-util">0%</div>
+            <div class="kpi-trend" style="color: var(--text-muted)">
+                Optimal range: 40-75%
+            </div>
+        </div>
+
+        <div class="kpi-card">
+            <div class="kpi-header">
+                <span>EST. HOURLY REV</span>
+                <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="kpi-value" id="kpi-rev">$0</div>
+            <div class="kpi-trend trend-up">
+                <span>&#9650; $0.42/kWh</span> avg tariff
+            </div>
+        </div>
+
+        <!-- Map Canvas -->
+        <div class="panel map-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg width="18" height="18" fill="none" stroke="var(--accent-blue)" stroke-width="2" viewBox="0 0 24 24"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+                    Live Grid Topology & Station Status
+                </div>
+                <span style="font-size: 0.75rem; color: var(--text-muted); font-family: var(--font-mono);">HOVER FOR TELEMETRY</span>
+            </div>
+            <div class="panel-body">
+                <canvas id="mapCanvas"></canvas>
+                <div class="map-legend">
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--accent-blue); box-shadow: 0 0 8px var(--accent-blue);"></div> Charging</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--accent-green);"></div> Available</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--accent-amber);"></div> High Load / Queue</div>
+                    <div class="legend-item"><div class="legend-dot" style="background: var(--accent-red);"></div> Fault / Offline</div>
+                </div>
+                <div class="map-tooltip" id="mapTooltip"></div>
+            </div>
+        </div>
+
+        <!-- Chart 1: Donut (Station Status) -->
+        <div class="panel donut-panel">
+            <div class="panel-header">
+                <div class="panel-title">Port Status Distribution</div>
+            </div>
+            <div class="panel-body donut-container">
+                <div class="donut-canvas-wrap">
+                    <canvas id="donutCanvas"></canvas>
+                </div>
+                <div class="donut-legend" id="donutLegend">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Chart 2: Line (Power Demand) -->
+        <div class="panel line-panel">
+            <div class="panel-header">
+                <div class="panel-title">Real-Time Power Draw (MW)</div>
+                <span style="font-size: 0.75rem; color: var(--accent-blue); font-family: var(--font-mono);">60s WINDOW</span>
+            </div>
+            <div class="panel-body">
+                <canvas id="lineCanvas"></canvas>
+            </div>
+        </div>
+
+        <!-- Chart 3: Bar (Energy by Tier/Region) -->
+        <div class="panel bar-panel">
+            <div class="panel-header">
+                <div class="panel-title">Active Load by Charger Tier (kW)</div>
+            </div>
+            <div class="panel-body">
+                <canvas id="barCanvas"></canvas>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        /* ==========================================
+           1. DATA & STATE MANAGEMENT
+           ========================================== */
+        const COLORS = {
+            bgMain: '#090d16',
+            bgPanel: '#111827',
+            border: '#374151',
+            textMain: '#f9fafb',
+            textMuted: '#9ca3af',
+            blue: '#38bdf8',
+            green: '#10b981',
+            purple: '#a855f7',
+            amber: '#f59e0b',
+            red: '#ef4444'
+        };
+
+        const REGIONS = ['NORTH', 'CENTRAL', 'SOUTH'];
+        const TIERS = [
+            { id: 'HYPER', name: 'Hyper (350kW)', maxKw: 350, color: COLORS.purple },
+            { id: 'FAST', name: 'Fast (150kW)', maxKw: 150, color: COLORS.blue },
+            { id: 'LEVEL2', name: 'Level 2 (22kW)', maxKw: 22, color: COLORS.green }
+        ];
+        const STATUSES = ['CHARGING', 'AVAILABLE', 'QUEUE', 'OFFLINE'];
+
+        let state = {
+            filterRegion: 'ALL',
+            filterTier: 'ALL',
+            stations: [],
+            historyMw: Array(30).fill(0),
+            hoveredStation: null,
+            mouseX: 0,
+            mouseY: 0,
+            // Animation targets & current values
+            kpi: {
+                sessions: { val: 0, target: 0 },
+                power: { val: 0, target: 0 },
+                util: { val: 0, target: 0 },
+                rev: { val: 0, target: 0 }
+            },
+            donutAngles: [0, 0, 0, 0], // Charging, Available, Queue, Offline
+            barHeights: [0, 0, 0]       // Hyper, Fast, Level2
+        };
+
+        // Generate synthetic stations with a clustered "city" layout
+        function initStations(count = 85) {
+            const stations = [];
+            // Define cluster centers (normalized 0-1 coordinates)
+            const clusters = [
+                { region: 'NORTH', x: 0.3, y: 0.25, spread: 0.18 },
+                { region: 'NORTH', x: 0.7, y: 0.2, spread: 0.15 },
+                { region: 'CENTRAL', x: 0.5, y: 0.5, spread: 0.2 },
+                { region: 'SOUTH', x: 0.25, y: 0.75, spread: 0.15 },
+                { region: 'SOUTH', x: 0.75, y: 0.8, spread: 0.18 }
+            ];
+
+            for (let i = 0; i < count; i++) {
+                const cluster = clusters[i % clusters.length];
+                // Box-Muller transform for normal distribution around cluster center
+                let u = 0, v = 0;
+                while(u === 0) u = Math.random();
+                while(v === 0) v = Math.random();
+                let rx = Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+                let ry = Math.sqrt(-2.0 * Math.log(u)) * Math.sin(2.0 * Math.PI * v);
+
+                let x = Math.max(0.05, Math.min(0.95, cluster.x + rx * cluster.spread));
+                let y = Math.max(0.08, Math.min(0.92, cluster.y + ry * cluster.spread));
+
+                // Assign Tier (weighted)
+                const randTier = Math.random();
+                let tier = TIERS[1]; // Fast default
+                if (randTier > 0.7) tier = TIERS[0]; // Hyper
+                else if (randTier < 0.3) tier = TIERS[2]; // Level 2
+
+                const station = {
+                    id: `VG-${cluster.region.substring(0,1)}${(100 + i).toString()}`,
+                    x, y,
+                    region: cluster.region,
+                    tier: tier.id,
+                    maxKw: tier.maxKw,
+                    status: 'AVAILABLE',
+                    currentKw: 0,
+                    soc: 0, // State of charge %
+                    pulseOffset: Math.random() * Math.PI * 2,
+                    neighbors: []
+                };
+                updateStationStatus(station, true);
+                stations.push(station);
+            }
+
+            // Build simple minimum spanning / proximity graph for map background lines
+            stations.forEach((s1, idx) => {
+                let dists = stations.map((s2, idx2) => ({
+                    idx: idx2,
+                    dist: Math.hypot(s1.x - s2.x, s1.y - s2.y)
+                })).filter(d => d.idx !== idx && d.dist < 0.18);
+                
+                dists.sort((a, b) => a.dist - b.dist);
+                s1.neighbors = dists.slice(0, 2).map(d => stations[d.idx]);
+            });
+
+            state.stations = stations;
+        }
+
+        function updateStationStatus(st, initial = false) {
+            const r = Math.random();
+            if (initial) {
+                if (r < 0.45) st.status = 'CHARGING';
+                else if (r < 0.80) st.status = 'AVAILABLE';
+                else if (r < 0.95) st.status = 'QUEUE';
+                else st.status = 'OFFLINE';
+            } else {
+                // State transitions
+                if (st.status === 'CHARGING') {
+                    st.soc = Math.min(100, st.soc + Math.random() * 5);
+                    if (st.soc >= 95 || r < 0.15) st.status = 'AVAILABLE';
+                    else if (r > 0.92) st.status = 'QUEUE';
+                } else if (st.status === 'AVAILABLE') {
+                    if (r < 0.25) { st.status = 'CHARGING'; st.soc = Math.floor(10 + Math.random() * 40); }
+                } else if (st.status === 'QUEUE') {
+                    if (r < 0.4) st.status = 'CHARGING';
+                } else if (st.status === 'OFFLINE') {
+                    if (r < 0.1) st.status = 'AVAILABLE';
+                }
+                if (Math.random() < 0.005) st.status = 'OFFLINE'; // Rare fault
+            }
+
+            if (st.status === 'CHARGING' || st.status === 'QUEUE') {
+                // Realistic EV charging curve (tapers off at high SoC)
+                const taper = st.soc > 80 ? (100 - st.soc) / 20 : 1;
+                const variance = 0.7 + Math.random() * 0.3;
+                st.currentKw = Math.max(5, Math.round(st.maxKw * taper * variance));
+                if(initial) st.soc = Math.floor(20 + Math.random() * 70);
+            } else {
+                st.currentKw = 0;
+                st.soc = 0;
+            }
+        }
+
+        function getFilteredStations() {
+            return state.stations.filter(s => {
+                const matchRegion = state.filterRegion === 'ALL' || s.region === state.filterRegion;
+                const matchTier = state.filterTier === 'ALL' || s.tier === state.filterTier;
+                return matchRegion && matchTier;
+            });
+        }
+
+        function recalculateMetrics() {
+            const active = getFilteredStations();
+            const total = active.length || 1;
+            
+            let chargingCount = 0;
+            let queueCount = 0;
+            let availCount = 0;
+            let offlineCount = 0;
+            let totalKw = 0;
+
+            active.forEach(s => {
+                totalKw += s.currentKw;
+                if (s.status === 'CHARGING') chargingCount++;
+                else if (s.status === 'AVAILABLE') availCount++;
+                else if (s.status === 'QUEUE') { queueCount++; chargingCount++; } // Queue implies active charging too
+                else if (s.status === 'OFFLINE') offlineCount++;
+            });
+
+            const totalMw = totalKw / 1000;
+            
+            // Update KPI targets
+            state.kpi.sessions.target = chargingCount;
+            state.kpi.power.target = totalMw;
+            state.kpi.util.target = Math.round(((chargingCount) / total) * 100);
+            state.kpi.rev.target = Math.round(totalKw * 0.42); // $0.42 per kWh
+
+            // Push to history if called from interval, or scale last entry if filter changed
+            return { totalMw, counts: [chargingCount - queueCount, availCount, queueCount, offlineCount], active };
+        }
+
+        /* ==========================================
+           2. CANVAS SETUP & UTILS
+           ========================================== */
+        const canvases = {
+            map: document.getElementById('mapCanvas'),
+            donut: document.getElementById('donutCanvas'),
+            line: document.getElementById('lineCanvas'),
+            bar: document.getElementById('barCanvas')
+        };
+        const ctxs = {};
+
+        function resizeCanvases() {
+            const dpr = window.devicePixelRatio || 1;
+            for (const [key, canvas] of Object.entries(canvases)) {
+                const rect = canvas.parentElement.getBoundingClientRect();
+                canvas.width = rect.width * dpr;
+                canvas.height = rect.height * dpr;
+                ctxs[key] = canvas.getContext('2d');
+                ctxs[key].scale(dpr, dpr);
+                canvas.logicalWidth = rect.width;
+                canvas.logicalHeight = rect.height;
+            }
+        }
+
+        window.addEventListener('resize', resizeCanvases);
+
+        // Linear interpolation for smooth animations
+        function lerp(start, end, amt) {
+            return (1 - amt) * start + amt * end;
+        }
+
+        /* ==========================================
+           3. RENDERING ENGINES (NO LIBRARIES)
+           ========================================== */
+
+        // --- A. MAP CANVAS ---
+        let radarAngle = 0;
+        function drawMap(time) {
+            const ctx = ctxs.map;
+            const w = canvases.map.logicalWidth;
+            const h = canvases.map.logicalHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            // 1. Draw Cyber Grid Background
+            ctx.strokeStyle = 'rgba(55, 65, 81, 0.25)';
+            ctx.lineWidth = 1;
+            const gridSize = 40;
+            ctx.beginPath();
+            for (let x = 0; x < w; x += gridSize) { ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+            for (let y = 0; y < h; y += gridSize) { ctx.moveTo(0, y); ctx.lineTo(w, y); }
+            ctx.stroke();
+
+            // Sector dividers & labels
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.15)';
+            ctx.setLineDash([5, 5]);
+            ctx.beginPath();
+            ctx.moveTo(0, h * 0.38); ctx.lineTo(w, h * 0.38);
+            ctx.moveTo(0, h * 0.65); ctx.lineTo(w, h * 0.65);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            ctx.fillStyle = 'rgba(156, 163, 175, 0.2)';
+            ctx.font = '700 12px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+            ctx.fillText('SECTOR // NORTH', 15, 25);
+            ctx.fillText('SECTOR // CENTRAL CORE', 15, h * 0.38 + 20);
+            ctx.fillText('SECTOR // SOUTH IND.', 15, h * 0.65 + 20);
+
+            // Subtle radar sweep effect in center
+            const cx = w / 2, cy = h / 2;
+            const maxR = Math.hypot(cx, cy);
+            radarAngle = (radarAngle + 0.005) % (Math.PI * 2);
+            const grad = ctx.createConicGradient(radarAngle, cx, cy);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.08)');
+            grad.addColorStop(0.1, 'rgba(56, 189, 248, 0)');
+            grad.addColorStop(1, 'rgba(56, 189, 248, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, maxR, 0, Math.PI * 2);
+            ctx.fill();
+
+            const filteredSet = new Set(getFilteredStations());
+
+            // 2. Draw Network Topology Lines
+            ctx.lineWidth = 1;
+            state.stations.forEach(s1 => {
+                const s1Active = filteredSet.has(s1);
+                s1.neighbors.forEach(s2 => {
+                    const s2Active = filteredSet.has(s2);
+                    ctx.beginPath();
+                    ctx.moveTo(s1.x * w, s1.y * h);
+                    ctx.lineTo(s2.x * w, s2.y * h);
+                    if (s1Active && s2Active) {
+                        ctx.strokeStyle = 'rgba(56, 189, 248, 0.18)';
+                        // Energy packet animation along active lines
+                        if (s1.status === 'CHARGING' || s2.status === 'CHARGING') {
+                            const p = ((time * 0.001 + s1.pulseOffset) % 1);
+                            const px = s1.x * w + (s2.x * w - s1.x * w) * p;
+                            const py = s1.y * h + (s2.y * h - s1.y * h) * p;
+                            ctx.fillStyle = COLORS.blue;
+                            ctx.fillRect(px - 1.5, py - 1.5, 3, 3);
+                        }
+                    } else {
+                        ctx.strokeStyle = 'rgba(55, 65, 81, 0.1)';
+                    }
+                    ctx.stroke();
+                });
+            });
+
+            // 3. Draw Stations
+            let hovered = null;
+            state.stations.forEach(s => {
+                const isActive = filteredSet.has(s);
+                const sx = s.x * w;
+                const sy = s.y * h;
+                
+                // Check mouse hover
+                if (isActive && Math.hypot(sx - state.mouseX, sy - state.mouseY) < 12) {
+                    hovered = s;
+                }
+
+                if (!isActive) {
+                    ctx.fillStyle = 'rgba(55, 65, 81, 0.4)';
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    return;
+                }
+
+                let color = COLORS.green;
+                if (s.status === 'CHARGING') color = COLORS.blue;
+                else if (s.status === 'QUEUE') color = COLORS.amber;
+                else if (s.status === 'OFFLINE') color = COLORS.red;
+
+                // Expanding pulse ring for charging/queue stations
+                if (s.status === 'CHARGING' || s.status === 'QUEUE') {
+                    const pulse = (Math.sin(time * 0.004 + s.pulseOffset) + 1) / 2; // 0 to 1
+                    ctx.strokeStyle = color;
+                    ctx.globalAlpha = (1 - pulse) * 0.6;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 5 + pulse * 12, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1.0;
+                }
+
+                // Core node
+                const radius = s.tier === 'HYPER' ? 6 : (s.tier === 'FAST' ? 4.5 : 3.5);
+                ctx.fillStyle = color;
+                ctx.shadowColor = color;
+                ctx.shadowBlur = s.status === 'CHARGING' ? 10 : 0;
+                ctx.beginPath();
+                ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Inner ring for Hyperchargers
+                if (s.tier === 'HYPER') {
+                    ctx.strokeStyle = COLORS.bgMain;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, radius * 0.5, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+            });
+
+            // 4. Handle Tooltip
+            const tooltip = document.getElementById('mapTooltip');
+            if (hovered) {
+                canvases.map.style.cursor = 'pointer';
+                // Draw selection reticle
+                const hx = hovered.x * w, hy = hovered.y * h;
+                ctx.strokeStyle = COLORS.textMain;
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+                ctx.stroke();
+
+                tooltip.style.opacity = 1;
+                // Keep tooltip inside canvas bounds
+                const tx = hx + 200 > w ? hx - 195 : hx + 15;
+                const ty = hy + 130 > h ? hy - 120 : hy + 15;
+                tooltip.style.transform = `translate(${tx}px, ${ty}px)`;
+                
+                let statusColor = COLORS.green;
+                if(hovered.status === 'CHARGING') statusColor = COLORS.blue;
+                if(hovered.status === 'QUEUE') statusColor = COLORS.amber;
+                if(hovered.status === 'OFFLINE') statusColor = COLORS.red;
+
+                tooltip.innerHTML = `
+                    <h4>${hovered.id} [${hovered.region}]</h4>
+                    <p>Status: <span style="color:${statusColor}">${hovered.status}</span></p>
+                    <p>Hardware: <span>${hovered.tier} (${hovered.maxKw}kW)</span></p>
+                    <p>Live Draw: <span>${hovered.currentKw} kW</span></p>
+                    ${hovered.soc > 0 ? `<p>Vehicle SoC: <span>${Math.round(hovered.soc)}%</span></p>` : ''}
+                `;
+            } else {
+                canvases.map.style.cursor = 'default';
+                tooltip.style.opacity = 0;
+            }
+        }
+
+        // Map Mouse Tracking
+        canvases.map.addEventListener('mousemove', e => {
+            const rect = canvases.map.getBoundingClientRect();
+            state.mouseX = e.clientX - rect.left;
+            state.mouseY = e.clientY - rect.top;
+        });
+        canvases.map.addEventListener('mouseleave', () => {
+            state.mouseX = -1000;
+            state.mouseY = -1000;
+        });
+
+
+        // --- B. DONUT CHART (Port Status) ---
+        function drawDonut() {
+            const ctx = ctxs.donut;
+            const w = canvases.donut.logicalWidth;
+            const h = canvases.donut.logicalHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const active = getFilteredStations();
+            const total = active.length || 1;
+            const counts = [0, 0, 0, 0]; // Charging, Avail, Queue, Offline
+            
+            active.forEach(s => {
+                if (s.status === 'CHARGING') counts[0]++;
+                else if (s.status === 'AVAILABLE') counts[1]++;
+                else if (s.status === 'QUEUE') counts[2]++;
+                else counts[3]++;
+            });
+
+            const colors = [COLORS.blue, COLORS.green, COLORS.amber, COLORS.red];
+            const labels = ['Charging', 'Available', 'Queued', 'Offline'];
+
+            // Smoothly interpolate angles
+            let startAngle = -Math.PI / 2;
+            const cx = w / 2;
+            const cy = h / 2;
+            const radius = Math.min(cx, cy) * 0.75;
+            const thickness = radius * 0.32;
+
+            counts.forEach((count, i) => {
+                const targetShare = (count / total) * (Math.PI * 2);
+                state.donutAngles[i] = lerp(state.donutAngles[i], targetShare, 0.1);
+                
+                const endAngle = startAngle + state.donutAngles[i];
+                
+                if (state.donutAngles[i] > 0.01) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, radius, startAngle, endAngle - 0.03); // small gap
+                    ctx.strokeStyle = colors[i];
+                    ctx.lineWidth = thickness;
+                    ctx.lineCap = 'butt';
+                    ctx.stroke();
+                }
+                startAngle = endAngle;
+            });
+
+            // Center Text
+            ctx.fillStyle = COLORS.textMain;
+            ctx.font = '700 24px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(active.length.toString(), cx, cy - 8);
+            
+            ctx.fillStyle = COLORS.textMuted;
+            ctx.font = '500 11px ' + getComputedStyle(document.body).getPropertyValue('--font-sans');
+            ctx.fillText('TOTAL PORTS', cx, cy + 14);
+
+            // Update DOM Legend occasionally (cheap check)
+            const legendEl = document.getElementById('donutLegend');
+            const newHtml = labels.map((lbl, i) => `
+                <div class="legend-item" style="justify-content: space-between;">
+                    <span style="display:flex; align-items:center; gap:6px; color:var(--text-muted);">
+                        <span class="legend-dot" style="background:${colors[i]}"></span>${lbl}
+                    </span>
+                    <strong style="font-family:var(--font-mono)">${counts[i]} (${Math.round((counts[i]/total)*100)}%)</strong>
+                </div>
+            `).join('');
+            if (legendEl.innerHTML !== newHtml) legendEl.innerHTML = newHtml;
+        }
+
+
+        // --- C. LINE CHART (Real-Time Power Draw) ---
+        function drawLineChart() {
+            const ctx = ctxs.line;
+            const w = canvases.line.logicalWidth;
+            const h = canvases.line.logicalHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { top: 20, right: 20, bottom: 30, left: 45 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            const data = state.historyMw;
+            const maxVal = Math.max(15, Math.ceil(Math.max(...data) * 1.2));
+
+            // Draw Y-axis grid & labels
+            ctx.strokeStyle = 'rgba(55, 65, 81, 0.4)';
+            ctx.fillStyle = COLORS.textMuted;
+            ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+            ctx.textAlign = 'right';
+            ctx.textBaseline = 'middle';
+            ctx.lineWidth = 1;
+
+            const steps = 4;
+            for (let i = 0; i <= steps; i++) {
+                const y = pad.top + (plotH / steps) * i;
+                const val = (maxVal * (1 - i / steps)).toFixed(1);
+                ctx.beginPath();
+                ctx.moveTo(pad.left, y);
+                ctx.lineTo(w - pad.right, y);
+                ctx.stroke();
+                ctx.fillText(val, pad.left - 8, y);
+            }
+
+            // Plot Line & Area
+            if (data.length < 2) return;
+            
+            const pts = data.map((val, idx) => ({
+                x: pad.left + (idx / (data.length - 1)) * plotW,
+                y: pad.top + plotH - (val / maxVal) * plotH
+            }));
+
+            // Gradient Area
+            const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + plotH);
+            grad.addColorStop(0, 'rgba(56, 189, 248, 0.4)');
+            grad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
+
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pad.top + plotH);
+            pts.forEach(p => ctx.lineTo(p.x, p.y));
+            ctx.lineTo(pts[pts.length - 1].x, pad.top + plotH);
+            ctx.closePath();
+            ctx.fillStyle = grad;
+            ctx.fill();
+
+            // Glowing Stroke
+            ctx.beginPath();
+            pts.forEach((p, i) => i === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y));
+            ctx.strokeStyle = COLORS.blue;
+            ctx.lineWidth = 2.5;
+            ctx.shadowColor = COLORS.blue;
+            ctx.shadowBlur = 8;
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Live leading dot
+            const last = pts[pts.length - 1];
+            ctx.fillStyle = COLORS.textMain;
+            ctx.beginPath();
+            ctx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // X-axis labels
+            ctx.fillStyle = COLORS.textMuted;
+            ctx.textAlign = 'center';
+            ctx.fillText('-60s', pad.left, h - 10);
+            ctx.fillText('-30s', pad.left + plotW / 2, h - 10);
+            ctx.fillText('NOW', w - pad.right, h - 10);
+        }
+
+
+        // --- D. BAR CHART (Load by Tier) ---
+        function drawBarChart() {
+            const ctx = ctxs.bar;
+            const w = canvases.bar.logicalWidth;
+            const h = canvases.bar.logicalHeight;
+            ctx.clearRect(0, 0, w, h);
+
+            const pad = { top: 25, right: 20, bottom: 35, left: 20 };
+            const plotW = w - pad.left - pad.right;
+            const plotH = h - pad.top - pad.bottom;
+
+            const active = getFilteredStations();
+            const tierLoads = [0, 0, 0]; // Hyper, Fast, Level2
+            active.forEach(s => {
+                if (s.tier === 'HYPER') tierLoads[0] += s.currentKw;
+                else if (s.tier === 'FAST') tierLoads[1] += s.currentKw;
+                else tierLoads[2] += s.currentKw;
+            });
+
+            const maxLoad = Math.max(1000, ...tierLoads) * 1.15;
+            const colWidth = plotW / 3;
+            const barWidth = Math.min(60, colWidth * 0.5);
+
+            // Baseline
+            ctx.strokeStyle = COLORS.border;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(pad.left, pad.top + plotH);
+            ctx.lineTo(w - pad.right, pad.top + plotH);
+            ctx.stroke();
+
+            TIERS.forEach((tier, i) => {
+                const targetH = (tierLoads[i] / maxLoad) * plotH;
+                state.barHeights[i] = lerp(state.barHeights[i], targetH, 0.12);
+                
+                const bh = state.barHeights[i];
+                const bx = pad.left + i * colWidth + (colWidth - barWidth) / 2;
+                const by = pad.top + plotH - bh;
+
+                // Bar Gradient
+                const grad = ctx.createLinearGradient(0, by, 0, pad.top + plotH);
+                grad.addColorStop(0, tier.color);
+                grad.addColorStop(1, 'rgba(31, 41, 55, 0.3)');
+
+                ctx.fillStyle = grad;
+                ctx.strokeStyle = tier.color;
+                ctx.lineWidth = 1.5;
+                
+                // Draw rounded top rect manually
+                ctx.beginPath();
+                ctx.roundRect(bx, by, barWidth, Math.max(2, bh), [6, 6, 0, 0]);
+                ctx.fill();
+                ctx.stroke();
+
+                // Value label on top
+                ctx.fillStyle = COLORS.textMain;
+                ctx.font = '700 12px ' + getComputedStyle(document.body).getPropertyValue('--font-mono');
+                ctx.textAlign = 'center';
+                ctx.fillText(`${Math.round(tierLoads[i]).toLocaleString()} kW`, bx + barWidth / 2, by - 8);
+
+                // Category label on bottom
+                ctx.fillStyle = COLORS.textMuted;
+                ctx.font = '500 12px ' + getComputedStyle(document.body).getPropertyValue('--font-sans');
+                ctx.fillText(tier.name, bx + barWidth / 2, pad.top + plotH + 20);
+            });
+        }
+
+
+        /* ==========================================
+           4. MAIN LOOP & INTERACTIVITY
+           ========================================== */
+        function updateKPIs() {
+            const k = state.kpi;
+            k.sessions.val = lerp(k.sessions.val, k.sessions.target, 0.15);
+            k.power.val = lerp(k.power.val, k.power.target, 0.15);
+            k.util.val = lerp(k.util.val, k.util.target, 0.15);
+            k.rev.val = lerp(k.rev.val, k.rev.target, 0.15);
+
+            document.getElementById('kpi-sessions').textContent = Math.round(k.sessions.val);
+            document.getElementById('kpi-power').textContent = k.power.val.toFixed(2) + ' MW';
+            document.getElementById('kpi-util').textContent = Math.round(k.util.val) + '%';
+            document.getElementById('kpi-rev').textContent = '$' + Math.round(k.rev.val).toLocaleString();
+        }
+
+        function animate(time) {
+            updateKPIs();
+            drawMap(time);
+            drawDonut();
+            drawLineChart();
+            drawBarChart();
+            requestAnimationFrame(animate);
+        }
+
+        // Filter Event Listeners
+        document.querySelectorAll('#region-filters .filter-btn').forEach(btn => {
+            btn.addEventListener('click', e => {
+                document.querySelectorAll('#region-filters .filter-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                state.filterRegion = e.target.dataset.region;
+                triggerFilterUpdate();
+            });
+        });
+
+        document.getElementById('tier-filter').addEventListener('change', e => {
+            state.filterTier = e.target.value;
+            triggerFilterUpdate();
+        });
+
+        function triggerFilterUpdate() {
+            const { totalMw } = recalculateMetrics();
+            // Scale historical line chart data to reflect new filter view immediately
+            const prevLast = state.historyMw[state.historyMw.length - 1] || 1;
+            const ratio = prevLast > 0 ? totalMw / prevLast : 1;
+            state.historyMw = state.historyMw.map(v => +(v * ratio).toFixed(2));
+            state.historyMw[state.historyMw.length - 1] = +totalMw.toFixed(2);
+        }
+
+        // Initialization
+        function init() {
+            resizeCanvases();
+            initStations(90);
+            
+            // Pre-populate 30 ticks of history
+            const initialMetrics = recalculateMetrics();
+            for (let i = 0; i < 30; i++) {
+                const noise = 0.92 + Math.random() * 0.16;
+                state.historyMw[i] = +(initialMetrics.totalMw * noise).toFixed(2);
+            }
+
+            // Live Telemetry Simulation Interval (Every 2 seconds)
+            setInterval(() => {
+                // Mutate a subset of stations
+                state.stations.forEach(s => {
+                    if (Math.random() < 0.35) updateStationStatus(s, false);
+                });
+                const { totalMw } = recalculateMetrics();
+                state.historyMw.shift();
+                state.historyMw.push(+totalMw.toFixed(2));
+            }, 2000);
+
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

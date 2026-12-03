@@ -1,0 +1,18 @@
+{
+ "skill": "process-flow-film",
+ "title": "Process Flow Film",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "share/index.html",
+ "minutes": 21.4,
+ "cost_usd": 0.4917,
+ "tokens": {
+  "input": 4030908,
+  "cached_input": 3970028,
+  "output": 78867,
+  "reasoning": 57394
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/process-flow-film"
+}

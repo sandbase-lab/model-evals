@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax M4 · Pick outputs / 作品挑选</title>
+<style>
+:root{--bg:#101114;--panel:#1a1c21;--line:#2c2f36;--ink:#eef0f3;--mute:#8d939d;--pick:#c8f031;--zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--mono:"SF Mono",Menlo,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:var(--zh);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+.bar{position:sticky;top:0;z-index:10;background:rgba(16,17,20,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1720px;margin:0 auto;padding:12px 28px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar h1{font-size:17px;font-weight:600;margin-right:8px}
+.count{font-family:var(--mono);font-size:14px;color:var(--pick);margin-right:auto}
+.bar select,.bar input,.bar button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;font-size:13px;color:var(--ink)}
+.bar input{width:190px}
+.bar button{cursor:pointer}
+.bar button.primary{background:var(--pick);border-color:var(--pick);color:#111;font-weight:600}
+.jump{max-width:1720px;margin:0 auto;padding:0 28px 12px;display:flex;flex-wrap:wrap;gap:6px}
+.jump a{font-size:12px;color:var(--mute);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 10px}
+.jump a:hover{color:var(--ink)}
+main{max-width:1720px;margin:0 auto;padding:8px 28px 80px}
+section{padding-top:26px;scroll-margin-top:110px}
+section header{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+section h2{font-size:20px;font-weight:600}
+section header .n{font-size:14px;color:var(--mute)}
+section header button{background:none;border:1px solid var(--line);border-radius:4px;padding:3px 10px;font-size:13px;color:var(--ink);cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.card{position:relative;background:var(--panel);border:2px solid transparent;border-radius:4px;overflow:hidden;cursor:pointer}
+.card:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.card.on{border-color:var(--pick)}
+.media{position:relative;aspect-ratio:16/10;background:#22252b}
+.media img,.media video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.media video{opacity:0;transition:opacity .2s}
+.card.playing video{opacity:1}
+.media .none{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:13px}
+.badge{position:absolute;left:8px;top:8px;background:rgba(10,10,12,.85);font:600 12px/1 var(--mono);padding:6px 8px;border-radius:3px;letter-spacing:.02em}
+.badge.m,.badge.x,.badge.k{color:#ffd36b}.badge.f{color:#7fd0ff}.badge.l{color:#c4b5fd}
+.rec{position:absolute;left:8px;bottom:8px;background:rgba(10,10,12,.85);font-size:11px;padding:4px 7px;border-radius:3px;color:#c8f031}
+.tick{position:absolute;right:8px;top:8px;width:28px;height:28px;border-radius:4px;background:rgba(10,10,12,.7);border:1px solid rgba(255,255,255,.35)}
+.card.on .tick{background:var(--pick);border-color:var(--pick)}
+.card.on .tick::after{content:"";position:absolute;left:9px;top:4px;width:7px;height:13px;border:solid #111;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.view{position:absolute;right:8px;bottom:8px;background:rgba(10,10,12,.85);border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:5px 9px;font-size:12px;cursor:pointer;color:#fff}
+.cap{padding:9px 11px 10px}
+.cap b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cap span{display:block;margin-top:3px;font:12px/1.3 var(--mono);color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb{position:fixed;inset:0;z-index:30;background:rgba(5,6,8,.9);display:none;align-items:center;justify-content:center;padding:28px}
+.lb.on{display:flex}
+.lb .box{width:min(1180px,100%)}
+.lb video{width:100%;max-height:72vh;background:#000;border-radius:4px;display:block}
+.lb .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-top:12px}
+.lb h3{font-size:18px}.lb p{font-size:13px;color:var(--mute);margin-top:4px;font-family:var(--mono)}
+.lb .act{display:flex;gap:8px}
+.lb a,.lb button{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:9px 14px;font-size:13px;color:var(--ink);text-decoration:none;cursor:pointer}
+.lb button.sel{background:var(--pick);border-color:var(--pick);color:#111;font-weight:600}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:var(--pick);color:#111;padding:10px 16px;border-radius:6px;font-size:14px;font-weight:600;display:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="in">
+    <h1 data-t="title"></h1>
+    <span class="count" id="count"></span>
+    <input id="q" type="search" data-tp="search">
+    <select id="fRun"><option value="" data-t="allRuns"></option></select>
+    <select id="fShow"><option value="all" data-t="showAll"></option><option value="on" data-t="showOn"></option><option value="off" data-t="showOff"></option><option value="rec" data-t="showRec"></option></select>
+    <button type="button" id="usePicks" data-t="usePicks"></button>
+    <button type="button" id="clear" data-t="clear"></button>
+    <button type="button" id="copy" data-t="copy"></button>
+    <button type="button" class="primary" id="export" data-t="export"></button>
+    <button type="button" id="lang" aria-label="Language / 语言"></button>
+  </div>
+  <div class="jump" id="jump"></div>
+</div>
+<main id="main"></main>
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="作品预览">
+  <div class="box">
+    <video id="lbv" controls playsinline loop></video>
+    <div class="row">
+      <div><h3 id="lbt"></h3><p id="lbm"></p></div>
+      <div class="act"><button type="button" id="lbsel"></button><a id="lbo" target="_blank" rel="noopener" data-t="open"></a><a id="lbs" target="_blank" rel="noopener" data-t="skillPage"></a><button type="button" id="lbc" data-t="close"></button></div>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="all-data.js"></script>
+<script>
+const ITEMS = window.ALL || [], KEY = 'mm4-showcase-picks';
+const T = {
+  zh: {title: 'MiniMax M4 作品挑选', search: '搜索标题或 Skill', allRuns: '全部配置', showAll: '全部作品', showOn: '只看已选', showOff: '只看未选', showRec: '只看推荐',
+       usePicks: '勾选推荐', clear: '清空', copy: '复制清单', export: '导出所选', open: '打开作品', skillPage: 'Skill 页面', close: '关闭',
+       count: (a, b) => `已选 ${a} / ${b}`, items: n => `${n} 件`, all: '本组全选', none: '本组清空', rec: '推荐', zoom: '放大', noPreview: '无预览',
+       min: m => `${m} 分钟`, score: s => `评分 ${s}`, select: '选中', selected: '已选 ✓', copied: n => `已复制 ${n} 件`, copyFail: '复制失败，请用导出',
+       exported: n => `已导出 ${n} 件`, confirmClear: n => `清空已选的 ${n} 件？`, other: 'EN'},
+  en: {title: 'MiniMax M4 · Pick outputs', search: 'Search title or Skill', allRuns: 'All settings', showAll: 'All outputs', showOn: 'Selected only', showOff: 'Not selected', showRec: 'Recommended only',
+       usePicks: 'Select recommended', clear: 'Clear', copy: 'Copy list', export: 'Export selection', open: 'Open output', skillPage: 'Skill page', close: 'Close',
+       count: (a, b) => `${a} / ${b} selected`, items: n => `${n} items`, all: 'Select group', none: 'Clear group', rec: 'Recommended', zoom: 'Enlarge', noPreview: 'No preview',
+       min: m => `${m} min`, score: s => `score ${s}`, select: 'Select', selected: 'Selected ✓', copied: n => `Copied ${n}`, copyFail: 'Copy failed; use Export',
+       exported: n => `Exported ${n}`, confirmClear: n => `Clear all ${n} selected?`, other: '中文'}
+};
+let LANG = localStorage.getItem('model-evals-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+const t = () => T[LANG];
+const G = it => LANG === 'zh' ? it.group : it.group_en, TT = it => LANG === 'zh' ? it.title : it.title_en, BD = it => LANG === 'zh' ? it.badge : it.badge_en;
+function applyStatic() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = t()[el.dataset.t]);
+  document.querySelectorAll('[data-tp]').forEach(el => { el.placeholder = t()[el.dataset.tp]; el.setAttribute('aria-label', t()[el.dataset.tp]); });
+  $('lang').textContent = t().other;
+}
+
+const sel = new Set(JSON.parse(localStorage.getItem(KEY) || '[]'));
+const save = () => { localStorage.setItem(KEY, JSON.stringify([...sel])); count(); };
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const groups = [...new Set(ITEMS.map(i => i.group))];
+const badges = [...new Set(ITEMS.map(i => i.badge))];
+function fillRuns() { const f = $('fRun'); while (f.options.length > 1) f.options[1] = null; badges.forEach(b => { const o = document.createElement('option'); o.value = b; o.textContent = LANG === 'zh' ? b : ITEMS.find(i => i.badge === b).badge_en; f.appendChild(o); }); }
+function count() { $('count').textContent = t().count(sel.size, ITEMS.length); }
+function meta(it) { return [it.sub, it.minutes ? t().min(Math.round(it.minutes)) : '', it.cost ? `$${it.cost.toFixed(2)}` : '', it.score ? t().score(it.score) : ''].filter(Boolean).join(' · '); }
+const cards = new Map();
+function build() {
+  const M = $('main'); M.innerHTML = ''; $('jump').innerHTML = ''; cards.clear();
+  groups.forEach((g, gi) => {
+    const list = ITEMS.filter(i => i.group === g);
+    const s = document.createElement('section'); s.id = 'g' + gi;
+    const gn = G(list[0]);
+    s.innerHTML = `<header><h2>${gn}</h2><span class="n">${t().items(list.length)}</span><button type="button" data-all>${t().all}</button><button type="button" data-none>${t().none}</button></header><div class="grid"></div>`;
+    $('jump').insertAdjacentHTML('beforeend', `<a href="#g${gi}">${gn} ${list.length}</a>`);
+    const grid = s.querySelector('.grid');
+    list.forEach(it => {
+      const c = document.createElement('div'); c.className = 'card'; c.tabIndex = 0; c.setAttribute('role', 'checkbox');
+      c.innerHTML = `<div class="media">${it.poster ? `<img loading="lazy" src="${it.poster}" alt="">` : `<div class="none">${t().noPreview}</div>`}${it.video ? `<video muted loop playsinline preload="none" src="${it.video}"></video>` : ''}
+        <span class="badge ${it.tone}">${BD(it)}</span>${it.pick ? `<span class="rec">${t().rec}</span>` : ''}<span class="tick"></span>${it.video ? `<button type="button" class="view">${t().zoom}</button>` : ''}</div>
+        <div class="cap"><b title="${TT(it)}">${TT(it)}</b><span>${meta(it)}</span></div>`;
+      const v = c.querySelector('video');
+      if (v && !reduce) { c.addEventListener('mouseenter', () => v.play().then(() => c.classList.add('playing')).catch(() => {})); c.addEventListener('mouseleave', () => { v.pause(); c.classList.remove('playing'); }); }
+      const toggle = () => { sel.has(it.id) ? sel.delete(it.id) : sel.add(it.id); paint(it); save(); };
+      c.addEventListener('click', e => { if (e.target.classList.contains('view')) { openLb(it); return; } toggle(); });
+      c.addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
+      cards.set(it.id, c); paint(it); grid.appendChild(c);
+    });
+    s.querySelector('[data-all]').onclick = () => { list.forEach(i => { sel.add(i.id); paint(i); }); save(); };
+    s.querySelector('[data-none]').onclick = () => { list.forEach(i => { sel.delete(i.id); paint(i); }); save(); };
+    M.appendChild(s);
+  });
+}
+function paint(it) { const c = cards.get(it.id); const on = sel.has(it.id); c.classList.toggle('on', on); c.setAttribute('aria-checked', on); }
+function filter() {
+  const q = $('q').value.trim().toLowerCase(), r = $('fRun').value, show = $('fShow').value;
+  document.querySelectorAll('section').forEach((s, gi) => {
+    let n = 0;
+    ITEMS.filter(i => i.group === groups[gi]).forEach(it => {
+      const on = sel.has(it.id);
+      const ok = (!q || (it.title + ' ' + it.title_en + ' ' + it.sub + ' ' + it.skill).toLowerCase().includes(q)) && (!r || it.badge === r) &&
+                 (show === 'all' || (show === 'on' && on) || (show === 'off' && !on) || (show === 'rec' && it.pick));
+      cards.get(it.id).hidden = !ok; n += ok;
+    });
+    s.hidden = n === 0;
+  });
+}
+['q', 'fRun', 'fShow'].forEach(id => $(id).addEventListener('input', filter));
+$('usePicks').onclick = () => { ITEMS.forEach(i => { if (i.pick) { sel.add(i.id); paint(i); } }); save(); filter(); };
+$('clear').onclick = () => { if (!sel.size || confirm(t().confirmClear(sel.size))) { sel.clear(); ITEMS.forEach(paint); save(); filter(); } };
+function chosen() { return ITEMS.filter(i => sel.has(i.id)); }
+function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = 'none', 2200); }
+$('copy').onclick = () => {
+  const lines = chosen().map(i => `${G(i)}\t${TT(i)}\t${i.sub}\t${BD(i)}`).join('\n');
+  navigator.clipboard.writeText(lines).then(() => toast(t().copied(sel.size)), () => toast(t().copyFail));
+};
+$('export').onclick = () => {
+  const data = chosen().map(({id, group, group_en, title, title_en, sub, skill, badge, badge_en, run, open, video, poster, skill_page, minutes, cost}) => ({id, group, group_en, title, title_en, sub, skill, badge, badge_en, run, open, video, poster, skill_page, minutes, cost}));
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 1)], {type: 'application/json'}));
+  a.download = 'showcase-picks.json'; a.click(); toast(t().exported(data.length));
+};
+const lb = $('lb'), lbv = $('lbv'); let cur = null;
+function openLb(it) {
+  cur = it; lbv.src = it.video; if (it.poster) lbv.poster = it.poster; lbv.play().catch(() => {});
+  $('lbt').textContent = TT(it); $('lbm').textContent = `${meta(it)} · ${BD(it)}`;
+  $('lbo').hidden = !it.open; if (it.open) $('lbo').href = it.open; $('lbs').hidden = !it.skill_page; if (it.skill_page) $('lbs').href = it.skill_page;
+  lbSel(); lb.classList.add('on'); $('lbc').focus();
+}
+function lbSel() { const on = sel.has(cur.id); $('lbsel').textContent = on ? t().selected : t().select; $('lbsel').classList.toggle('sel', on); }
+$('lbsel').onclick = () => { sel.has(cur.id) ? sel.delete(cur.id) : sel.add(cur.id); paint(cur); save(); lbSel(); };
+function closeLb() { lb.classList.remove('on'); lbv.pause(); lbv.removeAttribute('src'); lbv.load(); }
+$('lbc').onclick = closeLb; lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && lb.classList.contains('on')) closeLb(); });
+function render() { applyStatic(); fillRuns(); build(); count(); filter(); }
+$('lang').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; localStorage.setItem('model-evals-lang', LANG); render(); };
+render();
+</script>
+</body>
+</html>

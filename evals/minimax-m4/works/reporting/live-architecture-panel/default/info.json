@@ -1,0 +1,18 @@
+{
+ "skill": "live-architecture-panel",
+ "title": "Live Architecture Panel",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 17.3,
+ "cost_usd": 0.4192,
+ "tokens": {
+  "input": 3617904,
+  "cached_input": 3543560,
+  "output": 58871,
+  "reasoning": 38446
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/live-architecture-panel"
+}

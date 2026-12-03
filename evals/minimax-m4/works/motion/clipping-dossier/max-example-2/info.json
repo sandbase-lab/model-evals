@@ -1,0 +1,19 @@
+{
+ "skill": "clipping-dossier",
+ "title": "Clipping Dossier",
+ "category": "motion",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a neighborhood library’s summer reading challenge",
+ "entry": "index.html",
+ "minutes": 40.3,
+ "cost_usd": 0.8941,
+ "tokens": {
+  "input": 9909930,
+  "cached_input": 9785240,
+  "output": 98425,
+  "reasoning": 75904
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/clipping-dossier"
+}

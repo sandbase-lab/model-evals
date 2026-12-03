@@ -1,0 +1,19 @@
+{
+ "skill": "iron-filings-desk",
+ "title": "Iron Filings Desk",
+ "category": "education",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a pastry chef assembling a croquembouche",
+ "entry": "index.html",
+ "minutes": 50.3,
+ "cost_usd": 1.4637,
+ "tokens": {
+  "input": 18590384,
+  "cached_input": 18499960,
+  "output": 150445,
+  "reasoning": 91843
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/iron-filings-desk"
+}

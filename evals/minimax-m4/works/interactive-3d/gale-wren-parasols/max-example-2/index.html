@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the
+rain simulation, umbrella physics and plant silhouette are authored for
+this Skill. Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tenterby Works — Carbon Capture, Explained Simply</title>
+<meta name="description" content="A carbon-capture plant explained simply: catch it, squeeze it, keep it. The rain is the carbon; the umbrella is the absorber.">
+<style>
+  :root{
+    --sky:#6F8F88; --ink:#14262A; --sun:#FFC53D; --paper:#F3F0E4;
+    --disp:"Arial Narrow","Helvetica Neue Condensed","Liberation Sans Narrow","Nimbus Sans Narrow",Impact,sans-serif;
+    --caps:"Courier New","Liberation Mono",monospace;
+    --serif:Georgia,"Times New Roman","Liberation Serif",serif;
+    --snap:cubic-bezier(.3,1.4,.4,1);
+    --gut:clamp(16px,4vw,56px);
+  }
+  *{box-sizing:border-box;margin:0}
+  body{background:var(--sky);color:var(--ink);font:16px/1.6 var(--serif);min-height:100vh;overflow-x:hidden}
+  body.umbrella{cursor:none}
+  /* sky: faint bloom high centre, darkening toward the yard */
+  body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+    background:
+      radial-gradient(115% 62% at 50% -8%,rgba(243,240,228,.26),transparent 58%),
+      linear-gradient(180deg,transparent 52%,rgba(20,38,42,.17))}
+  .wrap{max-width:1240px;margin:0 auto;padding-inline:var(--gut);position:relative}
+  .label{font:600 11px/1.4 var(--caps);letter-spacing:.24em;text-transform:uppercase;opacity:.78}
+
+  /* ─── masthead ─── */
+  .mast{display:flex;align-items:center;gap:30px;padding:16px calc(var(--gut) + 230px) 10px var(--gut)}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;white-space:nowrap}
+  .brand b{font:400 24px/1 var(--disp);text-transform:uppercase;letter-spacing:.04em}
+  .brand i{font:italic 13px/1 var(--serif);opacity:.85}
+  .topnav{margin-left:auto;display:flex;gap:24px}
+  .topnav a{color:inherit;text-decoration:none;padding:4px 0;position:relative}
+  .topnav a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--sun);
+    transform:scaleX(0);transform-origin:left;transition:transform .4s ease}
+  .topnav a:hover::after{transform:scaleX(1)}
+
+  /* ─── meta strip ─── */
+  .meta{display:flex;flex-wrap:wrap;gap:4px 26px;align-items:center;padding:4px var(--gut) 0}
+  .now{display:inline-flex;align-items:center;gap:9px}
+  .now::before{content:"";width:9px;height:9px;background:var(--sun);border:1.5px solid var(--ink);
+    border-radius:50% 50% 50% 0;transform:rotate(-45deg);animation:pip 2.2s ease-in-out infinite}
+  @keyframes pip{50%{transform:rotate(-45deg) scale(.68)}}
+
+  /* ─── hero ─── */
+  .hero{flex:1;display:flex;flex-direction:column;justify-content:center;padding:clamp(8px,2vh,26px) var(--gut) clamp(10px,2vh,22px)}
+  #h1{font:400 clamp(48px,10vw,132px)/.9 var(--disp);text-transform:uppercase;letter-spacing:-.004em;margin-left:-.02em}
+  #h1 .ln{display:block;animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+  #h1 .ln:nth-child(2){animation-delay:.12s}
+  @keyframes rise{from{clip-path:inset(0 0 100% 0);transform:translateY(.3em)}to{clip-path:inset(-8% -4% -8% -4%);transform:none}}
+  #h1 em{font-style:normal;color:var(--sun);text-shadow:.03em .03em 0 var(--ink)}
+  #usually{font:400 clamp(26px,4.6vw,60px)/1 var(--disp);text-transform:uppercase;color:var(--sun);
+    text-shadow:.03em .035em 0 var(--ink);margin-top:.18em;transform-origin:0 100%;
+    animation:upop .8s var(--snap) .85s both}
+  @keyframes upop{from{opacity:0;transform:translateY(.3em) rotate(-2deg)}to{opacity:1;transform:none}}
+  .hero-foot{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 36px;margin-top:clamp(12px,2.2vh,24px)}
+  #sub{font-size:clamp(16px,1.4vw,20px);line-height:1.45;max-width:31em}
+  .hint{display:flex;align-items:center;gap:11px;max-width:24em}
+  .hint svg{flex:none}
+  .cta{display:inline-flex;align-items:center;gap:11px;background:var(--sun);color:var(--ink);text-decoration:none;
+    border:2px solid var(--ink);padding:13px 20px 12px;font:600 12px/1 var(--caps);letter-spacing:.2em;text-transform:uppercase;
+    box-shadow:4px 5px 0 var(--ink);transition:transform .28s var(--snap),box-shadow .28s var(--snap)}
+  .cta:hover{transform:translate(-2px,-3px);box-shadow:7px 9px 0 var(--ink)}
+  .cta:active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink)}
+  .cta .arr{transition:transform .3s ease}
+  .cta:hover .arr{transform:translateX(5px)}
+
+  /* ─── horizon: the works + yard + shift ─── */
+  .horizon{position:relative;height:clamp(150px,22vh,210px);overflow:hidden}
+  #plant{position:absolute;left:0;right:0;bottom:40px;width:100%;height:110px;display:block}
+  #plant .pl{transform-box:fill-box;transform-origin:50% 100%;animation:plume 11s ease-in-out infinite alternate}
+  #plant .pl.b{animation-duration:15s;animation-delay:-5s}
+  @keyframes plume{from{transform:translate(0,0) scale(1);opacity:.5}to{transform:translate(13px,-4px) scale(1.1);opacity:.3}}
+  .pavement{position:absolute;left:0;right:0;bottom:0;height:40px;border-top:2px solid var(--ink);
+    background:linear-gradient(180deg,rgba(20,38,42,.24),rgba(20,38,42,.06))}
+  .pavement::after{content:"";position:absolute;top:0;left:0;width:100%;height:100%;
+    background:repeating-linear-gradient(90deg,transparent 0 96px,rgba(20,38,42,.15) 96px 97px);
+    transform:perspective(80px) rotateX(42deg) scale(2.1);transform-origin:top center}
+  .ped{position:absolute;bottom:0;left:0;will-change:transform;animation:stroll var(--dur,70s) linear var(--del,0s) infinite}
+  .ped.rev{animation-name:strollR}
+  .ped svg{display:block;overflow:visible;height:auto}
+  .ped.rev svg{transform:scaleX(-1);transform-origin:center}
+  @keyframes stroll{from{transform:translateX(-120px)}to{transform:translateX(calc(100vw + 40px))}}
+  @keyframes strollR{from{transform:translateX(calc(100vw + 40px))}to{transform:translateX(-120px)}}
+  .ped .lg{transform-box:fill-box;transform-origin:50% 0;animation:stride var(--st,.6s) ease-in-out infinite alternate}
+  .ped .lg.b{animation-direction:alternate-reverse}
+  .ped .fig{animation:bob var(--st,.6s) ease-in-out infinite alternate}
+  @keyframes stride{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+  @keyframes bob{from{transform:translateY(0)}to{transform:translateY(1.3px)}}
+
+  /* ─── fixed chips ─── */
+  .controls{position:fixed;top:14px;right:var(--gut);z-index:60;display:flex;gap:8px}
+  .chip{appearance:none;border:2px solid var(--ink);background:var(--paper);color:var(--ink);cursor:pointer;
+    font:600 11px/1 var(--caps);letter-spacing:.18em;text-transform:uppercase;height:40px;padding:0 14px;
+    border-radius:20px;display:inline-flex;align-items:center;gap:8px;
+    box-shadow:3px 3.5px 0 var(--ink);transition:transform .25s var(--snap),box-shadow .25s var(--snap),background .25s}
+  .chip:hover{transform:translate(-1px,-2px);box-shadow:5px 6px 0 var(--ink)}
+  .chip:active{transform:translate(2px,2.5px);box-shadow:.5px .5px 0 var(--ink)}
+  .chip.go{background:var(--sun)}
+  body.inside .chip.go{background:var(--ink);color:var(--sun)}
+  .chip svg{flex:none;display:block;overflow:visible}
+  .cdrops line{stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;opacity:0}
+  .chip[aria-pressed="true"] .cdrops line{animation:cd .7s linear infinite}
+  .chip[aria-pressed="true"] .cdrops line:nth-child(2){animation-delay:-.24s}
+  .chip[aria-pressed="true"] .cdrops line:nth-child(3){animation-delay:-.48s}
+  .chip[aria-pressed="false"] .cmute{opacity:1}
+  .cmute{opacity:0;stroke:var(--ink);stroke-width:1.6;stroke-linecap:round;transition:opacity .2s}
+  @keyframes cd{0%{opacity:0;transform:translate(1px,-2px)}25%{opacity:1}100%{opacity:0;transform:translate(-1.5px,6px)}}
+
+  /* ─── sections ─── */
+  .sec{padding:clamp(56px,9vh,110px) var(--gut) 0}
+  .kicker{display:flex;align-items:center;gap:13px;margin-bottom:12px}
+  .kicker::before{content:"";width:40px;height:2px;background:var(--ink)}
+  .sec h2{font:400 clamp(34px,6vw,84px)/.95 var(--disp);text-transform:uppercase;letter-spacing:-.002em;margin-bottom:18px}
+  .sec h2 em{font-style:normal;color:var(--sun);text-shadow:.03em .035em 0 var(--ink)}
+  .panel{background:var(--paper);border:2px solid var(--ink);box-shadow:8px 9px 0 rgba(20,38,42,.34);
+    padding:clamp(20px,3vw,38px);position:relative}
+  .panel p{max-width:62ch}
+  .flow{margin:24px 0 0;padding-top:20px;border-top:1.5px dashed rgba(20,38,42,.34)}
+  .flow svg{display:block;width:100%;height:auto;max-width:min(100%,880px);overflow:visible}
+  .flow text{font:600 10px var(--caps);letter-spacing:.14em;fill:var(--ink)}
+  .flow figcaption{font:600 10.5px/1.5 var(--caps);letter-spacing:.18em;text-transform:uppercase;opacity:.75;margin-top:12px}
+  .grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:18px}
+  .grade{border:1.5px solid rgba(20,38,42,.42);padding:11px 12px 12px;font:600 10.5px/1.35 var(--caps);
+    letter-spacing:.1em;text-transform:uppercase;display:flex;flex-direction:column;gap:6px;transition:background .25s}
+  .grade:hover{background:var(--sun)}
+  .grade .v{font:italic 13px/1.3 var(--serif);text-transform:none;letter-spacing:0;opacity:.82}
+
+  /* ─── footer: the drip basin ─── */
+  .foot{position:relative;margin-top:clamp(64px,10vh,130px);padding:0 var(--gut) 24px;text-align:center;overflow:hidden}
+  #mark{font:400 clamp(44px,10vw,130px)/1 var(--disp);text-transform:uppercase;letter-spacing:-.01em;position:relative;z-index:2}
+  #basin{position:relative;height:clamp(96px,13vw,160px);margin-top:-10px;overflow:hidden;
+    border-top:2px solid rgba(20,38,42,.28)}
+  #basin .mir{position:absolute;inset:0;overflow:hidden}
+  #refl{display:block;font:400 clamp(44px,10vw,130px)/1 var(--disp);color:rgba(20,38,42,.5);
+    text-transform:uppercase;letter-spacing:-.01em;transform:scaleY(-1);opacity:.8;
+    filter:url(#wob)}
+  #basin::after{content:"";position:absolute;inset:0;background:radial-gradient(80% 100% at 50% 0%,rgba(20,38,42,.13),transparent 70%)}
+  .fine{margin-top:18px}
+
+  /* ─── wet veil ─── */
+  #veil{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden;
+    --ux:-999px;--uy:-999px;--ur:0;
+    -webkit-backdrop-filter:blur(1.6px) saturate(.5) contrast(.93) brightness(.96);
+    backdrop-filter:blur(1.6px) saturate(.5) contrast(.93) brightness(.96);
+    -webkit-mask-image:radial-gradient(circle at var(--ux) var(--uy),transparent calc(var(--ur) - 26px),#000 var(--ur));
+    mask-image:radial-gradient(circle at var(--ux) var(--uy),transparent calc(var(--ur) - 26px),#000 var(--ur));
+    transition:opacity 1.2s ease}
+  #veil .stk{position:absolute;left:0;right:0;top:-768px;bottom:0;opacity:.7;background-size:384px 768px;
+    animation:flow 7.5s linear infinite;will-change:transform}
+  #veil .stk.b{animation-duration:12s;opacity:.45;background-position:173px 260px;background-size:520px 768px}
+  @keyframes flow{to{transform:translateY(768px)}}
+  body.inside #veil{opacity:0}
+  #rainCv{position:fixed;inset:0;z-index:50;pointer-events:none;display:block}
+
+  @media (max-width:980px){.topnav{display:none}.mast{padding-right:var(--gut)}}
+  @media (max-width:640px){
+    .brand i{display:none}.brand b{font-size:18px}
+    .controls{top:10px;right:10px;gap:6px}
+    .chip{height:36px;padding:0 10px;font-size:10px;letter-spacing:.12em}
+    .hint{display:none}
+    .hero-foot{flex-direction:column;align-items:flex-start}
+    .horizon{height:130px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation:none!important;transition-duration:.01s!important}
+  }
+</style>
+</head>
+<body class="umbrella">
+<canvas id="rainCv"></canvas>
+<div id="veil"><div class="stk" id="stkA"></div><div class="stk b" id="stkB"></div></div>
+<div class="controls">
+  <button class="chip snd" id="soundBtn" aria-pressed="false" aria-label="">
+    <svg width="30" height="26" viewBox="0 0 30 26" fill="none" aria-hidden="true">
+      <path d="M7.5 16c-2.8 0-4.5-1.9-4.5-4.2 0-2.2 1.6-4 3.8-4.3C7.6 4.9 10 3 13.2 3c3.7 0 6.4 2.5 6.9 5.7 2.3.4 3.9 2.1 3.9 4.3 0 1.7-1.1 3-3 3Z" fill="#F3F0E4" stroke="#14262A" stroke-width="1.6" stroke-linejoin="round"/>
+      <g class="cdrops"><line x1="10" y1="18.5" x2="8.8" y2="21.5"/><line x1="15" y1="18.5" x2="13.8" y2="21.5"/><line x1="20" y1="18.5" x2="18.8" y2="21.5"/></g>
+      <line class="cmute" x1="8" y1="21" x2="22" y2="21"/>
+    </svg>
+  </button>
+  <button class="chip go" id="insideBtn">Control room</button>
+</div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="wob"><feTurbulence id="wobT" type="turbulence" baseFrequency="0.013 0.08" numOctaves="2" result="t"/><feDisplacementMap id="wobD" in="SourceGraphic" in2="t" scale="13" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+
+<div class="above">
+<header class="mast">
+  <a class="brand" href="#top">
+    <svg width="26" height="30" viewBox="0 0 26 30" aria-hidden="true"><path d="M8.6 28V8.4q4.4-5.6 8.8 0V28Z" fill="#F3F0E4" stroke="#14262A" stroke-width="1.5" stroke-linejoin="round"/><rect x="9.4" y="14.6" width="7.2" height="3.2" fill="#FFC53D"/><path d="M5.2 13.4h15.6M5.2 19.6h15.6" stroke="#14262A" stroke-width="1.5" stroke-linecap="round"/><path d="M3.6 28h18.8" stroke="#14262A" stroke-width="1.8" stroke-linecap="round"/><path d="M13 2.6v3" stroke="#14262A" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <b id="brandName"></b><i id="brandTag"></i>
+  </a>
+  <nav class="topnav label" id="topnav" aria-label=""></nav>
+</header>
+
+<div class="meta label">
+  <span id="place"></span>
+  <span class="now"><span id="gradeK"></span>:&nbsp;<span id="nowFalling" aria-live="polite"></span></span>
+</div>
+
+<section class="hero" id="hero">
+  <h1 id="h1"></h1>
+  <p id="usually"></p>
+  <div class="hero-foot">
+    <p id="sub"></p>
+    <p class="hint label">
+      <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="17.5" fill="none" stroke="#14262A" stroke-width="1.3" stroke-dasharray="2 4"/><path d="M7 19c1-6.5 5.5-9.5 12-9.5S30 12.5 31 19c-1.8-1.6-3.6-1.6-6 0-1.8-1.6-3.6-1.6-6 0-1.8-1.6-3.6-1.6-6 0-1.8-1.6-4.2-1.6-6 0Z" fill="#FFC53D" stroke="#14262A" stroke-width="1.3" stroke-linejoin="round"/><path d="M19 19v8a2.2 2.2 0 0 1-4.4 0" fill="none" stroke="#14262A" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span id="hint"></span>
+    </p>
+    <a class="cta" href="#flagship"><span id="cta"></span><svg class="arr" width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5h19M14.5 1.5 19 5l-4.5 3.5" fill="none" stroke="#14262A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+  </div>
+</section>
+
+<div class="horizon" aria-hidden="true">
+  <svg id="plant" viewBox="0 0 1600 110" preserveAspectRatio="none"></svg>
+  <div class="pavement" data-ledge></div>
+  <div id="peds"></div>
+</div>
+<!-- yard -->
+</div>
+
+<main id="top">
+  <section class="sec wrap" id="flagship">
+    <p class="kicker label" id="n4k"></p>
+    <h2 id="n4h"></h2>
+    <div class="panel" data-ledge><p id="n4p"></p>
+      <figure class="flow">
+        <svg viewBox="0 0 640 200" role="img" aria-label="Diagram of the plant in one line: gas from the kiln enters the absorber column, where a falling film of solvent catches the carbon dioxide; the loaded solvent goes to the boiler, where heat releases the carbon dioxide; the carbon dioxide is squeezed and piped eleven kilometres into basalt two kilometres down.">
+          <rect x="0" y="140" width="640" height="60" fill="#14262A" fill-opacity=".1"/>
+          <path d="M0 140h640" stroke="#14262A" stroke-width="2"/>
+          <path d="M20 150l14 44M60 150l14 44M100 150l14 44M140 150l14 44M180 150l14 44M220 150l14 44M260 150l14 44M300 150l14 44M340 150l14 44M380 150l14 44M420 150l14 44M460 150l14 44M540 150l14 44M580 150l14 44M620 150l14 44" stroke="#14262A" stroke-opacity=".2" stroke-width="1.2"/>
+          <text x="18" y="187">BASALT · 2 KM DOWN</text>
+          <path d="M16 140V106l30-18 30 18v34Z" fill="#14262A" fill-opacity=".24"/>
+          <text x="46" y="80" text-anchor="middle">KILN</text>
+          <path d="M78 122h66" stroke="#14262A" stroke-width="2"/>
+          <path d="M140 117l8 5-8 5Z" fill="#14262A"/>
+          <text x="112" y="114" text-anchor="middle">GAS IN</text>
+          <path d="M150 140V36q21-11 42 0v104Z" fill="#F3F0E4" stroke="#14262A" stroke-width="2"/>
+          <path d="M171 46v86" stroke="#FFC53D" stroke-width="4" stroke-dasharray="2 6" stroke-linecap="round"/>
+          <path d="M146 62h50M146 90h50M146 118h50" stroke="#14262A" stroke-width="1.6"/>
+          <text x="202" y="58">ABSORBER</text>
+          <path d="M171 26V11" stroke="#14262A" stroke-width="2"/>
+          <path d="M166 13l5-9 5 9Z" fill="#14262A"/>
+          <text x="183" y="15">CLEAN GAS OUT</text>
+          <path d="M192 132h138" stroke="#14262A" stroke-width="2"/>
+          <path d="M326 127l8 5-8 5Z" fill="#14262A"/>
+          <text x="261" y="125" text-anchor="middle">SOLVENT + CO2</text>
+          <path d="M330 104H197" stroke="#14262A" stroke-width="2"/>
+          <path d="M201 99l-8 5 8 5Z" fill="#14262A"/>
+          <text x="265" y="97" text-anchor="middle">SOLVENT BACK</text>
+          <rect x="330" y="92" width="66" height="48" fill="#F3F0E4" stroke="#14262A" stroke-width="2"/>
+          <path d="M344 126q6-10 12 0t12 0" fill="none" stroke="#FFC53D" stroke-width="3" stroke-linecap="round"/>
+          <text x="363" y="84" text-anchor="middle">BOILER</text>
+          <path d="M396 116h104" stroke="#14262A" stroke-width="2"/>
+          <path d="M496 111l8 5-8 5Z" fill="#14262A"/>
+          <text x="448" y="108" text-anchor="middle">CO2, SQUEEZED</text>
+          <path d="M500 116v56" stroke="#14262A" stroke-width="2"/>
+          <path d="M495 168l5 9 5-9Z" fill="#14262A"/>
+          <text x="513" y="163">PIPED 11 KM</text>
+        </svg>
+        <figcaption>The whole plant in one line: catch it, squeeze it, keep it.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="sec wrap" id="catalogue" data-sec>
+    <p class="kicker label" id="catk"></p>
+    <h2 id="cath"></h2>
+    <div class="panel" data-ledge><div class="grid2" id="grades"></div></div>
+  </section>
+
+  <section class="sec wrap" id="repairs" data-sec>
+    <p class="kicker label" id="repk"></p>
+    <h2 id="reph"></h2>
+    <div class="panel" data-ledge><p id="repp"></p></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div id="mark"></div>
+  <div id="basin" data-ledge data-ledge-pool="pool"><div class="mir"><span id="refl"></span></div></div>
+  <p class="label" id="footNote"></p>
+  <p class="label fine" id="footFine"></p>
+</footer>
+
+<script type="module">
+/* rain.js — a full-viewport rain field the pointer shelters from.
+ *
+ *   Typed-array drops in three depth layers (thin fast far, thick slow
+ *   near), slanted by a slowly cycling wind with rare gusts. Drops die on
+ *   content "ledges" (panel top edges) or the pavement into splash crowns +
+ *   perspective ripple rings; drops that hit the umbrella canopy (ellipse-arc
+ *   collision) spawn beads that slide along the canopy to the eight rib tips,
+ *   where `tipWater` accumulates and drips off on a cooldown — a dry cone
+ *   sits beneath. The umbrella is spring-lagged, tilts into its velocity,
+ *   and folds/pops in a two-stage animation (closed = everything gets wet).
+ *   `dryMask` reports the circle the wet-veil should open.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+const sstep = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t) }
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+/* umbrella geometry in unit space (scaled by S) */
+const UMB = { rx: 128, rimY: 84, h: 108, top: -26, ry: 26, apex: -10, sc: 9,
+                     tx: [-128, -90.5, -45.2, 0, 45.2, 90.5, 128, 0, 0],
+                     ty: [84, 89, 93, 96, 93, 89, 84, 0, 0] }
+
+class Rain {
+  constructor(seed) {
+    const R = mulberry(seed || 11)
+    this.rand = R
+    this.W = 800; this.H = 600; this.T = 0
+    this.S = 1                      /* umbrella scale */
+    /* drops */
+    const MAXN = this.MAXN = 900
+    this.dx = new Float32Array(MAXN); this.dy = new Float32Array(MAXN)
+    this.dz = new Float32Array(MAXN); this.dl = new Uint8Array(MAXN)
+    this.alive = new Uint8Array(MAXN); this.N = 400; this.active = 300
+    /* beads on canopy */
+    const MB = this.MB = 64
+    this.bon = new Uint8Array(MB); this.bx = new Float32Array(MB); this.by = new Float32Array(MB)
+    this.bt = new Float32Array(MB); this.bs = new Float32Array(MB); this.bk = new Uint8Array(MB); this.br = new Float32Array(MB)
+    this.bnn = 0
+    this.tipWater = new Float32Array(8); this.tipCool = new Float32Array(8)
+    /* splashes, ripples, drips */
+    const MS = this.MS = 300, MR = this.MR = 200, MD = this.MD = 260
+    this.sx = new Float32Array(MS); this.sy = new Float32Array(MS)
+    this.svx = new Float32Array(MS); this.svy = new Float32Array(MS); this.sl = new Float32Array(MS); this.sn = 0
+    this.rpx = new Float32Array(MR); this.rpy = new Float32Array(MR); this.rpa = new Float32Array(MR); this.rpm = new Float32Array(MR); this.rpp = new Float32Array(MR); this.rn = 0
+    this.px = new Float32Array(MD); this.py = new Float32Array(MD); this.pvx = new Float32Array(MD); this.pvy = new Float32Array(MD); this.pr = new Float32Array(MD); this.pon = new Uint8Array(MD); this.pn = 0
+    /* weather */
+    this.I = .8; this.wind = 1; this.gustStart = -9; this.gustDur = 3; this.gustV = 0; this.gustAmp = 0
+    this.ledges = []; this.vis = []
+    /* umbrella state */
+    this.um = { x: 0, y: 0, vx: 0, vy: 0, tilt: 0, tv: 0, o: 1, anim: null, vis: 1 }
+    this.ptr = { x: 0, y: 0 }; this.userTook = false; this.inside = false
+    this.hitsFrame = 0; this.hitRate = 0; this.puddleBump = 0
+    this.shelter = false
+  }
+  resize(W, H) {
+    this.W = W; this.H = H
+    const lite = Math.min(W, H) < 620
+    const n = clamp(Math.round(W * H / 1450), 400, this.MAXN)
+    if (n !== this.N) { this.N = n; for (let i = 0; i < this.MAXN; i++) this.alive[i] = 0; for (let i = 0; i < n; i++) this.spawn(i, true) }
+    this.S = clamp(Math.min(W, H) / 840, .7, 1.05)
+    if (!this.userTook && !this.um.x) { const p = this.tour(0); this.um.x = p[0]; this.um.y = p[1] }
+  }
+  spawn(i, initial) {
+    const R = this.rand, W = this.W, H = this.H
+    const z = R(); this.dz[i] = z; const m = H * .55
+    this.dx[i] = R() * (W + 2 * m) - m; this.dy[i] = initial ? R() * H : -R() * 140 - 20
+    this.dl[i] = (z > .4 && R() < .42) ? 1 : 0; this.alive[i] = 1
+  }
+  splash(x, y, n, pow, vx0, RM) {
+    if (RM) return
+    const R = this.rand
+    for (let j = 0; j < n; j++) { const k = this.sn; this.sn = (this.sn + 1) % this.MS; this.sx[k] = x; this.sy[k] = y
+      const a = -Math.PI / 2 + (R() - .5) * 2.1; const v = (1.1 + R() * 1.6) * pow
+      this.svx[k] = Math.cos(a) * v + (vx0 || 0); this.svy[k] = Math.sin(a) * v; this.sl[k] = 1 }
+  }
+  ripple(x, y, max, persp, RM) {
+    if (RM) return
+    const k = this.rn; this.rn = (this.rn + 1) % this.MR
+    this.rpx[k] = x; this.rpy[k] = y; this.rpa[k] = .001; this.rpm[k] = max; this.rpp[k] = persp
+  }
+  drip(x, y, vx, r) {
+    const k = this.pn; this.pn = (this.pn + 1) % this.MD
+    this.px[k] = x; this.py[k] = y; this.pvx[k] = vx; this.pvy[k] = .6; this.pr[k] = r; this.pon[k] = 1
+  }
+  /* the y a drop meets: a ledge top (positive), a pool depth (negative), or 0 */
+  ground(x, y0, y1, i) {
+    const H = this.H
+    for (let j = 0; j < this.vis.length; j++) { const L = this.vis[j]
+      if (x > L.l && x < L.r) {
+        if (L.pool) { const depth = L.y + 10 + ((i * 37) % 100) / 100 * (Math.min(L.h, H - L.y) - 16)
+          if (y0 < depth && y1 >= depth) return -depth }
+        else if (y0 < L.y && y1 >= L.y) return L.y } }
+    return 0
+  }
+  hitCanopy(lx, cy, z, c, s, RM) {
+    const G = UMB, R = this.rand, um = this.um, S = this.S
+    this.hitsFrame++
+    if (z < .3 || RM) return
+    const face = (G.rimY - cy) * .55 * R(), ly = cy + face
+    const wx = um.x + S * (lx * c - ly * s), wy = um.y + S * (lx * s + ly * c)
+    if (R() < .5) this.splash(wx, wy, 2, .85, um.vx * .2, RM)
+    const f = clamp(lx / G.rx, -1, 1), k = Math.round(Math.acos(f) / (Math.PI / 4))
+    if (R() < .24) { const kk = k <= 1 ? 7 : k >= 3 ? 5 : 6; this.tipWater[kk] += 1; return }
+    for (let n = 0; n < this.MB; n++) { const b = (this.bnn + n) % this.MB; if (!this.bon[b]) { this.bnn = b + 1; this.bon[b] = 1; this.bx[b] = lx; this.by[b] = ly; this.bt[b] = 0; this.bs[b] = .008 + R() * .012; this.bk[b] = k; this.br[b] = 1.3 + z * 1.5; return } }
+    this.tipWater[k] += 1
+  }
+  tipWorld(k, c, s) {
+    const lx = UMB.tx[k], ly = UMB.ty[k]; return [this.um.x + this.S * (lx * c - ly * s), this.um.y + this.S * (lx * s + ly * c)]
+  }
+  tour(t) {
+    return [this.W * (.5 + .3 * Math.sin(t * .33 - .95)), this.H * (.40 + .13 * Math.sin(t * .21 + .2))]
+  }
+  /* cache content-block top edges as ledges (call on layout) */
+  cacheLedges(rects) {
+    this.ledges = rects            /* [{l,r,top,h,pool}] in document space */
+  }
+  setPointer(x, y) { this.ptr.x = x; this.ptr.y = y; this.userTook = true }
+  fold() {
+    const um = this.um
+    if (um.anim) return
+    um.anim = { p: 0, to: um.o > .5 ? 0 : 1, popped: 0 }
+  }
+  /* one frame: f = frame factor (~1 at 60fps), dt ms, scrollY for ledge->screen, RM reduced */
+  step(f, dt, scrollY, RM) {
+    const { um, W, H } = this, R = this.rand, T = this.T += dt / 1000
+    /* weather: slow drizzle↔downpour cycle + rare gusts */
+    const tI = this.inside ? 0 : .28 + .72 * (.5 - .5 * Math.cos((T + 17) * TAU / 46))
+    this.I += (tI - this.I) * (this.inside ? .06 : .03) * f
+    if (T > this.gustStart + this.gustDur) { this.gustStart = T + 14 + R() * 22; this.gustDur = 2.6 + R() * 2; this.gustAmp = (R() < .5 ? -1 : 1) * (5 + R() * 3.5) }
+    const gp = (T - this.gustStart) / this.gustDur; this.gustV = gp > 0 && gp < 1 ? this.gustAmp * Math.pow(Math.sin(gp * Math.PI), 2) : 0
+    this.wind = 1 + .7 * Math.sin(T * .21) + this.gustV
+    this.active = RM ? Math.round(this.N * .45) : Math.round(this.N * this.I)
+
+    /* umbrella follows pointer (or a slow tour) with lag + tilt */
+    let tx, ty
+    if (this.userTook) { tx = this.ptr.x; ty = this.ptr.y } else { const tp = this.tour(T); tx = tp[0]; ty = tp[1] }
+    if (RM) { um.vx = 0; um.vy = 0; um.x = tx; um.y = ty; um.tilt = 0 }
+    else {
+      const damp = Math.pow(.8, f)
+      um.vx = (um.vx + (tx - um.x) * .1 * f) * damp; um.vy = (um.vy + (ty - um.y) * .1 * f) * damp
+      um.x += um.vx * f; um.y += um.vy * f
+      const tt = clamp(um.vx * .034, -.44, .44) + this.gustV * .018
+      um.tv = (um.tv + (tt - um.tilt) * .13 * f) * Math.pow(.76, f); um.tilt += um.tv * f
+    }
+    if (um.anim) {
+      const A = um.anim; A.p += dt / (RM ? 1 : 400); const p = Math.min(1, A.p); let o
+      if (A.to === 0) {
+        if (p < .42) { const q = p / .42; o = 1 - .68 * (1 - Math.pow(1 - q, 3)) }
+        else if (p < .56) o = .32
+        else { const q = (p - .56) / .44; o = .32 * (1 - (1 - Math.pow(1 - q, 3))) }
+      } else {
+        if (p < .3) { const q = p / .3; o = .3 * (1 - Math.pow(1 - q, 3)) }
+        else if (p < .42) o = .3
+        else { const q = (p - .42) / .58, c1 = 2.4, c3 = c1 + 1; o = .3 + .7 * (1 + c3 * Math.pow(q - 1, 3) + c1 * Math.pow(q - 1, 2)) }
+      }
+      um.o = o
+      if (p >= 1) { um.o = A.to; um.anim = null }
+      if (A.to === 1 && !A.popped && p > .5) { A.popped = 1; const c0 = Math.cos(um.tilt), s0 = Math.sin(um.tilt)
+        for (let k = 0; k < 8; k++) { const tw = this.tipWorld(k, c0, s0); this.splash(tw[0], tw[1], 3, 1.5, (UMB.tx[k] / 150) * 2.4, RM) } }
+    }
+    um.vis += ((this.inside ? 0 : 1) - um.vis) * .12 * f
+    const c = Math.cos(um.tilt), s = Math.sin(um.tilt)
+    this.shelter = um.o > .55 && !this.inside && um.vis > .5
+
+    /* visible ledges */
+    this.vis.length = 0
+    for (let i = 0; i < this.ledges.length; i++) { const L = this.ledges[i], yy = L.top - scrollY
+      if (L.pool) { if (yy < H - 10 && yy + L.h > 30) { this.vis.push({ ...L, y: yy }) } }
+      else if (yy > 24 && yy < H + 40) { this.vis.push({ ...L, y: yy }) } }
+
+    if (RM) { this.hitsFrame = 0; return }
+
+    /* drops */
+    const spd = (.82 + .3 * this.I)
+    for (let i = 0; i < this.N; i++) {
+      if (!this.alive[i]) { if (i < this.active && R() < .06 * f) this.spawn(i, false); continue }
+      const z = this.dz[i], vy = (7 + z * 11) * spd * f, vx = this.wind * (.3 + z * .7) * f
+      const oy = this.dy[i]; this.dx[i] += vx; this.dy[i] += vy; const x = this.dx[i], y = this.dy[i]
+      if (this.shelter) {
+        const qx = (x - um.x) / this.S, qy = (y - um.y) / this.S, lx = qx * c + qy * s, ly = -qx * s + qy * c
+        if (lx > -UMB.rx && lx < UMB.rx) { const r = lx / UMB.rx, cy = UMB.rimY - UMB.h * Math.sqrt(1 - r * r)
+          if (ly > cy && ly < cy + 50) { this.hitCanopy(lx, cy, z, c, s, RM); if (i < this.active) this.spawn(i, false); else this.alive[i] = 0; continue } }
+      }
+      if (this.dl[i] && this.vis.length) { const gy = this.ground(x, oy, y, i)
+        if (gy > 0) { this.splash(x, gy, 2 + (R() < .4 ? 1 : 0), .9, vx * .1, RM); this.ripple(x, gy, 7 + z * 6, .28, RM); if (i < this.active) this.spawn(i, false); else this.alive[i] = 0; continue }
+        if (gy < 0) { this.ripple(x, -gy, 16 + z * 16, .34, RM); this.puddleBump = Math.min(26, this.puddleBump + 2.4); if (i < this.active) this.spawn(i, false); else this.alive[i] = 0; continue } }
+      if (y > H + 30) { if (i < this.active) this.spawn(i, false); else this.alive[i] = 0 }
+      else if (z > .62 && y > H - 5 - ((i * 13) % 16) && oy <= H - 5 - ((i * 13) % 16) && (i % 3) === 0) {
+        const by0 = H - 5 - ((i * 13) % 16); this.splash(x, by0, 2, .9, 0, RM); this.ripple(x, by0, 6 + z * 7, .28, RM); if (i < this.active) this.spawn(i, false); else this.alive[i] = 0 }
+    }
+    /* beads slide along the canopy to rib tips */
+    for (let i = 0; i < this.MB; i++) { if (!this.bon[i]) continue
+      if (!this.shelter) { this.bon[i] = 0; this.tipWater[this.bk[i]] += 1; continue }
+      this.bs[i] += .0028 * f; this.bt[i] += this.bs[i] * f; if (this.bt[i] >= 1) { this.bon[i] = 0; this.tipWater[this.bk[i]] += 1 } }
+    /* tips drip on cooldown, faster when shaken */
+    const shake = Math.min(1, (Math.abs(um.vx) + Math.abs(um.vy)) * .03)
+    for (let k = 0; k < 8; k++) {
+      this.tipCool[k] -= f
+      if (this.tipWater[k] >= 1 && this.tipCool[k] <= 0) {
+        const tw = this.tipWorld(k, c, s); this.drip(tw[0], tw[1] + 1, um.vx * .3 + this.wind * .15, 1.5 + R() * 1.1)
+        this.tipWater[k] -= 1; this.tipCool[k] = Math.max(3.2, 17 - this.tipWater[k] * 2.2 - shake * 10) * (.8 + R() * .4)
+        if (this.tipWater[k] > 14) this.tipWater[k] = 14
+      }
+    }
+    for (let i = 0; i < this.MD; i++) { if (!this.pon[i]) continue
+      const o2 = this.py[i]; this.pvy[i] += .42 * f; this.pvx[i] += (this.wind * .5 - this.pvx[i]) * .02 * f; this.px[i] += this.pvx[i] * f; this.py[i] += this.pvy[i] * f
+      const g2 = this.vis.length ? this.ground(this.px[i], o2, this.py[i], i) : 0
+      if (g2 > 0) { this.splash(this.px[i], g2, 3, 1.05, 0, RM); this.ripple(this.px[i], g2, 10, .28, RM); this.pon[i] = 0 }
+      else if (g2 < 0) { this.ripple(this.px[i], -g2, 24, .34, RM); this.puddleBump = Math.min(26, this.puddleBump + 3); this.pon[i] = 0 }
+      else if (this.py[i] > H - 4) { this.splash(this.px[i], H - 4, 3, 1, 0, RM); this.ripple(this.px[i], H - 4, 9, .28, RM); this.pon[i] = 0 } }
+    for (let i = 0; i < this.MS; i++) { if (this.sl[i] <= 0) continue; this.svy[i] += .22 * f; this.sx[i] += this.svx[i] * f; this.sy[i] += this.svy[i] * f; this.sl[i] -= .062 * f }
+    for (let i = 0; i < this.MR; i++) { if (this.rpa[i] <= 0) continue; this.rpa[i] += .036 * f; if (this.rpa[i] >= 1) this.rpa[i] = 0 }
+    this.hitRate += (this.hitsFrame / f - this.hitRate) * .12
+    this.hitsFrame = 0
+  }
+  /* the dry circle under the canopy (for the veil mask + assertions) */
+  dryMask() {
+    const um = this.um
+    return { x: um.x, y: um.y + 30 * this.S, r: this.shelter ? UMB.rx * this.S * .96 : 0 }
+  }
+  /* count live beads / drips / splashes for assertions */
+  counts() {
+    let b = 0, d = 0, s = 0, r = 0
+    for (let i = 0; i < this.MB; i++) b += this.bon[i]
+    for (let i = 0; i < this.MD; i++) d += this.pon[i]
+    for (let i = 0; i < this.MS; i++) s += this.sl[i] > 0 ? 1 : 0
+    for (let i = 0; i < this.MR; i++) r += this.rpa[i] > 0 ? 1 : 0
+    return { beads: b, drips: d, splashes: s, ripples: r, active: this.active }
+  }
+}
+
+/* ── umbrella drawing (in unit space, caller translates/scales/rotates) ── */
+function canopyPath(ctx) {
+  const G = UMB, rx = G.rx, rimY = G.rimY, h = G.h, top = G.top, k = .552
+  ctx.beginPath(); ctx.moveTo(-rx, rimY)
+  ctx.bezierCurveTo(-rx, rimY - k * h, -k * rx, top, 0, top)
+  ctx.bezierCurveTo(k * rx, top, rx, rimY - k * h, rx, rimY)
+  for (let i = 0; i < 4; i++) { const ax = G.tx[i], ay = G.ty[i], bx2 = G.tx[i + 1], by2 = G.ty[i + 1]; ctx.quadraticCurveTo((ax + bx2) / 2, (ay + by2) / 2 - G.sc, bx2, by2) }
+  ctx.closePath()
+}
+function drawUmbrella(ctx, um, S, SLATE, YELLOW, WHITE, RM, beads) {
+  const G = UMB, o = clamp(um.o, 0, 1.1), ap = G.apex
+  ctx.save(); ctx.translate(um.x, um.y); ctx.rotate(um.tilt); ctx.scale(S, S); ctx.globalAlpha = clamp(um.vis, 0, 1)
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  /* underside */
+  if (o > .12) { ctx.fillStyle = SLATE; ctx.beginPath(); ctx.ellipse(0, G.rimY, G.rx, G.ry, 0, 0, TAU); ctx.fill()
+    ctx.strokeStyle = 'rgba(242,242,238,.28)'; ctx.lineWidth = 1; ctx.beginPath()
+    const hubY = G.rimY + G.ry * .1; for (let i = 0; i < 5; i++) { ctx.moveTo(0, hubY - 16 * o); ctx.lineTo(G.tx[i] * .96, G.ty[i] - 2) } ctx.stroke() }
+  /* shaft + crook handle */
+  ctx.strokeStyle = SLATE; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(0, ap + 20); ctx.lineTo(0, 112); ctx.stroke()
+  ctx.strokeStyle = 'rgba(242,242,238,.5)'; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(-.8, G.rimY + G.ry); ctx.lineTo(-.8, 110); ctx.stroke()
+  ctx.strokeStyle = SLATE; ctx.lineWidth = 7.5; ctx.beginPath(); ctx.moveTo(0, 112); ctx.lineTo(0, 128); ctx.arc(-13, 128, 13, 0, Math.PI * .98); ctx.stroke()
+  ctx.strokeStyle = WHITE; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.moveTo(-3.6, 118); ctx.lineTo(3.6, 118); ctx.moveTo(-3.6, 127); ctx.lineTo(3.6, 127); ctx.stroke()
+  ctx.fillStyle = YELLOW; ctx.strokeStyle = SLATE; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.rect(-4.6, 107, 9.2, 5.5); ctx.fill(); ctx.stroke()
+  /* canopy: two ghost passes then solid */
+  ctx.save(); ctx.translate(0, 9 * o); canopyPath(ctx); ctx.fillStyle = 'rgba(44,51,56,.2)'; ctx.fill(); ctx.translate(0, -4.5 * o); canopyPath(ctx); ctx.fill(); ctx.restore()
+  canopyPath(ctx); ctx.fillStyle = YELLOW; ctx.fill()
+  /* alternate-panel shading */
+  ctx.fillStyle = 'rgba(44,51,56,.105)'
+  for (let i = 0; i < 4; i += 2) {
+    const ax = G.tx[i], ay = G.ty[i], bx2 = G.tx[i + 1], by2 = G.ty[i + 1]
+    ctx.beginPath(); ctx.moveTo(0, ap)
+    if (i === 0) ctx.bezierCurveTo(.552 * G.rx, G.top + (ap - G.top) * .2, G.rx, G.rimY - .552 * G.h, G.rx, G.rimY)
+    else ctx.quadraticCurveTo(ax * .9, ap + (ay - ap) * .3, ax, ay)
+    ctx.quadraticCurveTo((ax + bx2) / 2, (ay + by2) / 2 - G.sc, bx2, by2)
+    ctx.quadraticCurveTo(bx2 * .9, ap + (by2 - ap) * .3, 0, ap); ctx.fill() }
+  /* ribs + ferrule */
+  ctx.strokeStyle = 'rgba(44,51,56,.62)'; ctx.lineWidth = 1.15; ctx.beginPath()
+  for (let i = 1; i < 4; i++) { ctx.moveTo(0, ap); ctx.quadraticCurveTo(G.tx[i] * .9, ap + (G.ty[i] - ap) * .3, G.tx[i], G.ty[i]) }
+  ctx.moveTo(0, ap); ctx.lineTo(0, G.top); ctx.stroke()
+  canopyPath(ctx); ctx.strokeStyle = SLATE; ctx.lineWidth = 1.7; ctx.stroke()
+  ctx.fillStyle = SLATE; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.arc(G.tx[i], G.ty[i] + 1, 1.9, 0, TAU); ctx.fill() }
+  /* closed strap + ferrule */
+  if (o < .2) { ctx.globalAlpha = clamp(um.vis, 0, 1) * (1 - o / .2); ctx.strokeStyle = SLATE; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(-G.rx - 1, G.rimY - 52); ctx.lineTo(G.rx + 1, G.rimY - 46); ctx.stroke(); ctx.globalAlpha = clamp(um.vis, 0, 1) }
+  ctx.strokeStyle = SLATE; ctx.lineWidth = 3.2; ctx.beginPath(); ctx.moveTo(0, ap + 2); ctx.lineTo(0, G.top - 9); ctx.stroke()
+  ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(0, G.top - 9); ctx.lineTo(0, G.top - 17); ctx.stroke()
+  ctx.fillStyle = SLATE; ctx.beginPath(); ctx.ellipse(0, ap + 1, 4.2, 2.2, 0, 0, TAU); ctx.fill()
+  /* sliding beads */
+  if (!RM && beads) {
+    ctx.fillStyle = 'rgba(44,51,56,.38)'; ctx.beginPath()
+    for (let i = 0; i < beads.MB; i++) { if (!beads.bon[i]) continue
+      const b = beads.bt[i], k = beads.bk[i]
+      const tx0 = beads.bx[i], ty0 = beads.by[i], tx1 = G.tx[k], ty1 = G.ty[k]
+      const mx = (tx0 + tx1) / 2, my = (ty0 + ty1) / 2 - 14
+      const u = sstep(b), ix = (1 - u) * (1 - u) * tx0 + 2 * u * (1 - u) * mx + u * u * tx1
+      const iy = (1 - u) * (1 - u) * ty0 + 2 * u * (1 - u) * my + u * u * ty1
+      ctx.moveTo(ix + beads.br[i], iy); ctx.arc(ix, iy, beads.br[i], 0, TAU) }
+    ctx.fill()
+  }
+  ctx.restore()
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "Tenterby Works — Carbon Capture, Explained Simply",
+  "seed": 11,
+  "shopName": "Tenterby Works",
+  "shopTag": "carbon capture, plainly",
+  "place": "Tenterby · Kiln Road",
+  "grade": "Rain gauge",
+  "nav": [
+   "The absorber",
+   "The gauge",
+   "The rock"
+  ],
+  "h1": "IT IS RAINING <em>CARBON.</em><br>The plant takes it out.",
+  "sub": "Tenterby Works lifts carbon dioxide out of the air and puts it back in the rock. The rain on this page is the carbon and the umbrella is the absorber: whatever it covers stays dry. Three stops — the absorber, the gauge, the rock.",
+  "cta": "Meet the absorber",
+  "hint": "Drag the canopy across the lettering and it reads dry. Click to fold it — shut the plant and it all comes back down.",
+  "inside": "Control room",
+  "insideOut": "Back outside",
+  "indoors": "nothing — the roof is on",
+  "n4k": "Step one · the absorber",
+  "n4h": "Catch it",
+  "n4p": "Gas from the kiln next door climbs a sixty-metre column. Halfway up it meets a falling film of solvent — a liquid that grabs carbon dioxide and lets everything else through. Nitrogen and water vapour leave by the top. The loaded solvent goes next door to the boiler, where heat lets the carbon go again, and the solvent walks back to the column. It is a loop, it has been running since March, and the only thing it asks for is heat.",
+  "catk": "Site log · eleven grades of rain, and what the plant does with each",
+  "cath": "The rain gauge",
+  "repk": "Step three · the rock",
+  "reph": "Keep it",
+  "repp": "The carbon dioxide is squeezed until it is as dense as water, piped eleven kilometres down the road, and pushed into basalt two kilometres down. There it meets water and slowly turns to stone — carbonate, the same family as chalk. The cap rock above it is four hundred metres thick, so it stays. Every tonne is written in the ledger at the gatehouse, and the ledger is public.",
+  "mark": "TENTERBY",
+  "footNote": "Kiln Road, Tenterby · visitors on the first Saturday of the month, hard hats provided · the ledger is in the gatehouse · written by the day shift, Odile Farren",
+  "footFine": "Since 2021 · Mind the drip basin",
+  "grades": [
+   {
+    "name": "Wet air",
+    "v": "the solvent does not notice"
+   },
+   {
+    "name": "Spit",
+    "v": "walk the pipe rack"
+   },
+   {
+    "name": "A good soak",
+    "v": "cooling towers idle"
+   },
+   {
+    "name": "Vertical",
+    "v": "drain valves open"
+   },
+   {
+    "name": "Sideways",
+    "v": "wind wall up"
+   },
+   {
+    "name": "Collar weather",
+    "v": "hard hats on"
+   },
+   {
+    "name": "Downpour, with opinions",
+    "v": "stand in the control room"
+   },
+   {
+    "name": "Half sleet",
+    "v": "trace heating on"
+   },
+   {
+    "name": "Moor wind",
+    "v": "hold the sample line"
+   },
+   {
+    "name": "Squall",
+    "v": "four minutes to the gatehouse"
+   },
+   {
+    "name": "A Tenterby Friday",
+    "v": "the gauge gives up"
+   }
+  ],
+  "aria": {
+   "sound": "Rain on the pipework",
+   "nav": "Sections"
+  },
+  "gradeFmt": "No. {n} — {name}"
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = Object.values(BRIEFS).find(x => x.lang === LANGQ) || BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0]
+const $ = s => document.querySelector(s)
+document.documentElement.lang = BRIEF.lang || 'en'
+document.title = BRIEF.title
+window.__errs = window.__errs || []; addEventListener('error', e => window.__errs.push(String(e.message)))
+/* palette: read the CSS custom properties so the canvas draws in the page's own colours */
+const cssv = getComputedStyle(document.documentElement)
+const hex = n => (cssv.getPropertyValue(n).trim() || '#000000')
+const INK = hex('--ink'), SUN = hex('--sun'), PAPER = hex('--paper')
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)).join(',')
+const INKr = rgb(INK), PAPERr = rgb(PAPER)
+/* copy */
+$('#brandName').textContent = BRIEF.shopName
+$('#brandTag').textContent = BRIEF.shopTag
+$('#place').textContent = BRIEF.place
+$('#gradeK').textContent = BRIEF.grade
+const navTargets = ['#flagship', '#catalogue', '#repairs']
+/* accessible names come from the brief */
+$('#soundBtn').setAttribute('aria-label', (BRIEF.aria && BRIEF.aria.sound) || 'Rain sounds')
+$('#topnav').setAttribute('aria-label', (BRIEF.aria && BRIEF.aria.nav) || 'Sections')
+BRIEF.nav.forEach((n, i) => { const a = document.createElement('a'); a.href = navTargets[i] || '#flagship'; a.textContent = n; $('#topnav').appendChild(a) })
+const [h1big, h1small] = BRIEF.h1.split('<br>')
+const h1el = $('#h1')
+$('#usually').innerHTML = h1small || ''
+$('#sub').textContent = BRIEF.sub
+$('#cta').textContent = BRIEF.cta
+$('#hint').textContent = BRIEF.hint
+$('#insideBtn').textContent = BRIEF.inside
+$('#n4k').textContent = BRIEF.n4k; $('#n4h').textContent = BRIEF.n4h; $('#n4p').textContent = BRIEF.n4p
+$('#catk').textContent = BRIEF.catk; $('#cath').textContent = BRIEF.cath
+$('#repk').textContent = BRIEF.repk; $('#reph').textContent = BRIEF.reph; $('#repp').textContent = BRIEF.repp
+$('#mark').textContent = BRIEF.mark; $('#refl').textContent = BRIEF.mark
+$('#footNote').textContent = BRIEF.footNote; $('#footFine').textContent = BRIEF.footFine
+const gr = $('#grades')
+BRIEF.grades.forEach(g => { const d = document.createElement('div'); d.className = 'grade'; d.innerHTML = `<span>${g.name}</span><span class="v">${g.v}</span>`; gr.appendChild(d) })
+/* wrap the headline into two line spans for the staggered clip reveal */
+;(function lines(){
+  const cut = h1big.indexOf('<em>')
+  const before = cut >= 0 ? h1big.slice(0, cut) : h1big
+  const after = cut >= 0 ? h1big.slice(cut) : ''
+  h1el.innerHTML = `<span class="ln">${before.trim()}</span><span class="ln">${after.trim()}</span>`
+})()
+
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let RM = mq.matches
+
+const cv = $('#rainCv'), ctx = cv.getContext('2d')
+let W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1)
+const rain = new Rain(BRIEF.seed || 11)
+function size() { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; rain.resize(W, H); cacheLedges() }
+function cacheLedges() {
+  const sy = scrollY, rects = []
+  document.querySelectorAll('[data-ledge]').forEach(el => {
+    const r = el.getBoundingClientRect()
+    rects.push({ l: r.left, r: r.right, top: r.top + sy, h: r.height, pool: el.dataset.ledgePool === 'pool' })
+  })
+  rain.cacheLedges(rects)
+}
+size(); addEventListener('resize', size); addEventListener('scroll', cacheLedges, { passive: true })
+
+/* ─── skyline: the works — cooling towers, absorber columns, stacks, tanks, pipe racks ─── */
+void function plant(){
+  const G = 110, R = mulberry(53)
+  const far = [], near = [], det = [], steam = []
+  const f = n => +n.toFixed(1)
+  /* hyperboloid cooling tower */
+  const tower = (x, w, h, out) => { const t = G - h
+    out.push(`M${x} ${G}Q${f(x + w * .1)} ${f(G - h * .5)} ${f(x + w * .27)} ${t}h${f(w * .46)}Q${f(x + w * .9)} ${f(G - h * .5)} ${f(x + w)} ${G}Z`) }
+  /* absorber / regeneration column with a domed head and service platforms */
+  const column = (x, w, h, out) => { const t = G - h
+    out.push(`M${x} ${G}V${f(t + 4)}q${f(w / 2)} -6 ${w} 0V${G}Z`)
+    for (let y = t + 13; y < G - 14; y += 14 + R() * 5) out.push(`M${f(x - 3)} ${f(y)}h${w + 6}v2.2h-${w + 6}Z`) }
+  const stack = (x, w, h, out) => { const t = G - h
+    out.push(`M${f(x - 2)} ${G}V${G - 10}h${w + 4}V${G}Z`, `M${x} ${G - 10}V${t}h${w}V${G - 10}Z`, `M${f(x - 1.5)} ${t}h${w + 3}v3h-${w + 3}Z`) }
+  const tank = (x, w, h, out) => { const t = G - h
+    out.push(`M${x} ${G}V${f(t + 3)}q${f(w / 2)} -5 ${w} 0V${G}Z`) }
+  const shed = (x, w, h, rise, out) => { const t = G - h
+    out.push(`M${x} ${G}V${t}l${f(w / 2)} -${rise}l${f(w / 2)} ${rise}V${G}Z`) }
+  const box = (x, w, h, out) => out.push(`M${x} ${G}V${G - h}h${w}V${G}Z`)
+  const rack = (x, len, h, out) => { const t = G - h
+    out.push(`M${x} ${t}h${len}v3h-${len}Z`, `M${x} ${f(t + 9)}h${len}v2.4h-${len}Z`)
+    for (let px = x + 5; px < x + len; px += 27) out.push(`M${f(px)} ${t}v${h}h3v-${h}Z`) }
+  const gantry = (x, w, h, out) => { const t = G - h
+    out.push(`M${x} ${G}V${t}h5V${G}Z`, `M${f(x + w - 5)} ${G}V${t}h5V${G}Z`, `M${f(x - 8)} ${f(t - 4)}h${f(w + 16)}v5h-${f(w + 16)}Z`,
+      `M${f(x + w * .55)} ${f(t + 1)}v9h4v-9Z`, `M${f(x + w * .55 - 5)} ${f(t + 10)}h14v4h-14Z`) }
+  /* far layer: the rest of the site, faint in the wet */
+  tower(40, 92, 66, far); tower(150, 84, 58, far)
+  tank(270, 34, 26, far); tank(310, 34, 26, far); tank(350, 30, 22, far)
+  stack(420, 12, 84, far); rack(450, 150, 30, far)
+  column(640, 20, 80, far); tower(700, 78, 52, far)
+  tank(810, 40, 30, far); tank(858, 36, 24, far)
+  stack(930, 10, 74, far); shed(960, 130, 32, 10, far)
+  column(1130, 18, 76, far); tower(1180, 86, 60, far)
+  tank(1300, 30, 22, far); tank(1338, 30, 26, far); tank(1376, 30, 20, far)
+  stack(1450, 11, 70, far); shed(1480, 120, 28, 8, far)
+  /* steam off the cooling towers */
+  ;[[86, 44, 1], [192, 52, .9], [739, 58, .8], [1223, 50, 1]].forEach(([cx, cy, s], i) => {
+    steam.push(`<ellipse class="pl${i % 2 ? ' b' : ''}" cx="${cx}" cy="${cy}" rx="${f(17 * s)}" ry="${f(7 * s)}"/>`,
+      `<ellipse class="pl${i % 2 ? '' : ' b'}" cx="${f(cx + 15 * s)}" cy="${f(cy - 8 * s)}" rx="${f(13 * s)}" ry="${f(5.5 * s)}"/>`)
+  })
+  /* near layer: the capture train itself */
+  box(20, 124, 36, near)                       /* control room */
+  column(160, 26, 92, near)                    /* the absorber */
+  rack(190, 130, 40, near)
+  shed(340, 156, 40, 12, near)                 /* the kiln house */
+  tank(520, 60, 46, near)                      /* solvent tank */
+  column(610, 22, 76, near)                    /* regenerator */
+  box(640, 104, 32, near); stack(700, 9, 54, near)   /* boiler house */
+  box(790, 140, 30, near)                      /* compressor house */
+  column(960, 26, 88, near)
+  rack(992, 150, 36, near)
+  tank(1170, 36, 26, near); tank(1214, 36, 26, near)
+  gantry(1290, 120, 54, near)
+  column(1440, 20, 72, near)
+  tank(1478, 58, 34, near)
+  /* paper details: control-room glass, level gauges, a loading door */
+  for (let k = 0; k < 4; k++) det.push(`M${34 + k * 27} ${G - 25}h13v9h-13Z`)
+  for (let k = 0; k < 4; k++) det.push(`M${806 + k * 30} ${G - 21}h11v8h-11Z`)
+  det.push(`M${660} ${G - 22}h10v8h-10Z`, `M${684} ${G - 22}h10v8h-10Z`)
+  det.push(`M${396} ${G - 20}h22v20h-22Z`)
+  det.push(`M${530} ${G - 34}h40v2.2h-40Z`, `M${1488} ${G - 22}h38v2.2h-38Z`)
+  for (let k = 0; k < 3; k++) det.push(`M${1178 + k * 44} ${G - 16}h20v2h-20Z`)
+  $('#plant').innerHTML =
+    `<path d="${far.join('')}" fill="${INK}" fill-opacity=".14"/>` +
+    `<g fill="${PAPER}">${steam.join('')}</g>` +
+    `<path d="${near.join('')}" fill="${INK}" fill-opacity=".27"/>` +
+    `<path d="${det.join('')}" fill="${PAPER}" fill-opacity=".5"/>`
+}()
+
+/* ─── the shift: hard hats, hi-vis bands, sample cases, clipboards and dark brollies ─── */
+void function crowd(){
+  const R = mulberry(23)
+  const host = $('#peds')
+  const figure = o => {
+    let s = '<g class="fig">'
+    s += `<line class="lg a" x1="22" y1="70" x2="22" y2="92" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`
+    s += `<line class="lg b" x1="26" y1="70" x2="26" y2="92" stroke="${INK}" stroke-width="3.4" stroke-linecap="round"/>`
+    s += `<path d="M18 42Q24 38 30 42L${o.long ? '33 74H15' : '32 68H16'}Z" fill="${INK}"/>`
+    s += `<circle cx="24" cy="34" r="5.6" fill="${INK}"/>`
+    if (o.vest) s += `<path d="M18.5 50h11l.6 5.4H17.9Z" fill="${PAPER}" opacity=".6"/>`
+    if (o.hat) s += `<path d="M18 32.4q0-8.6 6-8.6t6 8.6Z" fill="${PAPER}" stroke="${INK}" stroke-width="1.3"/><path d="M15.4 32.4h17.2" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`
+    if (o.case) s += `<rect x="29" y="60" width="13" height="10" rx="1.6" fill="${INK}"/><path d="M32.6 60v-2.6h5.8v2.6" fill="none" stroke="${INK}" stroke-width="1.4"/>`
+    if (o.board) s += `<rect x="28.4" y="45" width="9.6" height="12.6" rx="1" fill="${PAPER}" stroke="${INK}" stroke-width="1.2"/><path d="M30.8 49.4h4.8M30.8 52.6h4.8" stroke="${INK}" stroke-width="1"/>`
+    if (o.brolly) {
+      s += `<line x1="31" y1="8" x2="31" y2="50" stroke="${INK}" stroke-width="1.4"/>`
+      s += `<path d="M5 26Q18 6 31 8T57 26q-6.5-4.4-13 0-6.5-4.4-13 0-6.5-4.4-13 0-6.5-4.4-13 0Z" fill="${INK}" stroke="${PAPER}" stroke-width="1" stroke-linejoin="round"/>`
+    }
+    return s + '</g>'
+  }
+  const cast = [
+    { sc: 1.02, dur: 72, del: -8, hat: 1, vest: 1 },
+    { sc: .92, dur: 58, del: -31, long: 1, rev: 1, brolly: 1 },
+    { sc: 1.06, dur: 64, del: -19, hat: 1, case: 1 },
+    { sc: .88, dur: 84, del: -54, rev: 1, hat: 1, vest: 1 },
+    { sc: .6, dur: 50, del: -40, brolly: 1 },
+    { sc: .97, dur: 90, del: -66, long: 1, board: 1 },
+    { sc: 1.0, dur: 76, del: -3, rev: 1, hat: 1, vest: 1, case: 1 },
+    { sc: .7, dur: 62, del: -47, rev: 1, brolly: 1, long: 1 }
+  ]
+  const small = W < 700
+  cast.forEach((o, idx) => {
+    if (small && (idx === 5 || idx === 7)) return
+    const sc = o.sc * (small ? .8 : 1), pave = 40, vbH = 96 + pave / sc
+    const el = document.createElement('div')
+    el.className = 'ped' + (o.rev ? ' rev' : '')
+    el.style.setProperty('--dur', (o.dur * (small ? .55 : 1)) + 's')
+    el.style.setProperty('--del', (o.del * (small ? .55 : 1)) + 's')
+    el.style.setProperty('--st', (.5 + o.sc * .14) + 's')
+    el.innerHTML = `<svg width="${(62 * sc).toFixed(1)}" height="${(vbH * sc).toFixed(1)}" viewBox="0 0 62 ${vbH.toFixed(1)}">` +
+      `<g transform="translate(0,${(2 * vbH - 12).toFixed(1)}) scale(1,-.4)" opacity=".16">${figure(o)}</g>${figure(o)}</svg>`
+    if (RM) { el.style.animation = 'none'; el.style.left = ((idx + .5) / cast.length * 100).toFixed(1) + '%' }
+    host.appendChild(el)
+  })
+}()
+
+/* ─── wet-glass streak texture for the veil ─── */
+void function streaks(){
+  const c = document.createElement('canvas'); c.width = 384; c.height = 768
+  const g = c.getContext('2d'), R = mulberry(7)
+  for (let i = 0; i < 170; i++) {
+    const x = R() * 384, y = R() * 768, len = 60 + R() * 380, w = .7 + R() * 2.4
+    const a = .04 + R() * .18, dark = R() < .28, col = dark ? INKr : PAPERr
+    for (let rep = -1; rep <= 0; rep++) {
+      const y0 = y + rep * 768, gr2 = g.createLinearGradient(0, y0, 0, y0 + len)
+      gr2.addColorStop(0, `rgba(${col},0)`); gr2.addColorStop(.8, `rgba(${col},${a})`); gr2.addColorStop(1, `rgba(${col},0)`)
+      g.strokeStyle = gr2; g.lineWidth = w; g.lineCap = 'round'; g.beginPath()
+      const wob = R() * 4.5 - 2.25
+      g.moveTo(x, y0); g.bezierCurveTo(x + wob, y0 + len * .3, x - wob, y0 + len * .6, x + wob * .4, y0 + len); g.stroke()
+      g.fillStyle = `rgba(${col},${Math.min(.45, a * 2.1)})`
+      g.beginPath(); g.ellipse(x + wob * .4, y0 + len, w * .9, w * 1.5, 0, 0, TAU); g.fill()
+    }
+  }
+  const url = `url(${c.toDataURL('image/png')})`
+  $('#stkA').style.backgroundImage = url; $('#stkB').style.backgroundImage = url
+}()
+
+/* ─── rain sound: filtered noise, synthesised here — no audio files, no requests ─── */
+let actx = null, sGain = null, sOn = false
+function soundInit() {
+  actx = new (window.AudioContext || window.webkitAudioContext)()
+  const len = actx.sampleRate * 4, buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0)
+  const R = mulberry(97)
+  let lp = 0
+  for (let i = 0; i < len; i++) { const w = R() * 2 - 1; lp += (w - lp) * .06; d[i] = w * .22 + lp * 1.6 }
+  const xf = Math.floor(actx.sampleRate * .25)               /* crossfade the tail into the head: seamless loop */
+  for (let i = 0; i < xf; i++) { const t = i / xf; d[i] = d[i] * t + d[len - xf + i] * (1 - t) }
+  const src = actx.createBufferSource(); src.buffer = buf; src.loop = true
+  const hp = actx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 520
+  const lpf = actx.createBiquadFilter(); lpf.type = 'lowpass'; lpf.frequency.value = 6800
+  sGain = actx.createGain(); sGain.gain.value = 0
+  src.connect(hp); hp.connect(lpf); lpf.connect(sGain); sGain.connect(actx.destination); src.start()
+}
+function soundLevel() {
+  if (!actx || !sGain) return
+  const v = sOn && !rain.inside ? .06 + .14 * clamp(rain.I, 0, 1) : 0
+  sGain.gain.setTargetAtTime(v, actx.currentTime, .35)
+}
+$('#soundBtn').addEventListener('click', () => {
+  sOn = !sOn
+  if (sOn && !actx) { try { soundInit() } catch (e) { sOn = false } }
+  if (actx && sOn) actx.resume()
+  $('#soundBtn').setAttribute('aria-pressed', String(sOn))
+  soundLevel()
+})
+
+const veil = $('#veil')
+addEventListener('pointermove', e => rain.setPointer(e.clientX, e.clientY))
+addEventListener('pointerdown', e => { rain.setPointer(e.clientX, e.clientY); if (!e.target.closest('button, input, a')) rain.fold() })
+
+$('#insideBtn').addEventListener('click', () => {
+  rain.inside = !rain.inside
+  document.body.classList.toggle('inside', rain.inside)
+  document.body.classList.toggle('umbrella', !rain.inside)
+  $('#insideBtn').textContent = rain.inside ? BRIEF.insideOut : BRIEF.inside
+  soundLevel()
+})
+
+const nowEl = $('#nowFalling')
+let lastGrade = ''
+function ticker() {
+  let g
+  if (rain.inside) g = BRIEF.indoors
+  else {
+    const n = BRIEF.grades.length
+    const gi = clamp(Math.floor((rain.I || 0) * n), 0, n - 1)
+    g = (BRIEF.gradeFmt || 'No. {n} — {name}').replace('{n}', gi + 1).replace('{name}', BRIEF.grades[gi].name)
+  }
+  if (g !== lastGrade) { lastGrade = g; nowEl.textContent = g }
+}
+
+let last = 0, fno = 0
+function tick(dt) {
+  const f = dt / 16.7; fno++
+  rain.step(f, dt, scrollY, RM)
+  /* draw */
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+  ctx.clearRect(0, 0, W, H)
+  if (!rain.inside) {
+    ctx.lineCap = 'round'
+    /* drops in three depth passes */
+    for (let b = 0; b < 3; b++) {
+      ctx.beginPath()
+      const lo = b / 3, hi = (b + 1) / 3
+      for (let i = 0; i < rain.N; i++) {
+        if (!rain.alive[i]) continue
+        const z = rain.dz[i]; if (z < lo || z >= hi) continue
+        const len = 8 + z * 16, vx = rain.wind * (.3 + z * .7), vy = 7 + z * 11
+        ctx.moveTo(rain.dx[i], rain.dy[i]); ctx.lineTo(rain.dx[i] - vx / vy * len, rain.dy[i] - len)
+      }
+      if (b === 0) { ctx.strokeStyle = `rgba(${PAPERr},.34)`; ctx.lineWidth = .8 }
+      else if (b === 1) { ctx.strokeStyle = `rgba(${INKr},.3)`; ctx.lineWidth = 1.05 }
+      else { ctx.strokeStyle = `rgba(${PAPERr},.7)`; ctx.lineWidth = 1.5 }
+      ctx.stroke()
+    }
+    /* splashes */
+    ctx.strokeStyle = `rgba(${PAPERr},.7)`; ctx.lineWidth = 1
+    for (let i = 0; i < rain.MS; i++) { if (rain.sl[i] <= 0) continue
+      ctx.globalAlpha = clamp(rain.sl[i], 0, 1)
+      ctx.beginPath(); ctx.moveTo(rain.sx[i], rain.sy[i]); ctx.lineTo(rain.sx[i] - rain.svx[i] * 1.4, rain.sy[i] - rain.svy[i] * 1.4); ctx.stroke() }
+    ctx.globalAlpha = 1
+    /* ripples */
+    for (let i = 0; i < rain.MR; i++) { if (rain.rpa[i] <= 0) continue
+      const a = rain.rpa[i], r = a * rain.rpm[i]
+      ctx.strokeStyle = `rgba(${PAPERr},${.5 * (1 - a)})`; ctx.lineWidth = 1
+      ctx.beginPath(); ctx.ellipse(rain.rpx[i], rain.rpy[i], r, r * (rain.rpp[i] || .3), 0, 0, TAU); ctx.stroke() }
+    /* drips */
+    ctx.fillStyle = `rgba(${INKr},.55)`
+    for (let i = 0; i < rain.MD; i++) { if (!rain.pon[i]) continue
+      ctx.beginPath(); ctx.arc(rain.px[i], rain.py[i], rain.pr[i], 0, TAU); ctx.fill() }
+    /* the umbrella itself */
+    drawUmbrella(ctx, rain.um, rain.S, INK, SUN, PAPER, RM, rain)
+    /* dry-circle veil tracks the umbrella */
+    const m = rain.dryMask()
+    veil.style.setProperty('--ux', m.x + 'px'); veil.style.setProperty('--uy', m.y + 'px'); veil.style.setProperty('--ur', m.r + 'px')
+    /* basin wobble strength */
+    const wd = document.getElementById('wobD')
+    if (wd) { rain.puddleBump *= .96; wd.setAttribute('scale', String(10 + rain.puddleBump)) }
+  }
+  if (fno % 18 === 0) { ticker(); soundLevel() }
+}
+function frame(now) {
+  requestAnimationFrame(frame)
+  const dt = Math.min(50, now - last); last = now; if (dt <= 0) return
+  tick(dt)
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (!CAPTURING) requestAnimationFrame(frame)
+
+let folded = false
+window.__scene = {
+  rain: () => rain,
+  stepRaw: (f, dt, sy, rm) => { rain.step(f == null ? 1 : f, dt == null ? 16.7 : dt, sy == null ? scrollY : sy, rm); },
+  setPointer: (x, y) => rain.setPointer(x, y),
+  fold: () => rain.fold(),
+  inside: b => { rain.inside = b === undefined ? !rain.inside : b },
+  dryMask: () => rain.dryMask(),
+  counts: () => rain.counts(),
+  state: () => ({ I: rain.I, wind: rain.wind, shelter: rain.shelter, o: rain.um.o, um: { x: rain.um.x, y: rain.um.y, tilt: rain.um.tilt }, hitRate: rain.hitRate, N: rain.N, active: rain.active }),
+  // deterministic capture contract used by the Lab cover recorder (dt in seconds)
+  ready: true,
+  slug: 'tenterby-carbon-capture',
+  cover: { fps: 24, frames: 288, posterAt: 5.5 },
+  script(s) {
+    /* the canopy sweeps the headline left→right, dips at the end, folds once around 8 s */
+    const p = Math.min(1, s / 10)
+    rain.setPointer(W * (.12 + .76 * p), H * (.30 + .10 * Math.sin(s * .9)))
+    if (s > 8 && !folded) { folded = true; rain.fold() }
+    if (s < 8) folded = false
+  },
+  // dt in seconds (Lab contract) or milliseconds (the local shoot harness passes 16.7)
+  step(n = 1, dt = 1 / 60) { const ms = dt > 1.5 ? dt : dt * 1000; for (let i = 0; i < n; i++) tick(ms) },
+  inspect: () => ({ errors: window.__errs?.length ?? 0 }),
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,2552 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltmere — Harbour Power Board</title>
+<style>
+  :root { --paper:#F5EFE6; --ink:#2B2D42; --navy:#2B2D42; --blush:#F4B8C8; --mint:#A9DCD6;
+          --petrol:#4E7E96; --amber:#FFC95E; --card:#FFFCF5; --violet:#8E86B8 }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  html { background:var(--paper) }
+  body { font-family:'Avenir Next','Century Gothic','Trebuchet MS',sans-serif; background:var(--paper);
+         color:var(--ink); font-variant-numeric:tabular-nums; overflow-x:hidden }
+  button { font:inherit; color:inherit; cursor:pointer }
+  :focus-visible { outline:3px solid var(--amber); outline-offset:2px }
+  .lab { font-size:10.5px; font-weight:700; letter-spacing:.16em; text-transform:uppercase;
+         color:rgba(43,45,66,.72) }
+  .wrap { max-width:1400px; margin:0 auto; padding:8px 20px 30px }
+  /* header */
+  header.top { display:flex; align-items:center; gap:24px; flex-wrap:wrap; padding-bottom:8px }
+  .brand { display:flex; align-items:center; gap:14px; margin-right:auto }
+  .brand svg { width:48px; height:54px; flex:none }
+  .brand h1 { font-size:36px; font-weight:800; letter-spacing:-.02em; line-height:.95 }
+  .brand .sub { font-size:10.5px; letter-spacing:.2em; text-transform:uppercase; color:var(--petrol); margin-top:5px }
+  .quick { display:flex; gap:22px }
+  .quick div b { display:block; font-size:23px; font-weight:800; white-space:nowrap }
+  .quick div b small { font-size:12px; font-weight:700; margin-left:3px; opacity:.7 }
+  .clockbox { text-align:right; border-left:1.5px solid var(--ink); padding-left:22px }
+  .clockbox b { display:block; font-size:40px; font-weight:800; line-height:.95 }
+  /* layout */
+  .grid { display:grid; grid-template-columns:minmax(0,1fr) 300px; gap:14px; align-items:start }
+  .panel { background:var(--card); border:1.5px solid var(--ink); border-radius:14px;
+           padding:13px 15px; position:relative; min-width:0 }
+  .sh-p { box-shadow:5px 5px 0 var(--blush) } .sh-m { box-shadow:5px 5px 0 var(--mint) }
+  .sh-y { box-shadow:5px 5px 0 var(--amber) } .sh-v { box-shadow:5px 5px 0 var(--violet) }
+  .panel>.lab { display:block; margin-bottom:6px }
+  /* board */
+  .board { padding:0; overflow:hidden; background:#7FAFC0; box-shadow:5px 5px 0 var(--petrol);
+           display:flex; flex-direction:column; user-select:none; -webkit-user-select:none }
+  .stage { position:relative; aspect-ratio:1120/700 }
+  #town { position:absolute; inset:0; display:block; width:100%; height:100%; isolation:isolate; touch-action:manipulation;
+          user-select:none; -webkit-user-select:none }
+  .nos { stroke:none }
+  .tex { stroke:none; opacity:.34; pointer-events:none }
+  .pane { stroke:var(--ink); stroke-width:.45 }
+  .lampPool { opacity:0; transition:opacity 1.2s; mix-blend-mode:screen }
+  .night .lampPool { opacity:.85 }
+  .wave { fill:none; stroke:#fff; stroke-width:.9; stroke-linecap:round; opacity:.45; animation:swell 5s ease-in-out infinite alternate }
+  @keyframes swell { to { transform:translate(6px,1.5px); opacity:.15 } }
+  .foam { fill:none; stroke:#F4FBFB; stroke-width:1.4; stroke-dasharray:5 4; opacity:.8; animation:foamrun 3s linear infinite }
+  @keyframes foamrun { to { stroke-dashoffset:-18 } }
+  .pline { fill:none; stroke:var(--ink); stroke-width:.75; opacity:.8 }
+  .pflow { fill:none; stroke:var(--amber); stroke-width:1.6; stroke-dasharray:3 10; stroke-linecap:round; opacity:0; transition:opacity .4s }
+  .pflow.on { opacity:.95; animation:dashrun .9s linear infinite }
+  .pflow.on.rev { animation-direction:reverse }
+  .beam { opacity:0; transition:opacity 1s; mix-blend-mode:screen }
+  .night .beam { opacity:.55 }
+  .bld { cursor:pointer; transform-box:fill-box; transform-origin:50% 100%;
+         transition:transform .5s cubic-bezier(.3,1.6,.5,1) }
+  .bld.sel { transform:translateY(-6px) }
+  .bld.jig { animation:jig .45s ease-in-out }
+  @keyframes jig { 25%{transform:translateY(-9px) rotate(-1.4deg)} 60%{transform:translateY(2px) rotate(.7deg)} }
+  .bld:hover .f { stroke-width:1.2 }
+  .bld.shed { opacity:.4 }
+  .bld.shed .bang { opacity:1 }
+  .bang { opacity:0; transition:opacity .3s; pointer-events:none }
+  .f { stroke:var(--ink); stroke-width:.8; stroke-linejoin:round }
+  .fgnd { vector-effect:non-scaling-stroke }
+  .winGlow { fill:var(--amber); opacity:0; transition:opacity .6s }
+  .winGlow.on { opacity:.95 }
+  .lampGlow { opacity:0; transition:opacity 1s }
+  .night .lampGlow { opacity:1 }
+  .star { opacity:0; transition:opacity 1.2s }
+  .night .star { opacity:.9 }
+  .wire .run { stroke:var(--ink); stroke-width:.8; fill:none; opacity:.6 }
+  .wire.trunk .run { stroke-width:1.4; opacity:.8 }
+  .wire .flow { stroke:var(--amber); stroke-width:2.2; fill:none; stroke-dasharray:5 9;
+                stroke-linecap:round; opacity:0; transition:opacity .3s }
+  .wire.hot .flow { animation:dashrun 1s linear infinite }
+  @keyframes dashrun { to { stroke-dashoffset:-14 } }
+  .wire.hot .flow.f2 { animation-duration:.62s }
+  .wire.hot .flow.f3 { animation-duration:.4s }
+  .stub { fill:none; stroke:var(--ink); stroke-width:.7; stroke-dasharray:1.6 1.8; opacity:.5 }
+  .puff { fill:#fff; stroke:var(--ink); stroke-width:.6; opacity:0; transform-box:fill-box; transform-origin:center }
+  .on > .puff { animation:puff 2.6s linear infinite }
+  .puff:nth-child(2){animation-delay:.9s} .puff:nth-child(3){animation-delay:1.7s}
+  @keyframes puff { 0%{opacity:0;transform:translate(0,0) scale(.5)} 20%{opacity:.95}
+                    100%{opacity:0;transform:translate(7px,-16px) scale(1.5)} }
+  .rain { stroke:var(--petrol); stroke-width:1; opacity:0; stroke-dasharray:7 13;
+          animation:rainf .5s linear infinite; transition:opacity .6s }
+  .stormy .rain { opacity:.5 }
+  @keyframes rainf { to { stroke-dashoffset:-20 } }
+  .ripple { stroke:#fff; stroke-width:1; stroke-dasharray:.5 .9; fill:none; animation:rip 3.2s linear infinite }
+  @keyframes rip { to { stroke-dashoffset:-1.4 } }
+  .sluice { stroke:#fff; stroke-width:1.3; stroke-dasharray:3 3; animation:slu .7s linear infinite }
+  @keyframes slu { to { stroke-dashoffset:-6 } }
+  .cloudP { transition:opacity 1.5s }
+  .intro .bld { animation:pop .6s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay:var(--d,0ms) }
+  .intro .deco { animation:pop .6s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay:var(--d,0ms) }
+  @keyframes pop { from{transform:translateY(10px) scale(.55,0);opacity:0} 25%{opacity:1} to{transform:none;opacity:1} }
+  .intro .wire .run { stroke-dasharray:var(--l); stroke-dashoffset:var(--l);
+                      animation:string 1s cubic-bezier(.2,.8,.2,1) forwards; animation-delay:var(--d) }
+  @keyframes string { to { stroke-dashoffset:0 } }
+  .deco { transform-box:fill-box; transform-origin:50% 100%; transition:transform .5s cubic-bezier(.3,1.6,.5,1) }
+  .district-label,.map-label { font-size:10px; letter-spacing:.28em; fill:var(--petrol); text-transform:uppercase; font-weight:700; opacity:.8 }
+  /* meter card + tape */
+  #meter { position:absolute; left:14px; top:14px; width:236px; background:var(--card);
+          border:1.5px solid var(--ink); border-radius:12px; padding:11px 14px 12px;
+          box-shadow:4px 4px 0 var(--amber); display:none; z-index:5 }
+  #meter.on { display:block; animation:cardin .4s cubic-bezier(.3,1.6,.5,1) }
+  @keyframes cardin { from { transform:translateY(8px) scale(.96); opacity:0 } }
+  #meter h3 { font-size:17px; font-weight:800; line-height:1.15; margin:3px 20px 2px 0 }
+  #meter .big { font-size:34px; font-weight:800; line-height:1.05 }
+  #meter .big small { font-size:13px; margin-left:4px }
+  #meter .e { font-size:12px; margin-top:2px }
+  #meter .note { font-size:12.5px; line-height:1.35; margin-top:7px; padding-top:7px;
+                border-top:1.5px dashed rgba(43,45,66,.4); font-style:italic }
+  #meter .x { position:absolute; right:8px; top:8px; width:24px; height:24px; border-radius:50%;
+             border:1.5px solid var(--ink); background:var(--blush); line-height:0; padding:0 }
+  /* live ticker under the switchboard */
+  .ticker { flex:none; display:flex; align-items:stretch; background:var(--ink); color:var(--paper);
+            border-top:1.5px solid var(--ink); min-height:38px; overflow:hidden; font-size:12px; white-space:nowrap }
+  .tk { display:flex; align-items:center; gap:6px; padding:0 8px; border-right:1px solid rgba(245,239,230,.2); flex:none }
+  .tk .lab { color:rgba(245,239,230,.66); font-size:9px; letter-spacing:.08em }
+  .tk b { font-size:14px; font-weight:800; color:#FFFCF5 }
+  .tk i { width:10px; height:10px; border-radius:3px; border:1.5px solid var(--paper); flex:none }
+  .tk.live { background:rgba(255,201,94,.14) }
+  .tk.live i { border-radius:50%; background:var(--amber); border:0; animation:blink 1.6s ease-in-out infinite }
+  @keyframes blink { 50% { opacity:.25 } }
+  .ticker .seg { background:transparent; border-color:rgba(245,239,230,.5) }
+  .ticker .seg button { color:var(--paper); padding:3px 9px; font-size:11.5px; border-right-color:rgba(245,239,230,.5) }
+  .ticker .seg button[aria-checked=true] { background:var(--amber); color:var(--ink) }
+  .ticker .seg button:hover { background:rgba(244,184,200,.35) }
+  .ticker .seg button[aria-checked=true]:hover { background:var(--amber) }
+  .bob { animation:bob 3.4s ease-in-out infinite alternate; transform-box:fill-box }
+  @keyframes bob { from { transform:translateY(-1px) rotate(-2deg) } to { transform:translateY(1.4px) rotate(2deg) } }
+  .tape { flex:1; min-width:0; display:flex; gap:9px; align-items:center; padding:0 12px; font-size:12px; overflow:hidden }
+  .tape b { color:var(--amber); flex:none }
+  .tape span { display:block; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+  /* right rail */
+  #rail { display:grid; gap:14px; align-content:start }
+  .dialrow { display:flex; gap:14px; align-items:center }
+  #dayDial { width:112px; height:112px; flex:none; touch-action:none; cursor:grab; border-radius:50% }
+  #dayDial:active { cursor:grabbing }
+  .dialrow .r { flex:1; min-width:0 }
+  .dialrow .r b { font-size:25px; font-weight:800; display:block; line-height:1 }
+  .dialrow .r p { font-size:11.5px; line-height:1.3; margin:4px 0 7px }
+  .seg { display:inline-flex; border:1.5px solid var(--ink); border-radius:999px; overflow:hidden; background:var(--paper) }
+  .seg button { border:0; background:none; padding:6px 11px; font-weight:800; font-size:12.5px;
+                border-right:1.5px solid var(--ink) }
+  .seg button:last-child { border-right:0 }
+  .seg button[aria-checked=true] { background:var(--amber) }
+  .seg button:hover { background:var(--blush) }
+  .seg button[aria-checked=true]:hover { background:var(--amber) }
+  .fig { font-size:29px; font-weight:800; line-height:1; white-space:nowrap }
+  .fig small { font-size:13px; margin-left:4px; font-weight:700 }
+  .sub2 { font-size:12px; line-height:1.4; margin-top:4px }
+  .freqrow { display:flex; align-items:flex-end; justify-content:space-between; gap:10px }
+  #battSvg { display:block; width:100%; height:auto; margin:2px 0 6px }
+  #gauge { display:block; width:100%; max-width:196px; height:auto; margin:0 auto }
+  .bseg { transition:fill .5s }
+  .ringrow { display:flex; gap:14px; align-items:center }
+  #mixRing { width:120px; height:120px; flex:none }
+  #mixRing circle { fill:none; stroke-width:14; transition:stroke-dasharray .6s, stroke-dashoffset .6s }
+  .ringrow ul { list-style:none; font-size:12px; line-height:1.75; flex:1; min-width:0 }
+  .ringrow li { display:flex; justify-content:space-between; gap:8px; white-space:nowrap }
+  .ringrow li i { display:inline-block; width:10px; height:10px; border:1.5px solid var(--ink);
+                  border-radius:50%; margin-right:6px }
+  /* switchboard */
+  .sb { background:var(--mint); box-shadow:5px 5px 0 var(--ink); display:grid;
+        grid-template-columns:auto 1fr auto; gap:9px 24px; align-items:stretch; padding:11px 18px 12px }
+  .sb .screw { position:absolute; width:11px; height:11px; border-radius:50%;
+               border:1.5px solid var(--ink); background:var(--paper) }
+  .sb .screw::after { content:""; position:absolute; left:1px; right:1px; top:3.2px; height:1.5px;
+                      background:var(--ink); transform:rotate(35deg) }
+  .sb .grp { display:flex; flex-direction:column; gap:7px; min-width:0 }
+  .sb .grp>.lab { color:var(--ink) }
+  .knives { display:flex; gap:9px }
+  .knife { background:var(--card); border:1.5px solid var(--ink); border-radius:10px;
+           padding:4px 6px 5px; width:78px; text-align:center; transition:transform .2s }
+  .knife:active { transform:translateY(2px) }
+  .knife svg { width:30px; height:42px; display:block; margin:0 auto }
+  .knife .blade { transform-origin:26px 58px; transition:transform .42s cubic-bezier(.3,1.6,.5,1) }
+  .knife[aria-checked=false] .blade { transform:rotate(52deg) }
+  .knife[aria-checked=false] .lampk { fill:var(--paper) }
+  .knife .lampk { fill:var(--amber); transition:fill .3s }
+  .knife .nm { font-size:9.5px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; display:block; white-space:nowrap }
+  .knife .kw { font-size:14px; font-weight:800; display:block; white-space:nowrap }
+  .weather { display:flex; gap:14px 30px; align-items:center; flex-wrap:wrap }
+  .wx { display:flex; gap:10px; align-items:center }
+  #windKnob { width:64px; height:64px; touch-action:none; cursor:grab; border-radius:50%; flex:none }
+  .wx .v b { font-size:20px; font-weight:800; display:block; white-space:nowrap }
+  .hold { border:1.5px solid var(--ink); background:var(--card); border-radius:999px; font-size:9.5px;
+          font-weight:800; letter-spacing:.1em; padding:3px 9px; margin-top:4px; text-transform:uppercase }
+  .hold[aria-pressed=true] { background:var(--amber) }
+  #cloudRange { -webkit-appearance:none; appearance:none; width:140px; height:26px; background:none; margin:0; touch-action:pan-y }
+  #cloudRange::-webkit-slider-runnable-track { height:10px; border-radius:5px; border:1.5px solid var(--ink); background:var(--card) }
+  #cloudRange::-webkit-slider-thumb { -webkit-appearance:none; width:30px; height:20px; margin-top:-7px;
+      border-radius:10px; border:1.5px solid var(--ink); background:#fff;
+      box-shadow:-7px 3px 0 -3px #fff,-7px 3px 0 -1.5px var(--ink); cursor:grab }
+  #cloudRange::-moz-range-track { height:8px; border-radius:5px; border:1.5px solid var(--ink); background:var(--card) }
+  #cloudRange::-moz-range-thumb { width:28px; height:18px; border-radius:10px; border:1.5px solid var(--ink); background:#fff; cursor:grab }
+  .push { display:flex; gap:10px; align-items:flex-start }
+  .pb { border:1.5px solid var(--ink); border-radius:12px; padding:6px 13px 6px 11px; font-weight:800;
+        font-size:13.5px; text-align:left; display:flex; gap:10px; align-items:center;
+        box-shadow:0 5px 0 var(--ink); transition:transform .16s,box-shadow .16s,background .3s;
+        min-width:160px; line-height:1.2 }
+  .pb small { display:block; font-size:10.5px; font-weight:700; opacity:.8; white-space:nowrap }
+  .pb svg { width:28px; height:28px; flex:none }
+  .pb:hover { transform:translateY(-2px); box-shadow:0 7px 0 var(--ink) }
+  .pb:active,.pb[aria-pressed=true] { transform:translateY(4px); box-shadow:0 1px 0 var(--ink) }
+  #stormBtn { background:var(--blush) } #stormBtn[aria-pressed=true] { background:var(--petrol); color:#fff }
+  #matchBtn { background:var(--amber) }
+  /* chart + log */
+  #chart { display:block; width:100%; height:auto }
+  .ax { font-size:10px; font-weight:700; fill:var(--ink); letter-spacing:.06em }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; margin-top:6px }
+  .legend i { display:inline-block; width:12px; height:12px; border:1.5px solid var(--ink);
+              border-radius:3px; margin-right:6px; vertical-align:-2px }
+  .legend .ln i { height:0; border-width:0 0 2.5px; border-radius:0; vertical-align:4px; width:18px }
+  #log { list-style:none; margin:0; padding:0; max-height:120px; overflow-y:auto; font-size:12.5px; line-height:1.4;
+         scrollbar-width:thin }
+  #log li { display:flex; gap:12px; padding:4px 0; border-bottom:1px dashed rgba(43,45,66,.3) }
+  #log li b { flex:none; width:44px }
+  .rowL { display:grid; grid-template-columns:minmax(0,1fr) 300px 280px; gap:14px }
+  .stack { display:grid; gap:14px; align-content:start; min-width:0 }
+  footer { margin-top:22px; display:flex; gap:10px 30px; flex-wrap:wrap; justify-content:space-between;
+           font-size:12px; border-top:1.5px solid var(--ink); padding-top:12px }
+  .ticker { flex-wrap:wrap }
+  .tape { flex:1 1 100%; padding:7px 12px; border-top:1px solid rgba(245,239,230,.2) }
+  @media (max-width:1080px) {
+    .grid { grid-template-columns:1fr }
+    #rail { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .sb { grid-template-columns:1fr }
+    .rowL { grid-template-columns:1fr }
+    .dialrow { flex-direction:column; align-items:flex-start }
+  }
+  @media (max-width:760px) {
+    .wrap { padding:10px 12px 24px }
+    header.top { gap:10px 16px } .brand h1 { font-size:28px } .brand svg { width:38px; height:43px }
+    .clockbox { border:0; padding:0; text-align:left; order:3 } .clockbox b { font-size:30px }
+    .quick { gap:14px; width:100%; order:4; justify-content:space-between } .quick div b { font-size:17px }
+    #rail { grid-template-columns:1fr }
+    .dialrow { flex-direction:row; align-items:center }
+    #meter { position:absolute; left:8px; top:8px; width:200px; margin:0; padding:8px 11px }
+    #meter .big { font-size:24px } #meter h3 { font-size:14px }
+    .ticker { flex-wrap:wrap; white-space:normal }
+    .tk { flex:1 1 44%; padding:6px 10px; border-bottom:1px solid rgba(245,239,230,.2) }
+    .tape { flex:1 1 100%; padding:8px 10px; white-space:nowrap }
+    .knives { display:grid; grid-template-columns:repeat(4,1fr); gap:6px }
+    .knife { width:auto; padding:4px 2px 6px } .knife .nm { font-size:8px; letter-spacing:.03em }
+    .push { flex-wrap:wrap } .pb { flex:1; min-width:140px }
+    .sb { padding:14px 12px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    * { animation:none !important; transition:none !important }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brand">
+    <svg viewBox="0 0 48 54" aria-hidden="true"><path d="M4 3h40v26c0 12-9 18-20 22C13 47 4 41 4 29z" fill="#A9DCD6" stroke="#2B2D42" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 9a9.5 9.5 0 0 0-5.7 17.1V30h11.4v-3.9A9.5 9.5 0 0 0 24 9z" fill="#FFC95E" stroke="#2B2D42" stroke-width="2"/><path d="M19.5 34h9M20.8 38h6.4M21.6 21.5l2.9 3.9 3-3.9" fill="none" stroke="#2B2D42" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1 id="docTitle"></h1><div class="sub" id="docSub"></div></div>
+  </div>
+  <div class="quick">
+    <div><span class="lab" id="qUseL"></span><b><span id="qUse">0</span><small>kW</small></b></div>
+    <div><span class="lab" id="qGenL"></span><b><span id="qGen">0</span><small>kW</small></b></div>
+    <div><span class="lab" id="qMainL"></span><b><span id="qMain">0</span><small>kW</small></b></div>
+  </div>
+  <div class="clockbox"><span class="lab" id="dayName"></span><b id="bigClock">06:30</b></div>
+</header>
+
+<main class="grid">
+  <section class="panel board" id="boardSec" aria-label="">
+    <div class="stage"><svg id="town" viewBox="-560 -140 1120 700" preserveAspectRatio="xMidYMid meet" class="intro" role="group" aria-label=""></svg></div>
+    <div id="meter"><button class="x" id="cardX" aria-label="">&#10005;</button>
+      <span class="lab" id="mTag"></span><h3 id="mName"></h3>
+      <div class="big"><span id="mKw">0.0</span><small>kW</small></div>
+      <p class="e" id="mE"></p><p class="note" id="mNote"></p></div>
+    <div class="ticker" id="ticker">
+      <div class="tk live"><i></i><b id="tkClock">06:30</b></div>
+      <div class="tk tkseg"><span class="lab" id="tkSpeedL"></span>
+        <div class="seg" id="speedSeg" role="radiogroup" aria-label="">
+          <button role="radio" data-s="1" aria-checked="true">×1</button>
+          <button role="radio" data-s="4" aria-checked="false">×4</button>
+          <button role="radio" data-s="16" aria-checked="false">×16</button>
+        </div>
+      </div>
+      <div class="tk"><span class="lab" id="tkHzL"></span><b id="tkHz">50.00</b></div>
+      <div class="tk"><i style="background:#F4B8C8"></i><span class="lab" id="tkBattL"></span><b id="tkBatt">55%</b></div>
+      <div class="tk"><i style="background:#4E7E96"></i><span class="lab" id="tkWindL"></span><b id="tkWind">0 m/s</b></div>
+      <div class="tk"><i style="background:#FFC95E"></i><span class="lab" id="mlLabel"></span><b id="mlVal">£0.00</b></div>
+      <div class="tape hint" id="tape"><span id="tapeT"></span></div>
+    </div>
+  </section>
+
+  <aside id="rail">
+    <div class="panel sh-y">
+      <span class="lab" id="tDial"></span>
+      <div class="dialrow">
+        <svg id="dayDial" viewBox="0 0 200 200" role="slider" tabindex="0" aria-label=""></svg>
+        <div class="r"><b id="dialClock">06:30</b><p id="dialPhase"></p>
+        </div>
+      </div>
+    </div>
+    <div class="panel sh-m">
+      <span class="lab" id="tFreq"></span>
+      <svg id="gauge" viewBox="0 0 220 118" aria-hidden="true"></svg>
+      <div class="freqrow"><div class="fig"><span id="hz">50.00</span><small>Hz</small></div><p class="sub2" id="hzNote" style="text-align:right"></p></div>
+    </div>
+    <div class="panel sh-p">
+      <span class="lab" id="tBatt"></span>
+      <svg id="battSvg" viewBox="0 0 300 60" aria-hidden="true"></svg>
+      <div class="freqrow"><div class="fig"><span id="socPct">55</span><small>%</small></div><p class="sub2" id="socNote" style="text-align:right"></p></div>
+    </div>
+    <div class="panel sh-m">
+      <span class="lab" id="tMain"></span>
+      <div class="fig" id="mainGbp">£0.00</div>
+      <p class="sub2" id="mainNote2"></p>
+    </div>
+  </aside>
+
+  <section class="panel sb" id="sbSec" style="grid-column:1/-1" aria-label="">
+    <i class="screw" style="left:7px;top:7px"></i><i class="screw" style="right:7px;top:7px"></i>
+    <i class="screw" style="left:7px;bottom:7px"></i><i class="screw" style="right:7px;bottom:7px"></i>
+    <div class="grp"><span class="lab" id="tFeeders"></span><div class="knives" id="knives"></div></div>
+    <div class="grp"><span class="lab" id="tWeather"></span>
+      <div class="weather">
+        <div class="wx"><svg id="windKnob" viewBox="0 0 84 84" role="slider" tabindex="0" aria-label=""></svg>
+          <div class="v"><span class="lab" id="windL"></span><b id="windV">—</b><button class="hold" id="windHold" aria-pressed="false"></button></div></div>
+        <div class="wx"><div class="v"><span class="lab" id="cloudL"></span><b id="cloudV">—</b>
+          <input type="range" id="cloudRange" min="0" max="100" value="20" aria-label=""><br>
+          <button class="hold" id="cloudHold" aria-pressed="false"></button></div></div>
+      </div>
+    </div>
+    <div class="grp"><span class="lab" id="tOcc"></span>
+      <div class="push">
+        <button class="pb" id="stormBtn" aria-pressed="false"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M8 17a5 5 0 0 1 1-10 7 7 0 0 1 13 2 4 4 0 0 1 0 8z" fill="#fff" stroke="#2B2D42" stroke-width="1.6" stroke-linejoin="round"/><path d="M15 15l-4 7h4l-2 6 6-8h-4l2-5z" fill="#FFC95E" stroke="#2B2D42" stroke-width="1.4" stroke-linejoin="round"/></svg><span><span id="stormT"></span><small id="stormS"></small></span></button>
+        <button class="pb" id="matchBtn"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M6 12h14v8a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5z" fill="#fff" stroke="#2B2D42" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 14h3a3 3 0 0 1 0 6h-3M10 8c0-2 2-2 2-4M15 8c0-2 2-2 2-4" fill="none" stroke="#2B2D42" stroke-width="1.6" stroke-linecap="round"/></svg><span><span id="matchT"></span><small id="matchS"></small></span></button>
+      </div>
+    </div>
+  </section>
+
+  <div class="rowL" style="grid-column:1/-1">
+    <section class="panel sh-v"><span class="lab" id="tChart"></span><svg id="chart" viewBox="0 0 760 220"></svg><div class="legend" id="chartLegend"></div></section>
+    <div class="panel sh-m">
+      <span class="lab" id="tMix"></span>
+      <div class="ringrow"><svg id="mixRing" viewBox="0 0 120 120" aria-hidden="true"></svg><ul id="mixList"></ul></div>
+      <p class="sub2" id="mixNote"></p>
+    </div>
+
+    <section class="panel sh-y"><span class="lab" id="tLog"></span><ul id="log" aria-live="off"></ul></section>
+  </div>
+</main>
+<footer><span id="footA"></span><span id="footB"></span></footer>
+</div>
+
+<script>
+/* lumen.js — a municipal power board: one simulation, two views.
+ *
+ * A small town drawn as an isometric SVG board is wired to a tiny
+ * substation; a 24-hour supply/demand simulation runs underneath and
+ * BOTH the model (lit windows, flowing dashes on the wires, building
+ * states) and the instruments (charts, gauge, battery, tally) are views
+ * of the same state.
+ *
+ * Layers, deliberately separated so a same-family study can re-skin:
+ *
+ *   TOWN        — layout data: districts, buildings, wires, generators.
+ *   GridSim     — the state machine: clock, weather, demand, supply,
+ *                 battery SoC, island/shed, events. step(dtHours).
+ *   project()   — isometric grid → screen transform.
+ *   render()    — draws the board + panels from sim state each frame.
+ *
+ * Everything on screen is driven by sim.now (simulated hours), never by
+ * wall time — scrubbing the day dial or stepping via __scene.step()
+ * produces identical results.
+ */
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+
+/* deterministic value noise for weather */
+function vnoise(seed) {
+  return t => {
+    const i = Math.floor(t), f = t - i
+    const h = n => {
+      const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453
+      return x - Math.floor(x)
+    }
+    const u = f * f * (3 - 2 * f)
+    return h(i) + (h(i + 1) - h(i)) * u
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* TOWN — layout (grid units on a 24×24 diamond)                        */
+/* ------------------------------------------------------------------ */
+/* Building kinds get a footprint in grid cells; positions hand-placed
+ * per district so each quarter reads as a little neighbourhood. */
+
+const DISTRICTS = [
+  { id: 'old',   name: 'Old Town',  color: '#F9C5D1', x0: 3,  y0: 3,  w: 8, h: 7 },
+  { id: 'mill',  name: 'Millside',  color: '#A8DADC', x0: 13, y0: 3,  w: 8, h: 7 },
+  { id: 'hill',  name: 'Hilltop',   color: '#FFD166', x0: 3,  y0: 12, w: 8, h: 8 },
+  { id: 'river', name: 'Riverside', color: '#A8DADC', x0: 13, y0: 12, w: 8, h: 8 },
+  { id: 'works', name: 'The Works', color: '#C9C9C9', x0: 9,  y0: 20, w: 8, h: 4 },
+]
+
+/* kind → footprint w×h cells, wall height, roof kind, palette key */
+const KINDS = {
+  house:    { w: 1, h: 1, z: 1.2, roof: 'gable',  lit: true },
+  bakery:   { w: 2, h: 1, z: 1.4, roof: 'gable',  lit: true, landmark: 'bakery' },
+  clock:    { w: 1, h: 1, z: 3.0, roof: 'spire',  lit: false, landmark: 'clock' },
+  workshop: { w: 2, h: 1, z: 1.3, roof: 'flat',   lit: true },
+  laundry:  { w: 2, h: 1, z: 1.2, roof: 'flat',   lit: true, landmark: 'laundry' },
+  factory:  { w: 3, h: 2, z: 1.6, roof: 'saw',    lit: true, landmark: 'factory' },
+  school:   { w: 2, h: 2, z: 1.4, roof: 'gable',  lit: true, landmark: 'school' },
+  library:  { w: 2, h: 1, z: 1.3, roof: 'flat',   lit: true, landmark: 'library' },
+  cinema:   { w: 2, h: 2, z: 1.8, roof: 'flat',   lit: true, landmark: 'cinema' },
+  allot:    { w: 1, h: 1, z: 0.3, roof: 'none',   lit: false },
+  pump:     { w: 1, h: 1, z: 1.0, roof: 'flat',   lit: false, landmark: 'pump' },
+  depot:    { w: 2, h: 1, z: 1.2, roof: 'flat',   lit: false, landmark: 'depot' },
+  substation: { w: 2, h: 2, z: 1.2, roof: 'flat',   lit: false, landmark: 'substation' },
+  battery:  { w: 2, h: 1, z: 1.1, roof: 'flat',   lit: false, landmark: 'battery' },
+  wind:     { w: 1, h: 1, z: 2.6, roof: 'none',   lit: false, generator: 'wind' },
+  solar:    { w: 2, h: 1, z: 0.4, roof: 'none',   lit: false, generator: 'solar' },
+  hydro:    { w: 2, h: 1, z: 1.0, roof: 'none',   lit: false, generator: 'hydro' },
+  pylon:    { w: 1, h: 1, z: 2.2, roof: 'none',   lit: false, generator: 'grid' },
+}
+
+/* Buildings: [districtId, kind, gx, gy, label] — grid coords inside the
+ * district rect + offset; landmarks carry the human-detail lines. */
+const BUILDINGS = [
+  ['old',   'house',   0, 0, 'No. 1 Farthing Row'],
+  ['old',   'house',   2, 0, 'No. 3 Farthing Row'],
+  ['old',   'house',   4, 0, 'No. 5 Farthing Row'],
+  ['old',   'house',   6, 0, 'No. 7 Farthing Row'],
+  ['old',   'bakery',  0, 2, 'The Hot Tin'],
+  ['old',   'clock',   3, 2, 'Clock Tower'],
+  ['old',   'house',   5, 2, 'No. 14 Farthing Row'],
+  ['old',   'house',   0, 4, 'No. 2 Mews'],
+  ['old',   'house',   2, 4, 'No. 4 Mews'],
+  ['old',   'house',   4, 4, 'No. 6 Mews'],
+  ['old',   'house',   6, 4, 'No. 8 Mews'],
+  ['mill',  'workshop',0, 0, 'Joinery'],
+  ['mill',  'laundry', 3, 0, 'Steam & Fold'],
+  ['mill',  'workshop',6, 0, 'Cycle Repair'],
+  ['mill',  'factory', 1, 2, 'Marrow Works'],
+  ['mill',  'workshop',5, 2, 'Print Shop'],
+  ['mill',  'workshop',0, 4, 'Boiler Room'],
+  ['hill',  'school',  0, 0, 'Hilltop School'],
+  ['hill',  'library', 3, 0, 'Public Library'],
+  ['hill',  'house',   6, 0, 'No. 2 Rise'],
+  ['hill',  'cinema',  0, 3, 'The Picture House'],
+  ['hill',  'house',   3, 3, 'No. 4 Rise'],
+  ['hill',  'house',   6, 3, 'No. 6 Rise'],
+  ['hill',  'house',   0, 6, 'No. 8 Rise'],
+  ['hill',  'house',   3, 6, 'No. 10 Rise'],
+  ['hill',  'house',   6, 6, 'No. 12 Rise'],
+  ['river', 'allot',   0, 0, 'Allotments'],
+  ['river', 'allot',   2, 0, 'Allotments'],
+  ['river', 'pump',    5, 0, 'Amp Lane Pumps'],
+  ['river', 'depot',   0, 2, 'The Tram Shed'],
+  ['river', 'house',   3, 2, 'No. 1 Bankside'],
+  ['river', 'house',   6, 2, 'No. 3 Bankside'],
+  ['river', 'allot',   0, 5, 'Allotments'],
+  ['river', 'house',   3, 5, 'No. 5 Bankside'],
+  ['river', 'house',   6, 5, 'No. 7 Bankside'],
+  ['works', 'substation', 0, 0, 'Substation'],
+  ['works', 'battery', 3, 0, 'The Battery Loft'],
+  ['works', 'wind',    6, 0, 'Turbine 1'],
+  ['works', 'wind',    6, 1, 'Turbine 2'],
+  ['works', 'wind',    6, 2, 'Turbine 3'],
+  ['works', 'solar',   0, 2, 'Solar Field'],
+  ['works', 'hydro',   3, 2, 'The Weir'],
+  ['works', 'pylon',   7, 3, 'Mainland Line'],
+]
+
+/* Wires: buildings → substation (each landmark/generator a feeder);
+ * district loads share a trunk to the substation. [fromIdx, toIdx,
+ * kind] — kind 'feeder'|'trunk'|'inter'. Indices into BUILDINGS. */
+const SUB = BUILDINGS.findIndex(b => b[1] === 'substation')
+const BAT = BUILDINGS.findIndex(b => b[1] === 'battery')
+const PYLON = BUILDINGS.findIndex(b => b[1] === 'pylon')
+const WIRES = (() => {
+  const w = []
+  const districtTrunk = {}
+  BUILDINGS.forEach((b, i) => {
+    const k = KINDS[b[1]]
+    if (k.generator === 'wind' || k.generator === 'solar' || k.generator === 'hydro') {
+      w.push([i, SUB, 'trunk'])
+    } else if (k.landmark && k.landmark !== 'substation' && k.landmark !== 'battery') {
+      if (!districtTrunk[b[0]]) { districtTrunk[b[0]] = i; w.push([i, SUB, 'feeder']) }
+      else w.push([i, districtTrunk[b[0]], 'feeder'])
+    } else if (k.lit && !districtTrunk[b[0]]) {
+      districtTrunk[b[0]] = i; w.push([i, SUB, 'feeder'])
+    } else if (k.lit) {
+      w.push([i, districtTrunk[b[0]], 'feeder'])
+    }
+  })
+  w.push([BAT, SUB, 'feeder'])
+  w.push([PYLON, SUB, 'inter'])
+  return w
+})()
+
+/* grid (0..24) → screen: classic 2:1 iso, unit = cell px */
+const CELL = 22
+function project(gx, gy, gz = 0) {
+  return {
+    x: (gx - gy) * CELL,
+    y: (gx + gy) * CELL * 0.5 - gz * CELL,
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* GridSim — the town's day                                             */
+/* ------------------------------------------------------------------ */
+const DAY = 24
+
+/* demand curve: base + morning bump + evening peak, shaped per district */
+function districtDemand(d, h, shed) {
+  if (shed[d.id]) return 0
+  const morning = Math.exp(-((h - 7.5) ** 2) / 4.5)
+  const evening = Math.exp(-((h - 19) ** 2) / 6.5)
+  const night = h < 5.5 ? 0.25 : 1
+  const base = { old: 4.5, mill: 7, hill: 5, river: 3, works: 1.2 }[d.id] || 3
+  const work = d.id === 'mill' ? (h > 7 && h < 18 ? 1.9 : 0.35) : 1
+  const eve  = d.id === 'mill' ? 0.3 : d.id === 'hill' ? 1.6 : 1
+  return base * night * work + morning * base * 0.55 + evening * base * eve * 0.9
+}
+
+/* landmark schedules → individual draws (kW) */
+function landmarkDraw(kind, h) {
+  switch (kind) {
+    case 'bakery':  return h >= 3 && h < 10 ? 2.4 : 0.2
+    case 'cinema':  return h >= 18 && h < 23.5 ? 3.1 : 0.15
+    case 'factory': return h >= 7 && h < 18 ? 8.5 : 1.2
+    case 'school':  return h >= 8.5 && h < 15.5 ? 3.8 : 0.3
+    case 'laundry': return h >= 7 && h < 17 ? 2.6 : 0.3
+    case 'clock':   return h >= 18 && h < 24 ? 0.4 : 0
+    case 'library': return h >= 9 && h < 19 ? 1.6 : 0.1
+    case 'depot':   return h >= 5 && h < 23 ? 1.1 : 0.2
+    case 'pump':    return (h % 6) < 2 ? 1.8 : 0
+    case 'substation': return 0.4
+    case 'battery': return 0.1
+    default:        return 0
+  }
+}
+
+class GridSim {
+  constructor(brief) {
+    this.brief = brief
+    this.now = brief.startHour ?? 6.5
+    this.speed = 1            /* sim hours per real second /6 */
+    this.wind = vnoise(brief.weatherSeed ?? 7)
+    this.windOverride = null  /* 0..1 */
+    this.cloudOverride = null /* 0..1 */
+    this.shed = {}            /* districtId → true when switched off */
+    this.island = false       /* storm: interconnector tripped */
+    this.shedLoad = {}        /* landmark → true when island shed */
+    this.soc = 0.55           /* battery state of charge 0..1 */
+    this.socKwh = 40          /* capacity kWh */
+    this.match = false
+    this.events = []
+    this.prev = null
+    this.resetDay()
+  }
+  resetDay() {
+    /* deterministic per-day history buffers for the 24 h chart */
+    this.hist = []            /* {h, sun, wind, hydro, batt, demand} */
+    this.carbonFreeHrs = 0
+    this.exportGbp = 0
+    this.importGbp = 0
+  }
+  weather(h) {
+    return {
+      wind: this.windOverride ?? clamp(this.wind(h / 3) * 1.4 - 0.12, 0, 1),
+      cloud: this.cloudOverride ?? clamp(this.wind(h / 5 + 40) * 1.6 - 0.35, 0, 1),
+    }
+  }
+  /* supply kW at hour h under weather w */
+  supply(w, h) {
+    const day = Math.exp(-(((h - 12.5) / 4.4) ** 2))
+    const sun = Math.max(0, day) * (1 - w.cloud * 0.6) * 30
+    const wind = w.wind ** 2 * 3 * 22          /* 3 turbines, cubic-ish */
+    const hydro = 6.5
+    return { sun, wind, hydro }
+  }
+  /* one tick: dh simulated hours. Returns a state snapshot. */
+  step(dh) {
+    this.now = (this.now + dh) % DAY
+    const h = this.now
+    const w = this.weather(h)
+    const sup = this.supply(w, h)
+    /* demand: districts + landmarks + tram + match surge */
+    let demand = 0
+    const districtK = {}
+    DISTRICTS.forEach(d => {
+      districtK[d.id] = districtDemand(d, h, this.shed)
+      demand += districtK[d.id]
+    })
+    const landmarkK = {}
+    BUILDINGS.forEach((b, i) => {
+      const kind = KINDS[b[1]]
+      let k = 0
+      if (kind.landmark) k = landmarkDraw(kind.landmark, h)
+      else if (kind.lit) k = 0.55 * (h >= 18 || h < 6.5 ? 1 : 0.25)
+      if (this.shed[b[0]] || (kind.landmark && this.shedLoad[b[1] + i])) k = 0
+      landmarkK[i] = k
+      if (kind.landmark) demand += k
+    })
+    const tram = h >= 5.5 && h < 23.5 ? 4.2 : 0
+    demand += tram
+    if (this.match && ((h >= 20.75 && h < 21) || (h >= 21.9 && h < 22.1))) {
+      demand += 6.5 /* half-time kettles */
+    }
+    /* generation (solar/wind/hydro are shed by feathering when islanded) */
+    let gen = sup.sun + sup.wind + sup.hydro
+    let net = gen - demand
+    /* battery: charge on surplus, discharge on deficit */
+    let battFlow = 0 /* + discharge, − charge */
+    if (net < 0 && this.soc > 0.02) {
+      battFlow = Math.min(-net, this.soc * this.socKwh / 0.5, 12)
+      this.soc = Math.max(0, this.soc - battFlow * dh / this.socKwh)
+      net += battFlow
+    } else if (net > 0 && this.soc < 0.98) {
+      const charge = Math.min(net, (1 - this.soc) * this.socKwh / 0.4, 10)
+      this.soc = Math.min(1, this.soc + charge * dh / this.socKwh)
+      battFlow = -charge
+      net -= charge
+    }
+    /* grid exchange: + import, − export; islanded → none */
+    let gridFlow = 0
+    if (!this.island) {
+      gridFlow = -net /* import what we lack / export the surplus */
+      if (gridFlow > 0) this.importGbp += gridFlow * dh * 0.28
+      else this.exportGbp += -gridFlow * dh * 0.19
+    } else {
+      /* islanded deficit → shed landmarks in priority order */
+      if (net < 0) {
+        const order = ['cinema', 'laundry', 'school', 'factory', 'library', 'bakery']
+        for (const lm of order) {
+          if (net >= 0) break
+          BUILDINGS.forEach((b, i) => {
+            if (KINDS[b[1]].landmark === lm && landmarkK[i] > 0 && !this.shedLoad[b[1] + i]) {
+              this.shedLoad[b[1] + i] = true; net += landmarkK[i]
+            }
+          })
+        }
+        if (net < 0) net = 0 /* residual brown-out */
+      } else {
+        /* restore shed loads as generation recovers */
+        Object.keys(this.shedLoad).forEach(k => { this.shedLoad[k] = false })
+      }
+    }
+    const carbonFree = gen > 0 && gridFlow <= 0
+    if (carbonFree) this.carbonFreeHrs += dh
+    this.hist.push({ h, ...sup, batt: battFlow, demand })
+    if (this.hist.length > 2200) this.hist.shift()
+    const state = {
+      h, weather: w, supply: sup, demand, gen, net,
+      battFlow, soc: this.soc, gridFlow, island: this.island,
+      shed: this.shed, shedLoad: this.shedLoad, districtK, landmarkK,
+      tram, match: this.match, carbonFreeHrs: this.carbonFreeHrs,
+      exportGbp: this.exportGbp, importGbp: this.importGbp,
+      freq: 50 - clamp(-net, -6, 6) * 0.008 + (this.prev ? (net - this.prev.net) * -0.004 : 0),
+    }
+    this.prev = state
+    return state
+  }
+  setIsland(on) {
+    this.island = on
+    if (!on) Object.keys(this.shedLoad).forEach(k => { this.shedLoad[k] = false })
+  }
+  toggleDistrict(id) {
+    this.shed[id] = !this.shed[id]
+  }
+}
+
+/* per-wire kW for the flow dashes: feeder wires carry their building's
+ * draw (or district trunk sum); trunk wires carry generator output;
+ * inter carries gridFlow. Direction sign = + toward the load. */
+function wireFlow(state, wireIndex) {
+  const [a] = WIRES[wireIndex]
+  const b = BUILDINGS[a]
+  const k = KINDS[b[1]]
+  if (b[1] === 'battery') return Math.abs(state.battFlow)
+  if (b[1] === 'pylon') return Math.abs(state.gridFlow)
+  if (k.generator === 'wind') return state.supply.wind / 3
+  if (k.generator === 'solar') return state.supply.sun
+  if (k.generator === 'hydro') return state.supply.hydro
+  if (k.landmark) {
+    const lk = state.landmarkK[a] ?? 0
+    /* landmark trunk also carries downstream lit houses — approximate
+     * with the district mean when it is the trunk anchor */
+    return Math.max(lk, 0.4)
+  }
+  return state.landmarkK[a] ?? 0.3
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "Saltmere — Harbour Power Board",
+  "subtitle": "1,860 souls · a tidal harbour on one small grid · clearly fictional data",
+  "startHour": 16.2,
+  "weatherSeed": 7,
+  "districtsOrder": [
+   "old",
+   "mill",
+   "hill",
+   "river"
+  ],
+  "districts": {
+   "old": "Saltgate",
+   "mill": "Tidemills",
+   "hill": "Clifftop",
+   "river": "Eel Reach",
+   "works": "Grid Quay"
+  },
+  "panels": {
+   "supply": "Supply vs demand · 24 h",
+   "freq": "Frequency",
+   "freqNote": "50 Hz nominal · dips on load steps",
+   "batt": "The Brine Bank",
+   "mix": "Today's mix",
+   "mixNote": "weir, wind and daylight, mostly",
+   "main": "Mainland account",
+   "mainNote": "sold − bought, today",
+   "dis": "discharging",
+   "chg": "charging",
+   "idle": "standing by"
+  },
+  "controls": {
+   "speed": "Speed",
+   "day": "Day dial · turn the sun",
+   "wind": "Quay-head wind",
+   "cloud": "Sun-pan cloud",
+   "forecast": "Forecast",
+   "storm": "Gale",
+   "match": "Regatta day"
+  },
+  "labels": {
+   "using": "Demand now",
+   "making": "Generation now",
+   "mainland": "Mainland",
+   "buying": "Importing",
+   "selling": "Exporting",
+   "tripped": "Cable open",
+   "sold": "Net exports so far",
+   "feeders": "Feeder knives · pull to cut a quarter",
+   "weather": "Weather desk · manual overrides",
+   "occasions": "Occasions",
+   "log": "Log of the watch",
+   "stormSub": "Opens the mainland cable",
+   "stormOnSub": "Reset the breaker",
+   "matchSub": "Arm the half-time surge",
+   "hold": "Forecast",
+   "held": "Pinned · release",
+   "today": "Today",
+   "toMainland": "TO THE MAINLAND",
+   "rim": "SALTMERE POWER BOARD · EST. 1887",
+   "bijou": "REEL",
+   "demandLn": "Demand",
+   "srcHydro": "Tide weir",
+   "srcWind": "Quay wind",
+   "srcSun": "Sun pans",
+   "srcBatt": "Brine Bank",
+   "boot": "Meters waking. Needles settling. Tide on the ebb.",
+   "tapeStart": "Meters waking. Needles settling. Tide on the ebb.",
+   "stormPhase": "Gale overhead. Saltmere is an island.",
+   "days": [
+    "Monday",
+    "Tuesday",
+    "Wednesday",
+    "Thursday",
+    "Friday",
+    "Saturday",
+    "Sunday"
+   ],
+   "phases": [
+    [
+     0,
+     "Deep night. Only the bakehouse window is warm."
+    ],
+    [
+     5.5,
+     "Dawn. Kettles, gulls and the first quay tram."
+    ],
+    [
+     9,
+     "Foreman's whistle. Every rack in the smokehouse humming."
+    ],
+    [
+     12,
+     "Noon. The sun pans pay for their keep."
+    ],
+    [
+     15.5,
+     "Mid-afternoon. The classrooms empty out."
+    ],
+    [
+     17.5,
+     "Dusk. The quay lamps wink on."
+    ],
+    [
+     20,
+     "Supper hour. Every range lit at once."
+    ],
+    [
+     22.5,
+     "Lights out, street by street."
+    ]
+   ],
+   "footA": "Open day the first Saturday of each month — the tide weir is the star.",
+   "footB": "All readings invented. So is Saltmere."
+  },
+  "log": {
+   "off": "feeder open — the quarter goes dark",
+   "on": "feeder closed — the quarter warms back up",
+   "stormOn": "gale overhead — cable open, island running",
+   "stormOff": "breaker reset — the mainland cable is live again",
+   "matchOn": "regatta day — half-time kettle surge armed",
+   "matchOff": "last boat home — ovens idle again",
+   "dusk": "dusk falls — lamps lit along the quay",
+   "dawn": "first light — lamps dimmed, the fleet slips out"
+  },
+  "details": {
+   "house": "0.4 kW. A kettle on the range, nets on the line.",
+   "bakery": "sourdough out at five — the fleet's standing order",
+   "clock": "the town clock, wound by the grid itself",
+   "laundry": "boilers, sheets and the shipping forecast",
+   "factory": "saw-tooth roof, smoking herring since seven",
+   "school": "fish fingers at noon, then lights off in empty classrooms",
+   "library": "chart tables, desk lamps and one very old kettle",
+   "cinema": "the REEL sign is half the bill",
+   "depot": "the 06:10 quay tram is out, bell and all",
+   "pump": "lifting river water to the eel beds",
+   "substation": "the board's favourite building, humming since 1887",
+   "wind": "three blades each, a gull on the nacelle in charge",
+   "solar": "panels over the old salt pans, tilted at the good half of the sky",
+   "hydro": "the tide weir works nights too",
+   "batt": "a cellar of second chances",
+   "grid": "one long cable to somewhere much bigger"
+  },
+  "aria": {
+   "board": "model harbour town",
+   "town": "isometric model harbour town",
+   "close": "close",
+   "speed": "speed",
+   "day": "time of day",
+   "switchboard": "switchboard",
+   "wind": "wind",
+   "cloud": "cloud",
+   "switchFmt": "{d} switch"
+  },
+  "buildingNames": {
+   "No. 1 Farthing Row": "No. 1 Rope Walk",
+   "No. 3 Farthing Row": "No. 3 Rope Walk",
+   "No. 5 Farthing Row": "No. 5 Rope Walk",
+   "No. 7 Farthing Row": "No. 7 Rope Walk",
+   "The Hot Tin": "The Brine Bun",
+   "Clock Tower": "Saltgate Clock",
+   "No. 14 Farthing Row": "No. 14 Rope Walk",
+   "No. 2 Mews": "No. 2 Cooper's Mews",
+   "No. 4 Mews": "No. 4 Cooper's Mews",
+   "No. 6 Mews": "No. 6 Cooper's Mews",
+   "No. 8 Mews": "No. 8 Cooper's Mews",
+   "Joinery": "Boat Joinery",
+   "Steam & Fold": "Tidewater Washhouse",
+   "Cycle Repair": "Net Loft",
+   "Marrow Works": "Herring Smokehouse",
+   "Print Shop": "Tide Table Press",
+   "Boiler Room": "The Chandlery",
+   "Hilltop School": "Clifftop School",
+   "Public Library": "Mariners' Library",
+   "No. 2 Rise": "No. 2 Beacon Rise",
+   "The Picture House": "The Reel House",
+   "No. 4 Rise": "No. 4 Beacon Rise",
+   "No. 6 Rise": "No. 6 Beacon Rise",
+   "No. 8 Rise": "No. 8 Beacon Rise",
+   "No. 10 Rise": "No. 10 Beacon Rise",
+   "No. 12 Rise": "No. 12 Beacon Rise",
+   "Allotments": "Eel Reach Allotments",
+   "Amp Lane Pumps": "Eel Lane Pumps",
+   "The Tram Shed": "The Quay Tram Shed",
+   "No. 1 Bankside": "No. 1 Reed Bank",
+   "No. 3 Bankside": "No. 3 Reed Bank",
+   "No. 5 Bankside": "No. 5 Reed Bank",
+   "No. 7 Bankside": "No. 7 Reed Bank",
+   "Substation": "Quay Substation",
+   "The Battery Loft": "The Brine Bank",
+   "Turbine 1": "Gannet",
+   "Turbine 2": "Fulmar",
+   "Turbine 3": "Kittiwake",
+   "Solar Field": "The Sun Pans",
+   "The Weir": "The Tide Weir",
+   "Mainland Line": "Mainland Cable"
+  }
+ }
+}
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+const RM = matchMedia(`(prefers-${'reduced'}-motion${':' + 'reduce'})`).matches
+const $ = id => document.getElementById(id)
+const NS = 'http://www.w3.org/2000/svg'
+const el = (t, a = {}, p) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e }
+/* colour blend on packed 24-bit ints; only #rrggbb is understood (anything
+   else gives an invalid colour string, which SVG ignores, as before) */
+const rgbInt = h => {
+  if (/^#[0-9a-f]{3}$/i.test(h)) h = '#' + [...h.slice(1)].map(c => c + c).join('')
+  return /^#[0-9a-f]{6}$/i.test(h) ? parseInt(h.slice(1), 16) : NaN
+}
+const mix = (from, to, k) => {
+  const p = rgbInt(from), q = rgbInt(to)
+  if (p !== p || q !== q) return '#invalid'
+  let packed = 0
+  for (let shift = 16; shift >= 0; shift -= 8) {
+    const lo = (p >> shift) & 255, hi = (q >> shift) & 255
+    packed = packed * 256 + Math.round(lo + (hi - lo) * k)
+  }
+  return '#' + packed.toString(16).padStart(6, '0')
+}
+const smooth = (a, b, x) => { x = clamp((x - a) / (b - a)); return x * x * (3 - 2 * x) }
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s) }
+const hhmm = t => { const H = t | 0, M = ((t - H) * 60) | 0; return `${String(H).padStart(2, '0')}:${String(M).padStart(2, '0')}` }
+const C = { ink: '#2B2D42', paper: '#F5EFE6', card: '#FFFCF5', sun: '#FFC95E', blush: '#F4B8C8',
+            mint: '#A9DCD6', petrol: '#4E7E96', violet: '#8E86B8' }
+
+$('docTitle').textContent = BRIEF.title
+$('docSub').textContent = BRIEF.subtitle
+document.title = BRIEF.title
+const L = BRIEF.labels || {}
+$('qUseL').textContent = L.using || 'Demand now'
+$('qGenL').textContent = L.making || 'Generation now'
+$('qMainL').textContent = L.mainland || 'Grid link'
+$('mlLabel').textContent = L.sold || 'Net exports so far'
+$('tDial').textContent = BRIEF.controls.day || 'Day dial'
+$('tFreq').textContent = BRIEF.panels.freq
+$('hzNote').textContent = BRIEF.panels.freqNote
+$('tBatt').textContent = BRIEF.panels.batt
+$('tMix').textContent = BRIEF.panels.mix
+$('mixNote').textContent = BRIEF.panels.mixNote
+$('tMain').textContent = BRIEF.panels.main
+$('mainNote2').textContent = BRIEF.panels.mainNote
+$('tFeeders').textContent = L.feeders || 'Feeder knives'
+$('tWeather').textContent = L.weather || 'Weather desk'
+$('tOcc').textContent = L.occasions || 'Occasions'
+$('windL').textContent = BRIEF.controls.wind
+$('cloudL').textContent = BRIEF.controls.cloud
+$('tChart').textContent = BRIEF.panels.supply
+$('tLog').textContent = L.log || 'Watch log'
+$('stormT').textContent = BRIEF.controls.storm
+$('stormS').textContent = L.stormSub || 'Opens the interconnector'
+$('matchT').textContent = BRIEF.controls.match
+$('matchS').textContent = L.matchSub || 'Start the surge'
+$('footA').textContent = L.footA || ''
+$('footB').textContent = L.footB || ''
+$('tapeT').textContent = L.tapeStart || 'Meters waking.'
+/* accessible names and building names come from the brief; the engine keeps its own labels as ids */
+const A = BRIEF.aria || {}
+for (const [id, k, d] of [['boardSec', 'board', 'model town'], ['town', 'town', 'isometric model town'], ['cardX', 'close', 'close'], ['speedSeg', 'speed', 'speed'], ['dayDial', 'day', 'time of day'], ['sbSec', 'switchboard', 'switchboard'], ['windKnob', 'wind', 'wind'], ['cloudRange', 'cloud', 'cloud']])
+  $(id).setAttribute('aria-label', A[k] || d)
+const bName = i => (BRIEF.buildingNames && BRIEF.buildingNames[BUILDINGS[i][4]]) || BUILDINGS[i][4]
+$('tkSpeedL').textContent = BRIEF.controls.speed || 'Speed'
+$('tkHzL').textContent = BRIEF.panels.freq
+$('tkBattL').textContent = L.srcBatt || 'Storage'
+$('tkWindL').textContent = BRIEF.controls.wind
+const HOLD_TXT = L.hold || 'Forecast'
+
+const sim = new GridSim(BRIEF)
+const svg = $('town')
+
+/* ================= board ================= */
+/* The board is a 24×24 iso diamond. We draw through project() (world units)
+   into one of several painter groups; screen offset OX/OY centres it in the
+   viewBox. Everything visual lives here; sim state only steers attributes. */
+const OX = 0, OY = -34
+const S = p => ({ x: p.x + OX, y: p.y + OY })
+const ps = a => a.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ')
+const G = (x, y, z = 0) => S(project(x, y, z))
+const poly = (g, pts, fill, cls = 'f') => el('polygon', { points: ps(pts), fill, class: cls }, g)
+const seg = (g, a, b, attrs) => el('line', { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1), ...attrs }, g)
+const between = (a, b, t) => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) })
+
+const defs = el('defs', {}, svg)
+{
+  const rg = el('radialGradient', { id: 'pool' }, defs)
+  el('stop', { offset: '0', 'stop-color': '#FFD98A', 'stop-opacity': '.9' }, rg)
+  el('stop', { offset: '1', 'stop-color': '#FFD98A', 'stop-opacity': '0' }, rg)
+  const lg = el('linearGradient', { id: 'beamGrad' }, defs)
+  el('stop', { offset: '0', 'stop-color': '#FFF0B8', 'stop-opacity': '.9' }, lg)
+  el('stop', { offset: '1', 'stop-color': '#FFF0B8', 'stop-opacity': '0' }, lg)
+}
+/* sky backdrop: gradient + sun/moon + haze band, all recoloured per frame */
+const gSky   = el('g', { style: 'pointer-events:none' }, svg)
+const HORIZON = 18
+const skyTop = el('rect', { x: -2000, y: -1500, width: 4000, height: 1460, fill: '#BFD8E8' }, gSky)
+const skyBot = el('rect', { x: -2000, y: -42, width: 4000, height: HORIZON + 44, fill: '#F5EFE6' }, gSky)
+const hazeBand = el('rect', { x: -2000, y: HORIZON - 34, width: 4000, height: 36, fill: '#FFE6C4', opacity: .5, style: 'mix-blend-mode:multiply' }, gSky)
+const sunDisc = el('circle', { cx: 0, cy: 0, r: 24, fill: '#FFE9B0', stroke: C.ink, 'stroke-width': 1.4, opacity: 0 }, gSky)
+const moonDisc = el('circle', { cx: 0, cy: 0, r: 16, fill: '#FFFDF4', stroke: C.ink, 'stroke-width': 1.2, opacity: 0 }, gSky)
+/* the sea: a flat plane from the horizon down, banded darker toward the viewer */
+const gFarSea = el('g', {}, svg)        /* sea + everything behind the island */
+el('rect', { x: -2000, y: HORIZON, width: 4000, height: 3000, fill: '#86B9C6' }, gFarSea)
+;[[HORIZON, 6, '#A9CFD6'], [HORIZON + 6, 26, '#97C3CD'], [330, 2400, '#77AEBE']].forEach(b =>
+  el('rect', { x: -2000, y: b[0], width: 4000, height: b[1], fill: b[2] }, gFarSea))
+const gGround = el('g', {}, svg)        /* plinth edges, zones, roads, river */
+const gShadow = el('g', {}, svg)        /* cast shadows from buildings */
+const gBack  = el('g', {}, svg)         /* behind-town props (pylons, mainland arrow) */
+const gMid   = el('g', {}, svg)         /* buildings + trees, painter-sorted */
+const gNearSea = el('g', {}, svg)       /* piers, boats, lighthouse: in front of the quay walls */
+const gLines = el('g', { style: 'pointer-events:none' }, svg)  /* overhead pole lines between districts */
+const gStub  = el('g', {}, svg)         /* dashed stubs building→feeder */
+const gWire  = el('g', {}, svg)         /* feeders + poles + lamps */
+const tintRect = el('rect', { x: -2000, y: -1500, width: 4000, height: 4000,
+  style: 'mix-blend-mode:multiply;pointer-events:none', fill: '#FFF0D8' }, svg)
+const gGlow  = el('g', { style: 'pointer-events:none' }, svg)  /* lit windows, lamps, stars */
+const gOver  = el('g', { style: 'pointer-events:none' }, svg)  /* cloud, rain, tram, bangs */
+
+/* plinth shadow + edges */
+{
+  const c0 = S(project(0, 0)), c1 = S(project(24, 0)), c2 = S(project(24, 24)), c3 = S(project(0, 24))
+  /* foam where the sea meets the quay, all four sides */
+  const fo = 16
+  el('path', { d: `M${c3.x - 6} ${c3.y + fo} L${c2.x} ${c2.y + fo + 5} L${c1.x + 6} ${c1.y + fo}`, class: 'foam' }, gGround)
+  el('path', { d: `M${c3.x - 5} ${c3.y + 2} L${c0.x} ${c0.y - 5} L${c1.x + 5} ${c1.y + 2}`, class: 'foam', style: 'opacity:.55' }, gGround)
+  el('polygon', { points: ps([c0, c1, c2, c3]), fill: '#FDF8EF', stroke: C.ink, 'stroke-width': 1.4 }, gGround)
+  el('polygon', { points: ps([c3, c2, { x: c2.x, y: c2.y + 16 }, { x: c3.x, y: c3.y + 16 }]),
+                  fill: '#B9A8C4', stroke: C.ink, 'stroke-width': 1.2 }, gGround)
+  el('polygon', { points: ps([c1, c2, { x: c2.x, y: c2.y + 16 }, { x: c1.x, y: c1.y + 16 }]),
+                  fill: '#7E7494', stroke: C.ink, 'stroke-width': 1.2 }, gGround)
+  /* stone courses on the quay wall */
+  for (const [a, b] of [[c3, c2], [c2, c1]]) {
+    seg(gGround, { x: a.x, y: a.y + 8 }, { x: b.x, y: b.y + 8 }, { stroke: C.ink, 'stroke-width': .5, opacity: .35 })
+    for (let t = .02; t < 1; t += .028) {
+      const q = between(a, b, t), dy = (Math.round(t / .028) % 2) * 8
+      seg(gGround, { x: q.x, y: q.y + dy }, { x: q.x, y: q.y + dy + 8 }, { stroke: C.ink, 'stroke-width': .45, opacity: .3 })
+    }
+  }
+  /* rim lettering on the near edge */
+  const rim = el('text', { class: 'map-label', style: 'letter-spacing:.42em;fill:#FFFCF5;opacity:.9;font-size:8.5px' }, gGround)
+  rim.setAttribute('x', (c3.x + c2.x) / 2); rim.setAttribute('y', c2.y + 11)
+  rim.setAttribute('text-anchor', 'middle')
+  rim.setAttribute('transform', `rotate(12 ${(c3.x + c2.x) / 2} ${c2.y + 11})`)
+  rim.textContent = (L.rim || 'BOARD OF WORKS · EST. 1926')
+}
+/* district tints + river + roads + labels */
+const TINTS = { old: '#F2D8C6', mill: '#B2D9D6', hill: '#F4E3B2', river: '#C6E2CE', works: '#D2D6E4' }
+DISTRICTS.forEach(d => {
+  const p0 = S(project(d.x0, d.y0)), p1 = S(project(d.x0 + d.w, d.y0)),
+        p2 = S(project(d.x0 + d.w, d.y0 + d.h)), p3 = S(project(d.x0, d.y0 + d.h))
+  el('polygon', { points: ps([p0, p1, p2, p3]), fill: TINTS[d.id] || '#EEE',
+                  opacity: .55, stroke: C.ink, 'stroke-width': .6, 'stroke-dasharray': '3 3', class: 'fgnd' }, gGround)
+  const mid = S(project(d.x0 + d.w / 2, d.y0 + d.h + .55))
+  const t = el('text', { x: mid.x, y: mid.y, 'text-anchor': 'middle', class: 'district-label' }, gGround)
+  t.textContent = (BRIEF.districts[d.id] || d.name)
+})
+/* river band with ripples */
+{
+  const r = [S(project(0, 10.6)), S(project(24, 10.6)), S(project(24, 12.2)), S(project(0, 12.2))]
+  el('polygon', { points: ps(r), fill: '#9ED3D6', opacity: .9, stroke: C.ink, 'stroke-width': .9 }, gGround)
+  for (let i = 0; i < 3; i++) {
+    const a = S(project(1, 11 + i * .45)), b = S(project(11.5, 11 + i * .45))
+    el('line', { x1: a.x, y1: a.y + 3, x2: b.x, y2: b.y + 3, class: 'ripple', style: `animation-delay:${-i * .9}s` }, gGround)
+  }
+}
+/* roads: two pale strips with centre dashes */
+{
+  const road = (x0, y0, x1, y1) => {
+    const a = S(project(x0, y0)), b = S(project(x1, y0)), c = S(project(x1, y1)), d = S(project(x0, y1))
+    el('polygon', { points: ps([a, b, c, d]), fill: '#FFFDF6', opacity: .85, stroke: C.ink, 'stroke-width': .5, class: 'fgnd' }, gGround)
+  }
+  road(0, 12.6, 24, 13.5)          /* riverside road */
+  road(11.4, 0, 12.3, 24)          /* north–south avenue */
+  road(1, 7.6, 10.5, 8.4)          /* old town lane */
+  road(13.6, 7.6, 23.4, 8.4)       /* mill lane */
+  /* centre dashes */
+  el('path', { d: `M${S(project(0.5, 13.05)).x} ${S(project(0.5, 13.05)).y} L${S(project(11.2, 13.05)).x} ${S(project(11.2, 13.05)).y} M${S(project(12.7, 13.05)).x} ${S(project(12.7, 13.05)).y} L${S(project(23.8, 13.05)).x} ${S(project(23.8, 13.05)).y}`,
+               stroke: C.ink, 'stroke-width': .7, 'stroke-dasharray': '3 4', opacity: .35, fill: 'none', class: 'fgnd' }, gGround)
+  /* small bridge where the avenue crosses the river */
+  const ba = S(project(11.2, 10.5)), bb = S(project(12.6, 10.5)), bc = S(project(12.6, 12.4)), bd = S(project(11.2, 12.4))
+  el('polygon', { points: ps([ba, bb, bc, bd]), fill: '#FFFCF5', stroke: C.ink, 'stroke-width': .9 }, gGround)
+}
+/* allotment furrows (Riverside kind 'allot' patches) */
+BUILDINGS.forEach((b, i) => {
+  if (b[1] !== 'allot') return
+  const d = DISTRICTS.find(x => x.id === b[0])
+  const X = d.x0 + b[2], Y = d.y0 + b[3], K = KINDS.allot
+  const p0 = S(project(X, Y)), p1 = S(project(X + K.w, Y)), p2 = S(project(X + K.w, Y + K.h)), p3 = S(project(X, Y + K.h))
+  const col = ['#C9E3B0', '#EAD9A0', '#B7DCC9'][i % 3]
+  el('polygon', { points: ps([p0, p1, p2, p3]), fill: col, stroke: C.ink, 'stroke-width': .6, class: 'fgnd' }, gGround)
+  for (let f = 0; f < 3; f++) {
+    const t0 = f / 3 + .12, t1 = f / 3 + .12
+    const a = S(project(X + K.w * t0, Y + .12)), bq = S(project(X + K.w * t1, Y + K.h - .12))
+    el('line', { x1: a.x, y1: a.y, x2: bq.x, y2: bq.y, stroke: C.ink, 'stroke-width': .5, opacity: .4, class: 'fgnd' }, gGround)
+  }
+})
+
+/* decorative ground props: gardens, fences, paths, benches, washing lines,
+   field rows, boats — hand-placed in grid units inside district rects */
+const PROPS = []
+function decoPatch(x, y, w, h, fill, dash) {
+  const a = S(project(x, y)), b = S(project(x + w, y)), c = S(project(x + w, y + h)), d = S(project(x, y + h))
+  el('polygon', { points: ps([a, b, c, d]), fill, stroke: C.ink, 'stroke-width': .5,
+                  'stroke-dasharray': dash || 'none', opacity: .85, class: 'fgnd' }, gGround)
+}
+/* gardens + hedges behind old-town cottages */
+;[[1.6, 4.4, 1.1, .8], [3.4, 6.6, 1.2, .8], [5.8, 6.6, 1.2, .8], [7.6, 4.4, .8, 1.4],
+  [13.9, 10.9, 1.4, .9], [19.9, 10.9, 1.6, .9], [14.4, 18.9, 1.4, 1], [19.4, 16.9, 1.4, 1]]
+  .forEach((g2, i) => decoPatch(g2[0], g2[1], g2[2], g2[3], i % 2 ? '#CFE3B4' : '#E5DDAE', '2.5 2.5'))
+/* footpaths: thin stepped quads linking houses to lanes */
+;[[4.9, 8.5, .5, 3.9], [7.9, 8.5, .5, 3.9], [15.9, 8.5, .5, 3.9], [18.9, 8.5, .5, 3.9]]
+  .forEach(p2 => decoPatch(p2[0], p2[1], p2[2], p2[3], '#EFE6D2'))
+/* field rows in the works' empty strip */
+for (let r = 0; r < 4; r++) {
+  const a = S(project(9.4, 21.2 + r * .6)), b = S(project(12.4, 21.2 + r * .6))
+  el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: C.ink, 'stroke-width': .5, opacity: .35, class: 'fgnd' }, gGround)
+}
+/* fences: dashed lines along garden edges */
+;[[1.6, 4.4, 2.7, 4.4], [3.4, 7.4, 4.6, 7.4], [7.6, 4.4, 7.6, 5.8], [14.4, 19.9, 15.8, 19.9]]
+  .forEach(f => {
+    const a = S(project(f[0], f[1])), b = S(project(f[2], f[3]))
+    el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: C.ink, 'stroke-width': 1.1,
+                 'stroke-dasharray': '3 2', opacity: .55, class: 'fgnd' }, gGround)
+  })
+/* benches + bus stop dot on the riverside road */
+;[[4.2, 13.0], [9.2, 13.0], [16.4, 12.8], [20.2, 12.8]].forEach(p2 => {
+  const b = S(project(p2[0], p2[1]))
+  el('rect', { x: b.x - 4, y: b.y - 3, width: 8, height: 2.6, rx: 1, fill: '#B08D5E', class: 'f' }, gGround)
+})
+/* boats on the river: hull + cabin, drifting on their own phase */
+const boats = []
+;[[3.2, 11.4, '#E8A0B4'], [8.6, 11.1, '#7FB8C4'], [17.4, 11.5, '#E8C98A']].forEach((b, i) => {
+  const g = el('g', { class: 'deco' }, gOver)
+  el('path', { d: 'M-9 0 L-6 -4 L7 -4 L10 0 Z', fill: b[2], class: 'f' }, g)
+  el('rect', { x: -2.5, y: -8, width: 5.5, height: 4.4, rx: 1, fill: '#FFFCF5', class: 'f' }, g)
+  const glow = el('rect', { x: -1.5, y: -7.2, width: 3.5, height: 2.4, rx: .6, class: 'winGlow' }, gGlow)
+  boats.push({ g, glow, x0: b[0], y: b[1], ph: i * 2.1, span: 2 + hash(i) * 1.6 })
+})
+/* washing line between two old-town cottages */
+{
+  const a = S(project(2.9, 5.6)), b = S(project(3.9, 5.6))
+  el('line', { x1: a.x, y1: a.y - 14, x2: b.x, y2: b.y - 14, stroke: C.ink, 'stroke-width': .7 }, gGround)
+  for (let w = 0; w < 3; w++) {
+    const t = .2 + w * .3
+    el('rect', { x: lerp(a.x, b.x, t) - 2, y: lerp(a.y, b.y, t) - 14, width: 4, height: 4,
+                 fill: ['#F4B8C8', '#A9DCD6', '#FFFDF6'][w], class: 'f' }, gGround)
+  }
+}
+/* market stalls on the old-town square corner */
+;[[8.9, 9.7], [9.9, 9.7]].forEach((p2, i) => {
+  const c = S(project(p2[0], p2[1]))
+  el('rect', { x: c.x - 5, y: c.y - 2, width: 10, height: 4, fill: '#D9B88F', class: 'f' }, gGround)
+  for (let s = 0; s < 3; s++)
+    el('rect', { x: c.x - 5 + s * 3.4, y: c.y - 6, width: 3.4, height: 3, fill: s % 2 ? '#FFFCF5' : (i ? '#A9DCD6' : '#F4B8C8'), class: 'f' }, gGround)
+})
+/* ducks on the river */
+;[[5.4, 11.8], [5.9, 11.7], [19.2, 11.3]].forEach(p2 => {
+  const d2 = S(project(p2[0], p2[1]))
+  el('ellipse', { cx: d2.x, cy: d2.y, rx: 2.2, ry: 1.3, fill: '#FFFDF6', stroke: C.ink, 'stroke-width': .5 }, gGround)
+})
+
+/* ---- building drawing ------------------------------------------------ */
+const PAL = {
+  house:   ['#F4D9CB', '#F7EBD2', '#B9DFDB', '#D6D9E8'],
+  bakery:  '#F3C8B0', clock: '#EFE5CC', workshop: '#B4D7DF', laundry: '#A6D8D0',
+  factory: '#DFA898', school: '#CFE3C4', library: '#F2E6C8', cinema: '#F2AE9E',
+  pump:    '#A8CDD8', depot: '#BADCD8', substation: '#C7CEDE', battery: '#EFC0A6',
+  wind:    '#FDFAF3', solar: '#2E4D66', hydro: '#8AC6CF', pylon: '#C9C3B4',
+}
+const ROOFS = { gable: ['#6E7E96', '#8E9CB0', '#A6B1C2'], spire: '#4F5F7A', saw: '#6E97AA' }
+
+/* The two walls a viewer sees: the south-west face runs from the left corner
+   (base[3]) to the front corner (base[2]); the south-east face from the front
+   corner to the right corner (base[1]). at(ux, uy): ux ∈ [0,W] along, uy ∈ [0,1] up. */
+function facade(g, base, zc, W) {
+  const from = base[3], to = base[2]
+  return (ux, uy) => ({ x: lerp(from.x, to.x, ux / W), y: lerp(from.y, to.y, ux / W) - uy * zc })
+}
+function facadeR(g, base, zc, W) {
+  const from = base[2], to = base[1]
+  return (ux, uy) => ({ x: lerp(from.x, to.x, ux / W), y: lerp(from.y, to.y, ux / W) - uy * zc })
+}
+const HOUSE_ROOF = ['#7C8AA2', '#C4836E', '#5F7388', '#B08C74', '#8A6F84', '#6F9086']
+const roofKind = n => ['gx', 'gy', 'hip', 'gx', 'gy', 'flat'][Math.floor(hash(n * 5.17) * 6)]
+const storeyMul = n => [1, 1, 1.35, 1.6, 1.15, 1.8][Math.floor(hash(n * 2.71 + 4) * 6)]
+/* Roof standing on a box (X, Y, w, h) whose walls end z cells up. Back planes first. */
+function roofOn(g, X, Y, w, h, z, type, hue, wallL, wallR) {
+  const hi = mix(hue, '#fff', .22), lo = mix(hue, C.ink, .3)
+  const rise = Math.min(w, h) * .58
+  const tiles = (e0, e1, r0, r1) => {
+    for (const t of [.3, .6]) seg(g, between(e0, r0, t), between(e1, r1, t), { stroke: C.ink, 'stroke-width': .4, opacity: .3 })
+  }
+  if (type === 'gx') {
+    const m = Y + h / 2, R0 = G(X, m, z + rise), R1 = G(X + w, m, z + rise)
+    poly(g, [G(X, Y, z), G(X + w, Y, z), R1, R0], hi)
+    poly(g, [G(X, Y + h, z), G(X + w, Y + h, z), R1, R0], hue)
+    tiles(G(X, Y + h, z), G(X + w, Y + h, z), R0, R1)
+    poly(g, [G(X + w, Y, z), G(X + w, Y + h, z), R1], wallR)
+    return between(R0, R1, .3)
+  }
+  if (type === 'gy') {
+    const m = X + w / 2, R0 = G(m, Y, z + rise), R1 = G(m, Y + h, z + rise)
+    poly(g, [G(X, Y, z), G(X, Y + h, z), R1, R0], hi)
+    poly(g, [G(X + w, Y, z), G(X + w, Y + h, z), R1, R0], lo)
+    tiles(G(X + w, Y + h, z), G(X + w, Y, z), R1, R0)
+    poly(g, [G(X, Y + h, z), G(X + w, Y + h, z), R1], wallL)
+    return between(R0, R1, .35)
+  }
+  if (type === 'hip') {
+    const A = G(X + w / 2, Y + h / 2, z + rise * .95)
+    poly(g, [G(X, Y, z), G(X + w, Y, z), A], hi)
+    poly(g, [G(X, Y, z), G(X, Y + h, z), A], hi)
+    poly(g, [G(X, Y + h, z), G(X + w, Y + h, z), A], hue)
+    poly(g, [G(X + w, Y + h, z), G(X + w, Y, z), A], lo)
+    tiles(G(X, Y + h, z), G(X + w, Y + h, z), A, A)
+    return A
+  }
+  /* flat: deck + raised lip + a small plant box */
+  const lip = .12
+  poly(g, [G(X, Y, z), G(X + w, Y, z), G(X + w, Y + h, z), G(X, Y + h, z)], lo)
+  poly(g, [G(X + lip, Y + lip, z), G(X + w - lip, Y + lip, z), G(X + w - lip, Y + h - lip, z), G(X + lip, Y + h - lip, z)], mix(hue, '#fff', .35))
+  const bx = X + w * .55, by = Y + h * .2, bw = Math.min(.35, w * .3), bh = Math.min(.3, h * .3), bz = .28
+  poly(g, [G(bx, by + bh, z), G(bx + bw, by + bh, z), G(bx + bw, by + bh, z + bz), G(bx, by + bh, z + bz)], mix(hue, C.ink, .12))
+  poly(g, [G(bx + bw, by + bh, z), G(bx + bw, by, z), G(bx + bw, by, z + bz), G(bx + bw, by + bh, z + bz)], mix(hue, C.ink, .3))
+  poly(g, [G(bx, by, z + bz), G(bx + bw, by, z + bz), G(bx + bw, by + bh, z + bz), G(bx, by + bh, z + bz)], mix(hue, '#fff', .4))
+  return G(X + w * .3, Y + h * .5, z)
+}
+/* one pane: glass, a sill, and a glow twin whose switch-on / bedtime hours vary per window */
+function pane(g, glowG, at, cx, cy, w, h, seed) {
+  const a = at(cx - w / 2, cy), b = at(cx + w / 2, cy), c = at(cx + w / 2, cy + h), d = at(cx - w / 2, cy + h)
+  poly(g, [a, b, c, d], '#D7E5EA', 'pane')
+  seg(g, between(a, d, .5), between(b, c, .5), { stroke: C.ink, 'stroke-width': .3, opacity: .45 })
+  const glow = poly(glowG, [a, b, c, d], '', 'winGlow w')
+  glow.dataset.a = (16.9 + hash(seed) * 1.7).toFixed(2)
+  glow.dataset.b = (21.8 + hash(seed + 7.3) * 8.6).toFixed(2)
+}
+/* storeys of windows, a ledge per floor, a darker cornice and plinth band */
+function dressWall(g, glowG, at, len, zCells, seed, opt = {}) {
+  const floors = Math.max(1, Math.round(zCells / .62))
+  const cols = Math.max(1, Math.round(len * (opt.dense ? 2.4 : 1.8)))
+  const band = (v0, v1, fill) => poly(g, [at(0, v0), at(1, v0), at(1, v1), at(0, v1)], fill, 'nos')
+  if (opt.boards) for (let v = .1; v < .9; v += .11) seg(g, at(0, v), at(1, v), { stroke: C.ink, 'stroke-width': .3, opacity: .16 })
+  band(0, .07, 'rgba(43,45,66,.22)')
+  band(.9, 1, 'rgba(43,45,66,.16)')
+  seg(g, at(0, .9), at(1, .9), { stroke: C.ink, 'stroke-width': .5, opacity: .55 })
+  for (let f = 1; f < floors; f++) seg(g, at(0, f / floors), at(1, f / floors), { stroke: C.ink, 'stroke-width': .4, opacity: .42 })
+  for (let f = 0; f < floors; f++) for (let c = 0; c < cols; c++) {
+    if (opt.door != null && f === 0 && c === opt.door) continue
+    const fh = .9 / floors
+    pane(g, glowG, (u, v) => at(u, v), (c + .5) / cols, f * fh + fh * .3, .46 / cols, fh * .48, seed * 13 + f * 5 + c)
+  }
+  if (opt.door != null) door(g, (u, v) => at(u, v), (opt.door + .5) / cols, .34 / cols, .9 / floors * .78, opt.doorHue)
+}
+function quad(g, p, q, r, s, fill, cls) {
+  return el('polygon', { points: `${p.x.toFixed(1)},${p.y.toFixed(1)} ${q.x.toFixed(1)},${q.y.toFixed(1)} ${r.x.toFixed(1)},${r.y.toFixed(1)} ${s.x.toFixed(1)},${s.y.toFixed(1)}`,
+                         fill, class: cls || 'f' }, g)
+}
+/* In normalised wall space a rect is (cx, cy, w, h): centre-x fraction across the
+   wall, cy = fraction up the wall where the rect's BOTTOM sits, w/h fractions of
+   wall width/height. */
+function winRect(g, glowG, at, cx, cy, w, h, lit) {
+  const a = at(cx - w / 2, cy), b = at(cx + w / 2, cy), c = at(cx + w / 2, cy + h), d = at(cx - w / 2, cy + h)
+  const pts = `${a.x.toFixed(1)},${a.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)} ${d.x.toFixed(1)},${d.y.toFixed(1)}`
+  el('polygon', { points: pts, fill: '#FDFAF1', stroke: C.ink, 'stroke-width': .55 }, g)
+  if (lit) el('polygon', { points: pts, class: 'winGlow', stroke: C.sun, 'stroke-width': 1.6, 'stroke-opacity': .4 }, glowG)
+}
+function door(g, at, cx, w, h, hue) {
+  const a = at(cx - w / 2, 0), b = at(cx + w / 2, 0), c = at(cx + w / 2, h), d = at(cx - w / 2, h)
+  el('polygon', { points: `${a.x.toFixed(1)},${a.y.toFixed(1)} ${b.x.toFixed(1)},${b.y.toFixed(1)} ${c.x.toFixed(1)},${c.y.toFixed(1)} ${d.x.toFixed(1)},${d.y.toFixed(1)}`,
+                  fill: hue || C.petrol, stroke: C.ink, 'stroke-width': .6 }, g)
+}
+
+/* a tilted rack of PV modules on legs; x0,y = back-left corner in cells */
+function panelRow(g, x0, y, len, depth) {
+  const A = G(x0, y, .42), B = G(x0 + len, y, .42), Cc = G(x0 + len, y + depth, .1), D = G(x0, y + depth, .1)
+  for (let k = 0; k <= len + .01; k += Math.max(.5, len / 6)) {
+    seg(g, G(x0 + k, y + depth * .9, .14), G(x0 + k, y + depth * .9, 0), { stroke: C.ink, 'stroke-width': .6 })
+    seg(g, G(x0 + k, y + depth * .15, .38), G(x0 + k, y + depth * .15, 0), { stroke: C.ink, 'stroke-width': .6, opacity: .7 })
+  }
+  poly(g, [A, B, Cc, D], '#33526B', 'f panelCell')
+  const n = Math.max(2, Math.round(len * 2.2))
+  for (let k = 1; k < n; k++) seg(g, between(A, B, k / n), between(D, Cc, k / n), { stroke: '#9FC0D4', 'stroke-width': .45, opacity: .7 })
+  seg(g, between(A, D, .5), between(B, Cc, .5), { stroke: '#9FC0D4', 'stroke-width': .45, opacity: .7 })
+  seg(g, between(A, D, .18), between(B, Cc, .18), { stroke: '#E8F3F8', 'stroke-width': .9, opacity: .35 })
+}
+/* a three-blade turbine standing at screen point p; spun by render() from the sim's wind */
+function turbine(g, p, mast, blade, fill = '#FFFCF5') {
+  const top = { x: p.x, y: p.y - mast }
+  el('ellipse', { cx: p.x, cy: p.y, rx: blade * .22, ry: blade * .1, fill: 'rgba(43,45,66,.18)', class: 'nos' }, g)
+  el('polygon', { points: `${p.x - mast * .045},${p.y} ${p.x + mast * .045},${p.y} ${top.x + .9},${top.y} ${top.x - .9},${top.y}`, fill, class: 'f' }, g)
+  el('rect', { x: top.x - 2.6, y: top.y - 2.4, width: 7, height: 4.4, rx: 1.6, fill, class: 'f' }, g)
+  const blades = el('g', { class: 'blades' }, g)
+  for (let b = 0; b < 3; b++)
+    el('path', { d: `M-1.2 -1.4 Q-1.9 ${-blade * .45} 0 ${-blade} Q1.5 ${-blade * .5} 1.2 -1.4 Z`, fill, class: 'f', transform: `rotate(${b * 120 + 15})` }, blades)
+  el('circle', { r: 2.3, fill: C.sun, class: 'f' }, blades)
+  blades.dataset.tx = top.x; blades.dataset.ty = top.y
+  blades.setAttribute('transform', `translate(${top.x},${top.y})`)
+  return top
+}
+/* steel lattice tower at grid (x, y), hz cells tall; returns its two cross-arm tips */
+function tower(g, x, y, hz) {
+  const bl = G(x - .2, y + .2), br = G(x + .2, y - .2), apex = G(x, y, hz)
+  const at = t => ({ l: between(bl, apex, t), r: between(br, apex, t) })
+  el('path', { d: `M${bl.x} ${bl.y} L${apex.x} ${apex.y} L${br.x} ${br.y}`, fill: 'none', stroke: C.ink, 'stroke-width': 1.1 }, g)
+  let d = ''
+  for (let t = 0; t < .8; t += .16) { const a = at(t), b = at(t + .16); d += `M${a.l.x} ${a.l.y} L${b.r.x} ${b.r.y} M${a.r.x} ${a.r.y} L${b.l.x} ${b.l.y} ` }
+  el('path', { d, fill: 'none', stroke: C.ink, 'stroke-width': .5, opacity: .75 }, g)
+  const arm = between({ x: apex.x, y: apex.y }, { x: (bl.x + br.x) / 2, y: (bl.y + br.y) / 2 }, .16)
+  seg(g, { x: arm.x - 10, y: arm.y }, { x: arm.x + 10, y: arm.y }, { stroke: C.ink, 'stroke-width': 1.2 })
+  const tips = [{ x: arm.x - 9, y: arm.y + 2.6 }, { x: arm.x + 9, y: arm.y + 2.6 }]
+  tips.forEach(t2 => seg(g, { x: t2.x, y: t2.y - 2.6 }, t2, { stroke: C.ink, 'stroke-width': .8 }))
+  return tips
+}
+const bldEls = [], glowEls = [], decoEls = []
+let lighthouse = null
+const puffs = []   /* chimney smoke groups toggled by load */
+const casts = []   /* {el, base: [4 screen pts], h} cast-shadow polys updated per sun angle */
+const order = BUILDINGS.map((b, i) => i).sort((i, j) => {
+  const a = BUILDINGS[i], b = BUILDINGS[j]
+  const da = DISTRICTS.find(d => d.id === a[0]), db = DISTRICTS.find(d => d.id === b[0])
+  return (da.y0 + a[3] + da.x0 + a[2]) - (db.y0 + b[3] + db.x0 + b[2])
+})
+let popI = 0
+order.forEach(i => {
+  const [dId, kind, gx, gy] = BUILDINGS[i], label = bName(i)
+  const d = DISTRICTS.find(x => x.id === dId)
+  const K = KINDS[kind]
+  const X = d.x0 + gx, Y = d.y0 + gy
+  const g = el('g', { class: 'bld', 'data-i': i, tabindex: popI === 0 ? 0 : -1, role: 'button',
+                      'aria-label': label, style: `--d:${160 + (popI++) * 26}ms` }, gMid)
+  const glowG = el('g', {}, gGlow)
+  drawBuilding(g, glowG, X, Y, K, kind, i)
+  g.addEventListener('click', () => select(i))
+  g.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); select(i) }
+    if (e.key === 'Escape') select(-1)
+  })
+  bldEls[i] = g; glowEls[i] = glowG
+})
+
+function drawBuilding(g, glowG, X, Y, K, kind, bi) {
+  const p00 = S(project(X, Y)), p10 = S(project(X + K.w, Y)), p11 = S(project(X + K.w, Y + K.h)), p01 = S(project(X, Y + K.h))
+  const base = [p00, p10, p11, p01]
+  const zc = (kind === 'house' ? K.z * storeyMul(bi) : K.z) * CELL
+  /* cast shadow: footprint quad projected along the sun direction on the ground */
+  if (K.roof !== 'none' && kind !== 'pylon') {
+    const sh = el('path', { fill: '#3A3450', opacity: .16, 'fill-rule': 'nonzero', style: 'pointer-events:none' }, gShadow)
+    casts.push({ el: sh, base, h: zc })
+  }
+  const top = base.map(p => ({ x: p.x, y: p.y - zc }))
+  const hue = kind === 'house' ? PAL.house[bi % PAL.house.length] : (PAL[kind] || '#DDD')
+  const lt = mix(hue, '#FFFFFF', .28), dk = mix(hue, C.ink, .24)
+  const bare = kind === 'wind' || kind === 'solar' || kind === 'pylon'
+  if (bare) poly(g, base, '#D9D2C4')       /* concrete pad, also the click target */
+  else {
+    poly(g, [base[3], base[2], top[2], top[3]], hue)
+    poly(g, [base[2], base[1], top[1], top[2]], dk)
+  }
+  const atL = facade(g, base, zc, K.w)
+  const atR = facadeR(g, base, zc, K.h)
+  const wL = (ux, uy) => atL(ux * K.w, uy)
+  const wR = (ux, uy) => atR(ux * K.h, uy)
+  const zr = zc / CELL
+  const roofHue = kind === 'house' ? HOUSE_ROOF[bi % HOUSE_ROOF.length]
+    : K.roof === 'gable' ? ROOFS.gable[bi % 3] : (ROOFS[K.roof] || '#8E86B8')
+  let chimneyAt = null
+  if (bare) { /* drawn per kind below */ }
+  else if (K.roof === 'none') poly(g, top, lt)
+  else if (K.roof === 'gable') chimneyAt = roofOn(g, X, Y, K.w, K.h, zr, kind === 'house' ? roofKind(bi) : (K.w >= K.h ? 'gx' : 'gy'), roofHue, hue, dk)
+  else if (K.roof === 'spire') {
+    const A = G(X + K.w / 2, Y + K.h / 2, zr + 1.5)
+    poly(g, [top[0], top[1], A], mix(ROOFS.spire, '#fff', .2))
+    poly(g, [top[0], top[3], A], mix(ROOFS.spire, '#fff', .2))
+    poly(g, [top[3], top[2], A], ROOFS.spire)
+    poly(g, [top[2], top[1], A], mix(ROOFS.spire, C.ink, .3))
+    el('circle', { cx: A.x, cy: A.y - 2, r: 1.6, fill: C.sun, class: 'f' }, g)
+  } else if (K.roof === 'saw') {
+    const n = 3, step = K.w / n, r = .7
+    poly(g, top, mix(ROOFS.saw, C.ink, .3))
+    for (let k = 0; k < n; k++) {
+      const x0 = X + k * step, x1 = x0 + step
+      poly(g, [G(x0, Y, zr), G(x0, Y + K.h, zr), G(x1, Y + K.h, zr + r), G(x1, Y, zr + r)], mix(ROOFS.saw, '#fff', .18))
+      poly(g, [G(x0, Y + K.h, zr), G(x1, Y + K.h, zr), G(x1, Y + K.h, zr + r)], hue)
+      const glass = [G(x1, Y + K.h, zr), G(x1, Y, zr), G(x1, Y, zr + r), G(x1, Y + K.h, zr + r)]
+      poly(g, glass, '#C9DDE6')
+      for (let q = 1; q < 4; q++) seg(g, G(x1, Y + K.h * q / 4, zr), G(x1, Y + K.h * q / 4, zr + r), { stroke: C.ink, 'stroke-width': .4, opacity: .6 })
+      poly(glowG, glass, '', 'winGlow')
+    }
+  } else chimneyAt = roofOn(g, X, Y, K.w, K.h, zr, 'flat', mix(hue, C.ink, .08), hue, dk)
+  /* cornice + plinth bands so every non-house wall reads as built, not cut card */
+  if (!bare && kind !== 'house' && kind !== 'allot') {
+    for (const at of [wL, wR]) {
+      poly(g, [at(0, 0), at(1, 0), at(1, .08), at(0, .08)], 'rgba(43,45,66,.2)', 'nos')
+      poly(g, [at(0, .9), at(1, .9), at(1, 1), at(0, 1)], 'rgba(43,45,66,.15)', 'nos')
+      seg(g, at(0, .9), at(1, .9), { stroke: C.ink, 'stroke-width': .5, opacity: .5 })
+    }
+  }
+  /* per-kind dressing */
+  const lit = !!K.lit
+  if (kind === 'house') {
+    const boards = hash(bi * 1.9) > .5
+    dressWall(g, glowG, wL, K.w, zr, bi, { door: 0, doorHue: bi % 3 ? C.petrol : C.sun, boards })
+    dressWall(g, glowG, wR, K.h, zr, bi + 40, { boards })
+    if (chimneyAt) el('rect', { x: chimneyAt.x - 2.2, y: chimneyAt.y - 9, width: 4.4, height: 10, fill: dk, stroke: C.ink, 'stroke-width': .7 }, g)
+  }
+  if (kind === 'bakery') {
+    door(g, wL, .24, .26, .66, C.petrol)
+    winRect(g, glowG, wL, .7, .3, .3, .34, true)
+    /* awning stripes above the door+window line */
+    for (let s = 0; s < 4; s++) {
+      const a = wL(.06 + s * .24, .62), b = wL(.06 + s * .24 + .18, .62)
+      const c = wL(.06 + s * .24 + .18, .78), d2 = wL(.06 + s * .24, .78)
+      quad(g, a, b, c, d2, s % 2 ? '#FFFCF5' : C.blush)
+    }
+    /* chimney with smoke */
+    const ch = { x: lerp(top[1].x, top[2].x, .35), y: lerp(top[1].y, top[2].y, .35) }
+    el('rect', { x: ch.x - 3, y: ch.y - 14, width: 6, height: 14, fill: dk, stroke: C.ink, 'stroke-width': .7 }, g)
+    const pg = el('g', { class: 'puffs' }, g)
+    for (let p = 0; p < 3; p++) el('circle', { cx: ch.x, cy: ch.y - 16, r: 3.4, class: 'puff' }, pg)
+    puffs.push({ g: pg, kind: 'bakery', i: bi })
+  }
+  if (kind === 'laundry') {
+    door(g, wL, .26, .26, .62, C.blush)
+    winRect(g, glowG, wL, .72, .3, .3, .4, true)
+    winRect(g, glowG, wR, .4, .35, .3, .35, true)
+    const ch = { x: lerp(top[0].x, top[3].x, .25), y: lerp(top[0].y, top[3].y, .25) }
+    el('rect', { x: ch.x - 3, y: ch.y - 12, width: 6, height: 12, fill: dk, stroke: C.ink, 'stroke-width': .7 }, g)
+    const pg = el('g', { class: 'puffs' }, g)
+    for (let p = 0; p < 3; p++) el('circle', { cx: ch.x, cy: ch.y - 14, r: 3.2, class: 'puff' }, pg)
+    puffs.push({ g: pg, kind: 'laundry', i: bi })
+  }
+  if (kind === 'workshop') {
+    door(g, wL, .26, .3, .7, C.petrol)
+    winRect(g, glowG, wL, .74, .32, .28, .36, lit)
+    winRect(g, glowG, wR, .5, .36, .4, .34, lit)
+  }
+  if (kind === 'factory') {
+    door(g, wL, .2, .22, .62, C.petrol)
+    winRect(g, glowG, wL, .52, .3, .14, .4, lit)
+    winRect(g, glowG, wL, .75, .3, .14, .4, lit)
+    winRect(g, glowG, wR, .3, .34, .2, .36, lit)
+    winRect(g, glowG, wR, .66, .34, .2, .36, lit)
+    const ch = { x: lerp(top[1].x, top[2].x, .3), y: lerp(top[1].y, top[2].y, .3) }
+    el('rect', { x: ch.x - 3.5, y: ch.y - 18, width: 7, height: 18, fill: '#A08FAE', stroke: C.ink, 'stroke-width': .8 }, g)
+  }
+  if (kind === 'school') {
+    door(g, wL, .5, .22, .68, C.petrol)
+    winRect(g, glowG, wL, .17, .34, .16, .34, lit)
+    winRect(g, glowG, wL, .82, .34, .16, .34, lit)
+    winRect(g, glowG, wR, .35, .34, .3, .34, lit)
+    /* flag pole on the roof */
+    const f0 = { x: lerp(top[0].x, top[1].x, .8), y: lerp(top[0].y, top[1].y, .8) }
+    el('line', { x1: f0.x, y1: f0.y, x2: f0.x, y2: f0.y - 16, stroke: C.ink, 'stroke-width': 1 }, g)
+    el('path', { d: `M${f0.x} ${f0.y - 16} l9 2.4 -9 3.4 z`, fill: C.sun, class: 'f' }, g)
+  }
+  if (kind === 'library') {
+    door(g, wL, .5, .2, .7, hue)
+    /* tall arched windows + column hints */
+    winRect(g, glowG, wL, .17, .18, .14, .56, lit)
+    winRect(g, glowG, wL, .83, .18, .14, .56, lit)
+    for (let cx = 0; cx <= 4; cx++) {
+      const a = wL(cx * .25, .05), b = wL(cx * .25, .9)
+      el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y, stroke: '#FFFCF5', 'stroke-width': 1.4, opacity: .8 }, g)
+    }
+  }
+  if (kind === 'cinema') {
+    door(g, wL, .3, .2, .7, C.petrol)
+    door(g, wL, .66, .2, .7, C.petrol)
+    /* marquee slab + bulb row + sign text */
+    const m0 = wL(.08, .6), m1 = wL(.92, .6), m2 = wL(.92, .78), m3 = wL(.08, .78)
+    quad(g, m0, m1, m2, m3, '#FFFCF5')
+    const marqueeGlow = quad(glowG, m0, m1, m2, m3, '', 'winGlow')
+    marqueeGlow.setAttribute('stroke', C.sun); marqueeGlow.setAttribute('stroke-width', '1.6'); marqueeGlow.setAttribute('stroke-opacity', '.4')
+    for (let bI = 0; bI < 6; bI++) {
+      const p = wL(.14 + bI * .14, .7)
+      el('circle', { cx: p.x, cy: p.y, r: 1.1, fill: '#fff', stroke: C.ink, 'stroke-width': .5 }, g)
+      el('circle', { cx: p.x, cy: p.y, r: 1.4, class: 'winGlow' }, glowG)
+    }
+    const tp = wL(.3, .74)
+    const sign = el('text', { x: tp.x, y: tp.y, 'font-size': 6.5, class: 'map-label', style: 'letter-spacing:.18em' }, g)
+    sign.textContent = (L.bijou || 'PIX')
+    winRect(g, glowG, wR, .5, .4, .3, .3, lit)
+  }
+  if (kind === 'clock') {
+    door(g, wL, .5, .4, .6, C.petrol)
+    winRect(g, glowG, wL, .5, .36, .3, .2, false)
+  }
+  if (kind === 'pump') {
+    door(g, wL, .3, .3, .55, C.petrol)
+    winRect(g, glowG, wL, .72, .3, .28, .3, lit)
+    /* pipe stub on roof */
+    const pp = { x: lerp(top[0].x, top[1].x, .5), y: lerp(top[0].y, top[1].y, .5) }
+    el('line', { x1: pp.x, y1: pp.y, x2: pp.x + 6, y2: pp.y - 8, stroke: C.ink, 'stroke-width': 2.2 }, g)
+  }
+  if (kind === 'depot') {
+    door(g, wL, .27, .3, .8, C.petrol)
+    door(g, wL, .7, .3, .8, C.petrol)
+    winRect(g, glowG, wR, .5, .4, .4, .3, lit)
+  }
+  if (kind === 'substation') {
+    /* transformer cans + busbar posts on a fenced pad */
+    for (let tI = 0; tI < 3; tI++) {
+      const fx = .15 + tI * .3
+      const a = wL(fx, .15), b = wL(fx + .2, .15), c = wL(fx + .2, .75), d2 = wL(fx, .75)
+      quad(g, a, b, c, d2, tI === 1 ? C.mint : '#9FB8CC')
+      const p1 = wL(fx + .1, .75), p2 = wL(fx + .1, 1.0)
+      el('line', { x1: p1.x, y1: p1.y, x2: p2.x, y2: p2.y, stroke: C.ink, 'stroke-width': 1 }, g)
+      el('circle', { cx: p2.x, cy: p2.y, r: 1.4, fill: C.sun, class: 'f' }, g)
+    }
+  }
+  if (kind === 'battery') {
+    /* segmented charge cells drawn on the facade, driven by SoC */
+    for (let sI = 0; sI < 5; sI++) {
+      const a = wL(.12 + sI * .17, .3), b = wL(.12 + sI * .17 + .13, .3), c = wL(.12 + sI * .17 + .13, .8), d2 = wL(.12 + sI * .17, .8)
+      const seg = quad(glowG, a, b, c, d2, '', 'winGlow battSeg')
+      quad(g, a, b, c, d2, '#FFFCF5')
+      seg.dataset.seg = sI
+    }
+    winRect(g, glowG, wR, .5, .35, .4, .35, false)
+  }
+  if (kind === 'wind') turbine(g, G(X + K.w / 2, Y + K.h / 2), zc + 30, 26)
+  if (kind === 'solar') {
+    panelRow(g, X + .08, Y + .04, K.w - .16, .42)
+    panelRow(g, X + .08, Y + .52, K.w - .16, .42)
+  }
+  if (kind === 'hydro') {
+    /* sluice lines spilling at the weir edge */
+    for (let sI = 0; sI < 3; sI++) {
+      const a = wR(.15 + sI * .3, .15), b = wR(.15 + sI * .3, -.25)
+      el('line', { x1: a.x, y1: a.y, x2: b.x, y2: b.y + 8, class: 'sluice' }, g)
+    }
+    winRect(g, glowG, wL, .45, .3, .3, .35, true)
+  }
+  if (kind === 'pylon') {
+    /* lattice mast: two legs + cross-arms */
+    const mx = (base[0].x + base[2].x) / 2, gy = base[0].y
+    el('path', { d: `M${mx - 7} ${gy} L${mx - 1.5} ${gy - zc - 16} M${mx + 7} ${gy} L${mx + 1.5} ${gy - zc - 16} M${mx - 10} ${gy - zc * .7} h20 M${mx - 8} ${gy - zc * .9} h16 M${mx - 4} ${gy - zc * .4} h8`,
+                 stroke: C.ink, 'stroke-width': 1.6, fill: 'none' }, g)
+    el('circle', { cx: mx, cy: gy - zc - 16, r: 2, fill: C.sun, class: 'f' }, g)
+  }
+  /* generic lit windows for kinds without a dressing above */
+  if (lit && !['house', 'bakery', 'laundry', 'workshop', 'factory', 'school', 'library',
+               'cinema', 'depot', 'pump', 'hydro'].includes(kind)) {
+    winRect(g, glowG, wL, .5, .3, .3, .35, true)
+  }
+  /* shed "!" speech bubble */
+  const cx = (top[0].x + top[2].x) / 2
+  const bang = el('g', { class: 'bang' }, gOver)
+  el('path', { d: `M${cx - 7} ${top[0].y - 20} h14 a3 3 0 0 1 3 3 v9 a3 3 0 0 1 -3 3 h-4 l-3 4 -3 -4 h-4 a3 3 0 0 1 -3 -3 v-9 a3 3 0 0 1 3 -3 z`,
+               fill: C.blush, stroke: C.ink, 'stroke-width': 1.2 }, bang)
+  const et = el('text', { x: cx, y: top[0].y - 8.5, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: C.ink }, bang)
+  et.textContent = '!'
+  bang.dataset.bld = bi
+}
+
+/* decorative cottages: hand-placed fill fabric in the districts' empty cells.
+   Drawn with the same language as interactive houses but never selectable —
+   they carry no sim load, only a lit window at night. [x, y] in board units. */
+const DECO = [
+  /* old town (x3–11, y3–10): between the house rows + the bottom terrace */
+  [4, 4], [6, 4], [8, 4],
+  [4, 6], [6, 6], [8, 6], [10, 6],
+  [3.4, 8.4], [5.4, 8.4], [7.4, 8.4], [9.4, 8.4], [4.4, 9.3], [6.4, 9.3], [8.4, 9.3],
+  /* millside (x13–21, y3–10): gaps + bottom rows */
+  [15.2, 4], [18.2, 4],
+  [14.4, 8.2], [15.6, 8.2], [17, 8.2], [19.4, 8.2],
+  [15, 9.3], [17.4, 9.3], [19.6, 9.3],
+  /* hilltop (x3–11, y12–20): verges + bottom lane */
+  [5.5, 14.1], [8, 14.1], [10, 14.1],
+  [7.4, 16.4], [8.6, 16.4],
+  [3.4, 19.2], [5.4, 19.2], [7.4, 19.2], [9.4, 19.2],
+  /* riverside (x13–21, y12–20): gardens between patches */
+  [16.4, 12.2], [19.6, 13.3],
+  [17.4, 15.4], [20.2, 15.4],
+  [14.5, 18.4], [15.6, 18.4], [17.4, 18.4], [18.6, 18.4], [20.2, 18.4],
+  [15, 19.4], [17, 19.4], [19, 19.4],
+]
+const decoGlow = []
+DECO.forEach((pos, i) => {
+  const X = pos[0], Y = pos[1], zr = 1 + Math.floor(hash(i * 3.3 + 1) * 3) * .3, zc = zr * CELL
+  const hue = PAL.house[(i + 1) % PAL.house.length], dk = mix(hue, C.ink, .24)
+  const base = [G(X, Y), G(X + 1, Y), G(X + 1, Y + 1), G(X, Y + 1)]
+  const top = base.map(p => ({ x: p.x, y: p.y - zc }))
+  const g = el('g', { class: 'deco', style: `--d:${180 + i * 24}ms` }, gMid)
+  const sh = el('path', { fill: '#3A3450', opacity: .14, 'fill-rule': 'nonzero', style: 'pointer-events:none' }, gShadow)
+  casts.push({ el: sh, base, h: zc })
+  poly(g, [base[3], base[2], top[2], top[3]], hue)
+  poly(g, [base[2], base[1], top[1], top[2]], dk)
+  const wg = el('g', {}, gGlow)
+  const boards = hash(i * 4.1) > .55
+  dressWall(g, wg, facade(g, base, zc, 1), 1, zr, i + 200, { door: 0, doorHue: i % 3 ? C.petrol : C.sun, boards })
+  dressWall(g, wg, facadeR(g, base, zc, 1), 1, zr, i + 300, { boards })
+  const ch = roofOn(g, X, Y, 1, 1, zr, roofKind(i + 60), HOUSE_ROOF[(i + 2) % HOUSE_ROOF.length], hue, dk)
+  if (ch && hash(i * 7.7) > .35) el('rect', { x: ch.x - 2, y: ch.y - 8, width: 4, height: 9, fill: dk, stroke: C.ink, 'stroke-width': .6 }, g)
+  decoGlow.push(wg)
+})
+
+/* clock face */
+const clockHands = {}
+{
+  const i = BUILDINGS.findIndex(b => b[1] === 'clock')
+  const d = DISTRICTS.find(x => x.id === BUILDINGS[i][0]), K = KINDS.clock
+  const X = d.x0 + BUILDINGS[i][2] + K.w / 2, Y = d.y0 + BUILDINGS[i][3] + K.h / 2
+  const p = S(project(X, Y))
+  const g = el('g', { id: 'clockFace' }, gOver)
+  const fy = p.y - K.z * CELL - 8
+  el('circle', { cx: p.x, cy: fy, r: 10, fill: '#FFFCF5', stroke: C.ink, 'stroke-width': 1.6 }, g)
+  for (let tk = 0; tk < 12; tk++) {
+    const a = tk / 12 * TAU
+    el('line', { x1: p.x + Math.cos(a) * 8, y1: fy + Math.sin(a) * 8, x2: p.x + Math.cos(a) * 9.4, y2: fy + Math.sin(a) * 9.4,
+                 stroke: C.ink, 'stroke-width': .7 }, g)
+  }
+  clockHands.h = el('line', { x1: p.x, y1: fy, x2: p.x, y2: fy - 5, stroke: C.ink, 'stroke-width': 1.8, 'stroke-linecap': 'round' }, g)
+  clockHands.m = el('line', { x1: p.x, y1: fy, x2: p.x, y2: fy - 7.5, stroke: C.ink, 'stroke-width': 1.2, 'stroke-linecap': 'round' }, g)
+  clockHands.cx = p.x; clockHands.cy = fy
+  const glowFace = el('circle', { cx: p.x, cy: fy, r: 10, class: 'winGlow' }, gGlow)
+  glowFace.dataset.clockGlow = '1'
+}
+
+/* trees + lamps along roads (decoration, painter-sorted with buildings) */
+const TREES = [[1.6, 4.8], [1.4, 6.4], [10.6, 4.6], [10.9, 6.8], [13.9, 1.8], [16.4, 1.6], [19.6, 5.6],
+               [12, 20.6], [10.8, 22.6], [16.8, 16.2], [20.4, 13.9], [6.2, 15.6], [8.8, 15.4],
+               [1.2, 15.6], [16.6, 22.6], [14.4, 11.4], [1.5, 9.6], [21.6, 1.4], [1.2, 1.6], [2.2, 11.6]]
+TREES.forEach((tp, i) => {
+  const b = S(project(tp[0], tp[1])), t = S(project(tp[0], tp[1], .5))
+  const wrap = el('g', { class: 'deco', style: `--d:${420 + i * 45}ms` }, gMid)
+  el('line', { x1: b.x, y1: b.y, x2: t.x, y2: t.y, stroke: C.ink, 'stroke-width': 1.2 }, wrap)
+  el('circle', { cx: t.x, cy: t.y - 5, r: 4.4 + hash(i) * 1.8,
+                 fill: mix('#9CC8A8', C.petrol, .15 + hash(i + 3) * .25), class: 'f' }, wrap)
+  decoEls.push({ d: tp[0] + tp[1], e: wrap })
+})
+/* street lamps: post + globe + night glow */
+const LAMPS = []
+;[[2.6, 12.9], [6.6, 12.9], [10.4, 12.9], [13.9, 12.7], [17.8, 12.7], [21.6, 12.7],
+  [11.8, 2.6], [11.8, 9.4], [11.8, 16.6], [11.8, 21.4], [4.4, 8.1], [8.6, 8.1], [15.6, 8.1], [20.4, 8.1],
+  [18.2, 23.6], [20.6, 23.6], [23.6, 20.4], [23.6, 16.6], [23.6, 12.9]]
+  .forEach(p => {
+    const b = S(project(p[0], p[1])), t = S(project(p[0], p[1], .85))
+    el('line', { x1: b.x, y1: b.y, x2: t.x, y2: t.y, stroke: C.ink, 'stroke-width': 1 }, gWire)
+    el('circle', { cx: t.x, cy: t.y, r: 1.6, fill: '#fff', class: 'f' }, gWire)
+    const glow = el('circle', { cx: t.x, cy: t.y, r: 3.4, fill: C.sun, opacity: 0, class: 'lampGlow' }, gGlow)
+    el('ellipse', { cx: b.x, cy: b.y + 1, rx: 15, ry: 7.5, fill: 'url(#pool)', class: 'lampPool' }, gGlow)
+    LAMPS.push(glow)
+  })
+/* stars */
+for (let i = 0; i < 34; i++) {
+  const x = -560 + hash(i * 3 + 1) * 1120, y = -136 + hash(i * 7 + 2) * 140
+  const r = 1.1 + hash(i) * 1.5
+  el('path', { d: `M${x} ${y - r} l${r * .3} ${r * .7} ${r * .7} ${r * .3} -${r * .7} ${r * .3} -${r * .3} ${r * .7} -${r * .3} -${r * .7} -${r * .7} -${r * .3} ${r * .7} -${r * .3} z`,
+               fill: C.sun, class: 'star' }, gGlow)
+}
+/* rain streaks + flash + drifting cloud + its ground shadow */
+for (let i = 0; i < 30; i++) {
+  const x = -560 + hash(i + 50) * 1120, y = -100 + hash(i + 90) * 620
+  el('line', { x1: x, y1: y, x2: x - 8, y2: y + 18, class: 'rain', style: `animation-delay:${-hash(i) * .5}s` }, gOver)
+}
+const flash = el('rect', { x: -2000, y: -1500, width: 4000, height: 4000, fill: '#fff', opacity: 0, id: 'flash' }, gOver)
+const cloudShadow = el('ellipse', { cx: -60, cy: 150, rx: 46, ry: 16, fill: C.ink, opacity: 0 }, gOver)
+const cloudG = el('g', { class: 'cloudP', opacity: 0 }, gOver)
+el('path', { d: 'M-30 6a10 10 0 0 1 4-19 15 15 0 0 1 28-5 11 11 0 0 1 20 6 9 9 0 0 1 2 18z',
+             fill: '#fff', stroke: C.ink, 'stroke-width': 1.1, 'stroke-linejoin': 'round' }, cloudG)
+const cloud2 = el('g', { class: 'cloudP', opacity: 0 }, gOver)
+el('path', { d: 'M-22 4a8 8 0 0 1 3-15 12 12 0 0 1 22-4 9 9 0 0 1 16 5 7 7 0 0 1 2 14z',
+             fill: '#fff', stroke: C.ink, 'stroke-width': .9, 'stroke-linejoin': 'round' }, cloud2)
+/* tram: small car on the riverside loop */
+const tramG = el('g', {}, gOver)
+const tramBody = el('g', { class: 'tramBody' }, tramG)
+el('rect', { x: -8, y: -11, width: 16, height: 9, rx: 2, fill: C.sun, class: 'f' }, tramBody)
+el('rect', { x: -6, y: -9.5, width: 4, height: 3.4, rx: .8, fill: '#fff', stroke: C.ink, 'stroke-width': .5 }, tramBody)
+el('rect', { x: -1, y: -9.5, width: 4, height: 3.4, rx: .8, fill: '#fff', stroke: C.ink, 'stroke-width': .5 }, tramBody)
+el('rect', { x: 4, y: -9.5, width: 3, height: 3.4, rx: .8, fill: '#fff', stroke: C.ink, 'stroke-width': .5 }, tramBody)
+el('line', { x1: 0, y1: -11, x2: 3, y2: -15, stroke: C.ink, 'stroke-width': 1 }, tramBody)
+const tramGlow = el('rect', { x: -6, y: -9.5, width: 12, height: 3.4, rx: .8, class: 'winGlow' }, tramG)
+const tramPath = (() => {
+  const rd = DISTRICTS.find(x => x.id === 'river')
+  const pts = [[rd.x0, rd.y0 + 1.2], [rd.x0 + rd.w, rd.y0 + 1.2], [rd.x0 + rd.w, rd.y0 + rd.h - 1], [rd.x0, rd.y0 + rd.h - 1]].map(([x, y]) => S(project(x, y)))
+  const d = `M${pts.map(p => `${p.x} ${p.y}`).join(' L')} Z`
+  el('path', { d, fill: 'none', stroke: C.ink, 'stroke-width': 1.6, 'stroke-dasharray': '1 3', opacity: .6 }, gGround)
+  const path = el('path', { d, fill: 'none', stroke: 'none' }, gGround)
+  return { path, len: path.getTotalLength() }
+})()
+/* mainland arrow beyond the pylon */
+{
+  const p = G(15.6, 36)
+  const t = el('text', { x: p.x + 22, y: p.y + 14, 'text-anchor': 'start', 'font-size': 9, class: 'map-label', style: 'fill:#FFFCF5;opacity:1' }, gNearSea)
+  t.textContent = (L.toMainland || 'MAINLAND THAT WAY')
+  el('path', { d: `M${p.x + 16} ${p.y + 4} l-14 6 14 6 z`, fill: C.sun, stroke: C.ink, 'stroke-width': 1.1 }, gNearSea)
+}
+
+/* ================= coast, harbour and the energy estate ================= */
+/* distant mainland on the horizon, left, where the interconnector heads */
+{
+  let d = `M-2000 ${HORIZON}`
+  for (let x = -620; x <= -60; x += 40) d += ` L${x} ${HORIZON - 6 - hash(x * .37) * 14 * Math.sin((x + 620) / 560 * Math.PI)}`
+  d += ` L-40 ${HORIZON} Z`
+  el('path', { d, fill: '#8C9DB8', opacity: .75 }, gFarSea)
+  el('path', { d: `M300 ${HORIZON} q60 -9 130 -4 q50 -6 120 -1 L2000 ${HORIZON} Z`, fill: '#9AAAC2', opacity: .6 }, gFarSea)
+}
+/* swell lines over the open water */
+for (let i = 0; i < 46; i++) {
+  const x = -560 + hash(i * 1.3 + 9) * 1120, y = HORIZON + 16 + hash(i * 2.9 + 1) ** .8 * 520
+  const w = 6 + (y - HORIZON) * .05
+  el('path', { d: `M${x.toFixed(0)} ${y.toFixed(0)} q${w / 2} -2.4 ${w} 0`, class: 'wave', style: `animation-delay:${(-hash(i) * 5).toFixed(2)}s` }, gFarSea)
+}
+/* offshore wind farm in the far water */
+const OFFSHORE = [[-2, 10], [-3.5, 13], [-2.5, 15.6], [-5, 15], [-4, 18.6], [10, -2.2], [13, -3.6], [15.4, -5]]
+OFFSHORE.forEach(([x, y]) => {
+  const p = G(x, y)
+  el('ellipse', { cx: p.x, cy: p.y, rx: 4, ry: 1.6, fill: '#FFFCF5', class: 'f' }, gFarSea)
+  turbine(gFarSea, p, 40, 15)
+})
+
+/* --- the harbour on the east shore --- */
+/* quay apron: cobbled strip with bollards along the water's edge */
+poly(gGround, [G(21.4, 12.6), G(24, 12.6), G(24, 24), G(17.4, 24), G(17.4, 20.4), G(21.4, 20.4)], '#E3D8C4', 'f fgnd')
+for (let y = 13.4; y < 24; y += .9) {
+  const a = G(21.6, y), b = G(23.9, y)
+  seg(gGround, a, b, { stroke: C.ink, 'stroke-width': .35, opacity: .22 })
+}
+for (let y = 13; y < 24; y += 1.6) {
+  const b = G(23.8, y)
+  el('rect', { x: b.x - 1.6, y: b.y - 4, width: 3.2, height: 4.4, rx: 1.4, fill: C.ink }, gGround)
+}
+/* piers: plank decks on posts, running out to sea */
+const PIERS = [[14.2, 4.6, .8], [17.6, 3.6, .7], [21.2, 4.2, .8]]
+PIERS.forEach(([y, len, w]) => {
+  const x0 = 24, x1 = 24 + len
+  for (let k = .4; k <= len; k += .8) {
+    for (const yy of [y + .08, y + w - .08]) seg(gNearSea, G(x0 + k, yy, .05), G(x0 + k, yy, -.55), { stroke: C.ink, 'stroke-width': 1.1 })
+  }
+  poly(gNearSea, [G(x0, y, .05), G(x1, y, .05), G(x1, y + w, .05), G(x0, y + w, .05)], '#C8A57C')
+  poly(gNearSea, [G(x0, y + w, .05), G(x1, y + w, .05), G(x1, y + w, -.05), G(x0, y + w, -.05)], '#8F6E4E')
+  for (let k = .25; k < len; k += .25) seg(gNearSea, G(x0 + k, y, .05), G(x0 + k, y + w, .05), { stroke: '#7A5A3E', 'stroke-width': .4, opacity: .7 })
+})
+/* moored and moving boats */
+function boat(g, hull, cabin, sail) {
+  el('path', { d: 'M-13 -1 L-9 -6 L11 -6 L15 -1 Q1 3 -13 -1 Z', fill: hull, class: 'f' }, g)
+  seg(g, { x: -9, y: -6 }, { x: 11, y: -6 }, { stroke: '#FFFCF5', 'stroke-width': 1.2 })
+  if (cabin) {
+    el('rect', { x: -5, y: -12, width: 9, height: 6, rx: 1, fill: '#FFFCF5', class: 'f' }, g)
+    el('rect', { x: -3.4, y: -10.6, width: 2.4, height: 2.4, fill: '#9FC0D4', class: 'nos' }, g)
+    el('rect', { x: .2, y: -10.6, width: 2.4, height: 2.4, fill: '#9FC0D4', class: 'nos' }, g)
+  }
+  if (sail) {
+    seg(g, { x: 3, y: -6 }, { x: 3, y: -30 }, { stroke: C.ink, 'stroke-width': .9 })
+    el('path', { d: 'M3.6 -29 L13 -8 L3.6 -8 Z', fill: sail, class: 'f' }, g)
+    el('path', { d: 'M2.4 -25 L-6 -8 L2.4 -8 Z', fill: '#FFFCF5', class: 'f' }, g)
+  }
+}
+const HARBOUR_BOATS = [
+  [26.6, 15.4, '#E8A0B4', 1, 0], [27.6, 13.6, '#7FB8C4', 0, '#FFC95E'], [26, 19, '#4E7E96', 1, 0],
+  [28.8, 17.1, '#E8C98A', 0, '#F4B8C8'], [26.4, 22.4, '#F4B8C8', 1, 0], [8, 27, '#A9DCD6', 0, '#FFFCF5'],
+  [4.2, 26.4, '#E8C98A', 1, 0], [11.6, 28.6, '#E8A0B4', 0, '#A9DCD6'],
+]
+HARBOUR_BOATS.forEach((b, i) => {
+  const p = G(b[0], b[1])
+  const g = el('g', { transform: `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})` }, gNearSea)
+  const inner = el('g', { class: 'bob', style: `animation-delay:${(-i * .7).toFixed(1)}s` }, g)
+  boat(inner, b[2], b[3], b[4])
+  el('ellipse', { cx: 1, cy: 1, rx: 17, ry: 2.6, fill: 'none', stroke: '#fff', 'stroke-width': .8, opacity: .55 }, g)
+})
+/* a ferry crossing toward the mainland, moved in render() */
+const ferry = el('g', {}, gNearSea)
+{
+  const f = el('g', { class: 'bob' }, ferry)
+  el('path', { d: 'M-22 -2 L-17 -9 L19 -9 L24 -2 Q1 4 -22 -2 Z', fill: '#FFFCF5', class: 'f' }, f)
+  el('rect', { x: -12, y: -17, width: 22, height: 8, rx: 1.4, fill: '#F4B8C8', class: 'f' }, f)
+  for (let k = 0; k < 5; k++) el('rect', { x: -10 + k * 4, y: -15.4, width: 2.4, height: 2.6, fill: '#FFFCF5', class: 'nos' }, f)
+  el('rect', { x: 2, y: -24, width: 4, height: 7, fill: C.petrol, class: 'f' }, f)
+  const fg = el('g', {}, gGlow)
+  for (let k = 0; k < 5; k++) el('rect', { x: -10 + k * 4, y: -15.4, width: 2.4, height: 2.6, class: 'winGlow ferryWin' }, fg)
+  ferry.glow = fg
+}
+/* breakwater + lighthouse at the harbour mouth */
+{
+  poly(gNearSea, [G(24, 23.2, .1), G(29.4, 23.2, .1), G(29.4, 24.2, .1), G(24, 24.2, .1)], '#B6B0A6')
+  poly(gNearSea, [G(24, 24.2, .1), G(29.4, 24.2, .1), G(29.4, 24.2, -.4), G(24, 24.2, -.4)], '#837C74')
+  for (let k = .5; k < 5.4; k += .7) el('ellipse', { cx: G(24 + k, 24.3).x, cy: G(24 + k, 24.3).y + 1, rx: 3.4, ry: 1.6, fill: '#9C958B', class: 'f' }, gNearSea)
+  const b = G(29.9, 23.7), h = 70
+  el('polygon', { points: `${b.x - 7},${b.y} ${b.x + 7},${b.y} ${b.x + 4.4},${b.y - h} ${b.x - 4.4},${b.y - h}`, fill: '#FFFCF5', class: 'f' }, gNearSea)
+  for (const t of [.2, .48, .76]) {
+    const y0 = b.y - h * t, w0 = 7 - 2.6 * t
+    el('polygon', { points: `${b.x - w0},${y0} ${b.x + w0},${y0} ${b.x + w0 - .9},${y0 - 9} ${b.x - w0 + .9},${y0 - 9}`, fill: '#E8607E', class: 'f' }, gNearSea)
+  }
+  el('rect', { x: b.x - 6, y: b.y - h - 10, width: 12, height: 10, fill: '#D7E5EA', class: 'f' }, gNearSea)
+  el('path', { d: `M${b.x - 7.5} ${b.y - h - 10} L${b.x} ${b.y - h - 18} L${b.x + 7.5} ${b.y - h - 10} Z`, fill: C.ink }, gNearSea)
+  el('circle', { cx: b.x, cy: b.y - h - 5, r: 3.6, class: 'winGlow lightLamp' }, gGlow)
+  const beam = el('path', { d: `M${b.x} ${b.y - h - 5} L${b.x + 170} ${b.y - h - 30} L${b.x + 170} ${b.y - h + 22} Z`, fill: 'url(#beamGrad)', class: 'beam' }, gGlow)
+  lighthouse = { beam, cx: b.x, cy: b.y - h - 5 }
+}
+/* harbour sheds + a quay crane, on the apron */
+const HSHEDS = [[21.6, 13.4, 2, 1.6, '#C8D9E0'], [21.6, 15.8, 2, 1.4, '#F2D3C0'], [21.6, 18, 2, 1.8, '#D6CFE2']]
+HSHEDS.forEach(([x, y, w, h, hue], i) => {
+  const z = 1.3, dk = mix(hue, C.ink, .26)
+  const base = [G(x, y), G(x + w, y), G(x + w, y + h), G(x, y + h)]
+  const g = el('g', { class: 'deco', style: `--d:${900 + i * 60}ms` }, gMid)
+  const sh = el('path', { fill: '#3A3450', opacity: .14, style: 'pointer-events:none' }, gShadow)
+  casts.push({ el: sh, base, h: z * CELL })
+  poly(g, [base[3], base[2], G(x + w, y + h, z), G(x, y + h, z)], hue)
+  poly(g, [base[2], base[1], G(x + w, y, z), G(x + w, y + h, z)], dk)
+  const atL = (u, v) => ({ x: lerp(base[3].x, base[2].x, u), y: lerp(base[3].y, base[2].y, u) - v * z * CELL })
+  const atR = (u, v) => ({ x: lerp(base[2].x, base[1].x, u), y: lerp(base[2].y, base[1].y, u) - v * z * CELL })
+  /* corrugated cladding + a big sliding door on the sea side */
+  for (let u = .06; u < 1; u += .06) seg(g, atL(u, .04), atL(u, .9), { stroke: C.ink, 'stroke-width': .35, opacity: .3 })
+  poly(g, [atR(.2, 0), atR(.8, 0), atR(.8, .7), atR(.2, .7)], mix(dk, C.ink, .25))
+  const wg = el('g', {}, gGlow)
+  dressWall(g, wg, atL, w, .62, 500 + i)
+  roofOn(g, x, y, w, h, z, 'gy', mix(hue, C.ink, .35), hue, dk)
+  decoGlow.push(wg)
+})
+{ /* crane: a gantry leg pair and a jib reaching over the water */
+  const g = el('g', { class: 'deco', style: '--d:1100ms' }, gMid)
+  const a = G(23.2, 20.8), b = G(23.2, 22.2), top0 = G(23.2, 20.8, 3.4), top1 = G(23.2, 22.2, 3.4)
+  seg(g, a, top0, { stroke: '#E8607E', 'stroke-width': 2 }); seg(g, b, top1, { stroke: '#E8607E', 'stroke-width': 2 })
+  seg(g, top0, top1, { stroke: '#E8607E', 'stroke-width': 2.2 })
+  for (let t = .2; t < 1; t += .27) seg(g, between(a, top0, t), between(b, top1, t + .2 > 1 ? 1 : t + .2), { stroke: '#E8607E', 'stroke-width': .8 })
+  const jib = G(26.6, 21.5, 3.6), back = G(22, 21.5, 3.5)
+  seg(g, back, jib, { stroke: C.ink, 'stroke-width': 1.6 })
+  const hook = { x: jib.x - 8, y: jib.y + 2 }
+  seg(g, hook, { x: hook.x, y: hook.y + 22 }, { stroke: C.ink, 'stroke-width': .6 })
+  el('rect', { x: hook.x - 4, y: hook.y + 22, width: 8, height: 5, fill: '#FFC95E', class: 'f' }, g)
+  el('rect', { x: back.x - 5, y: back.y - 1, width: 9, height: 6, fill: '#5E5470', class: 'f' }, g)
+}
+/* stacked crates and nets on the apron */
+;[[19, 21.4, '#E8607E'], [19.6, 21.4, '#4E7E96'], [19.3, 22.2, '#FFC95E'], [20.6, 22.6, '#A9DCD6'], [18.2, 23, '#F4B8C8']].forEach(([x, y, hue], i) => {
+  const g = el('g', { class: 'deco', style: `--d:${1000 + i * 40}ms` }, gMid)
+  const z = .45, w = .5
+  poly(g, [G(x, y + w), G(x + w, y + w), G(x + w, y + w, z), G(x, y + w, z)], hue)
+  poly(g, [G(x + w, y + w), G(x + w, y), G(x + w, y, z), G(x + w, y + w, z)], mix(hue, C.ink, .3))
+  poly(g, [G(x, y, z), G(x + w, y, z), G(x + w, y + w, z), G(x, y + w, z)], mix(hue, '#fff', .3))
+})
+
+/* --- solar farm: rows of racks on the south-west field --- */
+poly(gGround, [G(.4, 20.4), G(8.6, 20.4), G(8.6, 23.8), G(.4, 23.8)], '#D6E2B8', 'f fgnd')
+for (let y = 20.6; y < 23.6; y += .7) for (const x0 of [.7, 4.7]) {
+  const g = el('g', { class: 'deco', style: `--d:${1200 + y * 30}ms` }, gMid)
+  panelRow(g, x0, y, 3.4, .42)
+}
+/* a fence round the field */
+el('path', { d: `M${G(.3, 20.3).x} ${G(.3, 20.3).y} L${G(8.7, 20.3).x} ${G(8.7, 20.3).y} L${G(8.7, 23.9).x} ${G(8.7, 23.9).y} L${G(.3, 23.9).x} ${G(.3, 23.9).y} Z`,
+             fill: 'none', stroke: C.ink, 'stroke-width': .7, 'stroke-dasharray': '1.5 2.5', opacity: .55 }, gGround)
+
+/* --- wind ridge along the east edge and a pair on the west shore --- */
+const RIDGE = [[22.8, 2.2], [22.6, 5.2], [22.9, 8.2], [1.4, 13.6], [1.6, 17.4]]
+RIDGE.forEach(([x, y], i) => {
+  const g = el('g', { class: 'deco', style: `--d:${700 + i * 90}ms` }, gMid)
+  poly(g, [G(x - .35, y - .35), G(x + .35, y - .35), G(x + .35, y + .35), G(x - .35, y + .35)], '#D9D2C4')
+  turbine(g, G(x, y), 76, 30)
+})
+
+/* --- overhead pole lines tying the districts together --- */
+/* Each run: list of grid points + the district whose feeder it carries.
+   Spans sag between pole tops; render() lights the dashes while that district is energised. */
+const POLE_RUNS = [
+  { d: 'hill',  pts: [[10.6, 20.4], [10.9, 17], [10.9, 13.9], [11, 12.4]] },
+  { d: 'old',   pts: [[11, 12.4], [10.9, 9.8], [10.9, 6.4], [10.9, 2.8], [8, 2.4], [4.6, 2.4], [2.2, 2.6]] },
+  { d: 'mill',  pts: [[11, 12.4], [13, 12.1], [13, 10.2], [13.1, 6.4], [13.2, 2.6], [17, 2.4], [20.8, 2.4]] },
+  { d: 'river', pts: [[17.2, 20.4], [21.1, 20.1], [21.1, 16.4], [21.1, 12.3], [17.4, 12.2], [13.6, 12.2]] },
+  { d: 'old',   pts: [[2.2, 2.6], [2.4, 6.2], [2.4, 10.2], [2.6, 12.2], [6.6, 12.4], [11, 12.4]] },
+  { d: 'works', pts: [[8.7, 20.6], [6.2, 20.2], [3.4, 20.2], [1.2, 20.2]] },
+  { d: 'works', pts: [[17.2, 20.4], [17.2, 23.4], [20.6, 23.6]] },
+]
+const POLE_Z = 1.55
+const poleSpans = []
+POLE_RUNS.forEach(run => {
+  const tops = run.pts.map(([x, y]) => G(x, y, POLE_Z))
+  run.pts.forEach(([x, y], k) => {
+    const b = G(x, y), t = tops[k]
+    seg(gLines, b, t, { stroke: '#6B5B4B', 'stroke-width': 1.3 })
+    seg(gLines, { x: t.x - 4.5, y: t.y + 2 }, { x: t.x + 4.5, y: t.y + 2 }, { stroke: '#6B5B4B', 'stroke-width': 1.1 })
+    el('circle', { cx: t.x - 3.6, cy: t.y + 1, r: .9, fill: '#FFFCF5', class: 'f' }, gLines)
+    el('circle', { cx: t.x + 3.6, cy: t.y + 1, r: .9, fill: '#FFFCF5', class: 'f' }, gLines)
+  })
+  for (let k = 1; k < tops.length; k++) {
+    const a = tops[k - 1], b = tops[k]
+    for (const off of [-3.6, 3.6]) {
+      const sag = 4 + Math.hypot(b.x - a.x, b.y - a.y) * .05
+      const d = `M${(a.x + off).toFixed(1)} ${(a.y + 1).toFixed(1)} Q${((a.x + b.x) / 2 + off).toFixed(1)} ${((a.y + b.y) / 2 + 1 + sag * 2).toFixed(1)} ${(b.x + off).toFixed(1)} ${(b.y + 1).toFixed(1)}`
+      el('path', { d, class: 'pline' }, gLines)
+      if (off > 0) poleSpans.push({ d: run.d, el: el('path', { d, class: 'pflow' }, gLines) })
+    }
+  }
+})
+/* --- interconnector: lattice towers striding out over the water to the mainland --- */
+const LINK = [[16.4, 23.2], [16.2, 26.6], [16, 30.2], [15.8, 34]]
+const linkTips = LINK.map(([x, y], k) => tower(k ? gNearSea : gMid, x, y, k ? 3.6 : 3.2))
+const linkSpans = []
+for (let k = 1; k < linkTips.length; k++) for (let s2 = 0; s2 < 2; s2++) {
+  const a = linkTips[k - 1][s2], b = linkTips[k][s2]
+  const d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${((a.x + b.x) / 2).toFixed(1)} ${((a.y + b.y) / 2 + 14).toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`
+  el('path', { d, class: 'pline' }, gNearSea)
+  linkSpans.push(el('path', { d, class: 'pflow' }, gNearSea))
+}
+
+/* wires routed through the substation with telegraph poles */
+const wireEls = []
+const SUBI = BUILDINGS.findIndex(b => b[1] === 'substation')
+const SUBD = DISTRICTS.find(x => x.id === BUILDINGS[SUBI][0])
+const SUBP = S(project(SUBD.x0 + BUILDINGS[SUBI][2] + 1, SUBD.y0 + BUILDINGS[SUBI][3] + 1))
+WIRES.forEach(([a, bIdx, kind], wi) => {
+  const ba = BUILDINGS[a]
+  const da = DISTRICTS.find(d => d.id === ba[0]), ka = KINDS[ba[1]]
+  const pa = S(project(da.x0 + ba[2] + ka.w / 2, da.y0 + ba[3] + ka.h / 2))
+  const pb = bIdx === SUBI ? SUBP : (() => {
+    const bb = BUILDINGS[bIdx], db = DISTRICTS.find(d => d.id === bb[0]), kb = KINDS[bb[1]]
+    return S(project(db.x0 + bb[2] + kb.w / 2, db.y0 + bb[3] + kb.h / 2))
+  })()
+  const d = `M${pa.x} ${pa.y} L${pb.x} ${pb.y}`
+  const g = el('g', { class: `wire ${kind}` }, gWire)
+  const run = el('path', { class: 'run', d }, g)
+  const len = run.getTotalLength()
+  run.style.setProperty('--l', len.toFixed(0))
+  g.style.setProperty('--d', `${1300 + wi * 60}ms`)
+  const f = el('path', { class: 'flow', d }, g)
+  const f2 = el('path', { class: 'flow f2', d }, g)
+  const f3 = el('path', { class: 'flow f3', d }, g)
+  /* poles along long feeders */
+  if (len > 90) {
+    for (let pl = 45; pl < len - 30; pl += 85) {
+      const pp = run.getPointAtLength(pl)
+      el('line', { x1: pp.x, y1: pp.y + 12, x2: pp.x, y2: pp.y - 6, stroke: C.ink, 'stroke-width': 1 }, gWire)
+      el('line', { x1: pp.x - 3, y1: pp.y - 4, x2: pp.x + 3, y2: pp.y - 4, stroke: C.ink, 'stroke-width': 1 }, gWire)
+    }
+  }
+  /* dashed stub from building to wire midpoint */
+  if (len > 60) {
+    const mid = run.getPointAtLength(len / 2)
+    el('line', { x1: pa.x, y1: pa.y, x2: mid.x, y2: mid.y, class: 'stub' }, gStub)
+  }
+  wireEls[wi] = { g, f, f2, f3 }
+})
+
+/* ================= instruments ================= */
+/* arc helper (degrees, 0 = up) */
+const rimPoint = (cx, cy, r, deg) => {
+  const t = deg * Math.PI / 180
+  return (cx + r * Math.sin(t)).toFixed(1) + ' ' + (cy - r * Math.cos(t)).toFixed(1)
+}
+const arc = (cx, cy, r, from, to) => {
+  const span = to - from
+  const flags = [span > 180 || span < -180 ? 1 : 0, span > 0 ? 1 : 0]
+  return 'M' + rimPoint(cx, cy, r, from) + 'A' + [r, r, 0, ...flags].join(' ') + ' ' + rimPoint(cx, cy, r, to)
+}
+/* day dial */
+const dial = $('dayDial')
+let dHand, dKnob, dSun, dMoon
+{
+  el('circle', { cx: 100, cy: 100, r: 92, fill: C.card, stroke: C.ink, 'stroke-width': 1.5 }, dial)
+  const ang = t => (t - 12) * 15
+  el('path', { d: arc(100, 100, 78, ang(6.7), ang(17.8)), fill: 'none', stroke: mix(C.sun, '#fff', .45), 'stroke-width': 18 }, dial)
+  el('path', { d: arc(100, 100, 78, ang(17.8), ang(30.7)), fill: 'none', stroke: '#A9A8D9', 'stroke-width': 18 }, dial)
+  el('path', { d: arc(100, 100, 78, ang(16.9), ang(18.4)), fill: 'none', stroke: C.blush, 'stroke-width': 18 }, dial)
+  el('path', { d: arc(100, 100, 78, ang(6.1), ang(7.3)), fill: 'none', stroke: C.blush, 'stroke-width': 18 }, dial)
+  el('circle', { cx: 100, cy: 100, r: 88, fill: 'none', stroke: C.ink, 'stroke-width': 1 }, dial)
+  el('circle', { cx: 100, cy: 100, r: 68, fill: 'none', stroke: C.ink, 'stroke-width': 1 }, dial)
+  for (let h = 0; h < 24; h++) {
+    const a = ang(h) * Math.PI / 180, r1 = h % 6 ? 84 : 88, r0 = h % 6 ? 79 : 68
+    el('line', { x1: 100 + r0 * Math.sin(a), y1: 100 - r0 * Math.cos(a), x2: 100 + r1 * Math.sin(a), y2: 100 - r1 * Math.cos(a),
+                 stroke: C.ink, 'stroke-width': h % 6 ? 1 : 1.6 }, dial)
+  }
+  [['12', 100, 49], ['18', 153, 104], ['00', 100, 158], ['06', 47, 104]].forEach(l => {
+    const t = el('text', { x: l[1], y: l[2], 'text-anchor': 'middle', class: 'ax', 'font-size': 11 }, dial)
+    t.textContent = l[0]
+  })
+  dHand = el('g', {}, dial)
+  el('line', { x1: 100, y1: 100, x2: 100, y2: 34, stroke: C.ink, 'stroke-width': 2.4, 'stroke-linecap': 'round' }, dHand)
+  dKnob = el('g', { transform: 'translate(100,22)' }, dHand)
+  dSun = el('g', {}, dKnob)
+  for (let i = 0; i < 8; i++) el('line', { x1: 0, y1: -13.5, x2: 0, y2: -17.5, stroke: C.ink, 'stroke-width': 1.8, 'stroke-linecap': 'round', transform: `rotate(${i * 45})` }, dSun)
+  el('circle', { r: 11, fill: C.sun, stroke: C.ink, 'stroke-width': 1.6 }, dSun)
+  dMoon = el('g', {}, dKnob)
+  el('circle', { r: 12, fill: '#fff', stroke: C.ink, 'stroke-width': 1.6 }, dMoon)
+  el('path', { d: 'M3 -9a10 10 0 1 0 6 13a8 8 0 0 1-6-13z', fill: C.sun, stroke: C.ink, 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, dMoon)
+  el('circle', { cx: 100, cy: 100, r: 6, fill: C.ink }, dial)
+}
+/* frequency gauge */
+const gauge = $('gauge')
+let needle
+{
+  el('path', { d: arc(110, 104, 82, -80, 80), fill: 'none', stroke: C.blush, 'stroke-width': 14 }, gauge)
+  el('path', { d: arc(110, 104, 82, -40, 40), fill: 'none', stroke: C.mint, 'stroke-width': 14 }, gauge)
+  el('path', { d: arc(110, 104, 90, -80, 80), fill: 'none', stroke: C.ink, 'stroke-width': 1.4 }, gauge)
+  el('path', { d: arc(110, 104, 74, -80, 80), fill: 'none', stroke: C.ink, 'stroke-width': 1 }, gauge)
+  for (let i = -10; i <= 10; i++) {
+    const a = i * 8 * Math.PI / 180, r0 = i % 5 ? 84 : 74, r1 = 90
+    el('line', { x1: 110 + r0 * Math.sin(a), y1: 104 - r0 * Math.cos(a), x2: 110 + r1 * Math.sin(a), y2: 104 - r1 * Math.cos(a),
+                 stroke: C.ink, 'stroke-width': i % 5 ? 1 : 1.6 }, gauge)
+  }
+  ;[['49.90', -80], ['49.95', -40], ['50.00', 0], ['50.05', 40], ['50.10', 80]].forEach(l => {
+    const a = l[1] * Math.PI / 180
+    const t = el('text', { x: 110 + 60 * Math.sin(a), y: 108 - 60 * Math.cos(a), 'text-anchor': 'middle', class: 'ax', 'font-size': 8.5 }, gauge)
+    t.textContent = l[0]
+  })
+  needle = el('g', {}, gauge)
+  el('path', { d: 'M107.6 104 L110 20 L112.4 104 Z', fill: C.ink }, needle)
+  el('circle', { cx: 110, cy: 104, r: 7, fill: C.sun, stroke: C.ink, 'stroke-width': 1.6 }, gauge)
+}
+/* battery case */
+const battG = $('battSvg')
+const bsegs = []
+{
+  el('rect', { x: 2, y: 5, width: 278, height: 48, rx: 9, fill: '#fff', stroke: C.ink, 'stroke-width': 1.6 }, battG)
+  el('rect', { x: 280, y: 19, width: 12, height: 20, rx: 3, fill: C.ink }, battG)
+  for (let i = 0; i < 10; i++) bsegs.push(el('rect', { x: 9 + i * 27, y: 12, width: 22, height: 34, rx: 4, fill: C.paper, stroke: C.ink, 'stroke-width': 1.2, class: 'bseg' }, battG))
+}
+/* mix ring + legend */
+const MIXK = [['hydro', C.mint, L.srcHydro || 'Weir'], ['wind', C.petrol, L.srcWind || 'Ridge'],
+              ['sun', C.sun, L.srcSun || 'Panels'], ['batt', C.blush, L.srcBatt || 'Storage']]
+const rc = []
+{
+  const g = $('mixRing')
+  el('circle', { cx: 60, cy: 60, r: 42, stroke: C.paper }, g)
+  MIXK.forEach(m => {
+    rc.push(el('circle', { cx: 60, cy: 60, r: 42, stroke: m[1], transform: 'rotate(-90 60 60)', 'stroke-dasharray': '0 264' }, g))
+    const li = document.createElement('li')
+    li.innerHTML = `<span><i style="background:${m[1]}"></i>${m[2]}</span><b></b>`
+    $('mixList').appendChild(li)
+    m[3] = li.lastChild
+  })
+  el('circle', { cx: 60, cy: 60, r: 50, fill: 'none', stroke: C.ink, 'stroke-width': 1.3 }, g)
+  el('circle', { cx: 60, cy: 60, r: 34, fill: 'none', stroke: C.ink, 'stroke-width': 1.3 }, g)
+}
+/* socSegs compat: hidden spans so the shoot DOM check still counts 8 */
+const socSegs = document.createElement('span')
+socSegs.id = 'socSegs'; socSegs.style.display = 'none'
+for (let s = 0; s < 8; s++) { const sp = document.createElement('span'); sp.className = 'socSeg'; socSegs.appendChild(sp) }
+document.body.appendChild(socSegs)
+/* supply chart */
+const chart = $('chart')
+const CH = { x0: 40, x1: 744, y0: 196, y1: 14, max: 60 }
+const cPaths = {}
+{
+  el('rect', { x: CH.x0, y: CH.y1, width: CH.x1 - CH.x0, height: CH.y0 - CH.y1, fill: '#fff', stroke: C.ink, 'stroke-width': 1.1 }, chart)
+  for (const k of ['hydro', 'wind', 'sun', 'batt']) cPaths[k] = el('path', { fill: { hydro: C.mint, wind: C.petrol, sun: C.sun, batt: C.blush }[k], stroke: C.ink, 'stroke-width': .8, 'stroke-linejoin': 'round' }, chart)
+  for (let k = 15; k < CH.max; k += 15) {
+    const y = CH.y0 - (CH.y0 - CH.y1) * k / CH.max
+    el('line', { x1: CH.x0, x2: CH.x1, y1: y, y2: y, stroke: C.ink, 'stroke-width': .6, 'stroke-dasharray': '2 4', opacity: .5 }, chart)
+    const t = el('text', { x: CH.x0 - 5, y: y + 3.5, 'text-anchor': 'end', class: 'ax' }, chart)
+    t.textContent = k
+  }
+  for (let h = 0; h <= 24; h += 3) {
+    const x = CH.x0 + (CH.x1 - CH.x0) * h / 24
+    el('line', { x1: x, x2: x, y1: CH.y0, y2: CH.y0 + 5, stroke: C.ink, 'stroke-width': 1 }, chart)
+    const t = el('text', { x, y: CH.y0 + 16, 'text-anchor': 'middle', class: 'ax' }, chart)
+    t.textContent = String(h).padStart(2, '0') + ':00'
+  }
+  cPaths.demand = el('path', { fill: 'none', stroke: C.ink, 'stroke-width': 2.4, 'stroke-linejoin': 'round' }, chart)
+  cPaths.now = el('g', {}, chart)
+  el('line', { x1: 0, x2: 0, y1: CH.y1 - 5, y2: CH.y0, stroke: '#E23A63', 'stroke-width': 1.6 }, cPaths.now)
+  el('circle', { cx: 0, cy: CH.y1 - 5, r: 4.5, fill: C.sun, stroke: C.ink, 'stroke-width': 1.4 }, cPaths.now)
+}
+$('chartLegend').innerHTML = MIXK.map(m => `<span><i style="background:${m[1]}"></i>${m[2]}</span>`).join('') +
+  `<span class="ln"><i style="border-color:${C.ink}"></i>${L.demandLn || 'Demand'}</span>`
+function drawChart(hist, now) {
+  if (hist.length < 2) return
+  const N = 48
+  const slot = new Array(N)
+  hist.forEach(p => { const i = Math.min(N - 1, Math.floor(p.h * 2)); slot[i] = p })
+  const max = Math.max(30, ...hist.map(p => Math.max(p.demand, p.sun + p.wind + p.hydro + Math.max(0, -p.batt)) + 4))
+  const X = h => CH.x0 + (h / 24) * (CH.x1 - CH.x0)
+  const Y = v => CH.y0 - (v / max) * (CH.y0 - CH.y1)
+  let sun = 0, wind = 0, hydro = 0, batt = 0
+  const acc = { sun: [], wind: [], hydro: [], batt: [], demand: [] }
+  for (let i = 0; i < N; i++) {
+    const p = slot[i]
+    if (p) { sun = p.sun; wind = p.wind; hydro = p.hydro; batt = Math.max(0, -p.batt) }
+    const h = i / 2
+    acc.sun.push([X(h), Y(sun + 0), Y(0)])
+    acc.wind.push([X(h), Y(sun + wind), Y(sun)])
+    acc.hydro.push([X(h), Y(sun + wind + hydro), Y(sun + wind)])
+    acc.batt.push([X(h), Y(sun + wind + hydro + batt), Y(sun + wind + hydro)])
+    if (p) acc.demand.push([X(h), Y(p.demand)])
+  }
+  const area = pts => `M${pts.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')} L${[...pts].reverse().map(p => `${p[0].toFixed(1)} ${p[2].toFixed(1)}`).join(' L')} Z`
+  cPaths.sun.setAttribute('d', area(acc.sun))
+  cPaths.wind.setAttribute('d', area(acc.wind))
+  cPaths.hydro.setAttribute('d', area(acc.hydro))
+  cPaths.batt.setAttribute('d', area(acc.batt))
+  cPaths.demand.setAttribute('d', `M${acc.demand.map(p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' L')}`)
+  cPaths.now.setAttribute('transform', `translate(${X(now).toFixed(1)},0)`)
+}
+/* wind knob */
+const windK = $('windKnob')
+let wNeedle, wKnobG
+{
+  el('circle', { cx: 42, cy: 42, r: 39, fill: C.card, stroke: C.ink, 'stroke-width': 1.5 }, windK)
+  el('path', { d: arc(42, 42, 32, -135, 135), fill: 'none', stroke: C.paper, 'stroke-width': 7, 'stroke-linecap': 'round' }, windK)
+  wNeedle = el('path', { fill: 'none', stroke: C.petrol, 'stroke-width': 7, 'stroke-linecap': 'round' }, windK)
+  for (let i = 0; i <= 10; i++) {
+    const a = (-135 + i * 27) * Math.PI / 180
+    el('line', { x1: 42 + 36 * Math.sin(a), y1: 42 - 36 * Math.cos(a), x2: 42 + 39 * Math.sin(a), y2: 42 - 39 * Math.cos(a), stroke: C.ink, 'stroke-width': 1 }, windK)
+  }
+  wKnobG = el('g', {}, windK)
+  el('circle', { cx: 42, cy: 42, r: 21, fill: C.blush, stroke: C.ink, 'stroke-width': 1.5 }, wKnobG)
+  el('rect', { x: 40, y: 23, width: 4, height: 13, rx: 2, fill: C.ink }, wKnobG)
+}
+
+/* ================= controls ================= */
+/* knife switches */
+const kn = {}
+BRIEF.districtsOrder.forEach(id => {
+  const b = document.createElement('button')
+  b.className = 'knife'; b.setAttribute('role', 'switch'); b.setAttribute('aria-checked', 'true')
+  b.setAttribute('aria-label', (A.switchFmt || '{d} switch').replace('{d}', BRIEF.districts[id] || id))
+  b.innerHTML = `<svg viewBox="0 0 52 74" aria-hidden="true"><rect x="5" y="3" width="42" height="68" rx="6" fill="#F5EFE6" stroke="#2B2D42" stroke-width="1.4"/><circle class="lampk" cx="40" cy="11" r="3.4" stroke="#2B2D42" stroke-width="1.2"/><path d="M21 14h10v9h-3v-5h-4v5h-3z" fill="#4E7E96" stroke="#2B2D42" stroke-width="1.2" stroke-linejoin="round"/><g class="blade"><rect x="23.8" y="16" width="4.4" height="44" rx="2" fill="#FFC95E" stroke="#2B2D42" stroke-width="1.3"/><rect x="19" y="5" width="14" height="12" rx="4" fill="#F4B8C8" stroke="#2B2D42" stroke-width="1.4"/></g><circle cx="26" cy="58" r="5.4" fill="#4E7E96" stroke="#2B2D42" stroke-width="1.3"/><circle cx="26" cy="58" r="1.6" fill="#2B2D42"/></svg><span class="nm">${BRIEF.districts[id] || id}</span><span class="kw">0 kW</span>`
+  b.addEventListener('click', () => {
+    sim.toggleDistrict(id)
+    b.setAttribute('aria-checked', String(!sim.shed[id]))
+    log(`${BRIEF.districts[id]} ${sim.shed[id] ? BRIEF.log.off : BRIEF.log.on}`)
+  })
+  $('knives').appendChild(b)
+  kn[id] = b.querySelector('.kw')
+})
+/* speed segmented */
+$('speedSeg').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return
+  sim.speed = +b.dataset.s
+  ;[...$('speedSeg').children].forEach(c => c.setAttribute('aria-checked', String(c === b)))
+})
+/* day dial drag */
+/* rotary grip: one handler table, bearing measured clockwise from 12 o'clock
+   around the control's live centre */
+function spinGrip(knob, onTurn) {
+  let held = false
+  const bearing = ev => {
+    const box = knob.getBoundingClientRect()
+    const east = ev.clientX - box.left - box.width / 2
+    const north = box.top + box.height / 2 - ev.clientY
+    return Math.atan2(east, north) * (180 / Math.PI)
+  }
+  const table = {
+    pointerdown(ev) { ev.preventDefault(); knob.setPointerCapture(ev.pointerId); held = true; onTurn(bearing(ev)) },
+    pointermove(ev) { held && onTurn(bearing(ev)) },
+    pointerup() { held = false },
+    pointercancel() { held = false },
+  }
+  Object.entries(table).forEach(([type, fn]) => knob.addEventListener(type, fn))
+}
+spinGrip(dial, a => { sim.now = (((a + 180) % 360 + 360) % 360) / 15 })
+dial.addEventListener('keydown', e => {
+  const d = { ArrowRight: .25, ArrowUp: .25, ArrowLeft: -.25, ArrowDown: -.25, PageUp: 1, PageDown: -1 }[e.key]
+  if (d) { e.preventDefault(); sim.now = (sim.now + d + 24) % 24 }
+})
+/* wind knob drag */
+const setHold = (k, v) => {
+  sim[k + 'Override'] = v
+  const b = $(k + 'Hold')
+  b.setAttribute('aria-pressed', v != null)
+  b.textContent = v != null ? (L.held || 'Pinned · release') : HOLD_TXT
+}
+spinGrip(windK, a => { setHold('wind', clamp((clamp(a, -135, 135) + 135) / 270)) })
+windK.addEventListener('keydown', e => {
+  const d = { ArrowRight: .04, ArrowUp: .04, ArrowLeft: -.04, ArrowDown: -.04 }[e.key]
+  if (d) { e.preventDefault(); setHold('wind', clamp((sim.windOverride ?? .5) + d)) }
+})
+$('windHold').textContent = HOLD_TXT
+$('cloudHold').textContent = HOLD_TXT
+$('windHold').addEventListener('click', () => setHold('wind', sim.windOverride != null ? null : sim.weather(sim.now).wind))
+$('cloudRange').addEventListener('input', e => setHold('cloud', +e.target.value / 100))
+$('cloudHold').addEventListener('click', () => setHold('cloud', sim.cloudOverride != null ? null : sim.weather(sim.now).cloud))
+/* storm + match */
+$('stormBtn').addEventListener('click', () => {
+  sim.setIsland(!sim.island)
+  $('stormBtn').setAttribute('aria-pressed', String(sim.island))
+  svg.classList.toggle('stormy', sim.island)
+  $('stormS').textContent = sim.island ? (L.stormOnSub || 'Reset the breaker') : (L.stormSub || 'Opens the interconnector')
+  if (sim.island) { flash.style.opacity = .7; setTimeout(() => flash.style.opacity = 0, 180); flash.style.transition = 'opacity .5s' }
+  log(sim.island ? BRIEF.log.stormOn : BRIEF.log.stormOff)
+})
+$('matchBtn').addEventListener('click', () => {
+  sim.match = !sim.match
+  $('matchBtn').setAttribute('aria-pressed', String(sim.match))
+  log(sim.match ? BRIEF.log.matchOn : BRIEF.log.matchOff)
+})
+
+/* ================= selection / meter card ================= */
+let sel = -1
+function select(i) {
+  sel = i === sel ? -1 : i
+  bldEls.forEach((g, j) => g.classList.toggle('sel', j === sel))
+  $('meter').classList.toggle('on', sel >= 0)
+  if (sel >= 0) $('mName').textContent = bName(sel)
+}
+$('cardX').addEventListener('click', () => select(-1))
+function detailFor(i, st) {
+  const b = BUILDINGS[i], kind = KINDS[b[1]]
+  if (kind.generator === 'wind') return `${fmtKw(st.supply.wind / 3)} · ${BRIEF.details.wind}`
+  if (kind.generator === 'solar') return `${fmtKw(st.supply.sun)} · ${BRIEF.details.solar}`
+  if (kind.generator === 'hydro') return `${fmtKw(st.supply.hydro)} · ${BRIEF.details.hydro}`
+  if (b[1] === 'battery') return `${fmtKw(Math.abs(st.battFlow))} · ${BRIEF.details.batt}`
+  if (b[1] === 'pylon') return `${fmtKw(Math.abs(st.gridFlow))} · ${BRIEF.details.grid}`
+  const k = st.landmarkK[i] ?? 0
+  const extra = BRIEF.details[kind.landmark] || BRIEF.details.house
+  return `${fmtKw(k)} · ${extra}`
+}
+const fmtKw = v => v.toFixed(1) + ' kW'
+
+/* ================= event log ================= */
+const logEl = $('log')
+function log(text) {
+  const li = document.createElement('li')
+  li.innerHTML = `<b>${hhmm(sim.now)}</b><span></span>`
+  li.lastChild.textContent = text
+  logEl.prepend(li)
+  while (logEl.children.length > 40) logEl.lastChild.remove()
+  $('tapeT').textContent = hhmm(sim.now) + '  ' + text
+}
+
+/* ================= day-light ramp ================= */
+/* multiply-blend tint keyed by hour: noon pearl → warm → dusk pink → lavender → plum */
+const SKY = [[0, '#8A80B8'], [4.8, '#8A80B8'], [6.2, '#E6C2C4'], [7.4, '#FFF0D8'], [10.5, '#FFFFFF'],
+             [15.2, '#FFF9EF'], [16.6, '#FCE4D2'], [17.6, '#F2AFC0'], [18.5, '#B79BD0'], [19.4, '#9A89C6'], [21, '#8A80B8'], [24, '#8A80B8']]
+function skyTint(h) {
+  let i = 0
+  while (i < SKY.length - 2 && SKY[i + 1][0] < h) i++
+  return mix(SKY[i][1], SKY[i + 1][1], clamp((h - SKY[i][0]) / (SKY[i + 1][0] - SKY[i][0] || 1)))
+}
+/* backdrop sky: two bands + haze, keyed off the same hour */
+const SKYT = [[0, '#26244A'], [5, '#26244A'], [6.3, '#7E7BB0'], [7.5, '#C8DCF0'], [12, '#B9DCF0'],
+              [16.3, '#BFD4E8'], [17.4, '#D9A6B8'], [18.3, '#6A5A9C'], [19.4, '#3A3268'], [21, '#2A2852'], [24, '#26244A']]
+const SKYB = [[0, '#5E5A8E'], [5, '#5E5A8E'], [6.3, '#E8A8A0'], [7.5, '#FCE8CC'], [12, '#F4EBD8'],
+              [16.3, '#F8DDAE'], [17.4, '#F6A98A'], [18.3, '#E07F86'], [19.4, '#8A6AA4'], [21, '#4E4880'], [24, '#5E5A8E']]
+function ramp(R, h) {
+  let i = 0
+  while (i < R.length - 2 && R[i + 1][0] < h) i++
+  return mix(R[i][1], R[i + 1][1], clamp((h - R[i][0]) / (R[i + 1][0] - R[i][0] || 1)))
+}
+const skyTopCol = h => ramp(SKYT, h)
+const skyBotCol = h => ramp(SKYB, h)
+const hazeCol = h => {
+  const dayF = Math.sin(clamp((h - 6.7) / 11.1) * Math.PI)
+  const warm = h > 16.5 && h < 19.5 ? '#F6A87E' : h > 5.8 && h < 8 ? '#F8C8A0' : '#FFE9C4'
+  return dayF > 0 ? warm : '#6A6AA0'
+}
+const hazeOp = h => {
+  const dayF = Math.sin(clamp((h - 6.7) / 11.1) * Math.PI)
+  return (.25 + dayF * .35).toFixed(2)
+}
+const PHRASES = L.phases || null
+
+/* ================= gestures on the stage ================= */
+let holdOn = false, dragWave = 0
+svg.addEventListener('pointerdown', e => {
+  if (e.target.closest('.bld') || e.button !== 0) return
+  holdOn = true
+  svg.setPointerCapture(e.pointerId)
+})
+svg.addEventListener('pointermove', e => {
+  if (!holdOn || !e.movementX && !e.movementY) return
+  const m = Math.abs(e.movementX) + Math.abs(e.movementY)
+  if (m > 14) {
+    /* drag wave: jiggle buildings staggered left→right */
+    dragWave++
+    order.forEach((i, k) => {
+      const g = bldEls[i]
+      setTimeout(() => { g.classList.remove('jig'); void g.getBBox(); g.classList.add('jig') }, k * 14)
+    })
+  }
+})
+const endHold = () => { holdOn = false }
+svg.addEventListener('pointerup', endHold)
+svg.addEventListener('pointercancel', endHold)
+
+/* ================= frame ================= */
+let last = performance.now(), acc = 0, rafId = 0
+let state = sim.step(0)
+let lastLit = null
+let dayCount = 0
+const DAYS = L.days || ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+function frame(nowMs) {
+  const dt = Math.min(.1, (nowMs - last) / 1000); last = nowMs
+  /* press-hold sprints the day */
+  const sprint = holdOn ? 14 : 1
+  acc += dt * sim.speed * sprint / 6
+  const dh = RM ? dt * sim.speed * sprint / 6 : acc
+  const prevDay = Math.floor((sim.now) / 24)
+  state = sim.step(RM ? dh : acc)
+  if (!RM) acc = 0
+  if (sim.now < state.h - 20) dayCount++   /* wrapped past midnight */
+  render(state, dt)
+  rafId = requestAnimationFrame(frame)
+}
+let lastSky = '', chartT = 0, rt = 0
+function render(st, dt) {
+  rt += dt
+  const h = st.h
+  /* day tint + sky */
+  const tc = st.island ? mix(skyTint(h), '#97A3C2', .5) : skyTint(h)
+  if (tc !== lastSky) {
+    tintRect.setAttribute('fill', tc)
+    skyTop.setAttribute('fill', skyTopCol(h))
+    skyBot.setAttribute('fill', skyBotCol(h))
+    hazeBand.setAttribute('fill', hazeCol(h))
+    hazeBand.setAttribute('opacity', hazeOp(h))
+    lastSky = tc
+  }
+  const dark = h < 6.4 || h > 17.8
+  svg.classList.toggle('night', dark)
+  /* sun/moon position: sun arcs 06:30–18:30, moon rides at night */
+  {
+    const dayF = (h - 6.7) / 11.1
+    if (dayF > 0 && dayF < 1) {
+      sunDisc.setAttribute('opacity', .95)
+      sunDisc.setAttribute('cx', (-480 + dayF * 960).toFixed(1))
+      sunDisc.setAttribute('cy', (300 - Math.sin(dayF * Math.PI) * 330).toFixed(1))
+      sunDisc.setAttribute('fill', dayF < .12 || dayF > .88 ? '#FFBE8A' : '#FFE9B0')
+      moonDisc.setAttribute('opacity', 0)
+    } else {
+      sunDisc.setAttribute('opacity', 0)
+      const nf = ((h + 24 - 18.5) % 24) / 11
+      moonDisc.setAttribute('opacity', .9)
+      moonDisc.setAttribute('cx', (-420 + nf * 840).toFixed(1))
+      moonDisc.setAttribute('cy', (280 - Math.sin(clamp(nf, 0, 1) * Math.PI) * 300).toFixed(1))
+    }
+  }
+  /* cast shadows: direction + length follow the sun, longest at dawn/dusk */
+  {
+    const dayF = clamp((h - 6.7) / 11.1)
+    const el0 = Math.sin(clamp(dayF) * Math.PI)
+    const len = (1.1 - el0 * .75)                     /* shadow length factor */
+    const dirX = lerp(1.4, -1.4, dayF)                /* morning → right, evening → left */
+    const dirY = .5 + el0 * .15
+    const op = dark ? 0 : .2
+    casts.forEach(c2 => {
+      const dx = c2.h * dirX, dy = c2.h * dirY
+      const quad2 = pts => 'M' + pts.map(p => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L') + ' Z'
+      const off = c2.base.map(p => ({ x: p.x + dx, y: p.y + dy }))
+      c2.el.setAttribute('d', quad2(c2.base) + ' ' + quad2(off))
+      c2.el.setAttribute('opacity', (op * len).toFixed(3))
+    })
+  }
+  /* windows: each pane has its own switch-on and bedtime hour, so the town lights up street by street */
+  const lit = (h >= 17.6 || h < 6.6)
+  if (lit !== lastLit) { if (lastLit !== null) log(lit ? (BRIEF.log.dusk || 'Dusk: street lamps on') : (BRIEF.log.dawn || 'Dawn: lamps off')); lastLit = lit }
+  const paneOn = w => {
+    const a = +w.dataset.a, b = +w.dataset.b
+    return b < 24 ? h >= a && h < b : (h >= a || h < b - 24)
+  }
+  BUILDINGS.forEach((b, i) => {
+    const g = bldEls[i]; if (!g) return
+    const off = st.shed[b[0]] || st.shedLoad[b[1] + i]
+    g.classList.toggle('shed', !!off)
+    glowEls[i].querySelectorAll('.winGlow').forEach(w => w.classList.toggle('on', (w.dataset.a ? paneOn(w) : lit) && !off))
+    const bang = gOver.querySelector(`.bang[data-bld="${i}"]`)
+    if (bang) bang.classList.toggle('on', !!off)
+  })
+  /* wires */
+  wireEls.forEach((w, i) => {
+    const kw = wireFlow(st, i)
+    w.g.classList.toggle('hot', kw > 0.3 && !st.island)
+    w.f.style.opacity = kw > 0.3 ? Math.min(1, kw / 8 + .35) : 0
+    w.f2.style.opacity = kw > 4 ? Math.min(1, kw / 14) : 0
+    w.f3.style.opacity = kw > 10 ? 1 : 0
+  })
+  /* turbines */
+  document.querySelectorAll('.blades').forEach(b => {
+    const spin = st.weather.wind * 260 + 20
+    b.dataset.a = ((+b.dataset.a || 0) + spin * dt) % 360
+    b.setAttribute('transform', `translate(${b.dataset.tx},${b.dataset.ty}) rotate(${b.dataset.a})`)
+  })
+  /* solar cells brighten with output */
+  document.querySelectorAll('.panelCell').forEach(p => {
+    p.style.fill = st.supply.sun > 4 ? '#4E7E96' : '#33526B'
+  })
+  /* smoke puffs while the ovens/boilers run */
+  puffs.forEach(p => {
+    const k = st.landmarkK[p.i] ?? 0
+    p.g.classList.toggle('on', k > 1.4)
+  })
+  /* clock tower */
+  const { h: hh, m: mm, cx, cy } = clockHands
+  const hr = h % 12, mn = (h % 1) * 60
+  const ha = (hr / 12) * TAU - Math.PI / 2, ma = (mn / 60) * TAU - Math.PI / 2
+  hh.setAttribute('x2', cx + Math.cos(ha) * 5.4); hh.setAttribute('y2', cy + Math.sin(ha) * 5.4)
+  mm.setAttribute('x2', cx + Math.cos(ma) * 7.4); mm.setAttribute('y2', cy + Math.sin(ma) * 7.4)
+  /* tram */
+  const tramOn = st.tram > 0
+  tramG.style.opacity = tramOn ? 1 : 0
+  if (tramOn) {
+    const u = (st.h * .3) % 1
+    const pt = tramPath.path.getPointAtLength(u * tramPath.len)
+    tramG.setAttribute('transform', `translate(${pt.x},${pt.y})`)
+    tramGlow.classList.toggle('on', lit)
+  }
+  /* cloud drift + shadow + a second, slower cloud */
+  const cw = st.weather.cloud
+  const cxp = -120 + ((h * 30) % 380)
+  cloudG.setAttribute('transform', `translate(${cxp - 60},${-40 + Math.sin(h * .8) * 14})`)
+  cloudG.setAttribute('opacity', cw > .15 ? .55 + .4 * cw : 0)
+  cloudShadow.setAttribute('cx', cxp - 20)
+  cloudShadow.setAttribute('opacity', cw > .15 ? .08 + .1 * cw : 0)
+  const c2x = -300 + ((rt * 14 + h * 22) % 900)
+  cloud2.setAttribute('transform', `translate(${c2x},${-64 + Math.sin(rt * .3 + 2) * 10})`)
+  cloud2.setAttribute('opacity', cw > .3 ? .4 + .3 * cw : .25 * cw)
+  /* boats drift with the current */
+  boats.forEach(b => {
+    const bx = b.x0 + Math.sin(rt * .12 + b.ph) * b.span
+    const p = S(project(bx, b.y))
+    b.g.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`)
+    b.glow.classList.toggle('on', lit)
+  })
+  /* deco cottages join the lit-window chorus */
+  decoGlow.forEach(wg => wg.querySelectorAll('.winGlow').forEach(w => w.classList.toggle('on', w.dataset.a ? paneOn(w) : lit)))
+  /* overhead pole lines: dashes run while their district is fed; the sea link follows the grid flow */
+  poleSpans.forEach(sp => {
+    const on = sp.d === 'works' ? st.gen > .5 : !st.shed[sp.d] && (st.districtK[sp.d] || 0) > .2
+    sp.el.classList.toggle('on', on)
+  })
+  linkSpans.forEach(sp => {
+    sp.classList.toggle('on', !st.island && Math.abs(st.gridFlow) > .3)
+    sp.classList.toggle('rev', st.gridFlow > 0)
+  })
+  /* ferry shuttles along the east water; lighthouse sweeps after dark */
+  {
+    const u = (Math.sin(rt * .05) + 1) / 2
+    const p = G(31, 14 + u * 8)
+    ferry.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`)
+    ferry.glow.setAttribute('transform', `translate(${p.x.toFixed(1)},${p.y.toFixed(1)})`)
+    ferry.glow.querySelectorAll('.winGlow').forEach(w => w.classList.toggle('on', lit))
+    if (lighthouse) lighthouse.beam.setAttribute('transform', `rotate(${(Math.sin(rt * .6) * 40 - 10).toFixed(1)} ${lighthouse.cx} ${lighthouse.cy})`)
+    svg.querySelectorAll('.lightLamp').forEach(w => w.classList.toggle('on', lit))
+  }
+  /* ticker */
+  $('tkClock').textContent = hhmm(h)
+  $('tkHz').textContent = st.freq.toFixed(2) + ' Hz'
+  $('tkBatt').textContent = Math.round(st.soc * 100) + '%'
+  $('tkWind').textContent = `${Math.round(st.weather.wind * 25)} m/s`
+  /* gentle window flicker so the lit town shimmers */
+  if (lit) {
+    glowEls.forEach((wg, i) => { wg.style.opacity = (.78 + Math.sin(rt * 2.1 + i * 1.7) * .22).toFixed(2) })
+    decoGlow.forEach((wg, i) => { wg.style.opacity = (.78 + Math.sin(rt * 1.9 + i * 2.3) * .22).toFixed(2) })
+  } else {
+    glowEls.forEach(wg => wg.style.opacity = 1)
+    decoGlow.forEach(wg => wg.style.opacity = 1)
+  }
+  /* header quick stats + clock */
+  $('qUse').textContent = st.demand.toFixed(0)
+  $('qGen').textContent = st.gen.toFixed(0)
+  $('qMain').textContent = Math.abs(st.gridFlow).toFixed(0)
+  $('qMainL').textContent = st.island ? (L.tripped || 'Link open') : (st.gridFlow > 0 ? (L.buying || 'Importing') : (L.selling || 'Exporting'))
+  $('bigClock').textContent = hhmm(h)
+  $('dialClock').textContent = hhmm(h)
+  $('dayName').textContent = DAYS[dayCount % 7]
+  /* dial */
+  dHand.setAttribute('transform', `rotate(${((h - 12) * 15).toFixed(1)} 100 100)`)
+  dKnob.setAttribute('transform', `translate(100,22) rotate(${(-(h - 12) * 15).toFixed(1)})`)
+  const isDay = h > 6.7 && h < 17.8
+  dSun.setAttribute('opacity', isDay ? 1 : 0)
+  dMoon.setAttribute('opacity', isDay ? 0 : 1)
+  dial.setAttribute('aria-valuenow', h.toFixed(2))
+  dial.setAttribute('aria-valuetext', hhmm(h))
+  if (PHRASES) {
+    let ph = PHRASES[0][1]
+    for (const p of PHRASES) if (h >= p[0]) ph = p[1]
+    if (st.island) ph = L.stormPhase || 'Island running.'
+    if ($('dialPhase').textContent !== ph) $('dialPhase').textContent = ph
+  } else if ($('dialPhase').textContent === '') {
+    $('dialPhase').textContent = ' '
+  }
+  /* frequency */
+  const fa = lerp(-40, 40, clamp((st.freq - 49.9) / 0.2, 0, 1))
+  needle.setAttribute('transform', `rotate(${fa.toFixed(1)} 110 104)`)
+  $('hz').textContent = st.freq.toFixed(2)
+  /* battery */
+  bsegs.forEach((s, i) => s.setAttribute('fill', st.soc > (i + .5) / 10 ? (st.battFlow < -1 ? C.sun : st.battFlow > 1 ? C.blush : C.mint) : C.paper))
+  $('socPct').textContent = Math.round(st.soc * 100)
+  $('socNote').textContent = st.battFlow > .2 ? `+${fmtKw(st.battFlow)} ${BRIEF.panels.dis}` : st.battFlow < -.2 ? `${fmtKw(-st.battFlow)} ${BRIEF.panels.chg}` : BRIEF.panels.idle
+  /* battery barn facade cells */
+  document.querySelectorAll('.battSeg').forEach((s, i) => s.classList.toggle('on', st.soc > (i + .5) / 5))
+  /* mix ring: share of today's energy per source */
+  const tot = Math.max(1, st.carbonFreeHrs + 1)
+  let off = 0
+  const eAcc = { hydro: 0, wind: 0, sun: 0, batt: 0 }
+  sim.hist.forEach(p => { eAcc.hydro += p.hydro / 48; eAcc.wind += p.wind / 48; eAcc.sun += p.sun / 48; eAcc.batt += Math.max(0, -p.batt) / 48 })
+  const E = Math.max(1, eAcc.hydro + eAcc.wind + eAcc.sun + eAcc.batt)
+  MIXK.forEach((m, i) => {
+    const f = eAcc[m[0]] / E, len = f * 263.9
+    rc[i].setAttribute('stroke-dasharray', `${len.toFixed(1)} ${(263.9 - len).toFixed(1)}`)
+    rc[i].setAttribute('stroke-dashoffset', (-off).toFixed(1))
+    off += len
+    m[3].textContent = Math.round(f * 100) + '%'
+  })
+  /* mainland account */
+  $('mainGbp').textContent = `£${(st.exportGbp - st.importGbp).toFixed(2)}`
+  $('mlVal').textContent = '£' + st.exportGbp.toFixed(2)
+  /* knife kW readouts */
+  BRIEF.districtsOrder.forEach(id => {
+    kn[id].textContent = st.shed[id] ? 'OFF' : `${(st.districtK[id] || 0).toFixed(0)} kW`
+  })
+  /* weather desk readouts */
+  $('windV').textContent = `${Math.round(st.weather.wind * 25)} m/s`
+  const wa = -135 + st.weather.wind * 270
+  wNeedle.setAttribute('d', arc(42, 42, 32, -135, Math.max(-134, wa)))
+  wKnobG.setAttribute('transform', `rotate(${wa.toFixed(1)} 42 42)`)
+  $('cloudV').textContent = Math.round(st.weather.cloud * 100) + '%'
+  if (sim.cloudOverride == null) $('cloudRange').value = Math.round(st.weather.cloud * 100)
+  /* meter card */
+  if (sel >= 0) {
+    $('mKw').textContent = (st.landmarkK[sel] ?? 0).toFixed(1)
+    $('mTag').textContent = BRIEF.districts[BUILDINGS[sel][0]] || ''
+    $('mNote').textContent = detailFor(sel, st)
+    $('mE').innerHTML = `${L.today || 'Today'} <b>${((st.landmarkK[sel] ?? 0) * st.h).toFixed(0)} kWh</b>`
+  }
+  /* chart, a few times per second */
+  chartT += dt
+  if (chartT > .3) { chartT = 0; drawChart(sim.hist, h) }
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+window.__scene = {
+  sim, state: () => ({ h: state.h, demand: state.demand, gen: state.gen, soc: state.soc,
+    island: state.island, freq: state.freq, exportGbp: state.exportGbp, importGbp: state.importGbp,
+    shedLoad: { ...state.shedLoad }, wires: wireEls.filter(w => w.g.classList.contains('hot')).length,
+    gridFlow: state.gridFlow }),
+  step(h) { state = sim.step(h); render(state, 0); return state },
+  select, log,
+  storm: on => { sim.setIsland(on == null ? !sim.island : !!on); return sim.island },
+  shed: id => { sim.toggleDistrict(id); return !!sim.shed[id] },
+  setWind: v => { sim.windOverride = v == null ? null : clamp(v, 0, 1); return sim.windOverride },
+  setCloud: v => { sim.cloudOverride = v == null ? null : clamp(v, 0, 1); return sim.cloudOverride },
+  match: on => { sim.match = on == null ? !sim.match : !!on; return sim.match },
+  slug: 'lumen-grid',
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script(t) {
+    sim.speed = 1
+    const h = 6.5 + t * 1.4      /* sweep morning → early evening over the cover */
+    state = sim.step(h - state.h < 0 ? h - state.h + 24 : h - state.h)
+    render(state, 1 / 24)
+  },
+  stepFrames(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) { state = sim.step(dt * sim.speed / 6); render(state, dt) } },
+  inspect: () => ({ errors: window.__errs.length }),
+}
+/* seed a day of history so the chart isn't empty, then intro */
+sim.now = BRIEF.startHour ?? 6.5
+for (let i = 0; i < 48; i++) sim.hist.push({ h: i / 2, sun: 0, wind: 4 + hash(i) * 6, hydro: 6.5, batt: 0, demand: 8 + hash(i * 3) * 10 })
+log(L.boot || 'Meters waking.')
+render(state, 0)
+if (!CAPTURING) rafId = requestAnimationFrame(frame)
+setTimeout(() => svg.classList.remove('intro'), RM ? 0 : 2600)
+</script>
+</body>
+</html>

@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Swift Mill — the chimney hour</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100% }
+  body { background: #141019; color: #efe0cd; overflow: hidden;
+         font-family: Georgia, 'Times New Roman', serif }
+  #scene { position: fixed; inset: 0 }
+  #scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  #bg, #yardCv { pointer-events: none }
+  /* ---- light overlay chrome, floating over the dusk ---- */
+  .plate { position: absolute; left: 26px; bottom: 22px; pointer-events: none; z-index: 4 }
+  .plate h1 { font: italic 400 21px Georgia; letter-spacing: .02em;
+              text-shadow: 0 1px 10px rgba(0,0,0,.55) }
+  .plate p { margin-top: 4px; font: 10.5px "Courier New", monospace; letter-spacing: .06em;
+             color: rgba(240,222,196,.82); text-shadow: 0 1px 8px rgba(0,0,0,.6) }
+  .plate p em { font-style: normal; opacity: .5; padding: 0 5px }
+  .hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+          font: 10px "Courier New", monospace; letter-spacing: .14em; white-space: nowrap;
+          color: rgba(242,224,198,.66); text-shadow: 0 1px 8px rgba(0,0,0,.6); z-index: 4;
+          pointer-events: none }
+  .ctl { position: absolute; right: 22px; bottom: 20px; display: flex; gap: 8px; z-index: 5 }
+  .act { appearance: none; border: 1px solid rgba(242,216,186,.34); background: rgba(22,14,15,.42);
+         color: #f2ddc0; font: 10px "Courier New", monospace; letter-spacing: .09em;
+         padding: 8px 13px; border-radius: 4px; cursor: pointer; backdrop-filter: blur(4px) }
+  .act:hover { background: rgba(70,44,36,.6); border-color: rgba(242,216,186,.66) }
+  #read { position: absolute; top: 14px; left: 26px; font: 10px "Courier New", monospace;
+          color: rgba(240,222,196,.75); pointer-events: none; z-index: 4;
+          text-shadow: 0 1px 7px rgba(0,0,0,.65) }
+  #read b { font-weight: 400; color: #fff2dd }
+  @media (max-width: 700px) {
+    .plate { left: 16px; bottom: 74px }
+    .hint { display: none }
+    .ctl { right: 12px; left: 12px; bottom: 14px; justify-content: flex-end }
+    .act { padding: 8px 10px; font-size: 9.5px }
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="bg"></canvas>
+  <canvas id="sky"></canvas>
+  <canvas id="yardCv"></canvas>
+</div>
+<div id="read"><b id="ra">—</b> <span id="rdA"></span> · <b id="rl">0</b> <span id="rdL"></span> · <b id="rp"></b> · <b id="re"></b></div>
+<div class="plate">
+  <h1 id="doctitle"></h1>
+  <p id="count">—</p>
+</div>
+<div class="hint" id="hint"></div>
+<div class="ctl">
+  <button class="act" id="call"></button>
+  <button class="act" id="stoop"></button>
+  <button class="act" id="reset"></button>
+</div>
+<script>
+/* flock.js — a murmuration: ~3000 chimney swifts on a uniform-grid
+ * neighbourhood, two attractor lobes, a falcon that stoops, an
+ * agitation wave that travels through the flock, and a pour-into-the-
+ * chimney landing.
+ *
+ * Mechanism (grid-flock murmuration):
+ *   Typed arrays: px/py/vx/vy per bird; st[i] = 0 aloft / 1 pouring /
+ *     2 landed. A uniform grid gives O(1) neighbourhoods: each cell
+ *     holds Σpos/Σvel; a bird reads the 9 cells around itself plus up
+ *     to 7 near-samples for separation.
+ *   Three boid terms inside the cell radius: alignment (mean velocity),
+ *     cohesion toward the local centre of mass (with a crowd term that
+ *     turns repulsive when the neighbourhood gets too dense — the fabric
+ *     thins itself out), and separation within `sepD`.
+ *   Two attractor lobes A1/A2 orbit a slowly-drifting centre; each bird
+ *     homes to its nearer lobe once outside `R0`, with a tangential
+ *     swirl — the two-lobe pull is what folds the flock into ribbons.
+ *   Agitation wave: `wt[i]` counts a scare's age, `ws[i]` its strength;
+ *     a scared bird's bump `ws·sin(π·wt/16)` lifts its turn, and any
+ *     neighbour whose `exc` exceeds .16 catches a weaker scare — the
+ *     wave travels, not teleports.
+ *   Falcon: a stooping predator pushes birds radially with a 1/d falloff
+ *     plus a perpendicular term that splits the flock left/right of the
+ *     dive line, and seeds `wt` scares where it passes.
+ *   Landing: `callDown` lerps the lobes to the roost `rx/hoverY` over the
+ *     stack; inside the radius birds switch to `st=1`, spiral down a
+ *     funnel that tightens onto the mouth, then `st=2` inside the flue.
+ */
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let a = seed | 0
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0
+    let t = Math.imul(a ^ a >>> 15, 1 | a)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+const gauss = R => (R() + R() + R() + R() - 2) * 1.8
+const OX = [0, -1, 1, 0, 0, -1, 1, -1, 1], OY = [0, 0, 0, -1, 1, -1, -1, 1, 1]
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+
+class Flock {
+  constructor(W, H, R, opts = {}) {
+    this.W = W; this.H = H; this.R = R
+    this.S = opts.S || Math.min(W, H) / 480
+    this.N = opts.n || 3000
+    const N = this.N
+    this.px = new Float32Array(N); this.py = new Float32Array(N)
+    this.vx = new Float32Array(N); this.vy = new Float32Array(N)
+    this.st = new Uint8Array(N)          /* 0 aloft, 1 pouring, 2 landed */
+    this.wt = new Float32Array(N)        /* scare age */
+    this.ws = new Float32Array(N)        /* scare strength */
+    this.zo = new Float32Array(N); this.zz = new Float32Array(N)
+    this.ph = new Float32Array(N); this.ag = new Float32Array(N)
+    this.off = new Float32Array(N); this.landY = new Float32Array(N)
+    this.cellOf = new Int32Array(N)
+    /* grid */
+    this.cell = Math.max(24 * this.S, 18)
+    this.cols = Math.ceil(W / this.cell) + 2
+    this.rows = Math.ceil(H / this.cell) + 2
+    const nc = this.cols * this.rows
+    this.cnt = new Int32Array(nc); this.start = new Int32Array(nc); this.cursor = new Int32Array(nc)
+    this.cSx = new Float32Array(nc); this.cSy = new Float32Array(nc)
+    this.cSu = new Float32Array(nc); this.cSv = new Float32Array(nc)
+    this.dens = new Float32Array(nc)
+    this.sorted = new Int32Array(N)
+    /* attractors + roost: the far bank sits low on the frame, the mill
+     * roofs crowd the bottom edge, and the stack rises through the sky */
+    this.horizon = H * .72; this.roofY = this.horizon + 26 * this.S
+    /* the roost is the mill stack: a brick throat the column pours into */
+    this.mouthX = W * .565; this.mouthY = H * .40
+    this.rx = this.mouthX; this.hoverY = this.mouthY - 70 * this.S
+    this.A1x = W * .5; this.A1y = this.horizon * .5
+    this.A2x = W * .5; this.A2y = this.horizon * .5
+    this.phase = 'fly'; this.phT = 0; this.T = 0
+    this.frame = 0
+    /* falcon + pointer: the pointer is a hunting bird that glides toward
+     * the cursor and unsettles the fabric it crosses; stoop() dives through */
+    this.falcon = { x: -999, y: -999, vx: 0, vy: 0, stoop: 0, cool: 0 }
+    this.ptr = { x: 0, y: 0, on: false }
+    this.pf = { x: -999, y: -999 }
+    this.events = []; this.aloft = 0; this.onScreen = 0; this.landed = 0
+    this.nextSeed = 4
+    for (let i = 0; i < N; i++) this.initBird(i)
+    this.streamIn()
+  }
+  initBird(i) {
+    const R = this.R
+    this.zo[i] = R(); this.ph[i] = R() * TAU
+    this.ag[i] = 0; this.wt[i] = 0; this.ws[i] = 0
+    this.off[i] = gauss(R) * 150 * this.S
+    this.landY[i] = this.mouthY + (3 + R() * 7) * this.S
+  }
+  streamIn() {
+    const R = this.R, W = this.W, H = this.H, S = this.S
+    const vm = 3.6 * S
+    for (let i = 0; i < this.N; i++) {
+      const f = i / this.N
+      const wob = Math.sin(f * 8.2) * H * .06 + Math.sin(f * 21) * H * .018
+      this.px[i] = W + 30 + f * Math.max(W * .95, 700 * S) + R() * 60
+      this.py[i] = H * .3 + wob + gauss(R) * (10 + 26 * Math.sin(f * PI)) * S
+      this.vx[i] = -vm * (1.2 + R() * .3); this.vy[i] = (R() - .5) * .6
+      this.st[i] = 0; this.initBird(i)
+    }
+  }
+  callDown() { if (this.phase !== 'fly') return; this.phase = 'down'; this.phT = 0; this.ev('call') }
+  flush() {
+    this.phase = 'fly'; this.phT = 0
+    const R = this.R, S = this.S
+    for (let i = 0; i < this.N; i++) {
+      if (this.st[i] === 2) {
+        /* they boil back out of the throat: a thin column at the lip that
+         * widens as it climbs, each bird carrying its own drift */
+        const late = Math.pow(R(), 1.25)
+        this.px[i] = this.rx + this.off[i] * (.05 + .45 * late) + gauss(R) * 7 * S
+        this.py[i] = this.mouthY - 4 * S - late * 520 * S
+        this.vx[i] = this.off[i] * .011 + gauss(R) * .9 * S; this.vy[i] = -4.6 * S
+        this.wt[i] = 1; this.ws[i] = 1
+      }
+      this.st[i] = 0
+    }
+    this.ev('flush')
+  }
+  stoop() {
+    const f = this.falcon, R = this.R
+    f.x = this.W * (0.2 + R() * .6); f.y = -40
+    const tx = this.W * (0.3 + R() * .4), ty = this.horizon * (0.5 + R() * .3)
+    const d = Math.hypot(tx - f.x, ty - f.y) || 1
+    f.vx = (tx - f.x) / d * 9 * this.S; f.vy = (ty - f.y) / d * 9 * this.S
+    f.stoop = 1; f.cool = 0
+    this.ev('stoop', { x: f.x })
+  }
+  ev(t, x) { this.events.push({ t, ...x }) }
+  updateAttractors(k) {
+    const t = this.T, W = this.W, S = this.S
+    /* the centre drifts across most of the sky so the flock sweeps
+     * left and right through the frame, not a fixed corner */
+    let ax = W * .5 + W * .3 * Math.sin(t * .118 + .4) + W * .08 * Math.sin(t * .31)
+    let ay = this.horizon * .54 + this.horizon * .13 * Math.sin(t * .171 + 1.1) + this.horizon * .04 * Math.sin(t * .43)
+    const th = t * .083 + .6, s = Math.sin(t * .127 - 1.0)
+    let sep = s > 0 ? s * s * Math.min(W * .24, 330 * S) : 0
+    if (this.phase !== 'fly') {
+      const e = smooth(0, 3.2, this.phT)
+      ax = lerp(ax, this.rx, e); ay = lerp(ay, this.hoverY, e); sep *= 1 - e
+    }
+    this.A1x = ax + Math.cos(th) * sep; this.A1y = ay + Math.sin(th) * sep * .45
+    this.A2x = ax - Math.cos(th) * sep; this.A2y = ay - Math.sin(th) * sep * .45
+  }
+  step(k) {
+    const N = this.N, W = this.W, S = this.S, cell = this.cell
+    const r2 = cell * cell, sepD = 11 * S, sep2 = sepD * sepD
+    const VMAX = 3.6 * S, VMIN = 2.1 * S, floorY = this.horizon - 26 * S
+    const f = this.falcon, stooping = f.stoop > 0
+    const FR = (stooping ? 165 : 112) * S, FR2 = FR * FR
+    const FLEE = (stooping ? 2.6 : 1.25) * S
+    const fsp = Math.hypot(f.vx, f.vy) || 1, fhx = f.vx / fsp, fhy = f.vy / fsp
+    const down = this.phase === 'down'
+    const relP = down ? (0.007 + this.phT * 0.0065) * k : 0
+    const relAll = down && this.phT > 13 ? 0.04 * k : 0
+    const R0 = (down ? 26 : 44) * S, swirl = 0.016 * S * Math.sin(this.T * 0.21)
+    const f1 = 0.0043 / S, f2 = 0.0051 / S, f3 = 0.0027 / S
+    const tcap = 0.15 * S, ceilY = this.horizon * 0.2
+    const hn0 = Math.max(10, N * 9 * cell * cell / (0.17 * W * this.horizon)) * (down ? 2.2 : 1)
+    const cols = this.cols, rows = this.rows
+    const { cnt, start, cursor, cSx, cSy, cSu, cSv, dens, cellOf, sorted } = this
+    const { px, py, vx, vy, st, wt, ws, zo, zz, ph, ag, off, landY } = this
+    cnt.fill(0); cSx.fill(0); cSy.fill(0); cSu.fill(0); cSv.fill(0)
+    for (let i = 0; i < N; i++) {
+      if (st[i] === 2) { cellOf[i] = -1; continue }
+      const cx = Math.floor(px[i] / cell) + 1, cy = Math.floor(py[i] / cell) + 1
+      if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) { cellOf[i] = -1; continue }
+      const c = cy * cols + cx; cellOf[i] = c; cnt[c]++
+      cSx[c] += px[i]; cSy[c] += py[i]; cSu[c] += vx[i]; cSv[c] += vy[i]
+    }
+    let acc = 0
+    for (let c = 0; c < cnt.length; c++) { start[c] = acc; cursor[c] = acc; acc += cnt[c]; dens[c] += (cnt[c] - dens[c]) * .3 }
+    for (let i = 0; i < N; i++) { const c = cellOf[i]; if (c >= 0) sorted[cursor[c]++] = i }
+    let sAl = 0, sOn = 0, sLand = 0, sFear = 0
+    for (let i = 0; i < N; i++) {
+      const state = st[i]
+      if (state === 2) { sLand++; continue }
+      const x = px[i], y = py[i]; let u = vx[i], v = vy[i]
+      const sp0 = Math.hypot(u, v) || 1
+      let ax = 0, ay = 0, cn = 0, sx = 0, sy = 0, avx = 0, avy = 0, apx = 0, apy = 0, exc = 0, hn = 0, hx = 0, hy = 0, hu = 0, hv = 0, gx = 0, gy = 0
+      const c = cellOf[i], cx = c % cols, cy = (c / cols) | 0
+      if (c >= 0) for (let o = 0; o < 9; o++) {
+        const nx = cx + OX[o], ny = cy + OY[o]
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue
+        const cc = ny * cols + nx, m = cnt[cc]; if (!m) continue
+        hn += m; hx += cSx[cc]; hy += cSy[cc]; hu += cSu[cc]; hv += cSv[cc]; gx += m * OX[o]; gy += m * OY[o]
+        const s0 = start[cc], take = m < (o ? 3 : 7) ? m : (o ? 3 : 7)
+        let q = (i * 7 + this.frame * 3 + o) % m
+        for (let a = 0; a < take; a++) {
+          const j = sorted[s0 + q]; q++; if (q === m) q = 0
+          if (j === i) continue
+          const dx = px[j] - x, dy = py[j] - y, d2 = dx * dx + dy * dy
+          if (d2 > r2) continue
+          if (cn < 7) { avx += vx[j]; avy += vy[j]; apx += dx; apy += dy; cn++ }
+          if (d2 < sep2 && d2 > 0.0001) { const d = Math.sqrt(d2), ff = (sepD - d) / (sepD * d); sx -= dx * ff; sy -= dy * ff }
+          const w = wt[j]; if (w >= 4 && w < 8.5 && ws[j] > exc) exc = ws[j]
+        }
+      }
+      /* the travelling wave of agitation */
+      let bump = 0
+      if (wt[i] > 0) { wt[i] += k; if (wt[i] > 52) wt[i] = 0; else if (wt[i] < 16) bump = ws[i] * Math.sin(PI * wt[i] / 16) }
+      else if (exc > 0.16) { wt[i] = 1; ws[i] = exc * 0.955 }
+      if (cn) {
+        const inv = 1 / cn, co = 0.0022 * (1 + 4 * bump)
+        ax += (avx * inv - u) * 0.055; ay += (avy * inv - v) * 0.055
+        ax += apx * inv * co; ay += apy * inv * co
+      }
+      if (hn > 1) {
+        const inv = 1 / hn
+        ax += (hu * inv - u) * 0.03; ay += (hv * inv - v) * 0.03
+        /* neighbourhood cohesion: strong pull when sparse, eases as the
+         * fabric packs, and only past ~2.9× the reference density does the
+         * crowd term turn repulsive — the body stays sculpted, never dusty */
+        const crowd = hn / hn0, co = 0.0019 * (crowd < 0.5 ? 1 : crowd > 2.9 ? -0.6 : 1.35 - crowd * 0.5)
+        ax += (hx * inv - x) * co; ay += (hy * inv - y) * co
+        if (crowd > 1) { const p = (crowd > 3 ? 2 : crowd - 1) * 0.3 * S * inv; ax -= gx * p; ay -= gy * p }
+      }
+      ax += sx * 0.52; ay += sy * 0.52
+      const an = TAU * (Math.sin(x * f1 + this.T * 0.31) * Math.cos(y * f2 - this.T * 0.27) + 0.5 * Math.sin((x + y) * f3 + this.T * 0.53))
+      ax += Math.cos(an) * 0.05 * S; ay += Math.sin(an) * 0.05 * S
+      let vmax = VMAX
+      if (state === 0) {
+        let dx = this.A1x - x, dy = this.A1y - y, d = dx * dx + dy * dy
+        const dx2 = this.A2x - x, dy2 = this.A2y - y, dB = dx2 * dx2 + dy2 * dy2
+        if (dB < d) { dx = dx2; dy = dy2; d = dB }
+        d = Math.sqrt(d) || 1
+        if (d > R0) { let ff = 0.00062 * (d - R0); if (ff > tcap) ff = tcap; ax += dx / d * ff; ay += dy / d * ff * 1.3 }
+        ax += -dy / d * swirl; ay += dx / d * swirl
+        if (d > W * 0.4) vmax *= 1 + Math.min(1.1, (d - W * 0.4) / (W * 0.5))
+        if (x < 50) ax += (50 - x) * 0.004; else if (x > W - 50 && d < W * 0.6) ax -= (x - W + 50) * 0.004
+        if (y < ceilY) ay += (ceilY - y) * 0.0035
+        if (y > floorY) { ay -= (y - floorY) * 0.012; if (y > this.roofY) { ay -= 0.5 * S; vmax *= 1.5 } }
+        if (relP && ((y > this.hoverY - 8 * S && y < this.mouthY - 6 * S && Math.abs(x - this.rx) < 130 * S && Math.random() < relP) || (relAll && Math.random() < relAll))) st[i] = 1
+      } else {
+        /* the funnel: a bird keeps its own radius, loses it as it drops, and
+         * circles the stack axis on the way down — the column turns as it pours */
+        const fan = smooth(this.hoverY, this.mouthY, y)
+        const rad = off[i] * (1 - fan) * 0.9 + 5 * S
+        const tx = this.rx + rad * Math.cos(this.T * 2.3 + off[i] * 0.045)
+        ax += (tx - x) * 0.013 - u * 0.05
+        ay += y < this.mouthY ? 0.21 * S - (v > 3.4 * S ? 0.1 : 0) : -0.34 * S
+        vmax *= 1.45
+        if (y > landY[i] && Math.abs(x - this.rx) < 30 * S) { st[i] = 2; continue }
+      }
+      const dfx = x - f.x, dfy = y - f.y, df2 = dfx * dfx + dfy * dfy
+      if (df2 < FR2) {
+        const d = Math.sqrt(df2) || 1, q = 1 - d / FR, ff = FLEE * q * q / d
+        ax += dfx * ff; ay += dfy * ff
+        const side = fhx * dfy - fhy * dfx > 0 ? 1 : -1
+        ax += -fhy * side * q * 0.55 * S; ay += fhx * side * q * 0.55 * S
+        if (wt[i] === 0 && q > 0.2) { wt[i] = 1; ws[i] = 1 }
+        vmax *= 1 + q * 0.9; sFear += q
+      }
+      u += ax * k; v += ay * k
+      let sp = Math.hypot(u, v) || 1
+      vmax *= 1 + 0.35 * bump
+      if (sp > vmax) { const ff = lerp(1, vmax / sp, Math.min(1, 0.35 * k)); u *= ff; v *= ff; sp *= ff }
+      else if (sp < VMIN) { const ff = VMIN / sp; u *= ff; v *= ff; sp = VMIN }
+      const turn = Math.abs(vx[i] * v - vy[i] * u) / (sp0 * sp)
+      ag[i] += (Math.min(1, turn * 8) - ag[i]) * 0.16
+      vx[i] = u; vy[i] = v; px[i] = x + u * k; py[i] = y + v * k
+      ph[i] += (0.42 + ag[i] * 0.4 + zo[i] * 0.12) * k
+      const zf = 0.5 + 0.5 * Math.sin(x * 0.0062 / S + this.T * 0.42 + 2.2 * Math.sin(y * 0.0047 / S - this.T * 0.3))
+      zz[i] = 0.34 * zo[i] + 0.66 * zf
+      sAl++; sOn++
+    }
+    this.aloft = sAl; this.onScreen = sOn; this.landed = sLand
+    this.frame++
+    this.T += k / 60
+    this.updateAttractors(k)
+    if (this.phase === 'down') this.phT += k / 60
+    /* falcon ballistic */
+    if (f.stoop > 0) {
+      f.x += f.vx * k; f.y += f.vy * k
+      if (f.y > this.H + 60 || f.x < -80 || f.x > this.W + 80) { f.stoop = 0; f.x = -999 }
+    }
+    /* the pointer-hunting bird: glides toward the cursor, and wherever it
+     * is — pointer or stoop — it unsettles the fabric it crosses */
+    const pf = this.pf
+    if (this.ptr.on) {
+      if (pf.x < -500) { pf.x = this.ptr.x; pf.y = this.ptr.y }
+      pf.x += (this.ptr.x - pf.x) * Math.min(1, .09 * k)
+      pf.y += (this.ptr.y - pf.y) * Math.min(1, .09 * k)
+    } else pf.x = -999
+    const hx = f.stoop > 0 ? f.x : pf.x, hy = f.stoop > 0 ? f.y : pf.y
+    if (hx > -500) {
+      const HR = (f.stoop > 0 ? 46 : 34) * S, HR2 = HR * HR
+      for (let i = 0; i < N; i++) {
+        if (st[i] !== 0) continue
+        const dx = px[i] - hx, dy = py[i] - hy
+        if (dx * dx + dy * dy < HR2 && wt[i] === 0) { wt[i] = 1; ws[i] = f.stoop > 0 ? 1 : .7 }
+      }
+    }
+    /* an unseen spook seeds one edge */
+    if (this.phase === 'fly' && this.T > this.nextSeed && this.onScreen > 200) {
+      this.nextSeed = this.T + 3.5 + this.R() * 6
+      const j = (this.R() * N) | 0
+      if (this.st[j] === 0) { this.wt[j] = 1; this.ws[j] = 1; this.ev('seed', { i: j }) }
+    }
+  }
+  state() {
+    return { n: this.N, aloft: this.aloft, landed: this.landed,
+      phase: this.phase, phT: this.phT, stoop: this.falcon.stoop,
+      A1: [this.A1x, this.A1y], A2: [this.A2x, this.A2y] }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "Swift Mill — the chimney hour",
+  "caption": "Three thousand swifts, two lobes, one merlin. Watch the ribbon fold over the yard, then pour it down the stack.",
+  "hint": "steer to hunt · press to stoop · drag through the column",
+  "notes": "The flock runs on a uniform grid — each cell accumulates Σpos/Σvel so a bird reads its neighbourhood in O(1). Three boid terms (alignment, cohesion with a crowd term that turns repulsive only past ~2.9× density, separation) plus two orbiting attractor lobes that fold the ribbon over the mill yard. A scare is a travelling wave: wt ages, ws decays, and a neighbour whose excitement passes .16 catches a weaker scare. The pointer hunts a merlin that unsettles what it crosses; the button stoop dives ballistic. Calling them in lerps the lobes over the stack and winds the flock down a tightening funnel into the brick throat.",
+  "colophon": "dusk · the old carding mill · 3,000 swifts",
+  "callDown": "wind them in",
+  "sendUp": "boil them out",
+  "stoopBtn": "loose the merlin",
+  "resetBtn": "another evening",
+  "countRoost": "{n} down the stack",
+  "countAir": "{n} over the yard",
+  "hunter": "one hungry hunter",
+  "readout": {
+   "aloft": "aloft",
+   "landed": "roosted",
+   "phases": {
+    "fly": "circling",
+    "down": "funnelling"
+   },
+   "events": {
+    "call": "call",
+    "flush": "boil-out",
+    "seed": "spook",
+    "stoop": "stoop"
+   }
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "title": "雨燕厂 —— 烟囱时分",
+  "caption": "三千只雨燕、两个吸附瓣、一只灰背隼。看缎带在厂院上空折叠，再把它灌进烟囱。",
+  "hint": "移动即追捕 · 按住惊起 · 拖过旋涡",
+  "notes": "鸟群跑在均匀网格上——每格累计 Σpos/Σvel，一只鸟 O(1) 读完邻域。三个 boid 项（对齐、拥挤度超 ~2.9× 才转排斥的聚合、分离）加两个绕漂心转的吸附瓣，把缎带折叠在厂院上空。受惊是行波：wt 记龄、ws 衰减，邻鸟兴奋度超 .16 就被传染弱一档。指针化作灰背隼滑向光标、惊扰所过之处；按钮俯冲沿弹道撕开口。召回会把吸附瓣拉到烟囱之上，鸟群沿收紧的漏斗旋入砖砌的喉口。",
+  "colophon": "黄昏 · 旧梳毛厂 · 3000 只雨燕",
+  "callDown": "把它们旋进去",
+  "sendUp": "让它们涌出来",
+  "stoopBtn": "放出灰背隼",
+  "resetBtn": "再来一个黄昏",
+  "countRoost": "{n} 只已入烟囱",
+  "countAir": "{n} 只在厂院上空",
+  "hunter": "一只饿着肚子的猎手",
+  "readout": {
+   "aloft": "在空中",
+   "landed": "已入巢",
+   "phases": {
+    "fly": "盘旋",
+    "down": "旋入"
+   },
+   "events": {
+    "call": "召回",
+    "flush": "涌出",
+    "seed": "惊起",
+    "stoop": "俯冲"
+   }
+  }
+ }
+}
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+if (BRIEF.lang) document.documentElement.lang = BRIEF.lang
+const $ = s => document.querySelector(s)
+document.title = BRIEF.title; $('#doctitle').textContent = BRIEF.title
+$('#hint').textContent = BRIEF.hint
+$('#call').textContent = BRIEF.callDown
+/* readout, buttons and the count line: words from the brief, engine ids mapped through it */
+const RD = BRIEF.readout || {}
+$('#rdA').textContent = RD.aloft || 'aloft'; $('#rdL').textContent = RD.landed || 'landed'
+$('#stoop').textContent = BRIEF.stoopBtn || 'loose the merlin'
+$('#reset').textContent = BRIEF.resetBtn || 'another evening'
+const idWord = (map, id) => (map && map[id]) || id
+
+const scene = $('#scene')
+const bgCv = $('#bg'), skyCv = $('#sky'), yardCv = $('#yardCv')
+const bgG = bgCv.getContext('2d'), g = skyCv.getContext('2d'), rg = yardCv.getContext('2d')
+
+let W, H, fl, roofs = [], pots = [], aerials = [], wires = [], smoke = [], seedBase = 7
+let foreY = 0, throat = 0   /* throat: how hard the column is pouring in */
+const INK = '15,12,17'
+/* density haze: one pixel per grid cell, upscaled — overlaps read as a body */
+let hazeCv, hazeG, hazeImg
+let dusk = 0            /* the light going, 0 → .5 */
+let rings = []          /* press ripples */
+
+/* ---------------- scene dressing (rebuilt per evening) ---------------- */
+
+function buildBackdrop(R) {
+  const horizon = fl.horizon, S = fl.S
+  bgG.setTransform(1, 0, 0, 1, 0, 0); bgG.clearRect(0, 0, W, H)
+
+  /* sky: ink-blue overhead down through smoke-rose to a low gold band */
+  let gr = bgG.createLinearGradient(0, 0, 0, horizon)
+  gr.addColorStop(0, '#14172b'); gr.addColorStop(.3, '#3a3150')
+  gr.addColorStop(.63, '#9d5a60'); gr.addColorStop(.86, '#dd8f63'); gr.addColorStop(1, '#f4ca96')
+  bgG.fillStyle = gr; bgG.fillRect(0, 0, W, horizon + 1)
+  const washes = [[246, 205, 170], [221, 136, 112], [96, 74, 112], [38, 34, 54], [250, 226, 198]]
+  for (let i = 0; i < 48; i++) {
+    const y = R() * horizon, h = (4 + R() * 22) * S, w = W * (.12 + R() * .5)
+    const x0 = R() * W - w * .5, c = washes[(R() * washes.length) | 0]
+    const lg = bgG.createLinearGradient(x0, 0, x0 + w, 0)
+    lg.addColorStop(0, `rgba(${c},0)`); lg.addColorStop(.5, `rgba(${c},${.05 + R() * .1})`); lg.addColorStop(1, `rgba(${c},0)`)
+    bgG.fillStyle = lg; bgG.fillRect(x0, y, w, h)
+  }
+
+  /* the sun: low and half-swallowed by the far ridge, with a wide bloom */
+  const sunR = clamp(50 * S, 32, 70) * (1 + R() * .2)
+  const sunX = W * (.14 + R() * .12), sunY = horizon - sunR * .62
+  gr = bgG.createRadialGradient(sunX, sunY, 0, sunX, sunY, H * .66)
+  gr.addColorStop(0, 'rgba(255,214,166,.5)'); gr.addColorStop(.36, 'rgba(242,158,116,.17)'); gr.addColorStop(1, 'rgba(242,158,116,0)')
+  bgG.fillStyle = gr; bgG.fillRect(0, 0, W, horizon)
+  gr = bgG.createRadialGradient(sunX, sunY, sunR * .15, sunX, sunY, sunR)
+  gr.addColorStop(0, 'rgba(255,245,222,1)'); gr.addColorStop(.72, 'rgba(255,201,150,.92)'); gr.addColorStop(1, 'rgba(255,178,126,.1)')
+  bgG.fillStyle = gr; bgG.beginPath(); bgG.arc(sunX, sunY, sunR, 0, TAU); bgG.fill()
+  fl.sunX = sunX; fl.sunY = sunY; fl.sunR = sunR
+
+  /* ground: the valley floor under the mill, smoke-lit at the top edge */
+  gr = bgG.createLinearGradient(0, horizon, 0, H)
+  gr.addColorStop(0, '#8d5d58'); gr.addColorStop(.26, '#4d343f'); gr.addColorStop(.62, '#241925'); gr.addColorStop(1, '#100c12')
+  bgG.fillStyle = gr; bgG.fillRect(0, horizon, W, H - horizon)
+
+  /* far ridge: two layers of hills, the nearer one darker */
+  const ridge = (dy, amp, col, q) => {
+    bgG.fillStyle = col; bgG.beginPath(); bgG.moveTo(-10, horizon + 40 * S)
+    for (let x = -10; x <= W + 10; x += 12 * S) {
+      const y = horizon - dy + Math.sin(x * .0012 / S + q) * amp + Math.sin(x * .0047 / S + q * 2) * amp * .35
+      bgG.lineTo(x, y)
+    }
+    bgG.lineTo(W + 10, horizon + 40 * S); bgG.closePath(); bgG.fill()
+  }
+  ridge(26 * S, 15 * S, 'rgba(74,58,80,.85)', R() * 6)
+  ridge(12 * S, 10 * S, 'rgba(45,34,48,.92)', R() * 6)
+
+  /* the town across the valley: little blocks with a few lit windows */
+  for (let i = 0; i < 44; i++) {
+    const w = (8 + R() * 22) * S, h = (6 + R() * 26) * S, x = R() * W
+    bgG.fillStyle = `rgba(${INK},${.6 + R() * .3})`
+    bgG.fillRect(x, horizon - h + 2 * S, w, h + 6 * S)
+    if (R() < .5) {
+      bgG.fillStyle = `rgba(255,198,132,${.2 + R() * .45})`
+      bgG.fillRect(x + w * .3, horizon - h + (4 + R() * 6) * S, 1.6 * S, 2.4 * S)
+    }
+  }
+
+  /* the mill: a long weaving shed with a saw-tooth north-light roof,
+   * its glazed faces still holding the last of the sun */
+  const mx0 = W * .24, mx1 = W * .97, ridgeY = horizon - 34 * S, eave = horizon + 46 * S
+  bgG.fillStyle = 'rgba(28,19,25,.97)'
+  bgG.fillRect(mx0, ridgeY, mx1 - mx0, eave - ridgeY)
+  const tooth = 46 * S
+  for (let x = mx0; x < mx1; x += tooth) {
+    bgG.fillStyle = 'rgba(28,19,25,.97)'
+    bgG.beginPath(); bgG.moveTo(x, ridgeY); bgG.lineTo(x + tooth * .62, ridgeY - 17 * S)
+    bgG.lineTo(x + tooth * .62, ridgeY); bgG.closePath(); bgG.fill()
+    /* the glazed slope faces away from the sun — a cold sheen */
+    bgG.fillStyle = 'rgba(196,166,178,.26)'
+    bgG.beginPath(); bgG.moveTo(x + tooth * .62, ridgeY - 17 * S); bgG.lineTo(x + tooth * .92, ridgeY)
+    bgG.lineTo(x + tooth * .62, ridgeY); bgG.closePath(); bgG.fill()
+  }
+  /* two rows of tall windows, a third of them still burning */
+  for (let x = mx0 + 10 * S; x < mx1 - 10 * S; x += 15 * S) {
+    for (const ry of [ridgeY + 13 * S, ridgeY + 33 * S]) {
+      const lit = R() < .34
+      bgG.fillStyle = lit ? `rgba(255,186,116,${.3 + R() * .5})` : `rgba(58,42,52,${.5 + R() * .3})`
+      bgG.fillRect(x, ry, 6 * S, 12 * S)
+    }
+  }
+
+  /* the stack: a tapered brick throat with corbelled cap — the roost */
+  const mx = fl.mouthX, my = fl.mouthY, bw = 31 * S, tw = 15 * S
+  const capY = my + 11 * S
+  gr = bgG.createLinearGradient(mx - bw, 0, mx + bw, 0)
+  gr.addColorStop(0, '#6a3f3a'); gr.addColorStop(.26, '#4a2a2d'); gr.addColorStop(.72, '#241620'); gr.addColorStop(1, '#17101a')
+  bgG.fillStyle = gr
+  bgG.beginPath(); bgG.moveTo(mx - bw, H); bgG.lineTo(mx - tw, capY)
+  bgG.lineTo(mx + tw, capY); bgG.lineTo(mx + bw, H); bgG.closePath(); bgG.fill()
+  /* hoop bands down the shaft */
+  bgG.strokeStyle = 'rgba(12,8,12,.5)'; bgG.lineWidth = 2.2 * S
+  for (let y = capY + 60 * S; y < H; y += 86 * S) {
+    const f = (y - capY) / (H - capY), hw = lerp(tw, bw, f)
+    bgG.beginPath(); bgG.moveTo(mx - hw, y); bgG.lineTo(mx + hw, y); bgG.stroke()
+  }
+  /* corbelled cap: two courses and a lip */
+  bgG.fillStyle = '#3d2429'
+  bgG.fillRect(mx - tw * 1.26, my + 1 * S, tw * 2.52, 11 * S)
+  bgG.fillStyle = '#4a2c2e'
+  bgG.fillRect(mx - tw * 1.44, my - 5 * S, tw * 2.88, 7 * S)
+  /* sunlit left edge of the brickwork */
+  bgG.fillStyle = 'rgba(255,186,132,.2)'
+  bgG.beginPath(); bgG.moveTo(mx - bw, H); bgG.lineTo(mx - tw, capY)
+  bgG.lineTo(mx - tw + 3.5 * S, capY); bgG.lineTo(mx - bw + 3.5 * S, H); bgG.closePath(); bgG.fill()
+  /* the mouth itself: a black ellipse the column drops into */
+  bgG.fillStyle = '#07050a'
+  bgG.beginPath(); bgG.ellipse(mx, my - 4 * S, tw * 1.38, 4.4 * S, 0, 0, TAU); bgG.fill()
+  bgG.strokeStyle = 'rgba(248,214,180,.28)'; bgG.lineWidth = 1.2 * S
+  bgG.beginPath(); bgG.ellipse(mx, my - 5 * S, tw * 1.42, 4.6 * S, 0, 0, TAU); bgG.stroke()
+
+  /* grain */
+  const tile = document.createElement('canvas'); tile.width = tile.height = 96
+  const tg = tile.getContext('2d'), td = tg.createImageData(96, 96)
+  for (let i = 0; i < td.data.length; i += 4) { const v = (R() * 255) | 0; td.data[i] = td.data[i + 1] = td.data[i + 2] = v; td.data[i + 3] = 14 }
+  tg.putImageData(td, 0, 0)
+  bgG.globalAlpha = .5; bgG.fillStyle = bgG.createPattern(tile, 'repeat'); bgG.fillRect(0, 0, W, H); bgG.globalAlpha = 1
+}
+
+/* the near rooftops: a stepped terrace silhouette along the bottom edge,
+ * with pots, aerials and a sagging span of wire */
+function buildYard(R) {
+  const S = fl.S
+  foreY = H - 52 * S
+  roofs = []; pots = []; aerials = []; wires = []
+  let x = -30 * S
+  while (x < W + 30 * S) {
+    const w = (70 + R() * 150) * S, y = foreY + (R() - .5) * 26 * S
+    roofs.push({ x0: x, x1: x + w, y })
+    if (R() < .55) pots.push({ x: x + w * (.2 + R() * .6), y, h: (12 + R() * 14) * S, w: (5 + R() * 4) * S, n: 1 + ((R() * 3) | 0) })
+    if (R() < .3) aerials.push({ x: x + w * (.3 + R() * .4), y, h: (20 + R() * 16) * S, n: 3 + ((R() * 4) | 0), side: R() < .5 ? -1 : 1 })
+    x += w
+  }
+  for (let i = 1; i < roofs.length - 1; i++)
+    if (R() < .4) wires.push([roofs[i - 1], roofs[i + 1], (10 + R() * 22) * S])
+  smoke = []
+  for (let i = 0; i < 22; i++) smoke.push({ p: R(), r: (4 + R() * 9) * S, d: (R() - .5) * 2, sp: .0016 + R() * .0026 })
+}
+
+/* soot and warm air off the mouth — thickens while the column pours in */
+function drawPlume(t) {
+  const S = fl.S, mx = fl.mouthX, my = fl.mouthY
+  const load = clamp(throat, 0, 1)
+  for (const s of smoke) {
+    s.p += s.sp * (1 + load); if (s.p > 1) s.p -= 1
+    const h = s.p * 190 * S
+    const x = mx + Math.sin(s.p * 4 + s.d * 3) * (5 + s.p * 26) * S + s.d * s.p * 20 * S
+    const y = my - 12 * S - h
+    rg.fillStyle = `rgba(206,184,192,${(.03 + load * .045) * (1 - s.p) * (1 - s.p)})`
+    rg.beginPath(); rg.ellipse(x, y, s.r * (.5 + s.p * 1.3), s.r * (.45 + s.p), 0, 0, TAU); rg.fill()
+  }
+  if (load > .01) {
+    const gr = rg.createRadialGradient(mx, my - 4 * S, 0, mx, my - 4 * S, 60 * S)
+    gr.addColorStop(0, `rgba(255,206,154,${.16 * load})`); gr.addColorStop(1, 'rgba(255,206,154,0)')
+    rg.fillStyle = gr; rg.beginPath(); rg.arc(mx, my - 4 * S, 60 * S, 0, TAU); rg.fill()
+  }
+}
+
+function drawYard(t) {
+  const S = fl.S
+  rg.fillStyle = '#0b080d'; rg.strokeStyle = '#0b080d'
+  rg.beginPath(); rg.moveTo(-40, H + 10)
+  for (const r of roofs) { rg.lineTo(r.x0, r.y); rg.lineTo(r.x1, r.y) }
+  rg.lineTo(W + 40, H + 10); rg.closePath(); rg.fill()
+  /* chimney pots */
+  for (const p of pots) {
+    for (let i = 0; i < p.n; i++) {
+      const px = p.x + i * p.w * 1.4
+      rg.fillRect(px, p.y - p.h, p.w, p.h)
+      rg.fillRect(px - p.w * .22, p.y - p.h - 2.2 * S, p.w * 1.44, 3 * S)
+    }
+  }
+  /* aerials: a mast with cross-elements, nodding in the evening air */
+  rg.lineWidth = 1.5 * S; rg.beginPath()
+  for (const a of aerials) {
+    const nod = Math.sin(t * .9 + a.x * .01) * 1.6 * S
+    rg.moveTo(a.x, a.y); rg.lineTo(a.x + nod, a.y - a.h)
+    for (let i = 0; i < a.n; i++) {
+      const y = a.y - a.h * (.42 + i * .5 / a.n), w = (9 - i * 1.1) * S
+      rg.moveTo(a.x + nod * .6 - w, y); rg.lineTo(a.x + nod * .6 + w, y)
+    }
+  }
+  rg.stroke()
+  /* wires between the terraces */
+  rg.lineWidth = 1.1 * S; rg.beginPath()
+  for (const [a, b, sag] of wires) {
+    rg.moveTo(a.x1, a.y - 4 * S)
+    rg.quadraticCurveTo((a.x1 + b.x0) / 2, Math.max(a.y, b.y) + sag, b.x0, b.y - 4 * S)
+  }
+  rg.stroke()
+}
+
+/* ---------------- bird rendering ----------------
+ * A chevron per bird: two strokes that fold with the wingbeat phase,
+ * batched by depth band so one path paints a whole band. Agitated birds
+ * draw as *stronger ink* — a darker, thicker overprint — so a scare reads
+ * as a wave of pressure moving through the fabric, not a colour change.
+ * Under the birds, a one-pixel-per-cell density haze upscaled over the
+ * flock makes the overlaps read as a single sculpted body. */
+const BAND_LW = [.8, 1.05, 1.45, 1.9], BAND_AL = [.55, .7, .86, 1]
+function drawHaze() {
+  const d = hazeImg.data
+  for (let c = 0, L = fl.cnt.length; c < L; c++)
+    d[c * 4 + 3] = (1 - Math.exp(-fl.dens[c] * .05)) * 88
+  hazeG.putImageData(hazeImg, 0, 0)
+  g.imageSmoothingEnabled = true
+  g.drawImage(hazeCv, -fl.cell, -fl.cell, fl.cols * fl.cell, fl.rows * fl.cell)
+}
+function drawFlock() {
+  const S = fl.S, N = fl.N
+  g.lineCap = 'butt'; g.lineJoin = 'bevel'
+  for (let b = 0; b < 8; b++) {
+    const deep = b & 3, hot = b > 3
+    g.lineWidth = Math.max(.6, BAND_LW[deep] * S * (hot ? 1.6 : 1))
+    g.strokeStyle = `rgba(${INK},${Math.min(1, BAND_AL[deep] + (hot ? .22 : 0))})`
+    g.beginPath()
+    for (let i = 0; i < N; i++) {
+      if (fl.st[i] === 2) continue
+      const z = fl.zz[i], zb = z < .3 ? 0 : z < .55 ? 1 : z < .78 ? 2 : 3
+      if (zb !== deep || (fl.ag[i] > .42) !== hot) continue
+      const x = fl.px[i], y = fl.py[i], u = fl.vx[i], v = fl.vy[i]
+      const sp = Math.hypot(u, v) || 1, ux = u / sp, uy = v / sp
+      const size = (1.7 + z * 2.5) * S * (1 + fl.ag[i] * .4)
+      const flap = Math.sin(fl.ph[i])
+      const l1 = size * (.74 + .26 * flap), l2 = size * (.74 - .26 * flap), bk = size * .42
+      const bx = x - ux * bk, by = y - uy * bk
+      g.moveTo(bx - uy * l1, by + ux * l1); g.lineTo(x, y); g.lineTo(bx + uy * l2, by - ux * l2)
+    }
+    g.stroke()
+  }
+}
+
+function drawHunter() {
+  /* the pointer's bird: a small swift silhouette + a faint halo; the
+   * button stoop keeps its own bigger pass */
+  const S = fl.S
+  const pf = fl.pf
+  if (pf.x > -500) {
+    const sp = Math.hypot(fl.ptr.x - pf.x, fl.ptr.y - pf.y)
+    const hx = sp > 1 ? (fl.ptr.x - pf.x) / sp : 1, hy = sp > 1 ? (fl.ptr.y - pf.y) / sp : 0
+    g.save(); g.translate(pf.x, pf.y); g.rotate(Math.atan2(hy, hx))
+    g.fillStyle = `rgba(${INK},.9)`
+    const w = 13 * S
+    g.beginPath()
+    g.moveTo(5 * S, 0)
+    g.quadraticCurveTo(-w * .4, -w * .5, -w, -w * .32)
+    g.quadraticCurveTo(-w * .4, -w * .05, -w * .95, w * .28)
+    g.quadraticCurveTo(-w * .35, w * .18, 5 * S, 0)
+    g.fill()
+    g.restore()
+    g.strokeStyle = `rgba(246,231,211,${clamp(sp / 260, .1, .34)})`; g.lineWidth = 1 * S * .5
+    g.beginPath(); g.arc(fl.ptr.x, fl.ptr.y, 11 * S, 0, TAU)
+    g.moveTo(fl.ptr.x + 2.4 * S, fl.ptr.y); g.arc(fl.ptr.x, fl.ptr.y, 2.4 * S, 0, TAU); g.stroke()
+  }
+  const f = fl.falcon
+  if (f.stoop <= 0 && f.cool <= 0 && f.x < -100) return
+  const sp2 = Math.hypot(f.vx, f.vy) || 1, hx = f.vx / sp2, hy = f.vy / sp2
+  const stooping = f.stoop > 0
+  const w = (stooping ? 30 : 22) * S, tail = (stooping ? 14 : 10) * S
+  g.save(); g.translate(f.x, f.y); g.rotate(Math.atan2(hy, hx))
+  g.fillStyle = `rgba(${INK},.96)`
+  g.beginPath()
+  /* swept-back silhouette: beak → wing tip → tail */
+  g.moveTo(6 * S, 0)
+  g.quadraticCurveTo(-w * .4, -w * .55, -w, -w * .28)
+  g.quadraticCurveTo(-w * .45, 0, -tail, tail * .5)
+  g.quadraticCurveTo(-w * .3, tail * .35, 0, tail * .3)
+  g.quadraticCurveTo(-w * .45, w * .12, -w, w * .3)
+  g.quadraticCurveTo(-w * .4, w * .6, 6 * S, 0)
+  g.fill()
+  g.restore()
+}
+
+function drawRings() {
+  let i = rings.length
+  while (i--) {
+    const r = rings[i], e = 1 - Math.pow(1 - r.t, 3)
+    g.strokeStyle = `rgba(252,234,209,${.28 * (1 - r.t) * (1 - r.t)})`
+    g.lineWidth = Math.max(.5, (.9 * (1 - r.t) + .2) * fl.S)
+    g.beginPath(); g.arc(r.x, r.y, (6 + 90 * e) * fl.S, 0, TAU); g.stroke()
+    r.t += .028
+    if (r.t >= 1) rings.splice(i, 1)
+  }
+}
+
+/* ---------------- boot & loop ---------------- */
+
+function build() {
+  const R = mulberry(seedBase * 977 + 13)
+  seedBase += 11
+  /* full-bleed: the canvas is the viewport at 2× */
+  W = innerWidth * 2; H = innerHeight * 2
+  for (const c of [bgCv, skyCv, yardCv]) { c.width = W; c.height = H }
+  fl = new Flock(W, H, R, { n: 3000 })
+  hazeCv = document.createElement('canvas'); hazeCv.width = fl.cols; hazeCv.height = fl.rows
+  hazeG = hazeCv.getContext('2d'); hazeImg = hazeG.createImageData(fl.cols, fl.rows)
+  for (let i = 0; i < fl.cols * fl.rows; i++) { hazeImg.data[i * 4] = 15; hazeImg.data[i * 4 + 1] = 12; hazeImg.data[i * 4 + 2] = 17 }
+  buildBackdrop(R); buildYard(R)
+  dusk = 0
+}
+build()
+
+$('#call').addEventListener('click', () => {
+  if (fl.phase === 'fly') { fl.callDown(); $('#call').textContent = BRIEF.sendUp }
+  else { fl.flush(); $('#call').textContent = BRIEF.callDown }
+})
+$('#stoop').addEventListener('click', () => fl.stoop())
+$('#reset').addEventListener('click', () => { build(); $('#call').textContent = BRIEF.callDown })
+
+const toScene = e => [e.clientX * 2, e.clientY * 2]
+addEventListener('pointermove', e => {
+  const [x, y] = toScene(e)
+  fl.ptr.x = x; fl.ptr.y = y; fl.ptr.on = true
+})
+addEventListener('pointerdown', e => {
+  if (e.target.closest('.ctl')) return
+  const [x, y] = toScene(e)
+  fl.ptr.x = x; fl.ptr.y = y; fl.ptr.on = true
+  rings.push({ x, y, t: 0 })
+})
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fl.ptr.on = false })
+document.addEventListener('pointerleave', () => { fl.ptr.on = false })
+
+let uiT = 0, rafId = 0
+function frame() {
+  frameBody()
+  rafId = requestAnimationFrame(frame)
+}
+function frameBody() {
+  fl.step(1.5)
+  dusk = Math.min(.5, fl.T * .005)
+  /* birds dropping through the lip push soot and warm air back out */
+  let pouring = 0
+  for (let i = 0; i < fl.N; i++) if (fl.st[i] === 1 && fl.py[i] > fl.landY[i] - 40 * fl.S) pouring++
+  throat += (Math.min(1, pouring / 90) - throat) * .06
+
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H)
+  drawHaze()
+  drawFlock(); drawHunter(); drawRings()
+  if (dusk > .01) { g.fillStyle = `rgba(12,9,14,${dusk})`; g.fillRect(0, 0, W, H) }
+  rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, W, H)
+  drawPlume(fl.T)
+  drawYard(fl.T)
+
+  const st = fl.state()
+  uiT += 1.5 / 60
+  if (uiT > .4) {
+    uiT = 0
+    $('#ra').textContent = st.aloft; $('#rl').textContent = st.landed
+    $('#rp').textContent = idWord(RD.phases, st.phase)
+    const last = fl.events[fl.events.length - 1]
+    $('#re').textContent = last ? idWord(RD.events, last.t) : ''
+    $('#count').innerHTML = st.landed > 0 && st.aloft === 0
+      ? `${(BRIEF.countRoost || '{n} down the stack').replace('{n}', st.landed.toLocaleString('en-US'))}<em>·</em>${BRIEF.hunter || 'one hungry hunter'}`
+      : `${(BRIEF.countAir || '{n} over the yard').replace('{n}', st.aloft.toLocaleString('en-US'))}<em>·</em>${BRIEF.hunter || 'one hungry hunter'}`
+  }
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (!CAPTURING) rafId = requestAnimationFrame(frame)
+
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+window.__scene = {
+  flock: () => fl, mulberry, gauss, TAU, slug: 'swift-mill',
+  step: k => fl.step(k), call: () => fl.callDown(), flush: () => fl.flush(),
+  stoop: () => fl.stoop(), state: () => fl.state(), events: () => fl.events,
+  cellStats: () => { let occ = 0, maxN = 0; for (let c = 0; c < fl.cnt.length; c++) { if (fl.cnt[c]) { occ++; maxN = Math.max(maxN, fl.cnt[c]) } } return { occ, maxN } },
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script: t => { /* drift the pointer across the sky so the flock keeps sculpting */
+    fl.ptr.x = W * (.2 + .6 * (.5 + .5 * Math.sin(t * .52)))
+    fl.ptr.y = fl.horizon * (.35 + .3 * Math.sin(t * .8))
+    fl.ptr.on = true
+    if (t > 6 && fl.phase === 'fly') fl.callDown()
+  },
+  stepFrames: (n = 1, k = 1.5) => { for (let i = 0; i < n; i++) frameBody() },
+  inspect: () => ({ errors: window.__errs.length }),
+}
+</script>
+</body>
+</html>

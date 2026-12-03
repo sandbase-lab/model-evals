@@ -1,0 +1,18 @@
+{
+ "skill": "glowfield-studio-slides",
+ "title": "Glowfield Studio Slides",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 21.5,
+ "cost_usd": 0.4022,
+ "tokens": {
+  "input": 4121831,
+  "cached_input": 4065792,
+  "output": 49696,
+  "reasoning": 30159
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/reporting/glowfield-studio-slides"
+}

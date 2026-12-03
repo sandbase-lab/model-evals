@@ -1,0 +1,23 @@
+{
+ "task": "pelican-static",
+ "category": "svg",
+ "variant": "low",
+ "reasoning_effort": "low",
+ "prompt": "Generate an SVG of a pelican riding a bicycle.\nReturn only the SVG code, starting with <svg and ending with </svg>.",
+ "judge_scores": {
+  "subject": 4,
+  "action": 3,
+  "structure": 3,
+  "aesthetics": 4,
+  "comment": "The cheerful pelican cruises smoothly, even without a proper saddle."
+ },
+ "entry": "drawing.svg",
+ "minutes": 1.5,
+ "cost_usd": 0.0213,
+ "tokens": {
+  "input": 226,
+  "cached_input": null,
+  "output": 6798,
+  "reasoning": 3950
+ }
+}

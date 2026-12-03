@@ -1,0 +1,18 @@
+{
+ "skill": "lyric-pv",
+ "title": "Lyric PV",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 24.5,
+ "cost_usd": 0.4052,
+ "tokens": {
+  "input": 3816703,
+  "cached_input": 3746812,
+  "output": 52245,
+  "reasoning": 38654
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/lyric-pv"
+}

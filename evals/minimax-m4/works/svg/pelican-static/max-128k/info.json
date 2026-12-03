@@ -1,0 +1,17 @@
+{
+ "task": "pelican-static",
+ "category": "svg",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Generate an SVG of a pelican riding a bicycle.\nReturn only the SVG code, starting with <svg and ending with </svg>.",
+ "entry": "drawing.svg",
+ "minutes": 6.1,
+ "cost_usd": 0.1252,
+ "tokens": {
+  "input": 226,
+  "cached_input": null,
+  "output": 40334,
+  "reasoning": 35541
+ }
+}

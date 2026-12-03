@@ -1,0 +1,18 @@
+{
+ "skill": "suminagashi-tray",
+ "title": "Suminagashi Tray",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.2,
+ "cost_usd": 0.3396,
+ "tokens": {
+  "input": 2641154,
+  "cached_input": 2589992,
+  "output": 54561,
+  "reasoning": 39362
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/suminagashi-tray"
+}

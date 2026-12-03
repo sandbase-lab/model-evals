@@ -1,0 +1,17 @@
+{
+ "skill": "evidence-chart-story",
+ "title": "Evidence Chart Story",
+ "category": "research",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 21.4,
+ "cost_usd": 0.4129,
+ "tokens": {
+  "input": 3291035,
+  "cached_input": 3229480,
+  "output": 65205,
+  "reasoning": 47037
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/research/evidence-chart-story"
+}

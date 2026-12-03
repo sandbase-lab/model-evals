@@ -1,0 +1,1677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La Paz, by Cable</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--paper:#ede6d6;--paper-hi:#f7f2e6;--ink:#2c2620;--ink-soft:#6f6558;--rule:#cfc4ae;--accent:#7a4b2a;--bar:120px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#1a1714;color:var(--ink)}
+body{font-family:"Hiragino Mincho ProN","Songti SC","Iowan Old Style",Georgia,serif;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.stage{position:relative;flex:none;margin:0 auto;width:min(100vw,calc((100vh - var(--bar)) * 16 / 9));aspect-ratio:16/9;background:#0e0c0a}
+#view{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none;cursor:crosshair;outline:none}
+#view.raking{cursor:grabbing}
+#view:focus-visible{outline:2px solid #f3d9a4;outline-offset:-2px}
+.hint{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);text-align:center;font-size:13px;line-height:1.35;color:#f6efe0;padding:5px 14px;border-radius:13px;background:rgba(20,16,12,.62);pointer-events:none;transition:opacity 1.4s}
+.hint.dim{opacity:.5}
+.bar{flex:1;min-height:var(--bar);background:linear-gradient(var(--paper-hi),var(--paper));border-top:1px solid #b9ab90;display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;justify-content:center;gap:10px 22px;padding:14px clamp(12px,3vw,36px)}
+.ttl{display:flex;flex-direction:column;gap:2px;min-width:180px}
+h1{font-weight:500;font-size:21px;letter-spacing:.02em;line-height:1.1}
+.sub{font-size:12.5px;color:var(--ink-soft);font-style:italic}
+.group{display:flex;align-items:center;gap:6px}
+.lbl{font:600 10px/1 ui-sans-serif,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin-right:2px}
+.hours{display:flex;border:1px solid var(--rule);border-radius:7px;overflow:hidden;background:#e4dbc7}
+.hr{all:unset;cursor:pointer;padding:7px 12px;font-size:13px;color:var(--ink);border-right:1px solid var(--rule);transition:background .2s,color .2s}
+.hr:last-child{border-right:0}
+.hr[aria-checked=true]{background:#3a2c20;color:#f7ecd6}
+.sw{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:13px;color:var(--ink)}
+.sw .tk{width:28px;height:15px;border-radius:8px;background:#cfc4ae;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.25) inset;transition:background .25s;flex:none}
+.sw .tk::after{content:"";position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fbf7ee;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .25s}
+.sw[aria-checked=true] .tk{background:var(--accent)}
+.sw[aria-checked=true] .tk::after{transform:translateX(13px)}
+.act{all:unset;cursor:pointer;padding:7px 13px;border-radius:7px;font-size:13px;border:1px solid #9c7f5f;color:var(--accent);transition:background .2s}
+.act:hover,.act:active{background:rgba(122,75,42,.1)}
+.hr:focus-visible,.sw:focus-visible,.act:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{font:11.5px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink-soft);min-width:250px;text-align:center}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:700px){
+  .bar{gap:10px 14px;padding:10px 12px;align-content:flex-start}
+  .ttl{min-width:0;width:100%;align-items:center;text-align:center}
+  h1{font-size:18px}
+  .hint{font-size:11px;bottom:6px;padding:4px 10px}
+  .hr{padding:7px 10px}
+  .readout{min-width:0;width:100%}
+}
+/* portrait: a taller stage that crops the court's sides rather than a thin strip */
+@media (max-aspect-ratio:4/5){
+  .stage{width:100vw;aspect-ratio:auto;height:clamp(56.25vw,calc(100vh - var(--bar)),96vw)}
+  #view{object-fit:cover}
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"><canvas id="view" width="448" height="252" role="img" tabindex="0"></canvas><p class="hint" id="hint"></p></div>
+<section class="bar" id="bar">
+  <div class="ttl"><h1 id="ttl"></h1><span class="sub" id="sub"></span></div>
+  <div class="group"><span class="lbl" id="hourlab"></span><div class="hours" id="hours" role="radiogroup"></div></div>
+  <button class="sw" id="day" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="daylab"></span></button>
+  <button class="sw" id="rain" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="rainlab"></span></button>
+  <button class="act" id="fresh" type="button"></button>
+  <button class="sw" id="ghost" type="button" role="switch" aria-checked="true"><span class="tk"></span><span id="ghostlab"></span></button>
+  <button class="sw" id="sound" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="soundlab"></span></button>
+  <div class="readout" id="readout"></div>
+</section>
+<div class="sr" id="live" role="status"></div>
+<script type="module">
+// court.js — a raked gravel court in a crisp low-resolution pixel buffer.
+// One heightfield holds every solid thing (hedge, stones, moss pads, kerb, bank, trunk). It is
+// projected once, back to front, into a table that says which world cell shows at each pixel.
+// Every frame each visible cell is relit from its own normal with banded sunlight; gravel cells
+// take their normal from a separate groove field that the rake, the stone rings and the rain rewrite.
+
+const TAU = Math.PI * 2
+const W = 448, H = 252          // pixel buffer
+const ZN = 300                  // world depth in cells (x maps 1:1 to pixel columns)
+const SQ = 0.58                 // screen rows per world cell of depth
+const Y0 = 78                   // screen row of the back edge (z = 0) at height 0
+const P = 6                     // groove period in world units
+const TINES = 5
+const HEAD = TINES * P          // rake head width
+const GA = 0.9                  // groove amplitude
+const BANDS = 5                 // direct light is quantised into this many steps
+const HEDGE_Z = 40, KERB_Z = 250, BANK_Z = 256
+const CANOPY_Y = 72
+const MAT = { GRAVEL: 0, STONE: 1, MOSS: 2, HEDGE: 3, KERB: 4, BANK: 5, STEP: 6, TRUNK: 7 }
+const SHADOW_TOP = 54                  // nothing but the trunk rises higher (the trunk is handled apart)
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v)
+const mix = (a, b, t) => a + (b - a) * t
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+
+/** xorshift stream in [0,1) */
+function seeded(seed) {
+  let s = (Math.imul(seed | 0, 2654435761) >>> 0) || 0x9e3779b9
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 }
+}
+/** stateless hash of an integer lattice point in [0,1) */
+function hash2(x, z, k = 0) {
+  let h = (Math.imul(x | 0, 374761393) + Math.imul(z | 0, 668265263) + Math.imul(k | 0, 1442695041)) | 0
+  h = Math.imul(h ^ (h >>> 13), 1274126177)
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296
+}
+/** smooth value noise on a unit lattice */
+function noise2(x, z, k = 0) {
+  const xi = Math.floor(x), zi = Math.floor(z), fx = x - xi, fz = z - zi
+  const ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz)
+  const a = hash2(xi, zi, k), b = hash2(xi + 1, zi, k), c = hash2(xi, zi + 1, k), d = hash2(xi + 1, zi + 1, k)
+  return mix(mix(a, b, ux), mix(c, d, ux), uz)
+}
+const fbm = (x, z, k = 0) => noise2(x, z, k) * 0.55 + noise2(x * 2.1, z * 2.1, k + 7) * 0.3 + noise2(x * 4.3, z * 4.3, k + 13) * 0.15
+
+function rgbOf(hex) {
+  const v = parseInt(String(hex).replace('#', ''), 16)
+  return [(v >> 16 & 255) / 255, (v >> 8 & 255) / 255, (v & 255) / 255]
+}
+/** groove cross-section: flat rounded trough at u = .5, a sharp crest at whole u */
+function groove(u) { const f = u - Math.floor(u), v = Math.abs(2 * f - 1); return GA * (2 * v * v - 1) }
+
+const pack = (r, g, b) => (255 << 24) | ((b > 255 ? 255 : b < 0 ? 0 : b) << 16) | ((g > 255 ? 255 : g < 0 ? 0 : g) << 8) | (r > 255 ? 255 : r < 0 ? 0 : r)
+
+/* default hour keys; a brief may replace any of them */
+const HOURS = [
+  { id: 'dawn', az: 28, el: 14, sun: '#ffc690', sunK: 1.2, amb: '#7a7890', skyTop: '#6f8cc0', skyBot: '#f6c497', far: '#9a97b6', near: '#737296', mist: 0.2, lamp: 0.15, stars: 0 },
+  { id: 'noon', az: 235, el: 52, sun: '#fff3df', sunK: 0.66, amb: '#646a7c', skyTop: '#7db1e3', skyBot: '#d9edf7', far: '#a3b8cb', near: '#8199ad', mist: 0, lamp: 0, stars: 0 },
+  { id: 'dusk', az: 152, el: 11, sun: '#ff8c50', sunK: 1.2, amb: '#674b66', skyTop: '#3c3a6d', skyBot: '#f19b6b', far: '#7b5c79', near: '#5a4362', mist: 0.15, lamp: 0.5, stars: 0.15 },
+  { id: 'night', az: 60, el: 38, sun: '#7890da', sunK: 0.55, amb: '#1a2240', skyTop: '#0a0f27', skyBot: '#27315b', far: '#1e2342', near: '#151a33', mist: 0.1, lamp: 1, stars: 1 },
+]
+const lerp3 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)]
+/** light for an hour value h in [0,4): each key holds for the first half of its segment */
+function hourLight(keys, h) {
+  const n = keys.length, hh = ((h % n) + n) % n, i = Math.floor(hh), f = hh - i
+  const A = keys[i], B = keys[(i + 1) % n], e = smooth(0.5, 1, f)
+  const dir = (k) => { const az = k.az * Math.PI / 180, el = k.el * Math.PI / 180; return [Math.cos(el) * Math.cos(az), Math.sin(el), -Math.cos(el) * Math.sin(az)] }
+  const L = lerp3(dir(A), dir(B), e), len = Math.hypot(L[0], L[1], L[2]) || 1
+  const col = (k, key) => k[key + 'C'] || (k[key + 'C'] = rgbOf(k[key]))
+  const sunA = col(A, 'sun').map((v) => v * A.sunK), sunB = col(B, 'sun').map((v) => v * B.sunK)
+  return {
+    L: [L[0] / len, Math.max(0.06, L[1] / len), L[2] / len],
+    sun: lerp3(sunA, sunB, e), amb: lerp3(col(A, 'amb'), col(B, 'amb'), e),
+    skyTop: lerp3(col(A, 'skyTop'), col(B, 'skyTop'), e), skyBot: lerp3(col(A, 'skyBot'), col(B, 'skyBot'), e),
+    far: lerp3(col(A, 'far'), col(B, 'far'), e), near: lerp3(col(A, 'near'), col(B, 'near'), e),
+    mist: mix(A.mist, B.mist, e), lamp: mix(A.lamp, B.lamp, e), stars: mix(A.stars, B.stars, e),
+    key: e < 0.5 ? i : (i + 1) % n,
+  }
+}
+
+/* ======================= terrain ======================= */
+class Court {
+  constructor(brief = {}) {
+    const C = brief.court || {}
+    this.brief = brief
+    this.seed = C.seed || 1
+    this.bedKind = C.bed || 'rows'
+    const N = W * ZN
+    this.h = new Float32Array(N); this.mat = new Uint8Array(N); this.facet = new Uint16Array(N)
+    this.edge = new Uint8Array(N); this.grain = new Float32Array(N)
+    this.nx = new Float32Array(N); this.ny = new Float32Array(N); this.nz = new Float32Array(N)
+    this.fx = new Float32Array(N); this.fy = new Float32Array(N); this.fz = new Float32Array(N)
+    this.g = new Float32Array(N); this.fresh = new Float32Array(N)
+    this.sunv = new Uint8Array(N); this.sunNext = new Uint8Array(N)
+    this.lampF = new Float32Array(N); this.lx = new Float32Array(N); this.ly = new Float32Array(N); this.lz = new Float32Array(N)
+    this.vis = new Int32Array(W * H); this.face = new Uint8Array(W * H)
+    this.px = new Uint32Array(W * H)
+    this.stones = []; this.steps = []
+    this.tree = Object.assign({ x: 380, z: 44, r: 5, kind: 'fan' }, C.tree || {})
+    this.lamps = (C.lamps || [[116, 232], [334, 232]]).map(([x, z]) => ({ x, z, sy: 40 }))   /* hung from the eave near the viewer; light pools on the front gravel */
+    this.people = C.people || []
+    this.pal = this.palette(brief.palette || {})
+    this.ridges(this.seed, C.backdrop || {})
+    this.buildBackdrop(C)
+    this.buildTerrain(C)
+    this.project()
+    this.buildNormals()
+    this.buildLamps()
+    this.buildCanopy(C)
+    this.buildRings()
+    this.makeFresh()
+    this.g.set(this.fresh)
+  }
+
+  buildTerrain(C) {
+    const { h, mat, facet } = this, R = seeded(this.seed * 31 + 5)
+    const HK = (C.hedge && C.hedge.k) || 1
+    /* hedge: a row of clipped mounds with a rounded front */
+    const mounds = []
+    for (let x = -20; x < W + 40;) { const w = 30 + R() * 22; mounds.push([x + w * 0.6, w, (24 + R() * 16) * HK]); x += w * (1.05 + R() * 0.35) }
+    for (let x = 0; x < W; x++) {
+      let top = 13 * HK
+      for (const [xc, w, hm] of mounds) { const u = (x - xc) / w; if (u > -1 && u < 1) top = Math.max(top, hm * Math.sqrt(1 - u * u) + 10) }
+      for (let z = 0; z < HEDGE_Z; z++) {
+        const c = z * W + x, front = 1 - smooth(8, HEDGE_Z + 2, z) * 0.97
+        h[c] = top * front + (fbm(x / 5, z / 5, 3) - 0.5) * 3 * front
+        mat[c] = MAT.HEDGE
+      }
+    }
+    /* kerb: granite blocks with joints */
+    let bx = 0, block = 0
+    while (bx < W) {
+      const len = 26 + Math.floor(R() * 14)
+      for (let x = bx; x < Math.min(W, bx + len); x++) for (let z = KERB_Z; z < BANK_Z; z++) {
+        const c = z * W + x; h[c] = 3.2 - (z === BANK_Z - 1 ? 0.6 : 0); mat[c] = MAT.KERB; facet[c] = 1 + (block & 255)
+      }
+      bx += len; block++
+    }
+    /* bank: a low moss slope with stepping stones */
+    for (let z = BANK_Z; z < ZN; z++) for (let x = 0; x < W; x++) {
+      const c = z * W + x; h[c] = 2.6 + (z - BANK_Z) * 0.05 + fbm(x / 14, z / 9, 11) * 2.4; mat[c] = MAT.BANK
+    }
+    const steps = C.steps || [[70, 272], [128, 284], [196, 276], [262, 288], [330, 276], [396, 286]]
+    steps.forEach(([sx, sz], k) => {
+      const rx = 11 + R() * 3, rz = 8 + R() * 2
+      for (let z = Math.floor(sz - rz); z <= sz + rz; z++) for (let x = Math.floor(sx - rx); x <= sx + rx; x++) {
+        if (x < 0 || x >= W || z < BANK_Z || z >= ZN) continue
+        const q = ((x - sx) / rx) ** 2 + ((z - sz) / rz) ** 2
+        if (q > 1 + (noise2(x / 3, z / 3, k + 40) - 0.5) * 0.25) continue
+        const c = z * W + x; h[c] = 4.6 + 1.1 * (1 - q); mat[c] = MAT.STEP; facet[c] = 300 + k
+      }
+      this.steps.push({ x: sx, z: sz })
+    })
+    /* stones: unions of convex lumps, each lump the intersection of half-planes; on moss pads */
+    const list = C.stones || [{ x: 150, z: 118, r: 22, h: 34, lumps: 2 }, { x: 292, z: 150, r: 17, h: 22, lumps: 3 }, { x: 86, z: 196, r: 13, h: 12, lumps: 1 }, { x: 372, z: 98, r: 11, h: 15, lumps: 2 }, { x: 226, z: 206, r: 10, h: 9, lumps: 1 }]
+    list.forEach((s, si) => this.addStone(s, si))
+    /* trunk: a column standing on a small moss ring */
+    const T = this.tree
+    for (let z = Math.floor(T.z - 10); z <= T.z + 10; z++) for (let x = Math.floor(T.x - 10); x <= T.x + 10; x++) {
+      if (x < 0 || x >= W || z < HEDGE_Z || z >= KERB_Z) continue
+      const c = z * W + x, d = Math.hypot(x - T.x, z - T.z)
+      if (d <= T.r) { h[c] = CANOPY_Y; mat[c] = MAT.TRUNK }
+      else if (d < 9 + noise2(x / 2, z / 2, 77) * 2) { h[c] = Math.max(h[c], 2.4 * (1 - d / 11)); mat[c] = MAT.MOSS }
+    }
+    /* per-cell grain and hairlines */
+    for (let z = 0; z < ZN; z++) for (let x = 0; x < W; x++) {
+      const c = z * W + x, m = mat[c], r = hash2(x, z, 1)
+      let gr = 1
+      if (m === MAT.GRAVEL) gr = r < 0.08 ? 0.84 : r > 0.94 ? 1.09 : 0.97 + hash2(x, z, 2) * 0.06
+      else if (m === MAT.STONE) gr = 0.93 + (hash2(facet[c], 0, 3)) * 0.12 + (r < 0.1 ? -0.07 : 0)
+      else if (m === MAT.MOSS) gr = 0.82 + fbm(x / 2.5, z / 2.5, 5) * 0.36 + (r > 0.9 ? 0.1 : 0)
+      else if (m === MAT.HEDGE) gr = 0.62 + fbm(x / 3, z / 2, 9) * 0.6 + (r > 0.93 ? 0.16 : 0)
+      else if (m === MAT.BANK) gr = 0.8 + fbm(x / 3, z / 3, 17) * 0.4
+      else if (m === MAT.KERB || m === MAT.STEP) gr = 0.92 + r * 0.12
+      else if (m === MAT.TRUNK) gr = 0.8 + noise2(x / 1.5, z * 0.2 + h[c], 23) * 0.35
+      this.grain[c] = gr
+      if (m === MAT.STONE || m === MAT.KERB || m === MAT.STEP) {
+        const f = facet[c]
+        const diff = (k) => k >= 0 && k < h.length && (mat[k] !== m || facet[k] !== f)
+        if ((x < W - 1 && diff(c + 1)) || (x > 0 && diff(c - 1)) || diff(c - W) || diff(c + W)) this.edge[c] = 1
+      }
+    }
+  }
+
+  addStone(s, si) {
+    const { h, mat, facet } = this, R = seeded(this.seed * 97 + si * 13 + (s.seed || 0))
+    const lumps = []
+    for (let k = 0; k < (s.lumps || 1); k++) {
+      const a = R() * TAU, off = k === 0 ? 0 : s.r * (0.55 + R() * 0.35)
+      const r = k === 0 ? s.r : s.r * (0.5 + R() * 0.25), top = k === 0 ? s.h : s.h * (0.4 + R() * 0.3)
+      const planes = [], K = 6 + Math.floor(R() * 3)
+      for (let i = 0; i < K; i++) {
+        const th = (i + R() * 0.7) * TAU / K, sl = 1.3 + R() * 1.7
+        planes.push([Math.cos(th), Math.sin(th), sl * 1.6, r * (0.78 + R() * 0.4)])
+      }
+      /* shoulders: shallow planes that round the top into a boulder */
+      for (let i = 0, n = 4 + Math.floor(R() * 3); i < n; i++) {
+        const th = R() * TAU, sl = (0.45 + R() * 0.5) * top / r
+        planes.push([Math.cos(th), Math.sin(th), sl, top / sl * (1.05 + R() * 0.2)])
+      }
+      lumps.push({ x: s.x + Math.cos(a) * off, z: s.z + Math.sin(a) * off * 0.8, r, top, planes, ta: (R() - 0.5) * 0.25, tb: (R() - 0.5) * 0.25 })
+    }
+    const ext = s.r * 2.6 + 8
+    let x0 = W, x1 = 0, z0 = ZN, z1 = 0
+    const pad = s.r * 1.18 + 4
+    for (let z = Math.max(HEDGE_Z, Math.floor(s.z - ext)); z <= Math.min(KERB_Z - 1, s.z + ext); z++) {
+      for (let x = Math.max(0, Math.floor(s.x - ext)); x <= Math.min(W - 1, s.x + ext); x++) {
+        let best = 0, bf = 0
+        lumps.forEach((L, li) => {
+          const dx = x - L.x, dz = z - L.z
+          let v = L.top + L.ta * dx + L.tb * dz, vf = 0
+          L.planes.forEach(([cx, cz, sl, rr], pi) => { const w = sl * (rr - (dx * cx + dz * cz)); if (w < v) { v = w; vf = pi + 1 } })
+          if (v > best) { best = v; bf = li * 16 + vf }
+        })
+        /* moss pad around all lumps */
+        let pd = 1e9
+        for (const L of lumps) pd = Math.min(pd, Math.hypot(x - L.x, (z - L.z)) - (L === lumps[0] ? pad : L.r * 1.25 + 3))
+        const wob = (noise2(x / 4, z / 4, si + 50) - 0.5) * 5
+        const mh = pd + wob < 0 ? Math.min(3.6, -(pd + wob) * 0.6) * (0.85 + fbm(x / 3, z / 3, si) * 0.3) : 0
+        const c = z * W + x
+        if (best > mh && best > 0.4) { h[c] = best; mat[c] = MAT.STONE; facet[c] = 1000 + si * 64 + bf }
+        else if (mh > 0) { h[c] = mh; mat[c] = MAT.MOSS }
+        else continue
+        x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z)
+      }
+    }
+    this.stones.push({ x: (x0 + x1) / 2, z: (z0 + z1) / 2, a: (x1 - x0) / 2 + 1.5, b: (z1 - z0) / 2 + 1.5, top: s.h, lumps })
+  }
+
+  /** back-to-front oblique projection: which cell shows at each pixel, and whether it is a top or a front face */
+  project() {
+    const { h, vis, face } = this
+    vis.fill(-1)
+    for (let z = 0; z < ZN; z++) {
+      const yb = Y0 + z * SQ
+      for (let x = 0; x < W; x++) {
+        const c = z * W + x, hh = h[c]
+        const top = yb - hh, faceEdge = yb + SQ - hh
+        const bottom = z + 1 < ZN ? Y0 + (z + 1) * SQ - h[c + W] : H
+        const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H, Math.ceil(Math.max(bottom, faceEdge)))
+        for (let y = y0; y < y1; y++) { const p = y * W + x; vis[p] = c; face[p] = y < faceEdge ? 0 : 1 }
+      }
+    }
+  }
+
+  buildNormals() {
+    const { h, mat, facet, nx, ny, nz, fx, fy, fz, stones } = this
+    const at = (x, z) => h[clamp(z, 0, ZN - 1) * W + clamp(x, 0, W - 1)]
+    for (let z = 0; z < ZN; z++) for (let x = 0; x < W; x++) {
+      const c = z * W + x, m = mat[c]
+      let gx, gz
+      if (m === MAT.STONE) {
+        const f = facet[c] - 1000, si = f >> 6, li = (f & 63) >> 4, pi = f & 15, L = stones[si].lumps[li]
+        if (pi === 0) { gx = L.ta; gz = L.tb } else { const [cx, cz, sl] = L.planes[pi - 1]; gx = -sl * cx; gz = -sl * cz }
+      } else if (m === MAT.TRUNK) {
+        const dx = x - this.tree.x, dz = z - this.tree.z, l = Math.hypot(dx, dz) || 1
+        nx[c] = fx[c] = dx / l; ny[c] = fy[c] = 0.05; nz[c] = fz[c] = Math.max(0.2, dz / l); continue
+      } else {
+        gx = (at(x + 1, z) - at(x - 1, z)) * 0.5; gz = (at(x, z + 1) - at(x, z - 1)) * 0.5
+        if (m === MAT.HEDGE) { gx += (hash2(x, z, 61) - 0.5) * 1.6; gz += (hash2(x, z, 62) - 0.5) * 1.6 }
+      }
+      const il = 1 / Math.hypot(gx, 1, gz)
+      nx[c] = -gx * il; ny[c] = il; nz[c] = -gz * il
+      if (m === MAT.KERB || m === MAT.STEP) { const l = Math.hypot(0.1, 1); fx[c] = 0; fy[c] = 0.1 / l; fz[c] = 1 / l }
+      else { fx[c] = nx[c]; fy[c] = ny[c]; fz[c] = nz[c] }
+    }
+  }
+
+  buildLamps() {
+    const { h, lampF, lx, ly, lz } = this
+    for (let z = HEDGE_Z; z < ZN; z++) for (let x = 0; x < W; x++) {
+      const c = z * W + x
+      let f = 0, dx = 0, dy = 0, dz = 0
+      for (const L of this.lamps) {
+        const ex = L.x - x, ez = L.z - z, d2 = ex * ex + ez * ez, k = Math.exp(-d2 / (2 * 36 * 36))
+        if (k < 0.02) continue
+        const ey = 36 - h[c], l = Math.hypot(ex, ey, ez)
+        f += k; dx += ex / l * k; dy += ey / l * k; dz += ez / l * k
+      }
+      if (f <= 0) continue
+      const l = Math.hypot(dx, dy, dz) || 1
+      lampF[c] = Math.min(1, f); lx[c] = dx / l; ly[c] = dy / l; lz[c] = dz / l
+    }
+  }
+  /** canopy clusters in the air: drawn as lit leaves, and flattened into a density plane for the dapple */
+  buildCanopy(C) {
+    const T = this.tree, R = seeded(this.seed * 53 + 9)
+    const clusters = (T.clusters || null) || Array.from({ length: 8 }, (_, k) => {
+      const a = (k / 8) * TAU + R() * 0.5
+      return [T.x + Math.cos(a) * (28 + R() * 40) - 8, T.z + Math.sin(a) * (14 + R() * 16), CANOPY_Y + 4 + R() * 14 - Math.abs(Math.cos(a)) * 6, 15 + R() * 10]
+    }).concat([[T.x, T.z, CANOPY_Y + 18, 20]])
+    this.clusters = clusters
+    const CW = (W + 160) >> 1, CZ = ZN >> 1, D = new Float32Array(CW * CZ)
+    for (let j = 0; j < CZ; j++) for (let i = 0; i < CW; i++) {
+      const x = i * 2 - 80, z = j * 2
+      let s = 0
+      for (const [cx, cz, , r] of clusters) { const q = ((x - cx) ** 2 + ((z - cz) * 1.6) ** 2) / (r * r * 1.15); if (q < 1) s += 1 - q }
+      const holes = noise2(x / 5.5, z / 4, 91)
+      D[j * CW + i] = s > 0 ? clamp(s * 1.6, 0, 1) * (holes > 0.4 ? 1 : 0.2) : 0
+    }
+    this.canopy = { CW, CZ, D }
+    /* leaves: points on lumpy ellipsoids, far ones first */
+    const leaves = []
+    for (const [cx, cz, cy, r] of clusters) {
+      const n = Math.round(r * r * 1.3)
+      for (let k = 0; k < n; k++) {
+        const u = R() * 2 - 1, a = R() * TAU, s = Math.sqrt(1 - u * u), rr = r * (0.7 + 0.3 * Math.cbrt(R()))
+        const ox = s * Math.cos(a), oy = u, oz = s * Math.sin(a)
+        leaves.push({ x: cx + ox * rr, y: cy + oy * rr * 0.6, z: cz + oz * rr * 0.55, nx: ox, ny: oy * 0.8 + 0.2, nz: oz, tone: R(), ph: R() * TAU })
+      }
+    }
+    leaves.sort((p, q) => p.z - q.z || q.y - p.y)
+    this.leaves = leaves
+  }
+
+  /** for each stone, the gravel cells of its ring band ordered by angle (the sweep walks this list) */
+  buildRings() {
+    const RW = 3 * P + 3
+    this.ringBand = RW
+    for (const S of this.stones) {
+      const cells = [], ang = [], dist = []
+      const ex = S.a + RW + 2, ez = S.b + RW + 2
+      for (let z = Math.max(HEDGE_Z, Math.floor(S.z - ez)); z <= Math.min(KERB_Z - 1, S.z + ez); z++) {
+        for (let x = Math.max(0, Math.floor(S.x - ex)); x <= Math.min(W - 1, S.x + ex); x++) {
+          const c = z * W + x
+          if (this.mat[c] !== MAT.GRAVEL) continue
+          const dx = x - S.x, dz = z - S.z, q = Math.hypot(dx / S.a, dz / S.b)
+          const gr = Math.hypot(dx / (S.a * S.a), dz / (S.b * S.b)) / (q || 1), d = (q - 1) / (gr || 1)
+          if (d < 0 || d > RW) continue
+          cells.push(c); dist.push(d)
+          let t = Math.atan2(dz / S.b, dx / S.a) + Math.PI / 2; if (t < 0) t += TAU
+          ang.push(t)
+        }
+      }
+      const order = cells.map((_, i) => i).sort((i, j) => ang[i] - ang[j])
+      S.ring = Int32Array.from(order, (i) => cells[i])
+      S.ringD = Float32Array.from(order, (i) => dist[i])
+    }
+  }
+  ringValue(d, prev) { return mix(prev, groove(d / P), 1 - smooth(this.ringBand - 5, this.ringBand, d)) }
+
+  /** the bed as freshly raked: straight rows or long waves, ringed round every stone */
+  makeFresh() {
+    const { fresh, mat } = this, wave = this.bedKind === 'waves'
+    for (let z = HEDGE_Z; z < KERB_Z; z++) for (let x = 0; x < W; x++) {
+      const c = z * W + x
+      if (mat[c] !== MAT.GRAVEL) { fresh[c] = 0; continue }
+      const u = wave ? z + 5 * Math.sin(x * TAU / 96) + 2 * Math.sin(x * TAU / 37 + 1) : z
+      fresh[c] = groove((u - HEDGE_Z) / P + 0.5)
+    }
+    for (const S of this.stones) for (let i = 0; i < S.ring.length; i++) fresh[S.ring[i]] = this.ringValue(S.ringD[i], fresh[S.ring[i]])
+  }
+
+  /* ======================= state ======================= */
+  reset(hour = 0) {
+    this.R = seeded(this.seed * 7 + 1)
+    this.g.set(this.fresh)
+    this.t = 0; this.hour = hour; this.hourTarget = hour; this.autoDay = false
+    this.light = hourLight(this.keys(), hour)
+    this.shadowL = null; this.building = null; this.builds = 0
+    this.buildShadowsNow()
+    this.rake = { x: W * 0.6, z: 180, tx: W * 0.6, tz: 180, hx: 1, hz: 0, down: false, lift: 1, speed: 0, shown: false, moved: 0 }
+    this.strokes = 0; this.rings = 0; this.sweeps = []; this.wipe = -1; this.fresher = 0
+    this.rain = false; this.wet = 0; this.relaxRow = HEDGE_Z; this.drops = 0
+    this.falling = []; this.landed = []; this.leafClock = 0
+    this.streaks = Array.from({ length: 150 }, () => ({ x: this.R() * (W + 60), y: this.R() * H, v: 260 + this.R() * 120 }))
+    this.splash = []
+    const R = this.R
+    this.flies = Array.from({ length: 28 }, (_, k) => ({ x: R() * W, z: HEDGE_Z + 6 + R() * (ZN - HEDGE_Z - 20), y: 6 + R() * 22, ph: R() * TAU, sp: 0.4 + R() * 0.6, k }))
+  }
+  keys() { return this.brief.hours || HOURS }
+
+  setHour(k) {
+    /* go forward through the day to key k (held part of its segment) */
+    const n = this.keys().length, want = k + 0.2
+    let d = ((want - this.hourTarget) % n + n) % n
+    if (d > n - 0.05) d = 0
+    this.hourTarget += d
+  }
+
+  /* ----- shadows and dapple, rebuilt in slices whenever the light has moved ----- */
+  sunCell(c, x, z, L, ux, uz, tan, trunkLen) {
+    const h = this.hs, hh = this.h[c]
+    if (this.mat[c] === MAT.TRUNK) return 255
+    let lit = 1
+    if (L[1] < 0.995) {
+      const st = 1.5, sx = ux * st, sz = uz * st, sy = tan * st
+      let px = x + 0.5, pz = z + 0.5, py = hh + 0.35
+      for (let k = 0; k < 200; k++) {
+        px += sx; pz += sz; py += sy
+        if (py > SHADOW_TOP || px < 0 || px >= W || pz < 0 || pz >= ZN) break
+        if (h[(pz | 0) * W + (px | 0)] > py) { lit = 0; break }
+      }
+      if (lit && hh < 20) {
+        const T = this.tree, dx = x - T.x, dz = z - T.z, along = -(dx * ux + dz * uz), perp = Math.abs(dx * uz - dz * ux)
+        if (perp < T.r * 0.9 && along > -T.r && along < trunkLen) lit = 0
+      }
+    }
+    let dap = 1
+    if (hh < CANOPY_Y - 12) {
+      const t = (CANOPY_Y - hh) / L[1], cx = x + L[0] * t, cz = z + L[2] * t
+      const { CW, CZ, D } = this.canopy, i = ((cx + 80) / 2) | 0, j = (cz / 2) | 0
+      if (i >= 0 && i < CW && j >= 0 && j < CZ) dap = 1 - 0.62 * D[j * CW + i]
+    }
+    return Math.round(255 * lit * dap)
+  }
+  lightArgs(L) {
+    const lh = Math.hypot(L[0], L[2]) || 1e-6
+    return [L[0] / lh, L[2] / lh, L[1] / lh, CANOPY_Y * lh / L[1]]
+  }
+  buildShadowsNow() {
+    if (!this.hs) { this.hs = Float32Array.from(this.h); for (let c = 0; c < this.hs.length; c++) if (this.mat[c] === MAT.TRUNK) this.hs[c] = 0 }
+    const L = this.light.L, [ux, uz, tan, tl] = this.lightArgs(L)
+    for (let z = 0; z < ZN; z++) for (let x = 0; x < W; x++) { const c = z * W + x; this.sunv[c] = this.sunCell(c, x, z, L, ux, uz, tan, tl) }
+    this.shadowL = L.slice(); this.builds++
+  }
+  shadowSlice(rows) {
+    const L = this.light.L
+    if (!this.building) {
+      const o = this.shadowL
+      if (o && Math.abs(o[0] - L[0]) + Math.abs(o[1] - L[1]) + Math.abs(o[2] - L[2]) < 0.004) return
+      this.building = { L: L.slice(), z: 0, args: this.lightArgs(L) }
+    }
+    const B = this.building, [ux, uz, tan, tl] = B.args, z1 = Math.min(ZN, B.z + rows)
+    for (let z = B.z; z < z1; z++) for (let x = 0; x < W; x++) { const c = z * W + x; this.sunNext[c] = this.sunCell(c, x, z, B.L, ux, uz, tan, tl) }
+    B.z = z1
+    if (B.z >= ZN) {
+      const s = this.sunv; this.sunv = this.sunNext; this.sunNext = s
+      this.shadowL = B.L; this.building = null; this.builds++
+    }
+  }
+
+  /* ----- rake ----- */
+  /** screen pixel → world point on the gravel plane */
+  toWorld(sx, sy) { return { x: clamp(sx, 0, W - 1), z: clamp((sy - Y0) / SQ, HEDGE_Z, KERB_Z - 1) } }
+  /** screen pixel → which stone shows there (or a moss pad / ring next to it), else -1 */
+  stoneAt(sx, sy) {
+    const p = (clamp(sy | 0, 0, H - 1)) * W + clamp(sx | 0, 0, W - 1), c = this.vis[p]
+    if (c >= 0 && this.mat[c] === MAT.STONE) return (this.facet[c] - 1000) >> 6
+    const x = c >= 0 ? c % W : sx, z = c >= 0 ? (c / W) | 0 : (sy - Y0) / SQ
+    let best = -1, bq = 1.12
+    this.stones.forEach((S, i) => { const q = Math.hypot((x - S.x) / S.a, (z - S.z) / S.b); if (q < bq) { bq = q; best = i } })
+    return best
+  }
+  stamp(x, z, hx, hz) {
+    const { g, mat } = this, half = HEAD / 2, r = half + 2
+    const px = -hz, pz = hx
+    for (let zz = Math.max(HEDGE_Z, Math.floor(z - r)); zz <= Math.min(KERB_Z - 1, z + r); zz++) {
+      for (let xx = Math.max(1, Math.floor(x - r)); xx <= Math.min(W - 2, x + r); xx++) {
+        const c = zz * W + xx
+        if (mat[c] !== MAT.GRAVEL) continue
+        const dx = xx - x, dz = zz - z, along = dx * hx + dz * hz
+        if (along > 1.6 || along < -1.6) continue
+        const across = dx * px + dz * pz
+        if (across > half || across < -half) continue
+        const w = smooth(0, 2.5, half - Math.abs(across)) * (1 - Math.abs(along) * 0.3)
+        g[c] = mix(g[c], groove((across + half) / P), w)
+      }
+    }
+  }
+  rakeTo(x, z, down) { const k = this.rake; k.tx = x; k.tz = z; k.shown = true; if (down && !k.down) k.moved = 0; if (!down && k.down && k.moved > 8) this.strokes++; k.down = down }
+  advanceRake(dt) {
+    const k = this.rake, a = 1 - Math.exp(-dt * 20)
+    const nx = k.x + (k.tx - k.x) * a, nz = k.z + (k.tz - k.z) * a
+    const vx = nx - k.x, vz = nz - k.z, d = Math.hypot(vx, vz)
+    k.speed = d / Math.max(dt, 1e-4)
+    k.lift += ((k.down ? 0 : 1) - k.lift) * (1 - Math.exp(-dt * 16))
+    const ohx = k.hx, ohz = k.hz
+    if (d > 0.05) {
+      const b = Math.min(1, dt * 9 + d * 0.04)
+      let hx = k.hx + (vx / d - k.hx) * b, hz = k.hz + (vz / d - k.hz) * b
+      const l = Math.hypot(hx, hz) || 1; k.hx = hx / l; k.hz = hz / l
+    }
+    if (k.lift < 0.35 && d > 0.01) {
+      const n = Math.max(1, Math.ceil(d))
+      for (let i = 1; i <= n; i++) {
+        const t = i / n, hx = mix(ohx, k.hx, t), hz = mix(ohz, k.hz, t), l = Math.hypot(hx, hz) || 1
+        this.stamp(mix(k.x, nx, t), mix(k.z, nz, t), hx / l, hz / l)
+      }
+      k.moved += d
+      /* fallen leaves inside the head ride ahead of it */
+      for (const f of this.landed) {
+        const dx = f.x - nx, dz = f.z - nz, along = dx * k.hx + dz * k.hz, across = dx * -k.hz + dz * k.hx
+        if (Math.abs(across) < HEAD / 2 && along > -2 && along < 3) { f.x = clamp(nx + k.hx * 3.2 + -k.hz * across, 1, W - 2); f.z = clamp(nz + k.hz * 3.2 + k.hx * across, HEDGE_Z, KERB_Z - 1) }
+      }
+    }
+    k.x = nx; k.z = nz
+  }
+  tap(si) { if (this.stones[si]) this.sweeps.push({ s: si, i: 0, t: 0 }) }
+  rakeFresh() { this.wipe = HEDGE_Z; this.fresher++ }
+
+  /* ----- one simulation step ----- */
+  advance(dt, calm = false) {
+    this.t += dt
+    if (this.autoDay) this.hourTarget += dt / 26
+    this.hour += (this.hourTarget - this.hour) * (1 - Math.exp(-dt * 2.6))
+    if (Math.abs(this.hourTarget - this.hour) < 1e-4) this.hour = this.hourTarget
+    this.light = hourLight(this.keys(), this.hour)
+    this.shadowSlice(52)
+    this.advanceRake(dt)
+    for (const S of this.sweeps) {
+      const st = this.stones[S.s], n = st.ring.length
+      S.t += dt
+      const to = Math.floor(n * smooth(0, 1, S.t / 1.2))
+      for (let i = S.i; i < to; i++) this.g[st.ring[i]] = this.ringValue(st.ringD[i], this.g[st.ring[i]])
+      S.i = to
+      if (S.i >= n) { S.done = true; this.rings++ }
+    }
+    this.sweeps = this.sweeps.filter((S) => !S.done)
+    if (this.wipe >= 0) {
+      const to = Math.min(KERB_Z, this.wipe + dt * 170)
+      this.g.set(this.fresh.subarray(Math.floor(this.wipe) * W, Math.floor(to) * W), Math.floor(this.wipe) * W)
+      this.wipe = to >= KERB_Z ? -1 : to
+    }
+    this.advanceRain(dt)
+    this.advanceLeaves(dt, calm)
+  }
+
+  advanceRain(dt) {
+    const { g, mat } = this, R = this.R
+    this.wet += ((this.rain ? 1 : 0) - this.wet) * (1 - Math.exp(-dt / (this.rain ? 4 : 14)))
+    for (const s of this.streaks) { s.y += s.v * dt; s.x -= s.v * 0.18 * dt; if (s.y > H) { s.y -= H + 10; s.x = R() * (W + 60) } }
+    this.splash = this.splash.filter((s) => (s.t -= dt) > 0)
+    if (!this.rain) return
+    const n = Math.floor(dt * 900 + R())
+    for (let k = 0; k < n; k++) {
+      const x = 1 + Math.floor(R() * (W - 2)), z = HEDGE_Z + 1 + Math.floor(R() * (KERB_Z - HEDGE_Z - 2)), c = z * W + x
+      if (k % 6 === 0) this.splash.push({ x, z, t: 0.09 })
+      if (mat[c] !== MAT.GRAVEL) continue
+      const m = (g[c - 1] + g[c + 1] + g[c - W] + g[c + W] + g[c]) / 5
+      g[c] = mix(g[c], m, 0.6) - 0.12
+      g[c - 1] = mix(g[c - 1], m, 0.25); g[c + 1] = mix(g[c + 1], m, 0.25)
+      this.drops++
+    }
+    /* slow relaxation: a band of rows per step diffuses and flattens */
+    const rows = 8
+    for (let z = this.relaxRow; z < Math.min(KERB_Z - 1, this.relaxRow + rows); z++) for (let x = 1; x < W - 1; x++) {
+      const c = z * W + x
+      if (mat[c] !== MAT.GRAVEL) continue
+      const lap = g[c - 1] + g[c + 1] + g[c - W] + g[c + W] - 4 * g[c]
+      g[c] = (g[c] + lap * 0.12) * 0.985
+    }
+    this.relaxRow += rows
+    if (this.relaxRow >= KERB_Z - 1) this.relaxRow = HEDGE_Z + 1
+  }
+
+  groundAt(x, z) { const c = clamp(z | 0, 0, ZN - 1) * W + clamp(x | 0, 0, W - 1); return this.mat[c] === MAT.TRUNK ? 0 : this.h[c] }
+  advanceLeaves(dt, calm) {
+    const R = this.R
+    this.leafClock += dt * (calm ? 0.45 : 1.2) * (this.rain ? 1.6 : 1)
+    while (this.leafClock >= 1) {
+      this.leafClock -= 1
+      const L = this.leaves[Math.floor(R() * this.leaves.length)]
+      this.falling.push({ x: L.x, y: L.y - 4, z: L.z + 2, vy: -(7 + R() * 6), vx: 4 + R() * 8, vz: R() * 10 - 2, ph: R() * TAU, tone: R(), spin: R() })
+    }
+    for (const f of this.falling) {
+      f.y += f.vy * dt
+      f.x += (f.vx + Math.sin(this.t * 2.3 + f.ph) * 9) * dt
+      f.z += f.vz * dt
+      const gy = this.groundAt(f.x, f.z)
+      if (f.y <= gy + 0.3 || f.x < 0 || f.x >= W || f.z >= ZN - 1) { f.landed = true; if (f.x >= 0 && f.x < W && f.z < ZN - 1) this.landed.push({ x: f.x, z: f.z, y: gy, tone: f.tone, spin: f.spin }) }
+    }
+    this.falling = this.falling.filter((f) => !f.landed)
+    if (this.landed.length > 90) this.landed.splice(0, this.landed.length - 90)
+  }
+
+  /** mean groove depth over the gravel, as a percentage of a fresh bed */
+  relief() {
+    let s = 0, f = 0
+    for (let c = HEDGE_Z * W; c < KERB_Z * W; c += 7) if (this.mat[c] === MAT.GRAVEL) { s += Math.abs(this.g[c]); f += Math.abs(this.fresh[c]) }
+    return f ? s / f : 0
+  }
+  bedHash() { let h = 2166136261; for (let c = HEDGE_Z * W; c < KERB_Z * W; c += 5) h = Math.imul(h ^ Math.round(this.g[c] * 64), 16777619); return h >>> 0 }
+  /** screen position of a stone's top, for tests and the ghost rake */
+  stoneScreen(i) { const S = this.stones[i]; return S && { x: S.x, y: Y0 + S.z * SQ - S.top * 0.6 } }
+
+  /* ======================= picture ======================= */
+  palette(p) {
+    const c = (k, d) => rgbOf(p[k] || d)
+    const alb = []
+    alb[MAT.GRAVEL] = c('gravel', '#cbc2ae'); alb[MAT.STONE] = c('stone', '#8a847a'); alb[MAT.MOSS] = c('moss', '#5f7d3b')
+    alb[MAT.HEDGE] = c('hedge', '#3d6634'); alb[MAT.KERB] = c('kerb', '#a19d93'); alb[MAT.BANK] = c('bank', '#577239')
+    alb[MAT.STEP] = c('step', '#aaa497'); alb[MAT.TRUNK] = c('bark', '#5b4534')
+    return {
+      alb, timber: c('timber', '#4b3527'), rakeWood: c('rake', '#b8915e'), paper: c('paper', '#f2e3c1'), glow: c('glow', '#ffc875'),
+      leaf: (p.leaf || ['#f5d24b', '#e9b62f', '#cf931f', '#94701c']).map(rgbOf),
+      fly: c('fly', '#eaff9c'), mist: c('mist', '#e8e3ec'), rain: c('rain', '#c9d3df'), cord: c('cord', '#2a1d16'),
+      peak: c('peak', '#6d7c99'), snow: c('snow', '#f3f6fb'), cityRoof: c('cityRoof', '#5c3b34'), window: c('window', '#ffd58a'),
+      pylon: c('pylon', '#8a94a3'), cable: c('cable', '#2b3038'), glass: c('glass', '#a9cbe0'), hat: c('hat', '#2b2320'), skin: c('skin', '#b8825f'),
+      city: (p.city || ['#b4573c', '#c8813f', '#d9bf96', '#96503a', '#bfa27a']).map(rgbOf),
+      cabin: (p.cabin || ['#c8442f', '#2f7f8f', '#d99a2b', '#3f6f4a']).map(rgbOf),
+      people: (p.people || ['#c2402f', '#2f6f8f', '#d98a2b', '#7a3b6b', '#3f7a52']).map(rgbOf),
+      porous: [0.36, 0.22, 0.2, 0.15, 0.25, 0.25, 0.25, 0.1],
+    }
+  }
+  ridges(seed, B = {}) {
+    this.farY = new Int16Array(W); this.nearY = new Int16Array(W)
+    const fb = B.far || [22, 16], nb = B.near || [36, 14]
+    for (let x = 0; x < W; x++) {
+      this.farY[x] = Math.round(fb[0] + fb[1] * fbm(x / 90, 0.5, seed + 31))
+      this.nearY[x] = Math.round(nb[0] + nb[1] * fbm(x / 46, 1.5, seed + 37))
+    }
+    this.vig = new Float32Array(W * H)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const u = (x / W - 0.5) * 2, v = (y / H - 0.5) * 2
+      this.vig[y * W + x] = 1 - 0.2 * smooth(0.55, 1.5, u * u * 0.8 + v * v)
+    }
+  }
+
+  /** draw the whole frame into px */
+  render() {
+    const { px, vis, face, mat, nx, ny, nz, fx, fy, fz, g, grain, edge, lampF, lx, ly, lz, pal } = this
+    const sunv = this.sunv, Lt = this.light, [Lx, Ly, Lz] = Lt.L, wet = this.wet
+    const dim = 1 - 0.62 * wet, sr = Lt.sun[0] * dim, sg = Lt.sun[1] * dim, sb = Lt.sun[2] * dim
+    const ab = 1 + 0.3 * wet, ar = Lt.amb[0] * ab, ag = Lt.amb[1] * ab, abl = Lt.amb[2] * ab
+    const lampK = Lt.lamp, gl = pal.glow
+    /* sky: gradient, far and near ridges, stars, a low sun or the moon */
+    const lh = Math.hypot(Lx, Lz) || 1, sunX = W / 2 + (Lx / lh) * W * 0.55, sunY = 31 - Lt.L[1] * 26
+    const showSun = Lz < -0.05, night = Lt.stars
+    const grey = (v) => (v[0] + v[1] + v[2]) / 3
+    const wetSky = (v) => [mix(v[0], grey(v) * 0.9, wet * 0.7), mix(v[1], grey(v) * 0.92, wet * 0.7), mix(v[2], grey(v) * 0.98, wet * 0.7)]
+    const top = wetSky(Lt.skyTop), bot = wetSky(Lt.skyBot), far = wetSky(Lt.far), near = wetSky(Lt.near)
+    const sunCol = Lt.sun
+    const bkT = this.bkT, bkC = this.bkC, bkTone = this.bkTone
+    const pk = pal.peak, sn = pal.snow, city = pal.city, roof = pal.cityRoof, win = pal.window
+    const cl = [ar * 1.05 + sr * 0.55, ag * 1.05 + sg * 0.55, abl * 1.05 + sb * 0.55]
+    for (let y = 0; y < H; y++) {
+      const ty = clamp(y / 72, 0, 1), skr = mix(top[0], bot[0], ty), skg = mix(top[1], bot[1], ty), skb = mix(top[2], bot[2], ty)
+      for (let x = 0; x < W; x++) {
+        const p = y * W + x, c = vis[p]
+        if (c < 0) {
+          let r, gg, b
+          const bt = bkT[p], tn = bkTone[p]
+          if (bt === 4) { r = near[0] * tn; gg = near[1] * tn; b = near[2] * tn }
+          else if (bt === 3) { r = far[0] * tn; gg = far[1] * tn; b = far[2] * tn }
+          else if (bt === 1) { r = pk[0] * (ar * 0.95 + sr * 0.5) * tn; gg = pk[1] * (ag * 0.95 + sg * 0.5) * tn; b = pk[2] * (abl * 0.95 + sb * 0.5) * tn }
+          else if (bt === 2) { r = sn[0] * (ar * 0.8 + sr * 0.8) * tn; gg = sn[1] * (ag * 0.8 + sg * 0.8) * tn; b = sn[2] * (abl * 0.8 + sb * 0.8) * tn }
+          else if (bt === 5) { const a = city[bkC[p] % city.length]; r = a[0] * cl[0] * tn; gg = a[1] * cl[1] * tn; b = a[2] * cl[2] * tn }
+          else if (bt === 6) { r = roof[0] * cl[0] * 0.9; gg = roof[1] * cl[1] * 0.9; b = roof[2] * cl[2] * 0.9 }
+          else if (bt === 7) { const k = 0.3 + 1.05 * night; r = win[0] * k; gg = win[1] * k; b = win[2] * k }
+          else {
+            r = skr; gg = skg; b = skb
+            if (showSun) {
+              const d = Math.hypot(x - sunX, (y - sunY) * 1.1)
+              if (d < (night > 0.5 ? 5 : 7)) { r = mix(r, 1.0, 0.92); gg = mix(gg, night > 0.5 ? 0.98 : 0.93, 0.92); b = mix(b, night > 0.5 ? 0.9 : 0.75, 0.92) }
+              else if (d < 46) { const k = (1 - d / 46) ** 2 * (night > 0.5 ? 0.25 : 0.6) * dim; r += sunCol[0] * k; gg += sunCol[1] * k * 0.8; b += sunCol[2] * k * 0.6 }
+            }
+            if (night > 0.02 && hash2(x, y, 5) > 0.994) { const tw = 0.5 + 0.5 * Math.sin(this.t * 3 + x * 7.1 + y); const k = night * (0.4 + 0.6 * tw) * (1 - wet); r += k; gg += k; b += k * 0.9 }
+          }
+          px[p] = pack((r * 255) | 0, (gg * 255) | 0, (b * 255) | 0)
+          continue
+        }
+        const m = mat[c]
+        let nX, nY, nZ
+        if (m === MAT.GRAVEL) {
+          const gx = (g[c + 1] - g[c - 1]) * 0.5, gz = (g[c + W] - g[c - W]) * 0.5, il = 1 / Math.sqrt(gx * gx + gz * gz + 1)
+          nX = -gx * il; nY = il; nZ = -gz * il
+        } else if (face[p]) { nX = fx[c]; nY = fy[c]; nZ = fz[c] } else { nX = nx[c]; nY = ny[c]; nZ = nz[c] }
+        let d = nX * Lx + nY * Ly + nZ * Lz
+        if (d < 0) d = 0
+        const lit = d * sunv[c] * (1 / 255)
+        let q = Math.floor(lit * BANDS + 0.35) / BANDS
+        if (q > 1) q = 1
+        const hem = 0.58 + 0.42 * nY
+        let lr = ar * hem + sr * q, lg = ag * hem + sg * q, lb = abl * hem + sb * q
+        if (lampK > 0.01 && lampF[c] > 0) {
+          const ld = nX * lx[c] + nY * ly[c] + nZ * lz[c]
+          if (ld > 0) { const k = Math.floor(lampF[c] * ld * 4 + 0.45) / 4 * lampK * 0.85; lr += gl[0] * k; lg += gl[1] * k; lb += gl[2] * k }
+        }
+        const a = pal.alb[m]
+        let gr = grain[c] * (1 - pal.porous[m] * wet)
+        if (m === MAT.HEDGE || m === MAT.BANK) gr *= 0.84 + 0.32 * hash2(x, y, 71)
+        if (edge[c]) gr *= face[p] ? 0.7 : 0.58
+        px[p] = pack((a[0] * gr * lr * 255) | 0, (a[1] * gr * lg * 255) | 0, (a[2] * gr * lb * 255) | 0)
+      }
+    }
+    this.drawLine()
+    this.drawPeople()
+    this.drawLanded()
+    this.drawRake()
+    this.drawCanopy()
+    this.drawFalling()
+    this.drawFlies()
+    this.drawRain()
+    this.drawMist()
+    this.drawEave()
+    /* vignette */
+    const vg = this.vig
+    for (let p = 0; p < px.length; p++) {
+      const v = px[p], k = vg[p]
+      if (k > 0.999) continue
+      px[p] = pack(((v & 255) * k) | 0, ((v >> 8 & 255) * k) | 0, ((v >> 16 & 255) * k) | 0)
+    }
+  }
+
+  /* ----- pixel helpers ----- */
+  put(x, y, r, g, b) { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return; this.px[y * W + x] = pack((r * 255) | 0, (g * 255) | 0, (b * 255) | 0) }
+  blend(x, y, r, g, b, a) {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return
+    const p = y * W + x, v = this.px[p]
+    this.px[p] = pack(mix(v & 255, r * 255, a) | 0, mix(v >> 8 & 255, g * 255, a) | 0, mix(v >> 16 & 255, b * 255, a) | 0)
+  }
+  add(x, y, r, g, b) {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return
+    const p = y * W + x, v = this.px[p]
+    this.px[p] = pack(((v & 255) + r * 255) | 0, ((v >> 8 & 255) + g * 255) | 0, ((v >> 16 & 255) + b * 255) | 0)
+  }
+  /** is a world point at depth z hidden by something nearer at this pixel? */
+  hidden(x, y, z, hy) {
+    x |= 0; y |= 0; if (x < 0 || y < 0 || x >= W || y >= H) return true
+    const c = this.vis[y * W + x]
+    return c >= 0 && ((c / W) | 0) > z + 3 && this.h[c] > hy + 1
+  }
+  /** a lit colour for a small object with normal n and albedo a */
+  litColour(a, nX, nY, nZ, extra = 0) {
+    const Lt = this.light, dim = 1 - 0.62 * this.wet
+    const d = Math.max(0, nX * Lt.L[0] + nY * Lt.L[1] + nZ * Lt.L[2]), q = Math.min(1, Math.floor(d * BANDS + 0.35) / BANDS), hem = 0.6 + 0.4 * nY
+    const gl = this.pal.glow, k = this.lamps.length ? extra * Lt.lamp : 0
+    return [a[0] * (Lt.amb[0] * hem + Lt.sun[0] * q * dim + gl[0] * k), a[1] * (Lt.amb[1] * hem + Lt.sun[1] * q * dim + gl[1] * k), a[2] * (Lt.amb[2] * hem + Lt.sun[2] * q * dim + gl[2] * k)]
+  }
+
+
+  /* ======================= the view beyond the hedge ======================= */
+  /** a snow massif, the two ridges, the city stepping down the far slope, and the cable line's towers */
+  buildBackdrop(C) {
+    const B = C.backdrop || {}, R = seeded(this.seed * 17 + 3)
+    const T = new Uint8Array(W * H), Ci = new Uint8Array(W * H), tone = new Float32Array(W * H)
+    const peaks = B.peaks || [[300, 150, 26], [392, 84, 15], [200, 104, 13]]
+    const base = B.peakBase || 38, snowLine = B.snowLine || 27
+    const peakY = new Int16Array(W)
+    for (let x = 0; x < W; x++) {
+      let top = 999
+      for (const [cx, w, h] of peaks) { const v = (x - cx) / w; if (Math.abs(v) < 1) top = Math.min(top, base - h * Math.pow(1 - v * v, 0.8) - fbm(x / 7, 0.3, 5) * 2.5) }
+      peakY[x] = Math.round(top)
+    }
+    this.peakY = peakY
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const p = y * W + x
+      if (y >= this.nearY[x]) { T[p] = 4; tone[p] = 0.92 + 0.16 * hash2(x >> 1, y >> 1, 9) }
+      else if (y >= this.farY[x]) { T[p] = 3; tone[p] = 0.94 + 0.12 * hash2(x >> 1, y >> 1, 8) }
+      else if (y >= peakY[x]) {
+        const snow = peakY[x] < snowLine && y < Math.min(peakY[x] + 7, snowLine)
+        T[p] = snow ? 2 : 1
+        tone[p] = snow ? 0.95 + 0.08 * hash2(x, y, 4) : 0.85 + 0.25 * hash2(x >> 1, y, 6)
+      }
+    }
+    /* the city: flat-roofed houses in tiers down the far ridge, a few windows lit */
+    const tiers = B.tiers || 3
+    for (let t = 0; t < tiers; t++) for (let x = -4; x < W;) {
+      const w = 3 + Math.floor(R() * 4), gap = R() < 0.3 ? 1 : 0, c = Math.floor(R() * 5), lit = R()
+      const top = this.farY[clamp(x + (w >> 1), 0, W - 1)] + 1 + t * 3 + Math.floor(R() * 2)
+      for (let yy = top; yy < top + 3; yy++) for (let xx = x; xx < x + w; xx++) {
+        if (xx < 0 || xx >= W || yy < 0 || yy >= H) continue
+        const p = yy * W + xx
+        if (T[p] !== 3) continue
+        const roof = yy === top, win = !roof && yy === top + 1 && xx === x + (w >> 1) && lit > 0.4
+        T[p] = roof ? 6 : win ? 7 : 5
+        Ci[p] = c; tone[p] = 0.9 + 0.2 * hash2(xx, yy, 12)
+      }
+      x += w + gap
+    }
+    this.bkT = T; this.bkC = Ci; this.bkTone = tone
+    /* the cable line: towers standing on the far ridge, the cable strung between their heads */
+    const tw = B.towers || [92, 226, 356], lineY = B.lineY || [34, 21]
+    const heads = tw.map((x) => Math.min(mix(lineY[0], lineY[1], x / W), this.farY[x] - 16))
+    this.towers = tw.map((x, i) => ({ x, top: heads[i], base: this.farY[x] + 2 }))
+    this.lineY = lineY
+    this.cabins = B.cabins || 3
+    this.lineSpeed = B.speed || 0.02
+  }
+
+  /** the cable's screen row at column x; k = 0 climbs the ridge, k = 1 comes back down */
+  cableY(x, k) {
+    const tw = this.towers, n = tw.length
+    let y
+    if (x <= tw[0].x) y = tw[0].top + (tw[0].x - x) * 0.05
+    else if (x >= tw[n - 1].x) y = tw[n - 1].top - (x - tw[n - 1].x) * 0.05
+    else {
+      let i = 0
+      while (i < n - 2 && x > tw[i + 1].x) i++
+      const u = (x - tw[i].x) / (tw[i + 1].x - tw[i].x)
+      y = mix(tw[i].top, tw[i + 1].top, u) + 4 * u * (1 - u) * 2.2
+    }
+    return y + k * 4
+  }
+
+  /** the cable, its towers and the cabins, all of it behind the hedge */
+  drawLine() {
+    const { vis } = this, pal = this.pal, t = this.t
+    const steel = this.litColour(pal.pylon, 0.2, 0.6, 0.75), dark = this.litColour(pal.cable, 0.2, 0.5, 0.8)
+    const clear = (x, y) => x >= 0 && x < W && y >= 0 && y < H && vis[y * W + x] < 0
+    for (let k = 0; k < 2; k++) for (let x = 0; x < W; x++) {
+      const y = Math.round(this.cableY(x, k))
+      if (clear(x, y)) this.put(x, y, dark[0], dark[1], dark[2])
+    }
+    for (const T of this.towers) {
+      const top = Math.round(T.top)
+      for (let y = top; y <= T.base; y++) for (let dx = 0; dx <= 1; dx++) if (clear(T.x + dx, y)) this.put(T.x + dx, y, steel[0], steel[1], steel[2])
+      for (const [dy, half] of [[1, 5], [5, 5]]) for (let dx = -half; dx <= half + 1; dx++) if (clear(T.x + dx, top + dy)) this.put(T.x + dx, top + dy, steel[0] * 0.8, steel[1] * 0.8, steel[2] * 0.8)
+      for (let dx = -2; dx <= 3; dx++) if (clear(T.x + dx, T.base)) this.put(T.x + dx, T.base, dark[0], dark[1], dark[2])
+    }
+    const C = pal.cabin, n = this.cabins
+    for (let k = 0; k < 2; k++) for (let i = 0; i < n; i++) {
+      let u = (i / n + (k ? -1 : 1) * t * this.lineSpeed + (k ? 0.17 : 0)) % 1
+      if (u < 0) u += 1
+      const x = Math.round(-18 + u * (W + 36)), y = Math.round(this.cableY(x, k))
+      this.drawCabin(x, y, C[(i + k * 2) % C.length], i + k * 5, clear)
+    }
+  }
+
+  drawCabin(x, y, a, seed, clear) {
+    const pal = this.pal, steel = this.litColour(pal.pylon, 0.2, 0.5, 0.8)
+    const top = this.litColour(a, 0.1, 0.8, 0.6), side = this.litColour(a, 0.1, 0.2, 0.95), low = this.litColour(a.map((v) => v * 0.62), 0, 0.05, 1)
+    const glass = this.litColour(pal.glass, 0, 0.9, 0.45), skin = this.litColour(pal.skin, 0, 0.4, 0.9)
+    const P = (dx, dy, c) => { if (clear(x + dx, y + dy)) this.put(x + dx, y + dy, c[0], c[1], c[2]) }
+    for (let j = 0; j <= 1; j++) P(0, j + 1, steel)
+    P(-1, 0, steel); P(1, 0, steel); P(0, 0, steel)
+    for (let dy = 0; dy < 10; dy++) for (let dx = -6; dx <= 6; dx++) {
+      let c
+      if (dy <= 1) c = top
+      else if (dy === 9) c = low
+      else if (dy >= 2 && dy <= 4 && Math.abs(dx) <= 5 && dx !== 0) c = glass
+      else c = dy > 6 ? low : side
+      P(dx, 2 + dy, c)
+    }
+    /* a couple of passengers behind the glass */
+    if (hash2(seed, 3, 21) > 0.3) P(-3, 5, skin)
+    if (hash2(seed, 7, 22) > 0.45) P(4, 5, skin)
+  }
+
+  /** the people waiting at the terrace rail */
+  drawPeople() {
+    const pal = this.pal
+    this.people.forEach(([x, z, ci = 0], i) => {
+      const sx = Math.round(x), sy = Math.round(Y0 + z * SQ)
+      const a = pal.people[ci % pal.people.length], b = pal.people[(ci + 2) % pal.people.length]
+      const body = this.litColour(a, 0, 0.5, 0.85), trim = this.litColour(b, 0, 0.5, 0.85), low = this.litColour(a.map((v) => v * 0.6), 0, 0.1, 1)
+      const skin = this.litColour(pal.skin, 0, 0.4, 0.9), hat = this.litColour(pal.hat, 0, 0.6, 0.8)
+      const row = (y, x0, x1, c) => { for (let dx = x0; dx <= x1; dx++) this.put(sx + dx, sy + y, c[0], c[1], c[2]) }
+      row(-12, -1, 2, hat); row(-11, -2, 3, hat)
+      row(-10, 0, 1, skin); row(-9, 0, 1, skin)
+      for (let y = -8; y <= -4; y++) row(y, -1, 2, y === -6 ? trim : body)
+      row(-3, -1, 2, low); row(-2, -1, 2, low); row(-1, -1, 2, low)
+      for (let dx = -2; dx <= 3; dx++) this.blend(sx + dx, sy, 0, 0, 0, 0.22)
+    })
+  }
+
+  drawLanded() {
+    const L = this.pal.leaf
+    for (const f of this.landed) {
+      const sx = Math.round(f.x), sy = Math.round(Y0 + f.z * SQ - f.y)
+      if (this.hidden(sx, sy, f.z, f.y)) continue
+      const c = (clamp(f.z | 0, 0, ZN - 1)) * W + clamp(sx, 0, W - 1), sh = this.sunv[c] / 255
+      const col = this.litColour(L[Math.min(L.length - 1, (f.tone * L.length) | 0)], 0, 0.95, 0.3, this.lampF[c])
+      const k = 0.55 + 0.45 * sh
+      this.put(sx, sy, col[0] * k, col[1] * k, col[2] * k)
+      if (f.spin > 0.4) this.put(sx + 1, sy, col[0] * k * 0.85, col[1] * k * 0.85, col[2] * k * 0.85)
+      if (f.spin > 0.75) this.put(sx, sy - 1, col[0] * k * 1.1, col[1] * k * 1.1, col[2] * k * 1.1)
+    }
+  }
+
+  drawRake() {
+    const k = this.rake
+    if (!k.shown) return
+    const half = HEAD / 2 + 1, px = -k.hz, pz = k.hx, wy = 1.1 + k.lift * 6
+    const wood = this.pal.rakeWood, dark = this.pal.rakeWood.map((v) => v * 0.55)
+    const top = this.litColour(wood, 0, 1, 0, 0.3), side = this.litColour(wood, 0, 0.1, 1, 0.3), tine = this.litColour(dark, 0, 0.3, 1, 0.2)
+    /* shadow under a lifted head */
+    if (k.lift > 0.2) for (let s = -half; s <= half; s += 0.5) {
+      const x = k.x + px * s, z = k.z + pz * s, sx = Math.round(x), sy = Math.round(Y0 + z * SQ)
+      if (!this.hidden(sx, sy, z, 0)) this.blend(sx, sy, 0, 0, 0, 0.22 * k.lift)
+    }
+    for (let s = -half; s <= half; s += 0.5) {
+      const x = k.x + px * s, z = k.z + pz * s, sx = Math.round(x), sy = Math.round(Y0 + z * SQ - wy)
+      if (this.hidden(sx, sy, z, wy)) continue
+      this.put(sx, sy - 2, top[0] * 1.1, top[1] * 1.1, top[2] * 1.1); this.put(sx, sy - 1, top[0], top[1], top[2]); this.put(sx, sy, side[0], side[1], side[2])
+    }
+    for (let i = 0; i < TINES; i++) {
+      const s = -HEAD / 2 + P * (i + 0.5), x = k.x + px * s, z = k.z + pz * s, sx = Math.round(x), sy = Math.round(Y0 + z * SQ - wy)
+      const len = k.lift > 0.5 ? 2 : 2 + Math.round((1 - k.lift) * 1)
+      for (let j = 1; j <= len; j++) if (!this.hidden(sx, sy + j, z, 0)) this.put(sx, sy + j, tine[0], tine[1], tine[2])
+    }
+    /* the handle runs from the middle of the head down out of the frame, towards whoever holds it */
+    const hx0 = k.x, hy0 = Y0 + k.z * SQ - wy - 1, hx1 = hx0 + 46 + k.hz * 30, hy1 = H + 30
+    const n = Math.ceil(Math.hypot(hx1 - hx0, hy1 - hy0))
+    for (let i = 0; i <= n; i++) {
+      const t = i / n, x = mix(hx0, hx1, t), y = mix(hy0, hy1, t)
+      const w = 1 + Math.round(t * 3)
+      for (let j = 0; j < w; j++) this.put(x + j, y, top[0], top[1], top[2])
+      this.put(x + w, y, side[0] * 0.75, side[1] * 0.75, side[2] * 0.75)
+    }
+  }
+
+  drawCanopy() {
+    const T = this.tree, L = this.pal.leaf, bark = this.pal.alb[MAT.TRUNK], t = this.t, Lt = this.light
+    const bx = T.x, by = Y0 + T.z * SQ - CANOPY_Y
+    /* boughs from the top of the trunk into each cluster */
+    for (const [cx, cz, cy, r] of this.clusters) {
+      const ex = cx, ey = Y0 + cz * SQ - cy, n = Math.ceil(Math.hypot(ex - bx, ey - by))
+      const col = this.litColour(bark, 0, 0.5, 0.6)
+      for (let i = 0; i <= n; i++) {
+        const u = i / n, x = mix(bx, ex, u) + Math.sin(u * 3 + cx) * 2 * u, y = mix(by, ey, u) - Math.sin(u * Math.PI) * r * 0.25
+        this.put(x, y, col[0], col[1], col[2]); if (u < 0.6) this.put(x, y + 1, col[0] * 0.7, col[1] * 0.7, col[2] * 0.7)
+      }
+    }
+    const fan = T.kind !== 'blossom', sway = Math.sin(t * 0.9) * 0.7
+    const dim = 1 - 0.62 * this.wet
+    for (const f of this.leaves) {
+      const sx = Math.round(f.x + sway * (f.y - CANOPY_Y) / 30 + Math.sin(t * 2.1 + f.ph) * 0.4), sy = Math.round(Y0 + f.z * SQ - f.y)
+      if (sx < -1 || sx > W || sy < -1 || sy > H) continue
+      const d = Math.max(0, f.nx * Lt.L[0] + f.ny * Lt.L[1] + f.nz * Lt.L[2]), q = Math.min(1, Math.floor(d * 4 + 0.3) / 4)
+      const a = L[Math.min(L.length - 1, (f.tone * L.length) | 0)], hem = 0.45 + 0.55 * (f.ny * 0.5 + 0.5)
+      const r = a[0] * (Lt.amb[0] * hem + Lt.sun[0] * q * dim), g = a[1] * (Lt.amb[1] * hem + Lt.sun[1] * q * dim), b = a[2] * (Lt.amb[2] * hem + Lt.sun[2] * q * dim)
+      this.put(sx, sy, r, g, b)
+      if (fan) { this.put(sx + 1, sy, r * 0.92, g * 0.92, b * 0.92); if (f.tone > 0.5) this.put(sx, sy + 1, r * 0.8, g * 0.8, b * 0.8) }
+      else if (f.tone > 0.7) this.put(sx + 1, sy + 1, r * 1.05, g * 1.05, b * 1.05)
+    }
+  }
+
+  drawFalling() {
+    const L = this.pal.leaf
+    for (const f of this.falling) {
+      const sx = Math.round(f.x), sy = Math.round(Y0 + f.z * SQ - f.y)
+      if (this.hidden(sx, sy, f.z, f.y)) continue
+      const flip = Math.sin(this.t * 6 + f.spin * 9), col = this.litColour(L[Math.min(L.length - 1, (f.tone * L.length) | 0)], flip * 0.5, 0.7, 0.4)
+      this.put(sx, sy, col[0], col[1], col[2])
+      if (flip > 0) this.put(sx + 1, sy, col[0] * 0.85, col[1] * 0.85, col[2] * 0.85)
+    }
+  }
+
+  drawFlies() {
+    const k = clamp((this.light.stars - 0.4) / 0.6, 0, 1) * (1 - this.wet)
+    if (k <= 0.01) return
+    const F = this.pal.fly, t = this.t
+    for (const f of this.flies) {
+      const x = f.x + Math.sin(t * f.sp + f.ph) * 14 + noise2(t * 0.3, f.k, 3) * 10, z = f.z + Math.cos(t * f.sp * 0.7 + f.ph) * 10, y = f.y + Math.sin(t * 1.3 + f.ph) * 4
+      const blink = Math.max(0, Math.sin(t * (1.2 + f.sp) + f.ph * 3)) ** 2, a = k * blink
+      if (a < 0.05) continue
+      const sx = Math.round(x), sy = Math.round(Y0 + z * SQ - y)
+      if (this.hidden(sx, sy, z, y)) continue
+      this.add(sx, sy, F[0] * a, F[1] * a, F[2] * a * 0.8)
+      for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) this.add(sx + dx, sy + dy, F[0] * a * 0.3, F[1] * a * 0.3, F[2] * a * 0.2)
+    }
+  }
+
+  drawRain() {
+    if (!this.rain && this.wet < 0.05) return
+    const R = this.pal.rain, n = this.rain ? this.streaks.length : 0
+    for (let i = 0; i < n; i++) {
+      const s = this.streaks[i]
+      for (let j = 0; j < 5; j++) this.blend(s.x - j * 0.2, s.y - j, R[0], R[1], R[2], 0.18 + 0.06 * (5 - j))
+    }
+    for (const s of this.splash) {
+      const sx = s.x, sy = Math.round(Y0 + s.z * SQ - this.groundAt(s.x, s.z))
+      this.blend(sx - 1, sy - 1, R[0], R[1], R[2], 0.6); this.blend(sx + 1, sy - 1, R[0], R[1], R[2], 0.6)
+    }
+  }
+
+  drawMist() {
+    const m = this.light.mist + this.wet * 0.3
+    if (m < 0.01) return
+    const M = this.pal.mist.map((v, i) => v * (0.55 + 0.45 * this.light.skyBot[i]) * 1.1)
+    for (let y = 16; y < 170; y++) {
+      const band = Math.exp(-(((y - 66) / 20) ** 2))
+      for (let x = 0; x < W; x++) {
+        const a = m * band * (0.45 + 0.55 * noise2(x / 38 + this.t * 0.04, y / 7, 4)) * 0.7
+        if (a > 0.02) this.blend(x, y, M[0], M[1], M[2], a)
+      }
+    }
+  }
+
+  drawEave() {
+    const wood = this.pal.timber, Lt = this.light, t = this.t
+    const gk = this.lamps.length ? Lt.lamp * 0.25 : 0
+    const lightK = (y) => Lt.amb.map((v, i) => v * 1.1 + Lt.sun[i] * 0.25 * (1 - 0.6 * this.wet) + this.pal.glow[i] * gk * (y > 6 ? 1 : 0.4))
+    for (let y = 0; y < 10; y++) {
+      const lk = lightK(y), sh = y < 2 ? 0.75 : y > 7 ? 0.62 : 1
+      for (let x = 0; x < W; x++) {
+        const gr = 0.85 + noise2(x / 11, y * 0.9, 8) * 0.3
+        this.put(x, y, wood[0] * lk[0] * sh * gr, wood[1] * lk[1] * sh * gr, wood[2] * lk[2] * sh * gr)
+      }
+    }
+    for (let x0 = 14; x0 < W; x0 += 36) {
+      const lk = lightK(12)
+      for (let y = 10; y < 15; y++) for (let x = x0; x < x0 + 6; x++) {
+        const sh = x === x0 + 5 || y === 14 ? 0.55 : 0.9
+        this.put(x, y, wood[0] * lk[0] * sh, wood[1] * lk[1] * sh, wood[2] * lk[2] * sh)
+      }
+    }
+    /* paper lanterns on cords */
+    const pa = this.pal.paper, gl = this.pal.glow, cord = this.pal.cord, on = Lt.lamp
+    this.lamps.forEach((L, i) => {
+      const sway = Math.sin(t * 0.8 + i * 1.7) * 1.2, cx = L.x + sway, cy = L.sy
+      for (let y = 10; y < cy - 11; y++) this.put(L.x + sway * (y - 10) / (cy - 21), y, cord[0], cord[1], cord[2])
+      if (on > 0.03) for (let dy = -36; dy <= 36; dy++) for (let dx = -36; dx <= 36; dx++) {
+        const d = Math.hypot(dx, dy * 1.1); if (d > 36) continue
+        const k = (1 - d / 36) ** 2 * on * 0.42
+        this.add(cx + dx, cy + dy, gl[0] * k, gl[1] * k * 0.85, gl[2] * k * 0.6)
+      }
+      const lk = lightK(20)
+      for (let dy = -10; dy <= 10; dy++) {
+        const half = Math.round(7 * Math.sqrt(1 - (dy / 10.5) ** 2))
+        for (let dx = -half; dx <= half; dx++) {
+          const rib = (dy + 10) % 4 === 0, edgeK = 1 - 0.35 * (Math.abs(dx) / (half + 1)) ** 2
+          let r = pa[0] * lk[0] * edgeK, g = pa[1] * lk[1] * edgeK, b = pa[2] * lk[2] * edgeK
+          r = mix(r, gl[0] * 1.15 * edgeK, on); g = mix(g, gl[1] * 1.05 * edgeK, on); b = mix(b, gl[2] * 0.9 * edgeK, on)
+          if (rib) { r *= 0.72; g *= 0.7; b *= 0.68 }
+          this.put(cx + dx, cy + dy, r, g, b)
+        }
+      }
+      for (const dy of [-11, -12, 11, 12]) for (let dx = -3; dx <= 3; dx++) this.put(cx + dx, cy + dy, cord[0] * 1.4, cord[1] * 1.4, cord[2] * 1.4)
+    })
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "La Paz, by Cable",
+  "title": "La Paz, by Cable",
+  "sub": "A raked gravel terrace over the city, seen from the station eave.",
+  "hourLabel": "Hour",
+  "hourNames": [
+   "Dawn",
+   "Noon",
+   "Dusk",
+   "Night"
+  ],
+  "day": "Run the day",
+  "rain": "Rain",
+  "fresh": "Rake it fresh",
+  "ghost": "Ghost rake",
+  "sound": "Sound",
+  "readout": "{hour} run · {strokes} strokes · {rings} rings · grooves at {bed}%",
+  "hint": "Drag to rake a new line across the terrace · tap a stone to ring it · pick an hour below",
+  "aria": "A raked gravel terrace above a mountain city: cabins on a cable cross the ridges, a snow peak stands behind, people wait at the rail, and the grooves catch the light of the hour",
+  "say": {
+   "hour": "{hour} — the line is running",
+   "rainOn": "Rain is falling on the terrace",
+   "rainOff": "The rain has passed over",
+   "fresh": "The terrace is raked fresh",
+   "ring": "Rings drawn round a stone",
+   "ghostOn": "Ghost rake on",
+   "ghostOff": "Ghost rake off"
+  },
+  "startHour": 0.25,
+  "hours": [
+   {
+    "id": "dawn",
+    "az": 28,
+    "el": 14,
+    "sun": "#ffd0a0",
+    "sunK": 1.25,
+    "amb": "#7b7a96",
+    "skyTop": "#5b7fc4",
+    "skyBot": "#f7c9a0",
+    "far": "#8e8fb4",
+    "near": "#5d6189",
+    "mist": 0.25,
+    "lamp": 0.15,
+    "stars": 0
+   },
+   {
+    "id": "noon",
+    "az": 235,
+    "el": 52,
+    "sun": "#fff6e6",
+    "sunK": 0.7,
+    "amb": "#5f6b86",
+    "skyTop": "#3f7fd0",
+    "skyBot": "#bfe0f5",
+    "far": "#8ea6c4",
+    "near": "#55708f",
+    "mist": 0,
+    "lamp": 0,
+    "stars": 0
+   },
+   {
+    "id": "dusk",
+    "az": 152,
+    "el": 11,
+    "sun": "#ff8a4a",
+    "sunK": 1.25,
+    "amb": "#6b4a66",
+    "skyTop": "#3a3570",
+    "skyBot": "#f59a62",
+    "far": "#7a5878",
+    "near": "#4c3554",
+    "mist": 0.15,
+    "lamp": 0.5,
+    "stars": 0.15
+   },
+   {
+    "id": "night",
+    "az": 60,
+    "el": 26,
+    "sun": "#8fa6e6",
+    "sunK": 0.6,
+    "amb": "#161d3a",
+    "skyTop": "#070b20",
+    "skyBot": "#1f2a52",
+    "far": "#1b2140",
+    "near": "#10152b",
+    "mist": 0.1,
+    "lamp": 1,
+    "stars": 1
+   }
+  ],
+  "court": {
+   "seed": 5,
+   "bed": "rows",
+   "hedge": {
+    "k": 0.62
+   },
+   "tree": {
+    "x": 58,
+    "z": 54,
+    "r": 5,
+    "kind": "fan"
+   },
+   "lamps": [],
+   "stones": [
+    {
+     "x": 168,
+     "z": 128,
+     "r": 22,
+     "h": 34,
+     "lumps": 2
+    },
+    {
+     "x": 300,
+     "z": 158,
+     "r": 17,
+     "h": 22,
+     "lumps": 3
+    },
+    {
+     "x": 96,
+     "z": 204,
+     "r": 13,
+     "h": 12,
+     "lumps": 1
+    },
+    {
+     "x": 372,
+     "z": 108,
+     "r": 11,
+     "h": 15,
+     "lumps": 2
+    },
+    {
+     "x": 236,
+     "z": 212,
+     "r": 10,
+     "h": 9,
+     "lumps": 1
+    }
+   ],
+   "steps": [
+    [
+     70,
+     272
+    ],
+    [
+     128,
+     284
+    ],
+    [
+     196,
+     276
+    ],
+    [
+     262,
+     288
+    ],
+    [
+     330,
+     276
+    ],
+    [
+     396,
+     286
+    ]
+   ],
+   "people": [
+    [
+     34,
+     258,
+     0
+    ],
+    [
+     54,
+     264,
+     1
+    ],
+    [
+     74,
+     259,
+     2
+    ],
+    [
+     396,
+     260,
+     3
+    ],
+    [
+     418,
+     266,
+     4
+    ]
+   ],
+   "backdrop": {
+    "far": [
+     33,
+     9
+    ],
+    "near": [
+     43,
+     8
+    ],
+    "peaks": [
+     [
+      210,
+      105,
+      24
+     ],
+     [
+      140,
+      60,
+      12
+     ],
+     [
+      285,
+      55,
+      10
+     ]
+    ],
+    "peakBase": 40,
+    "snowLine": 27,
+    "tiers": 4,
+    "towers": [
+     128,
+     250,
+     372
+    ],
+    "lineY": [
+     26,
+     16
+    ],
+    "cabins": 3,
+    "speed": 0.02
+   }
+  },
+  "palette": {
+   "gravel": "#dbd2c2",
+   "stone": "#7d7770",
+   "moss": "#5c7a45",
+   "hedge": "#2f5a3c",
+   "kerb": "#9d978c",
+   "bank": "#4f6b3a",
+   "step": "#a8a294",
+   "bark": "#4a3a30",
+   "timber": "#3f2d22",
+   "paper": "#e8dcc8",
+   "glow": "#ffd58a",
+   "leaf": [
+    "#8fb27a",
+    "#6d9a62",
+    "#4f7d52",
+    "#c7b048"
+   ],
+   "fly": "#f1f7a8",
+   "mist": "#dfe4ee",
+   "rain": "#c5d0de",
+   "cord": "#2a1d16",
+   "peak": "#6d7c99",
+   "snow": "#f3f6fb",
+   "city": [
+    "#b4573c",
+    "#c8813f",
+    "#d9bf96",
+    "#96503a",
+    "#bfa27a"
+   ],
+   "cityRoof": "#5c3b34",
+   "window": "#ffd58a",
+   "pylon": "#c3cad6",
+   "cabin": [
+    "#2a8f9c",
+    "#f0b429",
+    "#2d62a8",
+    "#e9eef2"
+   ],
+   "glass": "#a9cbe0",
+   "people": [
+    "#c2402f",
+    "#2f6f8f",
+    "#d98a2b",
+    "#7a3b6b",
+    "#3f7a52"
+   ],
+   "hat": "#2b2320",
+   "skin": "#b8825f"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (s) => document.querySelector(s)
+const fmt = (s, o) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m))
+const say = (k, o = {}) => { const t = BRIEF.say && BRIEF.say[k]; if (t) $('#live').textContent = fmt(t, o) }
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = BRIEF.docTitle || ''
+$('#ttl').textContent = BRIEF.title || ''
+$('#sub').textContent = BRIEF.sub || ''
+$('#hourlab').textContent = BRIEF.hourLabel || ''
+$('#daylab').textContent = BRIEF.day || ''
+$('#rainlab').textContent = BRIEF.rain || ''
+$('#fresh').textContent = BRIEF.fresh || ''
+$('#ghostlab').textContent = BRIEF.ghost || ''
+$('#soundlab').textContent = BRIEF.sound || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#view').setAttribute('aria-label', BRIEF.aria || '')
+$('#hours').setAttribute('aria-label', BRIEF.hourLabel || '')
+const HOUR_NAMES = BRIEF.hourNames || ['Dawn', 'Noon', 'Dusk', 'Night']
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+motionQuery.addEventListener?.('change', (e) => { calm = e.matches; if (calm && demo.on) setDemo(false) })
+
+/* ---------- the court ---------- */
+const court = new Court(BRIEF)
+const START = BRIEF.startHour ?? 0.2
+const view = $('#view'), ctx = view.getContext('2d')
+const img = new ImageData(new Uint8ClampedArray(court.px.buffer), W, H)
+let frameNo = 0
+function paint() { court.render(); ctx.putImageData(img, 0, 0); frameNo++ }
+
+const hourBtns = HOUR_NAMES.map((name, k) => {
+  const b = document.createElement('button')
+  b.className = 'hr'; b.type = 'button'; b.id = 'hour-' + k; b.textContent = name
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false')
+  b.addEventListener('click', () => { setDay(false); setHour(k) })
+  $('#hours').appendChild(b)
+  return b
+})
+let shownKey = -1
+function markHour() {
+  const k = court.light.key
+  if (k === shownKey) return
+  shownKey = k
+  hourBtns.forEach((b, i) => b.setAttribute('aria-checked', String(i === k)))
+  say('hour', { hour: HOUR_NAMES[k] || '' })
+}
+function setHour(k) { court.setHour(k); say('hour', { hour: HOUR_NAMES[k] || '' }) }
+function setDay(v) { court.autoDay = !!v; $('#day').setAttribute('aria-checked', String(court.autoDay)) }
+function setRain(v) { court.rain = !!v; $('#rain').setAttribute('aria-checked', String(court.rain)); say(court.rain ? 'rainOn' : 'rainOff') }
+function rakeFresh() { court.rakeFresh(); say('fresh') }
+$('#day').addEventListener('click', () => setDay(!court.autoDay))
+$('#rain').addEventListener('click', () => setRain(!court.rain))
+$('#fresh').addEventListener('click', rakeFresh)
+$('#ghost').addEventListener('click', () => setDemo(!demo.on))
+$('#sound').addEventListener('click', () => setSound(!sound))
+
+function readout() {
+  const t = fmt(BRIEF.readout, { hour: HOUR_NAMES[court.light.key] || '', strokes: court.strokes, rings: court.rings, bed: Math.round(court.relief() * 100) })
+  if (t !== shownReadout) { shownReadout = t; $('#readout').textContent = t }
+}
+let shownReadout = ''
+
+/* ---------- ghost rake: scripted strokes and taps until someone takes the rake ---------- */
+const demo = { on: true, t: 0, plan: null, len: 0, driven: false }
+function buildPlan() {
+  const S = court.stones, seg = []
+  let t = 0
+  const zFront = KERB_Z - 16
+  const stroke = (pts) => {
+    const len = pts.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0)
+    seg.push({ kind: 'move', t0: t, t1: t + 0.9, to: pts[0] }); t += 0.9
+    seg.push({ kind: 'stroke', t0: t, t1: t + len / 88, pts, len }); t += len / 88 + 0.3
+  }
+  const tap = (i) => { if (!S[i]) return; const p = [S[i].x, S[i].z + S[i].b * 0.2]; seg.push({ kind: 'move', t0: t, t1: t + 0.9, to: p }); t += 0.9; seg.push({ kind: 'tap', t0: t, t1: t + 1.5, s: i, at: p }); t += 1.5 }
+  stroke(Array.from({ length: 11 }, (_, i) => [14 + i * (W - 28) / 10, zFront - 6 + 9 * Math.sin(i * 1.1)]))
+  tap(0)
+  const zm = Math.round((HEDGE_Z + KERB_Z) / 2)
+  stroke(Array.from({ length: 9 }, (_, i) => [W - 20 - i * (W - 40) / 8, zm + 34 * Math.sin(i * 0.8)]))
+  tap(2)
+  if (S[1]) { const s = S[1], r = Math.max(s.a, s.b) + 24; stroke(Array.from({ length: 13 }, (_, i) => { const a = -Math.PI * 0.95 + i * Math.PI * 1.25 / 12; return [s.x + Math.cos(a) * r, s.z + Math.sin(a) * r * 0.9] })) }
+  tap(1)
+  demo.plan = seg; demo.len = t + 0.6
+}
+function along(pts, u, len) {
+  let d = u * len
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i], l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    if (d <= l || i === pts.length - 1) { const t = l ? clamp(d / l, 0, 1) : 0; return [mix(a[0], b[0], t), mix(a[1], b[1], t)] }
+    d -= l
+  }
+  return pts[pts.length - 1]
+}
+/** the ghost's pose at demo time T, and the taps it makes between T0 and T */
+function ghostAt(T0, T) {
+  const loop = demo.len, tt = ((T % loop) + loop) % loop
+  let pose = null, last = demo.plan[0].to
+  for (const s of demo.plan) {
+    if (tt < s.t0) break
+    const u = clamp((tt - s.t0) / (s.t1 - s.t0), 0, 1)
+    if (s.kind === 'move') { pose = [...mix2(last, s.to, ease(u)), false]; last = s.to }
+    else if (s.kind === 'stroke') { const p = along(s.pts, u, s.len); pose = [p[0], p[1], u < 1]; last = s.pts[s.pts.length - 1] }
+    else { pose = [s.at[0], s.at[1], false]; last = s.at }
+  }
+  if (!pose) pose = [last[0], last[1], false]
+  /* taps whose moment falls in (T0, T] */
+  const taps = []
+  if (T > T0) for (const s of demo.plan) if (s.kind === 'tap') {
+    for (let k = Math.floor(T0 / loop); k <= Math.floor(T / loop); k++) { const at = k * loop + s.t0 + 0.25; if (at > T0 && at <= T) taps.push(s.s) }
+  }
+  return { pose, taps }
+}
+const mix2 = (a, b, t) => [mix(a[0], b[0], t), mix(a[1], b[1], t)]
+const ease = (u) => u * u * (3 - 2 * u)
+function demoTo(T) {
+  const { pose, taps } = ghostAt(demo.t, T)
+  demo.t = T
+  court.rakeTo(pose[0], pose[1], pose[2])
+  for (const s of taps) court.tap(s)
+}
+function setDemo(v) {
+  demo.on = !!v
+  $('#ghost').setAttribute('aria-checked', String(demo.on))
+  if (!demo.on) court.rakeTo(court.rake.x, court.rake.z, false)
+  else demo.t = 0
+  say(demo.on ? 'ghostOn' : 'ghostOff')
+}
+
+/* ---------- pointer: drag to rake, tap a stone to ring it, hover to carry the rake ---------- */
+const ptr = { down: false, id: -1, sx: 0, sy: 0, x: 0, y: 0, stone: -1, raking: false }
+/* the buffer's box on screen: the canvas box, or the covered part of it on portrait screens */
+function bufRect() {
+  const r = view.getBoundingClientRect(), k = Math.max(r.width / W, r.height / H)
+  return { left: r.left + (r.width - W * k) / 2, top: r.top + (r.height - H * k) / 2, width: W * k, height: H * k }
+}
+const toBuf = (cx, cy) => { const r = bufRect(); return [(cx - r.left) / r.width * W, (cy - r.top) / r.height * H] }
+function takeOver() { if (demo.on) setDemo(false); $('#hint').classList.add('dim') }
+function press(bx, by) {
+  takeOver()
+  Object.assign(ptr, { down: true, sx: bx, sy: by, x: bx, y: by, stone: court.stoneAt(bx, by), raking: false })
+  const w = court.toWorld(bx, by)
+  if (ptr.stone < 0) { ptr.raking = true; court.rakeTo(w.x, w.z, true); view.classList.add('raking') }
+  else court.rakeTo(w.x, w.z, false)
+}
+function move(bx, by) {
+  const w = court.toWorld(bx, by)
+  if (!ptr.down) { if (!demo.on) court.rakeTo(w.x, w.z, false); return }
+  ptr.x = bx; ptr.y = by
+  if (!ptr.raking && Math.hypot(bx - ptr.sx, by - ptr.sy) > 4) { ptr.raking = true; view.classList.add('raking') }
+  court.rakeTo(w.x, w.z, ptr.raking)
+}
+function release() {
+  if (!ptr.down) return
+  if (!ptr.raking && ptr.stone >= 0) { court.tap(ptr.stone); say('ring') }
+  ptr.down = false; ptr.raking = false
+  court.rakeTo(court.rake.tx, court.rake.tz, false)
+  view.classList.remove('raking')
+}
+view.addEventListener('pointerdown', (e) => { view.setPointerCapture(e.pointerId); press(...toBuf(e.clientX, e.clientY)); e.preventDefault() })
+view.addEventListener('pointermove', (e) => move(...toBuf(e.clientX, e.clientY)))
+view.addEventListener('pointerup', release)
+view.addEventListener('pointercancel', release)
+view.addEventListener('keydown', (e) => {
+  const k = e.key.toLowerCase()
+  if (k >= '1' && k <= '4') { setDay(false); setHour(+k - 1) }
+  else if (k === 'r') setRain(!court.rain)
+  else if (k === 'f') rakeFresh()
+  else if (k === 'g') setDemo(!demo.on)
+  else if (k === 'd') setDay(!court.autoDay)
+  else return
+  e.preventDefault()
+})
+
+/* ---------- sound (off until switched on): rake crunch, rain, night insects ---------- */
+let sound = false
+const AU = { ctx: null }
+function setSound(v) {
+  sound = !!v
+  $('#sound').setAttribute('aria-checked', String(sound))
+  if (sound && !AU.ctx) {
+    try {
+      const C = new (window.AudioContext || window.webkitAudioContext)(), R = seeded(5)
+      const buf = C.createBuffer(1, C.sampleRate * 2, C.sampleRate), ch = buf.getChannelData(0)
+      for (let i = 0; i < ch.length; i++) ch[i] = R() * 2 - 1
+      const out = C.createGain(); out.gain.value = 0.8; out.connect(C.destination)
+      const bed = (type, f, q) => {
+        const s = C.createBufferSource(); s.buffer = buf; s.loop = true
+        const fl = C.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q
+        const g = C.createGain(); g.gain.value = 0
+        s.connect(fl); fl.connect(g); g.connect(out); s.start()
+        return g
+      }
+      const crunch = bed('bandpass', 1900, 1.1), rain = bed('lowpass', 1400, 0.4), sweep = bed('bandpass', 3200, 2)
+      const o = C.createOscillator(); o.frequency.value = 4300
+      const lfo = C.createOscillator(); lfo.frequency.value = 23; const lg = C.createGain(); lg.gain.value = 0.5
+      const ins = C.createGain(); ins.gain.value = 0
+      const am = C.createGain(); am.gain.value = 0.5
+      lfo.connect(lg); lg.connect(am.gain); o.connect(am); am.connect(ins); ins.connect(out); o.start(); lfo.start()
+      Object.assign(AU, { ctx: C, crunch, rain, sweep, ins })
+    } catch { AU.ctx = null }
+  }
+  if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {})
+}
+function soundTick() {
+  if (!AU.ctx) return
+  const t = AU.ctx.currentTime, on = sound ? 1 : 0, k = court.rake
+  AU.crunch.gain.setTargetAtTime(on * (k.lift < 0.35 ? Math.min(0.22, k.speed * 0.0024) : 0), t, 0.05)
+  AU.rain.gain.setTargetAtTime(on * (court.rain ? 0.12 : 0), t, 0.6)
+  AU.sweep.gain.setTargetAtTime(on * (court.sweeps.length ? 0.05 : 0), t, 0.08)
+  AU.ins.gain.setTargetAtTime(on * Math.max(0, court.light.stars - 0.5) * 0.012 * (1 - court.wet), t, 0.8)
+}
+
+/* ---------- time ---------- */
+function advance(dt) {
+  if (demo.on && !demo.driven) demoTo(demo.t + dt)
+  court.advance(dt, calm)
+  markHour()
+  soundTick()
+  readout()
+}
+let last = 0, running = true
+function loop(now) {
+  if (!running) return
+  const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60); last = now
+  advance(dt); paint()
+  requestAnimationFrame(loop)
+}
+function layout() {
+  /* the bar's content height, not its stretched height, so the stage can grow into spare room */
+  const bar = $('#bar'), top = bar.getBoundingClientRect().top
+  const end = Math.max(...[...bar.children].map((c) => c.getBoundingClientRect().bottom))
+  document.documentElement.style.setProperty('--bar', Math.ceil(end - top + parseFloat(getComputedStyle(bar).paddingBottom) + 1) + 'px')
+}
+
+function resetAll() {
+  court.reset(START)
+  demo.t = 0; shownKey = -1
+  setRain(false); setDay(false)
+  court.rakeTo(demo.plan[0].to[0], demo.plan[0].to[1], false); court.rake.x = court.rake.tx; court.rake.z = court.rake.tz
+}
+court.reset(START)
+buildPlan()
+resetAll()
+/* reduced motion: the bed opens still, the ghost rake waits to be switched on, fewer leaves fall */
+setDemo(!calm); setSound(false)
+addEventListener('resize', () => { layout() })
+layout()
+markHour(); readout()
+$('#live').textContent = ''
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set(), lastT: -1 }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+const toClient = (bx, by) => { const r = bufRect(); return { x: r.left + bx / W * r.width, y: r.top + by / H * r.height } }
+
+window.__scene = {
+  slug: 'raked-gravel-court',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 8 },
+  court,
+  get layout() { const r = bufRect(); return { W, H, left: r.left, top: r.top, width: r.width, height: r.height } },
+  /* step(n, dt): advance n frames of dt seconds and draw once */
+  step(n = 1, dt = 1 / 60) { for (let k = 0; k < n; k++) advance(dt); paint() },
+  pause() { running = false },
+  resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop) } },
+  /* script(t): the cover choreography at time t; it drives the ghost rake so the recorder needs no timers */
+  script(t) {
+    if (t < COVER.lastT - 1e-6 || COVER.lastT < 0) { resetAll(); COVER.fired.clear(); setDemo(true) }
+    COVER.lastT = t
+    demo.driven = true
+    demoTo(t)
+    once('dusk', t >= 4.5, () => setHour(2))
+    once('rain', t >= 9, () => setRain(true))
+    once('dry', t >= 12, () => setRain(false))
+    once('night', t >= 12.2, () => setHour(3))
+  },
+  state: () => ({
+    hour: court.hour, hourKey: court.light.key, hourName: HOUR_NAMES[court.light.key], autoDay: court.autoDay,
+    rain: court.rain, wet: court.wet, drops: court.drops, strokes: court.strokes, rings: court.rings, sweeping: court.sweeps.length,
+    relief: court.relief(), bedHash: court.bedHash(), fresher: court.fresher, demo: demo.on, sound, calm,
+    landed: court.landed.length, falling: court.falling.length, shadowBuilds: court.builds, lamp: court.light.lamp,
+    rake: { x: court.rake.x, z: court.rake.z, down: court.rake.down, lift: court.rake.lift }, frame: frameNo,
+  }),
+  /* client coordinates of a stone, or of a world point on the gravel, for tests */
+  stoneClient(i) { const s = court.stoneScreen(i); return s && toClient(s.x, s.y) },
+  gravelClient(x, z) { return toClient(x, Y0 + z * SQ) },
+  stones: () => court.stones.map((s, i) => ({ i, x: s.x, z: s.z, a: s.a, b: s.b })),
+  setHour, setDay, setRain, setDemo, setSound, rakeFresh,
+  press, move, release,
+  tapStone: (i) => court.tap(i),
+  inspect: () => ({ errors: errs.length, list: errs.slice(0, 5) }),
+}
+if (CAPTURING) { advance(1 / 60); paint() } else { paint(); requestAnimationFrame(loop) }
+</script>
+</body>
+</html>

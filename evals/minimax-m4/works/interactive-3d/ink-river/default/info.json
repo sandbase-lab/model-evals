@@ -1,0 +1,18 @@
+{
+ "skill": "ink-river",
+ "title": "Ink River",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 40.4,
+ "cost_usd": 0.315,
+ "tokens": {
+  "input": 2450536,
+  "cached_input": 2402620,
+  "output": 50507,
+  "reasoning": 30997
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/ink-river"
+}

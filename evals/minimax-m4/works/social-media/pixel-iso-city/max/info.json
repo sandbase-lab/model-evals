@@ -1,0 +1,18 @@
+{
+ "skill": "pixel-iso-city",
+ "title": "Pixel Iso City",
+ "category": "social-media",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 26.5,
+ "cost_usd": 0.4506,
+ "tokens": {
+  "input": 4310897,
+  "cached_input": 4261856,
+  "output": 63952,
+  "reasoning": 45207
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/pixel-iso-city"
+}

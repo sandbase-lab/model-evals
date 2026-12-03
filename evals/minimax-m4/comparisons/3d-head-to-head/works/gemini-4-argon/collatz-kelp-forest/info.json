@@ -1,0 +1,10 @@
+{
+ "skill": "collatz-kelp-forest",
+ "title": "Collatz Kelp Forest",
+ "model": "gemini-4-argon",
+ "entry": "index.html",
+ "minutes": 2.7,
+ "cost_is_estimate": true,
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/collatz-kelp-forest"
+}

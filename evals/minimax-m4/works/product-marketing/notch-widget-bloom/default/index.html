@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>Tansy — the top bar that blooms</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #000000; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="21.9"
+     data-width="1920" data-height="1080" data-fps="30">
+  <canvas id="film" class="clip" data-start="0" data-duration="21.9" data-track-index="0"
+          width="1920" height="1080"></canvas>
+</div>
+<script>window.__SHEET__ = {"id":"tansy-notch-bloom","title":"Tansy — the top bar that blooms","width":1920,"height":1080,"fps":30,"seed":42,"lang":"en","product":{"name":"Tansy","tagline":"A desktop that opens where you look."},"scenes":[{"wallpaper":{"c1":"#04222b","c2":"#10b4c6","c3":"#0e4e39"},"widget":{"kind":"clock","w":400,"h":112},"caption":{"text":"Time, kept in one place.","tintLast":2},"hold":2.2},{"wallpaper":{"c1":"#261405","c2":"#d16405","c3":"#4e3e0e"},"widget":{"kind":"calendar","w":480,"h":128},"caption":{"text":"Your day, already in order.","tintLast":2},"hold":2.3},{"wallpaper":{"c1":"#2a0a33","c2":"#b912e2","c3":"#4e0e2e"},"widget":{"kind":"music","w":480,"h":120},"caption":{"text":"A soundtrack that follows you.","tintLast":2},"hold":2.4},{"wallpaper":{"c1":"#0a0d1f","c2":"#1235e2","c3":"#120557"},"widget":{"kind":"timer","w":400,"h":112},"caption":{"text":"Deep work, on a countdown.","tintLast":2},"hold":2.2},{"wallpaper":{"c1":"#06210f","c2":"#05b34d","c3":"#184e0e"},"widget":{"kind":"battery","w":460,"h":120},"caption":{"text":"Power, quietly looked after.","tintLast":2},"hold":2.2},{"wallpaper":{"c1":"#1b0f3a","c2":"#e21258","c3":"#4e290e"},"widget":{"kind":"photo","w":360,"h":124},"caption":{"text":"A day worth keeping.","tintLast":2},"hold":2.3}],"duration":21.9};</script>
+<script src="vendor/gsap.min.js"></script>
+<script>// notch-widget-bloom engine: a "top bar" spanning the screen, its central
+// notch pill blooming into widgets scene by scene, each on its own gradient
+// wallpaper with a caption. Deterministic: a paused GSAP timeline maps t to a
+// full repaint via a proxy tween.
+//
+// Sheet schema (see references/sheet-schema.md):
+//   { width, height, fps, seed, lang, product:{name,tagline}, scenes:[{wallpaper:{c1,c2,c3?},
+//     widget:{kind,w?,h?}, caption:{text,tintLast?}, hold?}], barColor?, notchColor? }
+//
+// Widget kinds: clock, music, weather, calendar, battery, timer, photo, search, stats.
+
+(function () {
+  'use strict';
+
+  function rng(seed) {
+    var s = (seed >>> 0) || 1;
+    return function () {
+      s = (s + 0x6D2B79F5) | 0;
+      var t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  var R = rng(1);
+
+  // ---------- eases (springy, no overshoot on open, damped close) ----------
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function easeOutCubic(p) { return 1 - Math.pow(1 - p, 3); }
+  function easeInCubic(p) { return p * p * p; }
+  function easeOutBack(p) { var c = 1.4; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2); }
+  function easeInOut(p) { return p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2; }
+  function spring(p, stiffness, damping) {
+    // Critically-damped-ish open: fast rise, settle without much overshoot.
+    if (p <= 0) return 0; if (p >= 1) return 1;
+    var c = Math.cos(p * Math.PI * 2.4) * Math.exp(-p * damping);
+    return 1 - c * Math.exp(-p * stiffness) * (1 - p);
+  }
+
+  // ---------- colour helpers ----------
+  function hex2rgb(h) {
+    h = h.replace('#', '');
+    if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join('');
+    var n = parseInt(h.slice(0, 6), 16);
+    return [n >> 16 & 255, n >> 8 & 255, n & 255];
+  }
+  function rgba(hex, a) {
+    var c = hex2rgb(hex);
+    return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')';
+  }
+  function mix(h1, h2, p) {
+    var a = hex2rgb(h1), b = hex2rgb(h2);
+    var r = Math.round(a[0] + (b[0] - a[0]) * p);
+    var g = Math.round(a[1] + (b[1] - a[1]) * p);
+    var bl = Math.round(a[2] + (b[2] - a[2]) * p);
+    return '#' + [r, g, bl].map(function (v) { return v.toString(16).padStart(2, '0'); }).join('');
+  }
+  function lighten(hex, p) { return mix(hex, '#ffffff', p); }
+  function darken(hex, p) { return mix(hex, '#000000', p); }
+  function luminance(hex) { var c = hex2rgb(hex); return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255; }
+
+  // ---------- rounded-rect ----------
+  function rr(ctx, x, y, w, h, r) {
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  // ---------- wallpaper: layered gradient mesh ----------
+  function paintWallpaper(ctx, W, H, wp, t, phase) {
+    // wp: {c1, c2, c3?, angle?} — c1 base, c2 dominant blob, c3 accent blob.
+    var g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, darken(wp.c1, 0.05));
+    g.addColorStop(1, darken(wp.c1, 0.25));
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    var drift = Math.sin(t * 0.4 + phase) * W * 0.04;
+    var drift2 = Math.cos(t * 0.31 + phase * 1.7) * H * 0.05;
+
+    // dominant blob (upper-right)
+    var gx = W * 0.68 + drift, gy = H * 0.32 + drift2;
+    var r2 = Math.max(W, H) * 0.85;
+    var rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, r2);
+    rg.addColorStop(0, wp.c2);
+    rg.addColorStop(0.45, rgba(wp.c2, 0.55));
+    rg.addColorStop(1, rgba(wp.c2, 0));
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, W, H);
+
+    // accent blob (lower-left)
+    if (wp.c3) {
+      var ax = W * 0.22 - drift * 0.7, ay = H * 0.78 - drift2 * 0.8;
+      var ar = Math.max(W, H) * 0.6;
+      var ag = ctx.createRadialGradient(ax, ay, 0, ax, ay, ar);
+      ag.addColorStop(0, wp.c3);
+      ag.addColorStop(0.5, rgba(wp.c3, 0.4));
+      ag.addColorStop(1, rgba(wp.c3, 0));
+      ctx.fillStyle = ag;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // vignette
+    var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.4, W / 2, H / 2, Math.max(W, H) * 0.85);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.32)');
+    ctx.fillStyle = vg;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // ---------- top bar (menu strip) ----------
+  function paintTopBar(ctx, W, barColor, fg) {
+    var bh = 28;
+    ctx.save();
+    ctx.fillStyle = barColor;
+    ctx.fillRect(0, 0, W, bh);
+    // left cluster: three tiny dots (window controls, generic — no Apple glyphs)
+    var dotY = bh / 2;
+    var dotR = 4;
+    var startX = 16;
+    var cols = [rgba(fg, 0.55), rgba(fg, 0.55), rgba(fg, 0.55)];
+    for (var i = 0; i < 3; i++) {
+      ctx.fillStyle = cols[i];
+      ctx.beginPath();
+      ctx.arc(startX + i * 14, dotY, dotR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    // centre wordmark placeholder: small generic label
+    ctx.fillStyle = rgba(fg, 0.85);
+    ctx.font = '500 12px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var items = ['File', 'Edit', 'View', 'Window', 'Help'];
+    var x = 84;
+    for (var j = 0; j < items.length; j++) {
+      ctx.fillText(items[j], x, dotY + 0.5);
+      x += ctx.measureText(items[j]).width + 22;
+    }
+    // right side: wifi-ish arcs + battery-ish pill + clock text
+    var rx = W - 18;
+    ctx.textAlign = 'right';
+    ctx.fillStyle = rgba(fg, 0.9);
+    ctx.fillText('9:41', rx, dotY + 0.5);
+    rx -= ctx.measureText('9:41').width + 18;
+    // battery
+    ctx.strokeStyle = rgba(fg, 0.75);
+    ctx.lineWidth = 1;
+    rr(ctx, rx - 22, dotY - 6, 22, 12, 3);
+    ctx.stroke();
+    ctx.fillStyle = rgba(fg, 0.75);
+    rr(ctx, rx - 20, dotY - 4, 14, 8, 2);
+    ctx.fill();
+    ctx.fillRect(rx + 1, dotY - 3, 2, 6);
+    rx -= 22 + 14;
+    // wifi arcs
+    ctx.strokeStyle = rgba(fg, 0.8);
+    ctx.lineWidth = 1.4;
+    for (var k = 1; k <= 3; k++) {
+      ctx.beginPath();
+      ctx.arc(rx - k * 2, dotY + 6, k * 4, -Math.PI * 0.85, -Math.PI * 0.15);
+      ctx.stroke();
+    }
+    ctx.restore();
+    return bh;
+  }
+
+  // ---------- notch: pill <-> widget, spring-driven ----------
+  // state: { mode:'pill'|'open', w, h } animated; we compute w/h from schedule.
+  // schedule: array of {t0, t1, widget:{kind,w,h}} — open window. Between windows = pill.
+  var PILL_W = 176, PILL_H = 28, PILL_R = 14;
+  var WIDGET_R = 22;
+
+  function notchState(t, schedule) {
+    // Returns {w, h, widget, openP (0..1), phase}
+    // Find current window.
+    for (var i = 0; i < schedule.length; i++) {
+      var s = schedule[i];
+      if (t >= s.t0 - 0.6 && t <= s.t1 + 0.6) {
+        var w = s.widget.w || 480;
+        var h = s.widget.h || 128;
+        // open phase: t0-0.55 .. t0+0.15 (spring in)
+        // close phase: t1-0.15 .. t1+0.55 (spring out)
+        var openP = 0;
+        if (t < s.t0) {
+          // approaching open
+          openP = clamp((t - (s.t0 - 0.55)) / 0.7, 0, 1);
+        } else if (t <= s.t1) {
+          openP = 1;
+        } else {
+          // closing
+          openP = 1 - clamp((t - s.t1) / 0.7, 0, 1);
+        }
+        var cw = PILL_W + (w - PILL_W) * easeOutBack(clamp(openP, 0, 1));
+        var ch = PILL_H + (h - PILL_H) * easeOutCubic(clamp(openP * 1.1, 0, 1));
+        return { w: cw, h: ch, widget: s.widget, openP: openP, targetW: w, targetH: h };
+      }
+    }
+    return { w: PILL_W, h: PILL_H, widget: null, openP: 0 };
+  }
+
+  function paintNotch(ctx, W, t, schedule, notchColor) {
+    var st = notchState(t, schedule);
+    var cx = W / 2;
+    // Notch hangs from the top edge of the screen; widget drops below the bar.
+    var y = st.openP > 0.5 ? 0 : 0;
+    var w = st.w, h = st.h;
+    var r = st.openP > 0.5 ? WIDGET_R : Math.min(h / 2, PILL_R);
+    ctx.save();
+    ctx.fillStyle = notchColor;
+    // drop shadow
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetY = 10;
+    rr(ctx, cx - w / 2, y, w, h, r);
+    ctx.fill();
+    ctx.restore();
+
+    // widget content, clipped inside the pill, fades in after open ~0.4
+    if (st.widget && st.openP > 0.35) {
+      var a = clamp((st.openP - 0.35) / 0.5, 0, 1);
+      ctx.save();
+      rr(ctx, cx - w / 2, y, w, h, r);
+      ctx.clip();
+      ctx.globalAlpha = a;
+      paintWidget(ctx, st.widget.kind, cx - w / 2, y, w, h, t);
+      ctx.restore();
+    }
+    return st;
+  }
+
+  // ---------- widgets ----------
+  function widgetText(ctx, txt, x, y, size, color, weight, align) {
+    ctx.font = (weight || 500) + ' ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.textAlign = align || 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.fillText(txt, x, y);
+  }
+
+  function paintWidget(ctx, kind, x, y, w, h, t) {
+    var cx = x + w / 2, cy = y + h / 2;
+    var fg = '#f5f5f7';
+    var dim = rgba('#f5f5f7', 0.55);
+    var acc = '#0a84ff';
+    switch (kind) {
+      case 'clock': {
+        // analog mini-clock + digital time
+        var r = Math.min(h * 0.34, 22);
+        var cx0 = x + 26 + r;
+        // face
+        ctx.fillStyle = rgba('#ffffff', 0.08);
+        ctx.beginPath(); ctx.arc(cx0, cy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = rgba(fg, 0.6); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(cx0, cy, r, 0, Math.PI * 2); ctx.stroke();
+        // ticks
+        for (var i = 0; i < 12; i++) {
+          var a = i * Math.PI / 6;
+          var x1 = cx0 + Math.cos(a) * (r - 4), y1 = cy + Math.sin(a) * (r - 4);
+          var x2 = cx0 + Math.cos(a) * (r - 1.5), y2 = cy + Math.sin(a) * (r - 1.5);
+          ctx.strokeStyle = rgba(fg, 0.4); ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        }
+        // hands — animate
+        var sec = t % 60, min = (t / 60) % 60, hr = (t / 3600 + 9) % 12;
+        var sa = sec * Math.PI / 30 - Math.PI / 2;
+        var ma = min * Math.PI / 30 - Math.PI / 2;
+        var ha = hr * Math.PI / 6 - Math.PI / 2;
+        ctx.strokeStyle = fg; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(cx0, cy); ctx.lineTo(cx0 + Math.cos(ha) * r * 0.5, cy + Math.sin(ha) * r * 0.5); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(cx0, cy); ctx.lineTo(cx0 + Math.cos(ma) * r * 0.75, cy + Math.sin(ma) * r * 0.75); ctx.stroke();
+        ctx.strokeStyle = '#ff9f0a'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(cx0, cy); ctx.lineTo(cx0 + Math.cos(sa) * r * 0.9, cy + Math.sin(sa) * r * 0.9); ctx.stroke();
+        // digital
+        var hh = Math.floor(hr + 9) % 24, mm = Math.floor(min), ss = Math.floor(sec);
+        var pad = function (n) { return String(n).padStart(2, '0'); };
+        widgetText(ctx, pad(hh) + ':' + pad(mm) + ':' + pad(ss), cx0 + r + 16, cy, Math.min(h * 0.4, 26), fg, 600);
+        break;
+      }
+      case 'music': {
+        // album thumb + title + progress bar + controls
+        var thumb = Math.min(h * 0.7, 44);
+        var tx = x + 14;
+        // thumb gradient
+        var tg = ctx.createLinearGradient(tx, cy - thumb / 2, tx + thumb, cy + thumb / 2);
+        tg.addColorStop(0, '#ff5e7a'); tg.addColorStop(1, '#a05efc');
+        ctx.fillStyle = tg; rr(ctx, tx, cy - thumb / 2, thumb, thumb, 8); ctx.fill();
+        // play glyph on thumb
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.moveTo(tx + thumb * 0.38, cy - thumb * 0.18);
+        ctx.lineTo(tx + thumb * 0.38, cy + thumb * 0.18);
+        ctx.lineTo(tx + thumb * 0.68, cy);
+        ctx.closePath(); ctx.fill();
+        var lx = tx + thumb + 12;
+        widgetText(ctx, 'Midnight Drive', lx, cy - h * 0.16, Math.min(h * 0.22, 15), fg, 600);
+        widgetText(ctx, 'Neon Coastlines', lx, cy + h * 0.12, Math.min(h * 0.18, 12), dim, 500);
+        // progress bar
+        var pbW = w - (lx - x) - 88;
+        var pbY = cy + h * 0.32;
+        var prog = (t % 30) / 30;
+        ctx.fillStyle = rgba(fg, 0.22); rr(ctx, lx, pbY, pbW, 3, 1.5); ctx.fill();
+        ctx.fillStyle = acc; rr(ctx, lx, pbY, pbW * prog, 3, 1.5); ctx.fill();
+        ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(lx + pbW * prog, pbY + 1.5, 4, 0, Math.PI * 2); ctx.fill();
+        // controls right
+        var bx = x + w - 68;
+        ctx.fillStyle = rgba(fg, 0.75);
+        // prev
+        ctx.fillRect(bx, cy - 6, 2, 12);
+        ctx.beginPath(); ctx.moveTo(bx + 10, cy - 6); ctx.lineTo(bx + 10, cy + 6); ctx.lineTo(bx + 2, cy); ctx.closePath(); ctx.fill();
+        // pause
+        ctx.fillRect(bx + 22, cy - 7, 4, 14); ctx.fillRect(bx + 30, cy - 7, 4, 14);
+        // next
+        ctx.beginPath(); ctx.moveTo(bx + 46, cy - 6); ctx.lineTo(bx + 46, cy + 6); ctx.lineTo(bx + 54, cy); ctx.closePath(); ctx.fill();
+        ctx.fillRect(bx + 56, cy - 6, 2, 12);
+        break;
+      }
+      case 'weather': {
+        // sun/cloud glyph + temp + label + hi/lo
+        var ir = Math.min(h * 0.3, 18);
+        var ix = x + 22 + ir;
+        // sun
+        var sg = ctx.createRadialGradient(ix, cy, 0, ix, cy, ir * 1.4);
+        sg.addColorStop(0, '#ffd60a'); sg.addColorStop(0.6, '#ff9f0a'); sg.addColorStop(1, rgba('#ff9f0a', 0));
+        ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(ix, cy, ir * 1.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ffd60a'; ctx.beginPath(); ctx.arc(ix, cy, ir * 0.7, 0, Math.PI * 2); ctx.fill();
+        // cloud drifting
+        var cldx = ix + ir * 0.7 + Math.sin(t * 0.8) * 3;
+        ctx.fillStyle = rgba('#ffffff', 0.85);
+        ctx.beginPath(); ctx.arc(cldx - 4, cy + ir * 0.3, ir * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cldx + 4, cy + ir * 0.34, ir * 0.36, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cldx + 1, cy + ir * 0.18, ir * 0.32, 0, Math.PI * 2); ctx.fill();
+        var lx2 = ix + ir * 1.8;
+        widgetText(ctx, '72°', lx2, cy - h * 0.14, Math.min(h * 0.5, 30), fg, 300);
+        widgetText(ctx, 'Sunny', lx2 + Math.min(h * 0.6, 40), cy - h * 0.18, Math.min(h * 0.2, 13), fg, 500);
+        widgetText(ctx, 'H:78°  L:64°', lx2 + Math.min(h * 0.6, 40), cy + h * 0.14, Math.min(h * 0.17, 11), dim, 500);
+        break;
+      }
+      case 'calendar': {
+        // mini month grid + "Today" + event dot
+        var cell = Math.min(h * 0.16, 9);
+        var gx0 = x + 16, gy0 = cy - cell * 3;
+        ctx.fillStyle = rgba(fg, 0.12); rr(ctx, gx0 - 6, gy0 - 14, cell * 7 + 12, cell * 7 + 20, 6); ctx.fill();
+        widgetText(ctx, 'OCT', gx0 + cell * 3.5, gy0 - 6, Math.min(h * 0.15, 9), '#ff5e7a', 700, 'center');
+        var today = 2 + Math.floor(t % 7);
+        for (var row = 0; row < 5; row++) {
+          for (var col = 0; col < 7; col++) {
+            var isToday = (row === 1 && col === today);
+            ctx.fillStyle = isToday ? acc : rgba(fg, 0.3);
+            ctx.beginPath();
+            ctx.arc(gx0 + col * cell + cell / 2, gy0 + row * cell + cell / 2 + 4, isToday ? cell * 0.4 : cell * 0.22, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        var lx3 = gx0 + cell * 7 + 18;
+        widgetText(ctx, 'Thursday', lx3, cy - h * 0.18, Math.min(h * 0.24, 16), fg, 600);
+        widgetText(ctx, 'Design review · 2 PM', lx3, cy + h * 0.12, Math.min(h * 0.19, 12), dim, 500);
+        break;
+      }
+      case 'battery': {
+        // big % + battery outline filling
+        var bw = Math.min(w * 0.42, 130), bh = Math.min(h * 0.42, 34);
+        var bx2 = x + 18;
+        var pct = 0.62 + Math.sin(t * 0.5) * 0.05;
+        ctx.strokeStyle = rgba(fg, 0.5); ctx.lineWidth = 1.5;
+        rr(ctx, bx2, cy - bh / 2, bw, bh, 8); ctx.stroke();
+        ctx.fillStyle = pct > 0.25 ? '#30d158' : '#ff9f0a';
+        rr(ctx, bx2 + 3, cy - bh / 2 + 3, (bw - 6) * pct, bh - 6, 5); ctx.fill();
+        ctx.fillStyle = rgba(fg, 0.5); ctx.fillRect(bx2 + bw + 2, cy - 5, 4, 10);
+        var lx4 = bx2 + bw + 18;
+        widgetText(ctx, Math.round(pct * 100) + '%', lx4, cy - h * 0.14, Math.min(h * 0.42, 26), fg, 300);
+        widgetText(ctx, 'Charging', lx4, cy + h * 0.18, Math.min(h * 0.19, 12), dim, 500);
+        break;
+      }
+      case 'timer': {
+        // ring countdown + label
+        var tr = Math.min(h * 0.36, 24);
+        var tcx = x + 20 + tr;
+        var total = 25, left = total - (t % total);
+        var p = left / total;
+        ctx.strokeStyle = rgba(fg, 0.18); ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(tcx, cy, tr, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#ff9f0a'; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.arc(tcx, cy, tr, -Math.PI / 2, -Math.PI / 2 + p * Math.PI * 2); ctx.stroke();
+        widgetText(ctx, Math.floor(left / 60) + ':' + String(Math.floor(left % 60)).padStart(2, '0'), tcx, cy, Math.min(h * 0.28, 15), fg, 600, 'center');
+        var lx5 = tcx + tr + 16;
+        widgetText(ctx, 'Focus', lx5, cy - h * 0.14, Math.min(h * 0.3, 18), fg, 600);
+        widgetText(ctx, 'until break', lx5, cy + h * 0.16, Math.min(h * 0.2, 12), dim, 500);
+        break;
+      }
+      case 'photo': {
+        // stack of polaroid-ish cards fanning, front card shows a tiny landscape
+        var cw = Math.min(h * 0.9, 60), ch = cw * 0.8;
+        var baseX = x + 20;
+        for (var i = 2; i >= 0; i--) {
+          var rot = (i - 1) * 0.12 + Math.sin(t * 0.5 + i) * 0.02;
+          var px = baseX + i * 8, py = cy - ch / 2 + i * 2;
+          ctx.save();
+          ctx.translate(px + cw / 2, py + ch / 2); ctx.rotate(rot); ctx.translate(-cw / 2, -ch / 2);
+          ctx.fillStyle = '#f5f5f7'; rr(ctx, 0, 0, cw, ch, 4); ctx.fill();
+          if (i === 0) {
+            // landscape inside
+            var lg = ctx.createLinearGradient(4, 6, 4, ch - 14);
+            lg.addColorStop(0, '#ff9f0a'); lg.addColorStop(0.5, '#ff5e7a'); lg.addColorStop(1, '#a05efc');
+            ctx.fillStyle = lg; ctx.fillRect(4, 5, cw - 8, ch - 18);
+            ctx.fillStyle = '#2c2c2e'; ctx.beginPath(); ctx.arc(cw * 0.3, ch * 0.4, 5, 0, Math.PI * 2); ctx.fill(); // sun
+            ctx.fillStyle = rgba('#2c2c2e', 0.55);
+            ctx.beginPath(); ctx.moveTo(4, ch - 14); ctx.lineTo(cw * 0.4, ch * 0.55); ctx.lineTo(cw * 0.7, ch - 14); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        var lx6 = baseX + cw + 22;
+        widgetText(ctx, 'Recents', lx6, cy - h * 0.16, Math.min(h * 0.26, 16), fg, 600);
+        widgetText(ctx, '248 photos', lx6, cy + h * 0.14, Math.min(h * 0.19, 12), dim, 500);
+        break;
+      }
+      case 'search': {
+        // magnifier + typing text + caret
+        var sr = Math.min(h * 0.3, 16);
+        var sx = x + 18;
+        ctx.fillStyle = rgba(fg, 0.1); rr(ctx, sx, cy - sr - 4, w - 36, sr * 2 + 8, (sr * 2 + 8) / 2); ctx.fill();
+        // magnifier
+        ctx.strokeStyle = rgba(fg, 0.7); ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.arc(sx + sr + 4, cy - 2, sr * 0.55, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(sx + sr + 4 + sr * 0.4, cy + sr * 0.32); ctx.lineTo(sx + sr + 4 + sr * 0.75, cy + sr * 0.68); ctx.stroke();
+        // typing
+        var query = 'sunset photos';
+        var chars = Math.min(query.length, Math.floor((t % 4) * 4));
+        widgetText(ctx, query.slice(0, chars), sx + sr * 2 + 14, cy, Math.min(h * 0.3, 16), fg, 400);
+        // caret blink
+        if (Math.floor(t * 2) % 2 === 0) {
+          var tw = ctx.measureText(query.slice(0, chars)).width;
+          ctx.fillStyle = acc; ctx.fillRect(sx + sr * 2 + 14 + tw + 2, cy - sr * 0.6, 1.6, sr * 1.2);
+        }
+        break;
+      }
+      case 'stats': {
+        // three bars + delta + label
+        var bars = 3;
+        var bw2 = Math.min(w * 0.14, 16), bh2 = Math.min(h * 0.5, 36);
+        var baseY = cy + bh2 / 2;
+        var sx2 = x + 20;
+        var cols = ['#30d158', '#0a84ff', '#a05efc'];
+        var labels = ['Mon', 'Tue', 'Wed'];
+        for (var i = 0; i < bars; i++) {
+          var ph = (0.5 + i * 0.2 + Math.sin(t * 1.2 + i * 1.7) * 0.15);
+          var hh = Math.max(4, bh2 * clamp(ph, 0.15, 1));
+          var bx3 = sx2 + i * (bw2 + 8);
+          ctx.fillStyle = cols[i];
+          rr(ctx, bx3, baseY - hh, bw2, hh, 4); ctx.fill();
+          widgetText(ctx, labels[i], bx3 + bw2 / 2, baseY + 10, Math.min(h * 0.14, 9), dim, 500, 'center');
+        }
+        var lx7 = sx2 + bars * (bw2 + 8) + 14;
+        widgetText(ctx, '+24%', lx7, cy - h * 0.14, Math.min(h * 0.4, 24), '#30d158', 600);
+        widgetText(ctx, 'this week', lx7, cy + h * 0.18, Math.min(h * 0.2, 12), dim, 500);
+        break;
+      }
+      default: {
+        widgetText(ctx, kind, cx, cy, Math.min(h * 0.3, 16), fg, 500, 'center');
+      }
+    }
+  }
+
+  // ---------- handwritten "hello" (opening) ----------
+  // Stroke path for a cursive "hello" — each letter drawn as a flowing stroke.
+  var HELLO = [
+    // h — tall stem + arch
+    { d: 'M 60 40 C 56 68, 54 96, 56 122 M 56 78 C 66 66, 82 64, 88 76 C 92 84, 90 100, 86 110' },
+    // e — small loop
+    { d: 'M 98 88 C 94 78, 104 70, 114 74 C 122 78, 118 88, 104 92 C 96 100, 102 110, 114 106' },
+    // l — tall single stroke
+    { d: 'M 130 112 C 136 88, 142 58, 146 36 C 148 28, 142 26, 138 34 C 132 54, 128 84, 126 112' },
+    // l — tall single stroke
+    { d: 'M 158 112 C 164 88, 170 58, 174 36 C 176 28, 170 26, 166 34 C 160 54, 156 84, 154 112' },
+    // o — closed loop
+    { d: 'M 190 78 C 184 84, 182 98, 188 106 C 196 114, 208 108, 210 94 C 212 82, 202 72, 190 78 Z' },
+  ];
+
+  function paintHello(ctx, W, H, progress, ink) {
+    // progress 0..1 → letters appear one by one (each fades in fast and stays).
+    var total = HELLO.length;
+    ctx.save();
+    ctx.translate(W / 2 - 175, H / 2 - 70);
+    ctx.scale(1.7, 1.7);
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = 2.4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (var i = 0; i < total; i++) {
+      var local = clamp(progress * (total + 0.5) - i, 0, 1);
+      if (local <= 0) continue;
+      ctx.globalAlpha = Math.min(1, local * 2.5);
+      var path = new Path2D(HELLO[i].d);
+      ctx.stroke(path);
+    }
+    // pen tip glow riding the active letter
+    var active = Math.min(total - 1, Math.floor(progress * (total + 0.5)));
+    var lp = clamp(progress * (total + 0.5) - active, 0, 1);
+    if (progress > 0 && progress < 1 && HELLO[active]) {
+      var cx = 56 + active * 26 + lp * 20;
+      var cy = 70 + Math.sin(lp * Math.PI) * -16;
+      var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 18);
+      g.addColorStop(0, rgba(ink, 0.65));
+      g.addColorStop(1, rgba(ink, 0));
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // ---------- caption ----------
+  function paintCaption(ctx, W, H, cap, alpha, tintColor, fg) {
+    if (!cap || !cap.text) return;
+    var parts = cap.text.split(' ');
+    var tintN = cap.tintLast || 0;
+    var plain = parts.slice(0, parts.length - tintN).join(' ');
+    var tinted = parts.slice(parts.length - tintN).join(' ');
+    var size = Math.min(W * 0.052, 56);
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.font = '600 ' + size + 'px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.textBaseline = 'middle';
+    var plainW = ctx.measureText(plain + (tintN ? ' ' : '')).width;
+    var tintW = ctx.measureText(tinted).width;
+    var totalW = plainW + tintW;
+    var x = (W - totalW) / 2;
+    var y = H * 0.62;
+    ctx.textAlign = 'left';
+    ctx.fillStyle = fg;
+    ctx.fillText(plain + (tintN ? ' ' : ''), x, y);
+    if (tintN) {
+      ctx.fillStyle = tintColor;
+      ctx.fillText(tinted, x + plainW, y);
+    }
+    ctx.restore();
+  }
+
+  // ---------- end card ----------
+  function paintEndCard(ctx, W, H, product, alpha, fg) {
+    if (!product || !product.name) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = fg;
+    ctx.font = '700 ' + Math.min(W * 0.075, 88) + 'px "Helvetica Neue", Helvetica, Arial, sans-serif';
+    ctx.fillText(product.name, W / 2, H * 0.44);
+    if (product.tagline) {
+      ctx.font = '400 ' + Math.min(W * 0.026, 30) + 'px "Helvetica Neue", Helvetica, Arial, sans-serif';
+      ctx.fillStyle = rgba(fg === '#000000' ? '#000000' : '#f5f5f7', 0.75);
+      ctx.fillText(product.tagline, W / 2, H * 0.55);
+    }
+    ctx.restore();
+  }
+
+  // ---------- public API ----------
+  var NWB = {};
+
+  NWB.init = function (canvas, sheet) {
+    var W = sheet.width, H = sheet.height;
+    var ctx = canvas.getContext('2d');
+    var scenes = sheet.scenes || [];
+    var product = sheet.product || {};
+    var barColor = sheet.barColor || 'rgba(8,8,10,0.78)';
+    var notchColor = sheet.notchColor || '#000000';
+    var fg = sheet.fg || '#f5f5f7';
+    var rr2 = rng(sheet.seed || 7);
+
+    // Build the notch schedule: each scene opens its widget for `hold` seconds.
+    // Layout: hello (0..2.4) → per-scene blocks → end card (last 2.6s).
+    var helloDur = 2.4;
+    var endDur = 2.6;
+    var sceneDur = 0;
+    var schedule = [];
+    var cursor = helloDur;
+    for (var i = 0; i < scenes.length; i++) {
+      var sc = scenes[i];
+      var hold = sc.hold || 2.3;
+      var t0 = cursor, t1 = cursor + hold;
+      schedule.push({ t0: t0, t1: t1, widget: sc.widget, scene: sc, phase: i * 1.3 });
+      cursor = t1 + 0.55; // gap for close before next opens
+      sceneDur = cursor;
+    }
+    var endStart = cursor;
+    var totalDur = endStart + endDur;
+
+    function currentScene(t) {
+      // Which scene's wallpaper+caption is active.
+      if (t < helloDur) return null;
+      for (var i = 0; i < schedule.length; i++) {
+        var s = schedule[i];
+        // scene wallpaper shows from 0.4 before widget opens to 0.4 after closes
+        if (t >= s.t0 - 0.4 && t < s.t1 + 0.55) return s;
+      }
+      // past last scene → the last scene's wallpaper lingers toward end card? no — fade to black.
+      return null;
+    }
+
+    function paint(t) {
+      ctx.clearRect(0, 0, W, H);
+      var sc = currentScene(t);
+      var isEnd = t >= endStart;
+
+      // wallpaper
+      if (isEnd) {
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+      } else if (sc) {
+        var wp = sc.scene.wallpaper;
+        // fade in over 0.4s
+        var fadeIn = clamp((t - (sc.t0 - 0.4)) / 0.4, 0, 1);
+        ctx.globalAlpha = fadeIn;
+        paintWallpaper(ctx, W, H, wp, t, sc.phase);
+        ctx.globalAlpha = 1;
+      } else {
+        // hello opening: black
+        ctx.fillStyle = '#000000';
+        ctx.fillRect(0, 0, W, H);
+      }
+
+      // top bar — always after wallpaper so it reads as system chrome
+      if (t > helloDur * 0.7) {
+        paintTopBar(ctx, W, barColor, isEnd || !sc ? fg : (luminance(sc.scene.wallpaper.c2 || '#666') > 0.6 ? '#1c1c1e' : '#f5f5f7'));
+        paintNotch(ctx, W, t, schedule, notchColor);
+      }
+
+      // hello — first 2.4s only
+      if (t < helloDur) {
+        var hp = clamp(t / 1.9, 0, 1);
+        var ha = t < 0.15 ? t / 0.15 : (t > helloDur - 0.5 ? clamp((helloDur - t) / 0.5, 0, 1) : 1);
+        ctx.save();
+        ctx.globalAlpha = ha;
+        paintHello(ctx, W, H, hp, '#f5f5f7');
+        ctx.restore();
+      }
+
+      // caption — below notch while scene active
+      if (sc && !isEnd) {
+        var cap = sc.scene.caption;
+        var capA = 0;
+        var capStart = sc.t0 + 0.15, capEnd = sc.t1 - 0.1;
+        if (t >= capStart && t <= capEnd) {
+          capA = Math.min(clamp((t - capStart) / 0.4, 0, 1), clamp((capEnd - t) / 0.3, 0, 1));
+        }
+        var tint = lighten(sc.scene.wallpaper.c2 || '#0a84ff', 0.35);
+        var capFg = luminance(sc.scene.wallpaper.c2 || '#666') > 0.55 ? '#1c1c1e' : '#f5f5f7';
+        paintCaption(ctx, W, H, cap, capA, tint, capFg);
+      }
+
+      // end card
+      if (isEnd) {
+        var ea = clamp((t - endStart) / 0.6, 0, 1);
+        paintEndCard(ctx, W, H, product, ea, '#f5f5f7');
+      }
+    }
+
+    return { paint: paint, W: W, H: H, sheet: sheet, schedule: schedule, helloDur: helloDur, endStart: endStart, totalDur: totalDur };
+  };
+
+  NWB.timeline = function (S, tl) {
+    var proxy = { t: 0 };
+    tl.to(proxy, { t: S.totalDur, duration: S.totalDur, ease: 'none', onUpdate: function () { S.paint(proxy.t); } }, 0);
+    S.paint(0);
+    return tl;
+  };
+
+  window.NWB = NWB;
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById('film');
+  var S = window.NWB.init(canvas, window.__SHEET__);
+  window.__NWB_S__ = S;
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+  window.NWB.timeline(S, tl);
+  var ready = function () {
+    S.paint(tl.time());
+    document.documentElement.setAttribute('data-nwb-ready', '1');
+    window.__READY__ = true;
+  };
+  if (document.fonts && document.fonts.ready) {
+    Promise.all([
+      document.fonts.load('600 56px "Helvetica Neue"').catch(function(){}),
+      document.fonts.load('400 30px "Helvetica Neue"').catch(function(){}),
+    ]).then(ready).catch(ready);
+    setTimeout(ready, 2000);
+  } else ready();
+})();
+</script>
+</body>
+</html>

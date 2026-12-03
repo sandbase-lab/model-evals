@@ -1,0 +1,17 @@
+{
+ "task": "otter-balloon",
+ "category": "svg",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Generate an animated SVG of a sea otter piloting a patched hot-air balloon over a harbour at sunset.\nUse viewBox=\"0 0 800 600\". Use CSS or SMIL animation only, no JavaScript. The animation loops seamlessly.\nReturn only the SVG code, starting with <svg and ending with </svg>.",
+ "entry": "drawing.svg",
+ "minutes": 10.4,
+ "cost_usd": 0.2156,
+ "tokens": {
+  "input": 266,
+  "cached_input": null,
+  "output": 69473,
+  "reasoning": 55440
+ }
+}

@@ -1,0 +1,422 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600" role="img" aria-label="A sea otter piloting a patched hot-air balloon over a harbour at sunset">
+<title>Sea otter piloting a patched hot-air balloon over a harbour at sunset</title>
+
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1b1f4b"/>
+    <stop offset="0.22" stop-color="#452c6d"/>
+    <stop offset="0.45" stop-color="#8f4473"/>
+    <stop offset="0.66" stop-color="#d9613d"/>
+    <stop offset="0.84" stop-color="#f5964a"/>
+    <stop offset="1" stop-color="#ffd387"/>
+  </linearGradient>
+
+  <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f2ab62"/>
+    <stop offset="0.12" stop-color="#d4764d"/>
+    <stop offset="0.42" stop-color="#7b4470"/>
+    <stop offset="1" stop-color="#1d1940"/>
+  </linearGradient>
+
+  <radialGradient id="sunGlow" cx="0.5" cy="0.5" r="0.5">
+    <stop offset="0" stop-color="#fff3c4" stop-opacity="0.95"/>
+    <stop offset="0.35" stop-color="#ffc06a" stop-opacity="0.55"/>
+    <stop offset="1" stop-color="#ff8a4a" stop-opacity="0"/>
+  </radialGradient>
+
+  <radialGradient id="sunDisc" cx="0.5" cy="0.45" r="0.55">
+    <stop offset="0" stop-color="#fffbe8"/>
+    <stop offset="0.6" stop-color="#ffe09a"/>
+    <stop offset="1" stop-color="#ffb761"/>
+  </radialGradient>
+
+  <radialGradient id="envShade" cx="0.33" cy="0.26" r="0.78">
+    <stop offset="0" stop-color="#ffffff" stop-opacity="0.30"/>
+    <stop offset="0.42" stop-color="#ffffff" stop-opacity="0.02"/>
+    <stop offset="0.78" stop-color="#3a1f3a" stop-opacity="0.22"/>
+    <stop offset="1" stop-color="#2a1430" stop-opacity="0.48"/>
+  </radialGradient>
+
+  <linearGradient id="warmRim" x1="0" y1="0" x2="1" y2="0.3">
+    <stop offset="0" stop-color="#ff9a52" stop-opacity="0"/>
+    <stop offset="0.72" stop-color="#ffb061" stop-opacity="0.12"/>
+    <stop offset="1" stop-color="#ffd08a" stop-opacity="0.38"/>
+  </linearGradient>
+
+  <radialGradient id="flameGlow" cx="0.5" cy="0.6" r="0.5">
+    <stop offset="0" stop-color="#ffdc8a" stop-opacity="0.85"/>
+    <stop offset="0.5" stop-color="#ff9b3c" stop-opacity="0.35"/>
+    <stop offset="1" stop-color="#ff7a24" stop-opacity="0"/>
+  </radialGradient>
+
+  <linearGradient id="flameG" x1="0" y1="1" x2="0" y2="0">
+    <stop offset="0" stop-color="#ff7a24"/>
+    <stop offset="0.55" stop-color="#ffb545"/>
+    <stop offset="1" stop-color="#fff1b0"/>
+  </linearGradient>
+
+  <linearGradient id="basketG" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#6d421f"/>
+    <stop offset="0.45" stop-color="#9a6734"/>
+    <stop offset="1" stop-color="#5e3718"/>
+  </linearGradient>
+
+  <linearGradient id="hazeG" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#ff9a52" stop-opacity="0"/>
+    <stop offset="1" stop-color="#ffb063" stop-opacity="0.35"/>
+  </linearGradient>
+
+  <clipPath id="envClip">
+    <path d="M300,115 C365,115 395,175 390,225 C386,270 345,305 325,338 L275,338 C255,305 214,270 210,225 C205,175 235,115 300,115 Z"/>
+  </clipPath>
+
+  <clipPath id="seaClip"><rect x="0" y="400" width="800" height="200"/></clipPath>
+
+  <path id="wave" d="M-100,0 q20,-5 40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0 t40,0"/>
+
+  <g id="gull">
+    <path d="M-9,0 q4.5,-5 9,0 q4.5,-5 9,0" fill="none" stroke="#2b1f44" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <g id="cloud">
+    <ellipse cx="40" cy="22" rx="42" ry="13"/>
+    <ellipse cx="78" cy="16" rx="34" ry="15"/>
+    <ellipse cx="118" cy="23" rx="40" ry="11"/>
+    <ellipse cx="160" cy="19" rx="28" ry="9"/>
+  </g>
+</defs>
+
+<style>
+  .bob   { animation: bob 7s ease-in-out infinite; }
+  @keyframes bob { 0%,100% { transform: translate(0px,0px); } 50% { transform: translate(9px,-15px); } }
+
+  .sway  { transform-box: view-box; transform-origin: 300px 118px; animation: sway 9s ease-in-out infinite; }
+  @keyframes sway { 0%,100% { transform: rotate(-2.2deg); } 50% { transform: rotate(2.2deg); } }
+
+  .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: flick 0.6s ease-in-out infinite; }
+  @keyframes flick {
+    0%,100% { transform: scale(1,1); opacity:0.95; }
+    25%     { transform: scale(0.86,1.18); opacity:1; }
+    50%     { transform: scale(1.1,0.9); opacity:0.82; }
+    75%     { transform: scale(0.94,1.1); opacity:1; }
+  }
+  .fglow { transform-box: fill-box; transform-origin: 50% 60%; animation: fglow 1.2s ease-in-out infinite; }
+  @keyframes fglow { 0%,100% { transform: scale(1); opacity:0.5; } 50% { transform: scale(1.18); opacity:0.8; } }
+
+  .head  { transform-box: view-box; transform-origin: 322px 364px; animation: nod 5.5s ease-in-out infinite; }
+  @keyframes nod { 0%,100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+
+  .whisk { transform-box: fill-box; transform-origin: 50% 50%; animation: wig 3.4s ease-in-out infinite; }
+  @keyframes wig { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+  .scarf { transform-box: view-box; transform-origin: 336px 364px; animation: scarf 2.4s ease-in-out infinite; }
+  @keyframes scarf { 0%,100% { transform: rotate(-7deg) scaleY(0.92); } 50% { transform: rotate(9deg) scaleY(1.08); } }
+
+  .pennant { transform-box: view-box; transform-origin: 300px 96px; animation: scarf 1.8s ease-in-out infinite; }
+
+  .cloud { animation: across 46s linear infinite; }
+  .cloud2 { animation: across 64s linear infinite; }
+  @keyframes across { from { transform: translateX(-280px); } to { transform: translateX(880px); } }
+
+  .birds { animation: fly 24s linear infinite; }
+  @keyframes fly { from { transform: translateX(880px); } to { transform: translateX(-120px); } }
+  .flap { transform-box: fill-box; transform-origin: 50% 50%; animation: flap 0.9s ease-in-out infinite; }
+  @keyframes flap { 0%,100% { transform: scaleY(1); } 50% { transform: scaleY(0.35); } }
+
+  .wave  { animation: roll 7s linear infinite; }
+  .wave2 { animation: roll 11s linear infinite; }
+  .wave3 { animation: roll 15s linear infinite; }
+  @keyframes roll { from { transform: translateX(0px); } to { transform: translateX(-80px); } }
+
+  .boat  { transform-box: view-box; animation: rock 5.4s ease-in-out infinite; }
+  .boat2 { transform-box: view-box; animation: rock 6.8s ease-in-out infinite; }
+  @keyframes rock { 0%,100% { transform: rotate(-2.2deg) translateY(0px); } 50% { transform: rotate(2.2deg) translateY(1.6px); } }
+
+  .sunpulse { transform-box: fill-box; transform-origin: 50% 50%; animation: sunp 9s ease-in-out infinite; }
+  @keyframes sunp { 0%,100% { transform: scale(1); opacity:0.9; } 50% { transform: scale(1.07); opacity:1; } }
+
+  .beacon { animation: beacon 4s linear infinite; }
+  @keyframes beacon { 0%,72%,100% { opacity:0.15; } 84% { opacity:1; } }
+</style>
+
+<!-- SKY -->
+<rect x="0" y="0" width="800" height="400" fill="url(#sky)"/>
+
+<!-- SUN -->
+<g>
+  <ellipse class="sunpulse" cx="560" cy="398" rx="150" ry="120" fill="url(#sunGlow)"/>
+  <circle cx="560" cy="396" r="46" fill="url(#sunDisc)"/>
+  <ellipse cx="560" cy="396" r="46" rx="54" ry="3" fill="#ffe3a6" opacity="0.35"/>
+</g>
+
+<!-- HIGH CLOUDS -->
+<g fill="#ffb37c" opacity="0.40"><g class="cloud2"><use href="#cloud" x="-20" y="88" transform="scale(1.25)"/></g></g>
+<g fill="#ffd3a6" opacity="0.5"><g class="cloud"><use href="#cloud" x="10" y="140"/></g></g>
+<g fill="#f6a97a" opacity="0.38"><g class="cloud2" style="animation-delay:-30s"><use href="#cloud" x="0" y="196" transform="scale(0.85)"/></g></g>
+<g fill="#ffd9ad" opacity="0.45"><g class="cloud" style="animation-delay:-24s"><use href="#cloud" x="0" y="268" transform="scale(1.4)"/></g></g>
+
+<!-- DISTANT HEADLAND -->
+<path d="M0,400 L0,372 Q48,350 96,364 Q140,376 176,358 Q214,340 252,360 Q286,378 320,372 L320,400 Z" fill="#6b3f66" opacity="0.65"/>
+<path d="M800,400 L800,364 Q760,350 724,366 Q690,380 652,372 L652,400 Z" fill="#6b3f66" opacity="0.55"/>
+
+<!-- HARBOUR SILHOUETTE -->
+<g fill="#2a1a42">
+  <!-- left town -->
+  <rect x="44" y="374" width="26" height="26"/>
+  <rect x="72" y="366" width="18" height="34"/>
+  <path d="M68,374 L57,364 L46,374 Z"/>
+  <rect x="96" y="380" width="34" height="20"/>
+  <rect x="134" y="372" width="14" height="28"/>
+  <path d="M150,400 L150,362 L158,352 L166,362 L166,400 Z"/>
+  <rect x="176" y="384" width="42" height="16"/>
+  <!-- cranes -->
+  <path d="M232,400 L232,352 L236,352 L236,400 Z"/>
+  <path d="M226,354 L292,344 L292,350 L230,360 Z"/>
+  <path d="M278,348 L278,368 L281,368 L281,347 Z"/>
+  <path d="M460,400 L460,358 L464,358 L464,400 Z"/>
+  <path d="M452,360 L420,350 L420,356 L454,366 Z"/>
+  <!-- lighthouse against the sun -->
+  <path d="M632,400 L636,344 L652,344 L656,400 Z"/>
+  <rect x="630" y="334" width="28" height="11" rx="2"/>
+  <path d="M636,334 L644,324 L652,334 Z"/>
+  <!-- right warehouses -->
+  <rect x="686" y="372" width="40" height="28"/>
+  <path d="M684,372 L706,358 L728,372 Z"/>
+  <rect x="730" y="380" width="30" height="20"/>
+  <rect x="762" y="368" width="16" height="32"/>
+  <rect x="778" y="378" width="22" height="22"/>
+  <!-- moored masts -->
+  <path d="M498,400 L498,366 M506,400 L506,372 M514,400 L514,362 M522,400 L522,374" stroke="#2a1a42" stroke-width="2"/>
+  <path d="M590,400 L590,368 M598,400 L598,376 M606,400 L606,364" stroke="#2a1a42" stroke-width="2"/>
+</g>
+<circle class="beacon" cx="644" cy="340" r="4" fill="#ffe9a8"/>
+
+<!-- SEA -->
+<rect x="0" y="400" width="800" height="200" fill="url(#sea)"/>
+<rect x="0" y="400" width="800" height="36" fill="#ffc07a" opacity="0.22"/>
+
+<!-- SUN GLITTER -->
+<g clip-path="url(#seaClip)" fill="#ffd79a">
+  <ellipse cx="560" cy="407" rx="20" ry="2" opacity="0.6"><animate attributeName="rx" values="20;34;20" dur="3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.4;0.8;0.4" dur="3.6s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="552" cy="416" rx="26" ry="2.4" opacity="0.5"><animate attributeName="rx" values="26;14;26" dur="4.4s" begin="-1.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;0.7;0.3" dur="4.4s" begin="-1.2s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="568" cy="427" rx="30" ry="2.6" opacity="0.46"><animate attributeName="rx" values="18;36;18" dur="5s" begin="-2.4s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.5;0.2;0.5" dur="5s" begin="-2.4s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="548" cy="441" rx="36" ry="3" opacity="0.4"><animate attributeName="rx" values="36;22;36" dur="6s" begin="-0.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.25;0.6;0.25" dur="6s" begin="-0.8s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="572" cy="458" rx="40" ry="3.2" opacity="0.34"><animate attributeName="rx" values="26;46;26" dur="4.8s" begin="-3.1s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.45;0.18;0.45" dur="4.8s" begin="-3.1s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="552" cy="478" rx="46" ry="3.4" opacity="0.3"><animate attributeName="rx" values="46;30;46" dur="6.6s" begin="-2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.18;0.45;0.18" dur="6.6s" begin="-2s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="578" cy="500" rx="52" ry="3.6" opacity="0.26"><animate attributeName="rx" values="34;58;34" dur="5.6s" begin="-4.2s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.36;0.14;0.36" dur="5.6s" begin="-4.2s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="548" cy="526" rx="58" ry="4" opacity="0.2"><animate attributeName="rx" values="58;38;58" dur="7.2s" begin="-1.5s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.12;0.34;0.12" dur="7.2s" begin="-1.5s" repeatCount="indefinite"/></ellipse>
+  <ellipse cx="580" cy="556" rx="64" ry="4.2" opacity="0.16"><animate attributeName="rx" values="42;70;42" dur="6.2s" begin="-3.6s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.3;0.1;0.3" dur="6.2s" begin="-3.6s" repeatCount="indefinite"/></ellipse>
+</g>
+
+<!-- WAVES -->
+<g clip-path="url(#seaClip)" fill="none" stroke-linecap="round">
+  <use class="wave3" href="#wave" y="412" stroke="#ffd2a0" stroke-width="1.3" opacity="0.35"/>
+  <use class="wave2" href="#wave" y="430" stroke="#ffc08c" stroke-width="1.5" opacity="0.3"/>
+  <use class="wave"  href="#wave" y="452" stroke="#f7b084" stroke-width="1.7" opacity="0.26"/>
+  <use class="wave2" href="#wave" y="482" stroke="#d99bb0" stroke-width="2" opacity="0.22"/>
+  <use class="wave3" href="#wave" y="520" stroke="#b589b8" stroke-width="2.2" opacity="0.2"/>
+  <use class="wave"  href="#wave" y="566" stroke="#8f74ad" stroke-width="2.6" opacity="0.18"/>
+</g>
+
+<!-- BOATS -->
+<g class="boat" style="transform-origin:470px 408px">
+  <g fill="#2a1a42">
+    <path d="M452,406 Q470,416 488,406 Z"/>
+    <path d="M469,406 L469,382 L470.5,382 L470.5,406 Z"/>
+    <path d="M468,404 L468,384 L456,404 Z"/>
+    <path d="M472,404 L472,388 L482,404 Z"/>
+  </g>
+</g>
+<g class="boat2" style="transform-origin:168px 452px">
+  <g fill="#1f1438">
+    <path d="M136,448 Q168,466 200,448 L196,444 L140,444 Z"/>
+    <path d="M167,444 L167,404 L169.5,404 L169.5,444 Z"/>
+    <path d="M165,442 L165,408 L146,442 Z"/>
+    <path d="M172,442 L172,414 L190,442 Z"/>
+  </g>
+</g>
+<g class="boat" style="transform-origin:712px 436px;animation-delay:-2.5s">
+  <g fill="#231640">
+    <path d="M688,434 Q712,446 736,434 Z"/>
+    <path d="M711,434 L711,404 L712.5,404 L712.5,434 Z"/>
+    <path d="M710,432 L710,408 L695,432 Z"/>
+  </g>
+</g>
+
+<!-- BALLOON -->
+<g transform="translate(14,-26)">
+<g class="bob">
+<g class="sway">
+
+  <!-- pennant -->
+  <path d="M300,116 L300,94" stroke="#6b4a2f" stroke-width="1.6" stroke-linecap="round"/>
+  <g class="pennant">
+    <path d="M300,96 L326,102 L300,109 Z" fill="#e05b45"/>
+    <path d="M300,99 L316,102.5 L300,106 Z" fill="#f3d9a8" opacity="0.55"/>
+  </g>
+
+  <!-- envelope -->
+  <g clip-path="url(#envClip)">
+    <rect x="200" y="100" width="200" height="250" fill="#d9c3a0"/>
+    <!-- gores -->
+    <path d="M300,100 C230,135 208,180 208,230 C208,288 250,325 272,360 L283,360 C270,325 245,288 245,230 C245,180 258,135 300,100 Z" fill="#4e8d8b"/>
+    <path d="M300,100 C258,135 245,180 245,230 C245,288 270,325 283,360 L294,360 C290,325 282,288 282,230 C282,180 286,135 300,100 Z" fill="#e4cba6"/>
+    <path d="M300,100 C286,135 282,180 282,230 C282,288 290,325 294,360 L306,360 C310,325 318,288 318,230 C318,180 314,135 300,100 Z" fill="#c4553b"/>
+    <path d="M300,100 C314,135 318,180 318,230 C318,288 310,325 306,360 L317,360 C330,325 355,288 355,230 C355,180 342,135 300,100 Z" fill="#e0a447"/>
+    <path d="M300,100 C342,135 355,180 355,230 C355,288 330,325 317,360 L328,360 C350,325 392,288 392,230 C392,180 370,135 300,100 Z" fill="#5f6ea0"/>
+
+    <!-- seams -->
+    <g fill="none" stroke="#3c2433" stroke-width="1" opacity="0.35">
+      <path d="M300,100 C230,135 208,180 208,230 C208,288 250,325 272,360"/>
+      <path d="M300,100 C258,135 245,180 245,230 C245,288 270,325 283,360"/>
+      <path d="M300,100 C286,135 282,180 282,230 C282,288 290,325 294,360"/>
+      <path d="M300,100 C314,135 318,180 318,230 C318,288 310,325 306,360"/>
+      <path d="M300,100 C342,135 355,180 355,230 C355,288 330,325 317,360"/>
+      <path d="M300,100 C370,135 392,180 392,230 C392,288 350,325 328,360"/>
+    </g>
+    <!-- horizontal bands -->
+    <g fill="none" stroke="#3c2433" stroke-width="0.9" opacity="0.22">
+      <path d="M212,196 Q300,178 388,196"/>
+      <path d="M209,246 Q300,232 391,246"/>
+      <path d="M224,292 Q300,282 376,292"/>
+    </g>
+
+    <!-- PATCHES -->
+    <g>
+      <g transform="rotate(-13 258 212)">
+        <rect x="234" y="192" width="48" height="40" rx="5" fill="#9d4e6c"/>
+        <rect x="234" y="192" width="48" height="40" rx="5" fill="none" stroke="#f6ead6" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.8"/>
+      </g>
+      <g transform="rotate(14 352 252)">
+        <ellipse cx="352" cy="252" rx="25" ry="19" fill="#6b8f5e"/>
+        <ellipse cx="352" cy="252" rx="25" ry="19" fill="none" stroke="#f6ead6" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.8"/>
+      </g>
+      <g transform="rotate(6 300 152)">
+        <path d="M278,140 L324,136 L328,166 L282,170 Z" fill="#dfb45c"/>
+        <path d="M278,140 L324,136 L328,166 L282,170 Z" fill="none" stroke="#5a3a2a" stroke-width="1.3" stroke-dasharray="4 4" opacity="0.75"/>
+      </g>
+      <g transform="rotate(-8 268 296)">
+        <rect x="252" y="282" width="32" height="28" rx="12" fill="#3f6f86"/>
+        <rect x="252" y="282" width="32" height="28" rx="12" fill="none" stroke="#f6ead6" stroke-width="1.2" stroke-dasharray="3.5 3.5" opacity="0.8"/>
+      </g>
+      <g transform="rotate(18 372 180)">
+        <rect x="356" y="166" width="30" height="26" rx="4" fill="#c4553b"/>
+        <rect x="356" y="166" width="30" height="26" rx="4" fill="none" stroke="#f6ead6" stroke-width="1.2" stroke-dasharray="3.5 3.5" opacity="0.75"/>
+      </g>
+      <!-- stitched-up tear -->
+      <path d="M322,300 L316,286 L324,274 L318,260" fill="none" stroke="#f6ead6" stroke-width="1.5" stroke-dasharray="3 4" stroke-linecap="round" opacity="0.8"/>
+      <path d="M236,256 L246,246 L240,236" fill="none" stroke="#3c2433" stroke-width="1.4" stroke-dasharray="3 4" stroke-linecap="round" opacity="0.6"/>
+    </g>
+
+    <!-- shading + warm sunset rim -->
+    <rect x="200" y="100" width="200" height="250" fill="url(#envShade)"/>
+    <rect x="200" y="100" width="200" height="250" fill="url(#warmRim)"/>
+  </g>
+
+  <!-- envelope outline -->
+  <path d="M300,115 C365,115 395,175 390,225 C386,270 345,305 325,338 L275,338 C255,305 214,270 210,225 C205,175 235,115 300,115 Z" fill="none" stroke="#4a2b3d" stroke-width="1.6" opacity="0.55"/>
+
+  <!-- mouth of the envelope -->
+  <ellipse cx="300" cy="338" rx="25" ry="5" fill="#45222c"/>
+
+  <!-- rigging -->
+  <g stroke="#6b4a2f" stroke-width="1.5" fill="none" stroke-linecap="round">
+    <path d="M277,338 L272,369"/>
+    <path d="M289,341 L285,369"/>
+    <path d="M311,341 L315,369"/>
+    <path d="M323,338 L332,369"/>
+  </g>
+
+  <!-- burner -->
+  <ellipse class="fglow" cx="300" cy="344" rx="26" ry="22" fill="url(#flameGlow)"/>
+  <g stroke="#514637" stroke-width="2" fill="none">
+    <path d="M291,368 L291,356 M309,368 L309,356"/>
+  </g>
+  <rect x="291" y="350" width="18" height="8" rx="2.5" fill="#5a5048"/>
+  <path class="flame" d="M300,352 C307,345 308,338 300,329 C292,338 293,345 300,352 Z" fill="url(#flameG)"/>
+  <path class="flame" style="animation-duration:0.42s" d="M300,351 C303.5,346 304,341 300,335 C296,341 296.5,346 300,351 Z" fill="#fff3bd" opacity="0.9"/>
+
+  <!-- otter -->
+  <g>
+    <!-- body behind rim -->
+    <ellipse cx="322" cy="372" rx="21" ry="15" fill="#7c4e31"/>
+    <!-- arm reaching for the burner cord -->
+    <path d="M311,372 Q303,366 300,357" stroke="#7c4e31" stroke-width="7.5" stroke-linecap="round" fill="none"/>
+    <ellipse cx="299.5" cy="356" rx="5.2" ry="4.4" fill="#6b4129"/>
+    <!-- scarf tail -->
+    <g class="scarf">
+      <path d="M336,362 Q350,360 360,352 L363,358 Q352,367 338,369 Z" fill="#d2503f"/>
+      <path d="M340,363 Q350,362 358,356" stroke="#f0d2a8" stroke-width="1" fill="none" opacity="0.6"/>
+    </g>
+    <!-- head -->
+    <g class="head">
+      <circle cx="310.5" cy="337" r="4.8" fill="#6f4529"/>
+      <circle cx="310.5" cy="337" r="2.2" fill="#ab7a5c"/>
+      <circle cx="333.5" cy="337" r="4.8" fill="#6f4529"/>
+      <circle cx="333.5" cy="337" r="2.2" fill="#ab7a5c"/>
+      <ellipse cx="322" cy="348" rx="16.5" ry="14.5" fill="#8b5c3c"/>
+      <ellipse cx="322" cy="343" rx="13" ry="9" fill="#9b6a47" opacity="0.6"/>
+      <ellipse cx="322" cy="356" rx="11" ry="8.5" fill="#e4ceb6"/>
+      <ellipse cx="313.4" cy="344" rx="2.9" ry="3.1" fill="#241710"/>
+      <ellipse cx="330.6" cy="344" rx="2.9" ry="3.1" fill="#241710"/>
+      <circle cx="314.3" cy="342.9" r="1" fill="#fff8ee"/>
+      <circle cx="331.5" cy="342.9" r="1" fill="#fff8ee"/>
+      <path d="M317.6,348.6 Q322,345.4 326.4,348.6 Q322,353.6 317.6,348.6 Z" fill="#2e1d14"/>
+      <path d="M322,352.5 L322,354.6" stroke="#2e1d14" stroke-width="1.1" stroke-linecap="round"/>
+      <path d="M322,354.4 Q318.4,358.6 314.6,356.2" stroke="#2e1d14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <path d="M322,354.4 Q325.6,358.6 329.4,356.2" stroke="#2e1d14" stroke-width="1.1" fill="none" stroke-linecap="round"/>
+      <g class="whisk" stroke="#f6e9d8" stroke-width="0.9" stroke-linecap="round" opacity="0.85" fill="none">
+        <path d="M312,352.5 Q302,349 296,347.5"/>
+        <path d="M311.6,356 Q301,355.5 294.6,356"/>
+        <path d="M312,359.4 Q302.5,362 297,364.5"/>
+        <path d="M332,352.5 Q342,349 348,347.5"/>
+        <path d="M332.4,356 Q343,355.5 349.4,356"/>
+        <path d="M332,359.4 Q341.5,362 347,364.5"/>
+      </g>
+    </g>
+  </g>
+
+  <!-- basket -->
+  <g>
+    <path d="M275,375 L331,375 L326,404 L280,404 Z" fill="url(#basketG)"/>
+    <g stroke="#5c3415" stroke-width="0.9" opacity="0.55" fill="none">
+      <path d="M276,382 L330,382 M277.5,390 L328.5,390 M279,398 L327,398"/>
+      <path d="M288,375 L286,404 M300,375 L299,404 M312,375 L313,404"/>
+    </g>
+    <rect x="271" y="368" width="64" height="8" rx="3.5" fill="#a87440"/>
+    <rect x="271" y="368" width="64" height="3" rx="1.5" fill="#c99157" opacity="0.8"/>
+    <!-- paw gripping the rim -->
+    <ellipse cx="339" cy="370" rx="7" ry="5" fill="#7c4e31"/>
+    <path d="M336,368.5 L336,372 M339,368 L339,372.2 M342,368.5 L342,372" stroke="#5e3a23" stroke-width="0.8" stroke-linecap="round"/>
+    <!-- sandbags -->
+    <ellipse cx="277" cy="408" rx="6" ry="8" fill="#6d5a3d"/>
+    <path d="M277,400 L277,397" stroke="#4a3b26" stroke-width="1.4"/>
+    <ellipse cx="330" cy="410" rx="5.5" ry="7.5" fill="#6d5a3d"/>
+    <path d="M330,403 L330,399" stroke="#4a3b26" stroke-width="1.4"/>
+  </g>
+
+</g>
+</g>
+</g>
+
+<!-- GULLS -->
+<g class="birds"><g class="flap"><use href="#gull" x="0" y="168" transform="scale(1.1)"/></g></g>
+<g class="birds" style="animation-delay:-7s"><g class="flap" style="animation-delay:-0.3s"><use href="#gull" x="60" y="206"/></g></g>
+<g class="birds" style="animation-delay:-15s"><g class="flap" style="animation-delay:-0.6s"><use href="#gull" x="120" y="140" transform="scale(0.8)"/></g></g>
+
+<!-- FOREGROUND PIER -->
+<g fill="#130d26">
+  <rect x="-10" y="514" width="226" height="12"/>
+  <rect x="18" y="526" width="11" height="74"/>
+  <rect x="68" y="526" width="11" height="74"/>
+  <rect x="124" y="526" width="11" height="74"/>
+  <rect x="180" y="526" width="11" height="74"/>
+  <path d="M24,540 L130,556 L130,562 L24,546 Z" opacity="0.8"/>
+  <rect x="196" y="494" width="10" height="22" rx="3"/>
+  <rect x="192" y="490" width="18" height="7" rx="3"/>
+</g>
+<path d="M206,498 Q244,516 206,512" fill="none" stroke="#130d26" stroke-width="3" stroke-linecap="round"/>
+
+<!-- ATMOSPHERE -->
+<rect x="0" y="300" width="800" height="120" fill="url(#hazeG)" opacity="0.5"/>
+</svg>

@@ -1,0 +1,18 @@
+{
+ "skill": "ashstage-site",
+ "title": "Ashstage site",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 22.9,
+ "cost_usd": 0.5153,
+ "tokens": {
+  "input": 4806737,
+  "cached_input": 4732836,
+  "output": 70807,
+  "reasoning": 44181
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/ashstage-site"
+}

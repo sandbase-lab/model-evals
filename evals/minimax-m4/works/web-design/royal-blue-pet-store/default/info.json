@@ -1,0 +1,18 @@
+{
+ "skill": "royal-blue-pet-store",
+ "title": "Royal blue pet store",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 23.4,
+ "cost_usd": 0.5483,
+ "tokens": {
+  "input": 5532651,
+  "cached_input": 5464712,
+  "output": 71187,
+  "reasoning": 37645
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/royal-blue-pet-store"
+}

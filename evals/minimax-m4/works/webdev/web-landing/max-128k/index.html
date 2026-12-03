@@ -1,0 +1,1270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo — Say it once. Halo remembers.</title>
+<meta name="description" content="Halo is a titanium AI note-taking ring. One tap captures meetings, ideas and names, then turns them into notes, tasks and answers you can ask.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#06070a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2306070a'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='none' stroke='%23c7b8ff' stroke-width='3'/%3E%3C/svg%3E">
+<script>document.documentElement.classList.add('js');</script>
+<style>
+:root{
+  --bg:#06070a;--bg-2:#0c0e13;--text:#f3f1ec;--muted:#a3a4af;--dim:#72747f;
+  --line:rgba(255,255,255,.09);--line-2:rgba(255,255,255,.17);
+  --ice:#a8e6ff;--lilac:#c7b8ff;--amber:#ffd7a3;
+  --grad:linear-gradient(100deg,var(--ice),var(--lilac) 52%,var(--amber));
+  --sans:"Inter",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --r:24px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(900px 620px at 80% -8%,rgba(199,184,255,.14),transparent 62%),
+  radial-gradient(760px 560px at 6% 2%,rgba(168,230,255,.08),transparent 60%)}
+[hidden]{display:none !important}
+svg{display:block;max-width:100%}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+h1,h2,h3,h4,p{margin:0}
+ul{margin:0;padding:0;list-style:none}
+::selection{background:rgba(199,184,255,.35);color:#fff}
+:focus-visible{outline:2px solid var(--lilac);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1180px,100% - 48px);margin-inline:auto}
+@media (max-width:560px){.wrap{width:calc(100% - 32px)}}
+.grain{position:fixed;inset:0;z-index:60;pointer-events:none;opacity:.045;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;padding:10px 16px;border-radius:999px;background:var(--text);color:#090a0d;font-weight:600;text-decoration:none}
+.skip:focus{left:12px}
+
+/* ---------- type ---------- */
+h1{font-size:clamp(2.7rem,6.4vw,5.5rem);line-height:.98;letter-spacing:-.042em;font-weight:600;text-wrap:balance}
+h2{font-size:clamp(2.05rem,4.4vw,3.5rem);line-height:1.02;letter-spacing:-.036em;font-weight:600;text-wrap:balance}
+h1 em,h2 em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.012em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;padding-right:.08em}
+.lede{font-size:clamp(1.05rem,1.4vw,1.22rem);color:var(--muted);max-width:48ch}
+.eyebrow-t{font-family:var(--mono);font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ice);margin-bottom:18px}
+.section{padding:clamp(76px,10vw,144px) 0}
+.sec-head{max-width:740px;margin-bottom:clamp(34px,5vw,60px);display:grid;gap:18px}
+.sec-head.flush{margin-bottom:0}
+.link{color:var(--text);text-underline-offset:4px;text-decoration-color:var(--lilac)}
+mark{background:linear-gradient(100deg,rgba(168,230,255,.25),rgba(199,184,255,.25));color:inherit;padding:.02em .28em;border-radius:.35em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease);transition-delay:var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* ---------- buttons ---------- */
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:.6em;padding:.95em 1.6em;border-radius:999px;border:1px solid transparent;font-weight:600;font-size:.96rem;letter-spacing:-.005em;text-decoration:none;cursor:pointer;white-space:nowrap;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s,border-color .25s,color .25s}
+.btn-primary{background:var(--text);color:#090a0d;box-shadow:0 0 0 1px rgba(255,255,255,.7) inset,0 12px 44px -12px rgba(199,184,255,.65)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 0 0 1px #fff inset,0 18px 56px -10px rgba(168,230,255,.75)}
+.btn-ghost{background:rgba(255,255,255,.04);color:var(--text);border-color:var(--line-2)}
+.btn-ghost:hover{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.3)}
+.btn-sm{padding:.7em 1.2em;font-size:.88rem}
+.btn:active{transform:translateY(0)}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:0;z-index:40;-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);background:rgba(6,7,10,.55);border-bottom:1px solid transparent;transition:border-color .3s,background .3s}
+.nav.scrolled{border-color:var(--line);background:rgba(6,7,10,.82)}
+.nav-in{display:flex;align-items:center;justify-content:space-between;height:68px;gap:24px}
+.brand{display:inline-flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-weight:600;letter-spacing:-.02em;font-size:1.15rem}
+.brand svg{width:26px;height:26px}
+.nav-links{display:flex;gap:30px}
+.nav-links a{color:var(--muted);text-decoration:none;font-size:.92rem;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+.nav-cta{display:flex;align-items:center;gap:10px}
+.burger{display:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line-2);background:rgba(255,255,255,.04);cursor:pointer;padding:0;place-items:center;gap:5px}
+.burger span{display:block;width:16px;height:1.5px;background:var(--text);transition:transform .3s var(--ease)}
+.burger[aria-expanded="true"] span:first-child{transform:translateY(3.25px) rotate(45deg)}
+.burger[aria-expanded="true"] span:last-child{transform:translateY(-3.25px) rotate(-45deg)}
+@media (max-width:880px){
+  .burger{display:grid}
+  .nav-links{position:absolute;top:100%;left:0;right:0;flex-direction:column;gap:0;padding:8px 24px 20px;background:rgba(8,9,13,.96);border-bottom:1px solid var(--line);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .25s,transform .25s,visibility 0s .25s}
+  .nav-links.open{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+  .nav-links a{display:block;padding:14px 0;font-size:1.05rem;border-bottom:1px solid var(--line)}
+  .nav-links li:last-child a{border-bottom:0}
+}
+
+/* ---------- hero ---------- */
+.hero{padding:clamp(36px,6vw,84px) 0 clamp(56px,8vw,112px)}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.hero-copy{display:grid;gap:26px;justify-items:start}
+.pill{display:inline-flex;align-items:center;gap:10px;padding:7px 14px 7px 11px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.035);font-size:.8rem;color:var(--muted)}
+.pill b{color:var(--text);font-weight:600}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--ice);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(168,230,255,.6)}70%{box-shadow:0 0 0 9px rgba(168,230,255,0)}100%{box-shadow:0 0 0 0 rgba(168,230,255,0)}}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.micro{display:flex;flex-wrap:wrap;gap:8px 22px;color:var(--dim);font-size:.86rem}
+.micro li{display:flex;align-items:center;gap:8px}
+.micro li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--lilac);box-shadow:0 0 10px var(--lilac)}
+.stage{position:relative;isolation:isolate}
+.stage-svg{width:100%;height:auto;overflow:visible}
+.ring-float{animation:float 7s ease-in-out infinite;will-change:transform}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.orbit path{animation:orbit 11s linear infinite}
+.orbit .o-static{animation:none}
+@keyframes orbit{to{stroke-dashoffset:-100}}
+.sheen{animation:sheen 7s cubic-bezier(.7,0,.3,1) infinite}
+@keyframes sheen{0%,34%{transform:skewX(-24deg) translateX(0)}58%,100%{transform:skewX(-24deg) translateX(900px)}}
+.band-pulse{animation:run 3.4s linear infinite}
+@keyframes run{from{stroke-dashoffset:100}to{stroke-dashoffset:0}}
+.floor{animation:breathe 5s ease-in-out infinite}
+@keyframes breathe{0%,100%{opacity:.7}50%{opacity:1}}
+.float{position:absolute;z-index:2;padding:12px 14px;border-radius:16px;background:rgba(14,16,22,.74);border:1px solid var(--line-2);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 24px 60px -24px rgba(0,0,0,.9),inset 0 1px 0 rgba(255,255,255,.1)}
+.f-rec{left:0;top:5%;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;animation:bob 6.5s ease-in-out infinite}
+.rec-dot{width:8px;height:8px;border-radius:50%;background:#ff6b6b;box-shadow:0 0 12px #ff6b6b;animation:blink 1.4s steps(2,jump-none) infinite}
+@keyframes blink{50%{opacity:.25}}
+.rec-t{color:var(--text)}
+.rec-time{color:var(--muted)}
+.wave{display:flex;align-items:center;gap:2.5px;height:22px;margin-left:4px}
+.wave i{display:block;flex:none;width:2.5px;height:calc(var(--h)*1%);border-radius:2px;background:var(--grad);transform-origin:center;animation:wv 1s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-85ms)}
+@keyframes wv{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+.f-note{right:0;bottom:3%;width:min(310px,64%);animation:bob 8s ease-in-out infinite reverse}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.note-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.note-head .k{font-family:var(--mono);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ice)}
+.note-head .m{font-size:.7rem;color:var(--dim)}
+.note-body{font-size:.9rem;line-height:1.45;min-height:calc(3 * 1.45em);transition:opacity .4s}
+.note-body.out{opacity:0}
+.note-tags{display:flex;gap:6px;margin-top:10px}
+.note-tags span{font-family:var(--mono);font-size:.64rem;letter-spacing:.06em;padding:3px 8px;border-radius:999px;border:1px solid var(--line-2);color:var(--muted)}
+@media (max-width:980px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero-copy{justify-items:center;text-align:center}
+  .hero-copy .lede{margin-inline:auto}
+  .cta-row,.micro{justify-content:center}
+  .stage{max-width:580px;margin-inline:auto;width:100%}
+}
+@media (max-width:560px){
+  .float{padding:9px 11px;border-radius:13px}
+  .f-rec{font-size:.62rem;gap:7px;top:2%}
+  .f-rec .wave i:nth-child(n+9){display:none}
+  .f-note{width:62%;bottom:0}
+  .note-body{font-size:.76rem}
+  .note-tags span{font-size:.58rem}
+}
+
+/* ---------- stats ---------- */
+.stats{border-block:1px solid var(--line);background:rgba(255,255,255,.015)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr)}
+.stat{padding:34px 24px;border-left:1px solid var(--line)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat b{display:block;font-size:clamp(2.4rem,4.6vw,3.8rem);font-weight:500;letter-spacing:-.045em;line-height:1}
+.stat b small{font-family:var(--serif);font-style:italic;font-weight:400;font-size:.5em;letter-spacing:0;margin-left:.12em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.stat span{display:block;margin-top:10px;color:var(--muted);font-size:.9rem}
+@media (max-width:820px){
+  .stats-grid{grid-template-columns:repeat(2,1fr)}
+  .stat{padding:26px 0 26px 20px;border-left:1px solid var(--line)}
+  .stat:nth-child(odd){border-left:0;padding-left:0}
+  .stat:nth-child(n+3){border-top:1px solid var(--line)}
+}
+
+/* ---------- bento features ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:18px}
+.b-card{position:relative;isolation:isolate;grid-column:span 4;display:flex;flex-direction:column;justify-content:space-between;gap:22px;padding:22px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018));overflow:hidden;transition:border-color .3s}
+.b-card::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(520px circle at var(--mx,50%) var(--my,0%),rgba(199,184,255,.15),transparent 45%);opacity:0;transition:opacity .4s}
+.b-card:hover::before{opacity:1}
+.b-card:hover{border-color:var(--line-2)}
+.b-card.wide{grid-column:span 7}
+.b-card.mid{grid-column:span 5}
+.b-card.half{grid-column:span 6}
+.b-card h3{font-size:1.3rem;letter-spacing:-.022em;font-weight:600;margin-bottom:8px}
+.b-card p{color:var(--muted);font-size:.95rem;max-width:46ch}
+.b-card .txt{padding:0 4px 4px}
+.b-card .txt a{display:inline-block;margin-top:10px;font-size:.9rem}
+@media (max-width:1000px){
+  .b-card,.b-card.wide,.b-card.mid,.b-card.half{grid-column:span 6}
+  .b-card:nth-child(5){grid-column:span 12}
+}
+@media (max-width:640px){.b-card,.b-card.wide,.b-card.mid,.b-card.half,.b-card:nth-child(5){grid-column:span 12}}
+.vis{position:relative;border-radius:16px;background:rgba(0,0,0,.3);border:1px solid var(--line);overflow:hidden}
+
+.vis-tap{display:flex;align-items:center;gap:18px;padding:18px 20px;min-height:150px}
+.tap-ring{width:84px;height:84px;flex:none;overflow:visible}
+.tap-ring .ripple{fill:none;stroke:var(--lilac);stroke-width:1.2;transform-origin:60px 60px;animation:ripple 2.8s ease-out infinite}
+.tap-ring .r2{animation-delay:1.4s}
+@keyframes ripple{0%{transform:scale(.8);opacity:.9}100%{transform:scale(1.9);opacity:0}}
+.wave.w-lg{flex:0 1 170px;min-width:0;height:56px;gap:3px;margin:0;overflow:hidden}
+.wave.w-lg i{width:3px}
+.typed{flex:1;min-width:0;display:grid;gap:10px}
+.typed-row{display:grid;gap:5px}
+.typed-row span{font-family:var(--mono);font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.typed-row i{display:block;height:6px;border-radius:6px;width:var(--w);background:linear-gradient(90deg,rgba(255,255,255,.55),rgba(255,255,255,.12));transform-origin:left;animation:grow 5s var(--ease) infinite;animation-delay:calc(var(--i)*.35s)}
+@keyframes grow{0%,8%{transform:scaleX(0)}30%,88%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+@media (max-width:480px){.vis-tap .wave{display:none}}
+
+.vis-ask{padding:16px;display:grid;gap:12px;align-content:center;min-height:190px}
+.q-pill{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line-2);font-size:.9rem;min-width:0}
+.q-pill svg{width:16px;height:16px;flex:none;color:var(--muted)}
+.q-type{display:inline-block;white-space:nowrap;clip-path:inset(0 100% 0 0);animation:type 7s steps(31) infinite}
+@keyframes type{0%{clip-path:inset(0 100% 0 0)}14%,86%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 100% 0 0)}}
+.a-card{padding:14px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(199,184,255,.11),rgba(199,184,255,.03));border:1px solid rgba(199,184,255,.25)}
+.a-card p{color:var(--text);font-size:.95rem;line-height:1.45;max-width:none}
+.a-card .src{display:block;margin-top:8px;font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;color:var(--muted)}
+
+.vis-mics svg{display:block;width:100%;height:auto}
+.nz{fill:#8f919c;animation:nz 2.4s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.3s)}
+@keyframes nz{from{opacity:.12}to{opacity:.7}}
+.arcs path{animation:arc 1.8s ease-in-out infinite;animation-delay:calc(var(--i)*.18s)}
+@keyframes arc{0%,100%{opacity:.22}50%{opacity:1}}
+
+.vis-tasks{padding:14px;display:grid;align-content:center;min-height:190px}
+.tasks{display:grid;gap:8px}
+.tasks li{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);font-size:.86rem;animation:taskdim 7.5s infinite;animation-delay:calc(var(--i)*.7s)}
+.tasks .box{flex:none;width:18px;height:18px;border-radius:6px;border:1.5px solid var(--line-2);display:grid;place-items:center;animation:taskbox 7.5s infinite;animation-delay:calc(var(--i)*.7s)}
+.tasks .box svg{width:12px;height:12px;fill:none;stroke:#090a0d;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:16;stroke-dashoffset:16;animation:taskcheck 7.5s infinite;animation-delay:calc(var(--i)*.7s)}
+.tasks em{margin-left:auto;font-style:normal;font-family:var(--mono);font-size:.68rem;color:var(--dim)}
+@keyframes taskbox{0%,12%{background:transparent;border-color:var(--line-2)}16%,90%{background:var(--grad);border-color:transparent}100%{background:transparent;border-color:var(--line-2)}}
+@keyframes taskcheck{0%,14%{stroke-dashoffset:16}22%,90%{stroke-dashoffset:0}100%{stroke-dashoffset:16}}
+@keyframes taskdim{0%,14%{opacity:1}20%,90%{opacity:.55}100%{opacity:1}}
+
+.vis-priv{padding:14px;display:grid;align-content:center;gap:8px;min-height:190px}
+.priv-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);font-size:.86rem}
+.priv-row b{font-family:var(--mono);font-size:.68rem;letter-spacing:.08em;font-weight:500;padding:3px 8px;border-radius:999px}
+.priv-row b.ok{color:#090a0d;background:var(--grad)}
+.priv-row b.off{color:var(--muted);border:1px solid var(--line-2)}
+.switch{position:relative;flex:none;width:40px;height:22px;border-radius:999px;background:rgba(255,255,255,.14);animation:swbg 7s infinite}
+.switch i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;animation:swknob 7s infinite}
+@keyframes swknob{0%,40%{transform:translateX(0)}50%,90%{transform:translateX(18px)}100%{transform:translateX(0)}}
+@keyframes swbg{0%,40%{background:rgba(255,255,255,.14)}50%,90%{background:var(--lilac)}100%{background:rgba(255,255,255,.14)}}
+
+.vis-batt{padding:18px;display:grid;gap:16px;align-content:center;min-height:170px}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.days i{position:relative;height:44px;border-radius:10px;background:rgba(255,255,255,.05);overflow:hidden;display:grid;place-items:center;font-style:normal}
+.days i::before{content:"";position:absolute;inset:0;background:var(--grad);opacity:.9;transform:translateY(101%);animation:fill 7s var(--ease) infinite;animation-delay:calc(var(--i)*.5s)}
+.days i span{position:relative;font-family:var(--mono);font-size:.7rem;color:var(--dim);animation:daytxt 7s infinite;animation-delay:calc(var(--i)*.5s)}
+@keyframes fill{0%{transform:translateY(101%)}10%,88%{transform:translateY(0)}100%{transform:translateY(101%)}}
+@keyframes daytxt{0%{color:var(--dim)}10%,88%{color:#090a0d}100%{color:var(--dim)}}
+.batt-meta{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.batt-meta b{font-size:1.5rem;letter-spacing:-.03em;font-weight:600}
+.batt-meta span{color:var(--muted);font-size:.86rem}
+
+.vis-stack{padding:16px;display:flex;flex-wrap:wrap;gap:8px;align-content:center;min-height:170px}
+.app{display:inline-flex;align-items:center;gap:9px;padding:7px 13px 7px 7px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid var(--line);font-size:.86rem}
+.app i{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.1);font-style:normal;font-size:.7rem;font-weight:650}
+
+/* ---------- ask demo ---------- */
+.ask-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:18px;align-items:start}
+.ask-panel{padding:22px;border-radius:var(--r);border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));min-height:440px;display:flex;flex-direction:column;gap:16px}
+.ask-form{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border:1px solid var(--line-2);border-radius:999px;background:rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
+.ask-form:focus-within{border-color:var(--lilac);box-shadow:0 0 0 4px rgba(199,184,255,.12)}
+.ask-form svg{width:18px;height:18px;flex:none;color:var(--muted)}
+.ask-form input{flex:1;min-width:0;background:none;border:0;outline:none;padding:8px 0;font-size:.95rem}
+.ask-form input::placeholder{color:var(--dim)}
+.ask-chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip-q{border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);border-radius:999px;padding:7px 12px;font-size:.85rem;cursor:pointer;transition:color .2s,background .2s,border-color .2s}
+.chip-q:hover,.chip-q[aria-pressed="true"]{color:var(--text);border-color:var(--line-2);background:rgba(255,255,255,.09)}
+.ask-answer{flex:1;padding:6px 4px}
+.ask-q{font-family:var(--mono);font-size:.78rem;color:var(--dim);margin-bottom:12px}
+.ask-a{font-size:clamp(1.15rem,1.8vw,1.5rem);line-height:1.42;letter-spacing:-.015em}
+.ch{opacity:0}
+.ch.on{opacity:1}
+.ask-src{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;font-family:var(--mono);font-size:.76rem;color:var(--dim);opacity:0;transition:opacity .5s}
+.ask-src.on{opacity:1}
+.ask-src b{font-weight:500;color:var(--muted);padding:3px 9px;border-radius:999px;border:1px solid var(--line-2)}
+.thinking{display:flex;gap:6px;padding:12px 4px}
+.thinking i{width:8px;height:8px;border-radius:50%;background:var(--lilac);animation:think 1s infinite}
+.thinking i:nth-child(2){animation-delay:.15s}
+.thinking i:nth-child(3){animation-delay:.3s}
+@keyframes think{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-4px)}}
+.memory{display:flex;flex-direction:column;gap:10px}
+.memory-head{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);padding:0 4px 6px}
+.note{position:relative;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.025);transition:border-color .3s,background .3s,transform .3s var(--ease)}
+.note h4{margin:0 0 4px;font-size:.98rem;font-weight:600}
+.note .meta{font-family:var(--mono);font-size:.72rem;color:var(--dim)}
+.note p{margin:8px 0 0;font-size:.9rem;color:var(--muted)}
+.note.hit{border-color:rgba(199,184,255,.6);background:linear-gradient(180deg,rgba(199,184,255,.11),rgba(199,184,255,.03));transform:translateX(-4px)}
+.note .match{position:absolute;top:14px;right:14px;font-family:var(--mono);font-size:.66rem;font-weight:600;padding:3px 8px;border-radius:999px;background:var(--grad);color:#090a0d;opacity:0;transform:scale(.8);transition:opacity .3s,transform .3s var(--ease)}
+.note.hit .match{opacity:1;transform:none}
+@media (max-width:940px){.ask-grid{grid-template-columns:1fr}.ask-panel{min-height:0}}
+@media (max-width:480px){.ask-panel{padding:16px}.ask-form{padding-left:12px}}
+
+/* ---------- specs ---------- */
+.specs-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.blueprint-card{border-radius:var(--r);border:1px solid var(--line);background:rgba(255,255,255,.02);padding:14px;overflow:hidden}
+.blueprint{display:block;width:100%;height:auto}
+.blueprint text{font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;fill:#8f919c}
+.blueprint .dim{fill:#d2d3d9}
+.blueprint .hot{fill:#ffd7a3}
+.specs-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.specs-list div{padding:18px 0;border-top:1px solid var(--line)}
+.specs-list dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.specs-list dd{margin:0;font-size:.95rem;color:#d4d5db}
+.finishes{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}
+.finish{display:inline-flex;align-items:center;gap:9px;padding:7px 13px 7px 8px;border-radius:999px;border:1px solid var(--line);font-size:.85rem;color:var(--muted)}
+.finish i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28)}
+@media (max-width:940px){.specs-grid{grid-template-columns:1fr}}
+@media (max-width:520px){.specs-list{grid-template-columns:1fr}.blueprint-card{padding:8px}}
+
+/* ---------- pricing ---------- */
+.pricing-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:clamp(34px,5vw,56px)}
+.billing{display:inline-flex;padding:4px;border:1px solid var(--line-2);border-radius:999px;background:rgba(255,255,255,.03)}
+.billing button{border:0;background:none;padding:9px 18px;border-radius:999px;font-size:.88rem;color:var(--muted);cursor:pointer;transition:background .25s,color .25s}
+.billing button[aria-pressed="true"]{background:var(--text);color:#090a0d;font-weight:600}
+.billing .save{font-family:var(--mono);font-size:.68rem;margin-left:6px;opacity:.7}
+.plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.plan{position:relative;display:flex;flex-direction:column;padding:32px 28px 28px;border-radius:28px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.018))}
+.plan.pop{border:1.5px solid transparent;background:linear-gradient(180deg,#101219,#0a0c11) padding-box,var(--grad) border-box;box-shadow:0 40px 100px -50px rgba(199,184,255,.8)}
+.plan .badge{position:absolute;top:-13px;left:28px;padding:5px 12px;border-radius:999px;background:var(--grad);color:#090a0d;font-size:.72rem;font-weight:650;letter-spacing:.02em}
+.plan h3{font-size:1.3rem;letter-spacing:-.02em;font-weight:600}
+.plan .desc{margin-top:6px;color:var(--muted);font-size:.93rem;min-height:2.9em}
+.price{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:22px 0 6px}
+.price b{font-size:3.1rem;font-weight:600;letter-spacing:-.045em;line-height:1}
+.price span{color:var(--muted);font-size:.92rem}
+.price-sub{font-family:var(--mono);font-size:.74rem;color:var(--dim);min-height:1.5em}
+.plan ul{margin:24px 0 28px;padding:22px 0 0;border-top:1px solid var(--line);display:grid;gap:12px;font-size:.92rem;color:#d2d3d9}
+.plan li{display:flex;gap:10px;align-items:flex-start}
+.ck{flex:none;width:16px;height:16px;margin-top:3px;fill:none;stroke:var(--lilac);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.plan .btn{margin-top:auto;width:100%}
+.pricing-foot{margin-top:26px;text-align:center;color:var(--dim);font-size:.86rem}
+@media (max-width:980px){.plans{grid-template-columns:1fr;max-width:540px;margin-inline:auto}.plan .desc{min-height:0}}
+
+/* ---------- faq ---------- */
+.faq-grid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:start}
+.faq-list{border-top:1px solid var(--line)}
+.faq-item{border-bottom:1px solid var(--line)}
+.faq-item h3{font-size:inherit;font-weight:inherit}
+.faq-q{width:100%;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:22px 0;background:none;border:0;color:var(--text);font-size:1.08rem;font-weight:500;text-align:left;letter-spacing:-.01em;cursor:pointer}
+.faq-q .ico{flex:none;width:28px;height:28px;border-radius:50%;border:1px solid var(--line-2);display:grid;place-items:center;transition:transform .3s var(--ease),background .3s,color .3s}
+.faq-q .ico svg{width:12px;height:12px;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.faq-q[aria-expanded="true"] .ico{transform:rotate(45deg);background:var(--text);color:#090a0d}
+.faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s var(--ease)}
+.faq-a.open{grid-template-rows:1fr}
+.faq-a>div{overflow:hidden;visibility:hidden;transition:visibility 0s .4s}
+.faq-a.open>div{visibility:visible;transition-delay:0s}
+.faq-a p{margin:0 0 24px;color:var(--muted);max-width:62ch}
+@media (max-width:900px){.faq-grid{grid-template-columns:1fr}}
+
+/* ---------- closing cta ---------- */
+.cta{position:relative;overflow:hidden;text-align:center;padding:clamp(280px,65vw + 40px,360px) 0 clamp(240px,65vw + 10px,320px)}
+.cta-halo{position:absolute;left:50%;top:50%;width:min(620px,130vw);aspect-ratio:1;border-radius:50%;background:conic-gradient(from 120deg,var(--ice),var(--lilac),var(--amber),var(--ice));-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 1px));animation:spin 24s linear infinite;will-change:transform}
+.cta-halo::before{content:"";position:absolute;inset:0;border-radius:50%;background:inherit;-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 14px));mask:radial-gradient(farthest-side,transparent calc(100% - 18px),#000 calc(100% - 14px));filter:blur(26px);opacity:.6}
+@keyframes spin{from{transform:translate(-50%,-50%) rotate(0)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+.cta .inner{position:relative;max-width:430px;margin-inline:auto;display:grid;justify-items:center;gap:22px}
+.cta .lede{margin-inline:auto}
+.cta .micro{justify-content:center}
+
+/* ---------- footer ---------- */
+.footer{border-top:1px solid var(--line);padding:64px 0 40px;color:var(--dim);font-size:.9rem}
+.footer-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:40px}
+.footer .brand{color:var(--text)}
+.footer-tag{margin-top:14px;color:var(--muted);max-width:34ch}
+.footer-note{margin-top:12px;max-width:46ch;font-size:.82rem}
+.footer h4{font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--text);margin-bottom:14px;font-weight:500}
+.footer ul{display:grid;gap:10px}
+.footer a{text-decoration:none;color:var(--dim);transition:color .2s}
+.footer a:hover{color:var(--text)}
+.footer-bottom{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:48px;padding-top:24px;border-top:1px solid var(--line);font-size:.82rem}
+@media (max-width:760px){.footer-grid{grid-template-columns:1fr 1fr}.footer-grid>div:first-child{grid-column:1/-1}}
+
+/* ---------- reservation dialog ---------- */
+html:has(dialog[open]){overflow:hidden}
+dialog.modal{padding:0;border:0;background:none;color:var(--text);width:min(480px,calc(100% - 32px));max-height:calc(100% - 32px);border-radius:28px;overflow:auto}
+dialog.modal::backdrop{background:rgba(2,3,5,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.modal-card{position:relative;padding:32px;border-radius:28px;background:linear-gradient(180deg,#11131a,#0b0d12);border:1px solid var(--line-2);box-shadow:0 50px 120px -30px rgba(0,0,0,.95),0 0 0 1px rgba(199,184,255,.08)}
+.modal-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font-size:1.2rem;line-height:1;cursor:pointer}
+.modal-x:hover{color:var(--text);background:rgba(255,255,255,.1)}
+.modal-form,.modal-done{display:grid;gap:16px}
+.modal-form h3,.modal-done h3{font-size:1.6rem;letter-spacing:-.03em;font-weight:600}
+.modal-form .eyebrow-t{margin-bottom:0}
+.modal-sub{color:var(--muted);font-size:.95rem}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field{display:grid;gap:7px;font-size:.8rem;color:var(--muted)}
+.field input,.field select{width:100%;font-size:.95rem;color:var(--text);background:rgba(255,255,255,.04);border:1px solid var(--line-2);border-radius:12px;padding:11px 13px;outline:none;transition:border-color .2s,box-shadow .2s}
+.field select option{background:#0d0f14;color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--lilac);box-shadow:0 0 0 4px rgba(199,184,255,.14)}
+.modal-fine{font-size:.76rem;color:var(--dim);text-align:center}
+.done-mark{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--grad);color:#090a0d;font-size:1.5rem;font-weight:700}
+@media (max-width:480px){.row2{grid-template-columns:1fr}.modal-card{padding:24px}}
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .ring-float,.orbit path,.sheen,.band-pulse,.floor,.float,.wave i,.rec-dot,.tap-ring .ripple,.typed-row i,.q-type,.tasks li,.tasks .box,.tasks .box svg,.switch,.switch i,.days i::before,.days i span,.cta-halo,.pill .dot,.thinking i,.nz,.arcs path{animation:none !important}
+  .band-pulse{opacity:0}
+  .q-type{clip-path:none}
+  .typed-row i,.days i::before{transform:none}
+  .days i span{color:#090a0d}
+  .js .reveal{opacity:1;transform:none}
+  .faq-a,.faq-a>div{transition:none}
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to content</a>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" aria-label="Halo home">
+      <svg viewBox="0 0 28 28" aria-hidden="true">
+        <defs><linearGradient id="gBrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e6ff"/><stop offset=".5" stop-color="#c7b8ff"/><stop offset="1" stop-color="#ffd7a3"/></linearGradient></defs>
+        <circle cx="14" cy="14" r="9" fill="none" stroke="url(#gBrand)" stroke-width="3.2"/>
+      </svg>
+      <span>Halo</span>
+    </a>
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#ask">Ask Halo</a></li>
+        <li><a href="#specs">Specs</a></li>
+        <li><a href="#pricing">Pricing</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="#reserve" data-reserve="Halo+">Reserve</a>
+      <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Toggle menu"><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- ============ HERO ============ -->
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="pill"><span class="dot" aria-hidden="true"></span><span><b>Halo 01</b> · First batch ships June 2026</span></p>
+        <h1>Say it once.<br><em>Halo remembers.</em></h1>
+        <p class="lede">A titanium ring that quietly captures the things worth keeping — meetings, ideas, the name you just learned — then turns them into notes, tasks and answers you can ask.</p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#reserve" data-reserve="Halo+">Reserve yours — $249</a>
+          <a class="btn btn-ghost" href="#ask">See it remember
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v10M3 8l4 4 4-4"/></svg>
+          </a>
+        </div>
+        <ul class="micro">
+          <li>30-day trial</li>
+          <li>Free sizing kit</li>
+          <li>No charge until it ships</li>
+        </ul>
+      </div>
+
+      <div class="stage">
+        <svg class="stage-svg" viewBox="0 0 640 520" fill="none" role="img" aria-labelledby="haloTitle haloDesc">
+          <title id="haloTitle">The Halo ring</title>
+          <desc id="haloDesc">A brushed titanium ring with a band of light inside, floating above a pool of light while a thin halo orbits around it.</desc>
+          <defs>
+            <radialGradient id="aura" cx="50%" cy="50%" r="50%">
+              <stop offset="0" stop-color="#a8e6ff" stop-opacity=".26"/>
+              <stop offset=".5" stop-color="#c7b8ff" stop-opacity=".1"/>
+              <stop offset="1" stop-color="#c7b8ff" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="aurora" gradientUnits="userSpaceOnUse" x1="58" y1="0" x2="582" y2="0">
+              <stop offset="0" stop-color="#a8e6ff"/><stop offset=".5" stop-color="#c7b8ff"/><stop offset="1" stop-color="#ffd7a3"/>
+            </linearGradient>
+            <linearGradient id="metalOuter" gradientUnits="userSpaceOnUse" x1="132" y1="0" x2="508" y2="0">
+              <stop offset="0" stop-color="#101013"/><stop offset=".08" stop-color="#3d3d42"/><stop offset=".2" stop-color="#9a968f"/>
+              <stop offset=".31" stop-color="#f6f0e6"/><stop offset=".42" stop-color="#bdb8af"/><stop offset=".54" stop-color="#4b4a4e"/>
+              <stop offset=".64" stop-color="#2a2a2e"/><stop offset=".76" stop-color="#7d7973"/><stop offset=".88" stop-color="#d8d3ca"/>
+              <stop offset=".96" stop-color="#4f4e51"/><stop offset="1" stop-color="#131315"/>
+            </linearGradient>
+            <linearGradient id="metalInner" gradientUnits="userSpaceOnUse" x1="170" y1="0" x2="470" y2="0">
+              <stop offset="0" stop-color="#0c0c0e"/><stop offset=".16" stop-color="#2e2d30"/><stop offset=".38" stop-color="#6f6b65"/>
+              <stop offset=".58" stop-color="#c2bdb3"/><stop offset=".78" stop-color="#5c5955"/><stop offset="1" stop-color="#0e0e10"/>
+            </linearGradient>
+            <linearGradient id="metalTop" gradientUnits="userSpaceOnUse" x1="140" y1="186" x2="500" y2="316">
+              <stop offset="0" stop-color="#77746e"/><stop offset=".22" stop-color="#ece7de"/><stop offset=".48" stop-color="#8d8982"/>
+              <stop offset=".74" stop-color="#cfcac1"/><stop offset="1" stop-color="#4c4b4e"/>
+            </linearGradient>
+            <linearGradient id="innerShade" gradientUnits="userSpaceOnUse" x1="0" y1="198" x2="0" y2="312">
+              <stop offset="0" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".62"/>
+            </linearGradient>
+            <linearGradient id="sheenGrad" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+            </linearGradient>
+            <linearGradient id="bevel" gradientUnits="userSpaceOnUse" x1="132" y1="0" x2="508" y2="0">
+              <stop offset="0" stop-color="#fff" stop-opacity=".1"/><stop offset=".3" stop-color="#fff" stop-opacity=".9"/><stop offset=".6" stop-color="#fff" stop-opacity=".15"/><stop offset=".88" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity=".1"/>
+            </linearGradient>
+            <clipPath id="topClip"><path clip-rule="evenodd" d="M132 250a188 66 0 1 0 376 0a188 66 0 1 0-376 0ZM170 250a150 52 0 1 0 300 0a150 52 0 1 0-300 0Z"/></clipPath>
+            <clipPath id="frontClip"><rect x="-100" y="270" width="840" height="400" transform="rotate(-8 320 270)"/></clipPath>
+            <filter id="f8" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="520"><feGaussianBlur stdDeviation="7"/></filter>
+            <filter id="f20" filterUnits="userSpaceOnUse" x="0" y="0" width="640" height="520"><feGaussianBlur stdDeviation="22"/></filter>
+          </defs>
+
+          <ellipse cx="320" cy="256" rx="310" ry="240" fill="url(#aura)"/>
+
+          <g class="floor">
+            <ellipse cx="320" cy="452" rx="210" ry="26" fill="url(#aurora)" opacity=".42" filter="url(#f20)"/>
+            <ellipse cx="320" cy="446" rx="150" ry="11" fill="#000" opacity=".78" filter="url(#f8)"/>
+          </g>
+
+          <g class="ring-float">
+            <!-- halo orbit, behind the ring -->
+            <g class="orbit">
+              <path class="o-static" transform="rotate(-8 320 270)" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="1" opacity=".16"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 74" opacity=".45" filter="url(#f8)"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="2" stroke-linecap="round" stroke-dasharray="26 74" opacity=".9"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.01 99.99"/>
+            </g>
+
+            <!-- the ring -->
+            <g class="ring">
+              <path d="M170 250A150 52 0 0 1 470 250V310A150 52 0 0 0 170 310Z" fill="url(#metalInner)"/>
+              <path d="M170 250A150 52 0 0 1 470 250V310A150 52 0 0 0 170 310Z" fill="url(#innerShade)"/>
+              <path d="M170 280A150 52 0 0 1 470 280" stroke="url(#aurora)" stroke-width="10" stroke-linecap="round" opacity=".5" filter="url(#f8)"/>
+              <path d="M170 280A150 52 0 0 1 470 280" stroke="url(#aurora)" stroke-width="2.8" stroke-linecap="round"/>
+              <path class="band-pulse" pathLength="100" d="M170 280A150 52 0 0 1 470 280" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="14 86"/>
+              <path fill-rule="evenodd" d="M132 250a188 66 0 1 0 376 0a188 66 0 1 0-376 0ZM170 250a150 52 0 1 0 300 0a150 52 0 1 0-300 0Z" fill="url(#metalTop)"/>
+              <g clip-path="url(#topClip)"><rect class="sheen" x="-230" y="150" width="110" height="230" fill="url(#sheenGrad)"/></g>
+              <ellipse cx="320" cy="250" rx="188" ry="66" stroke="url(#bevel)" stroke-width="1.2"/>
+              <ellipse cx="320" cy="250" rx="150" ry="52" stroke="url(#bevel)" stroke-width="1" opacity=".85"/>
+              <path d="M132 250A188 66 0 0 0 508 250V310A188 66 0 0 1 132 310Z" fill="url(#metalOuter)"/>
+              <path d="M132 310A188 66 0 0 0 508 310" stroke="#000" stroke-opacity=".6" stroke-width="1.5"/>
+              <path d="M132 278A188 66 0 0 0 508 278" stroke="#000" stroke-opacity=".38" stroke-width="1.2"/>
+              <path d="M132 280A188 66 0 0 0 508 280" stroke="#fff" stroke-opacity=".1" stroke-width="1"/>
+            </g>
+
+            <!-- halo orbit, in front of the ring -->
+            <g class="orbit" clip-path="url(#frontClip)">
+              <path class="o-static" transform="rotate(-8 320 270)" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="1" opacity=".16"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="10" stroke-linecap="round" stroke-dasharray="26 74" opacity=".45" filter="url(#f8)"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="url(#aurora)" stroke-width="2" stroke-linecap="round" stroke-dasharray="26 74" opacity=".9"/>
+              <path transform="rotate(-8 320 270)" pathLength="100" d="M58 270A262 76 0 1 1 582 270A262 76 0 1 1 58 270" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-dasharray="0.01 99.99"/>
+            </g>
+          </g>
+        </svg>
+
+        <div class="float f-rec" aria-hidden="true">
+          <span class="rec-dot"></span><span class="rec-t">REC</span><span class="rec-time" id="recTime">00:42</span>
+          <span class="wave">
+            <i style="--h:40;--i:0"></i><i style="--h:75;--i:1"></i><i style="--h:100;--i:2"></i><i style="--h:55;--i:3"></i><i style="--h:85;--i:4"></i><i style="--h:45;--i:5"></i><i style="--h:95;--i:6"></i><i style="--h:60;--i:7"></i><i style="--h:35;--i:8"></i><i style="--h:80;--i:9"></i><i style="--h:100;--i:10"></i><i style="--h:50;--i:11"></i><i style="--h:70;--i:12"></i><i style="--h:40;--i:13"></i>
+          </span>
+        </div>
+        <div class="float f-note" aria-hidden="true">
+          <div class="note-head"><span class="k">Note</span><span class="m">Just now</span></div>
+          <p class="note-body" id="heroNote">Maya moved the launch to Oct 14. Pricing page freezes Sept 30.</p>
+          <div class="note-tags"><span>3 tasks</span><span>2 people</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ STATS ============ -->
+  <section class="stats" aria-label="Key specifications">
+    <div class="wrap stats-grid">
+      <div class="stat"><b>8<small>h</small></b><span>continuous capture</span></div>
+      <div class="stat"><b>7<small>days</small></b><span>on a single charge</span></div>
+      <div class="stat"><b>2.9<small>g</small></b><span>grade 5 titanium</span></div>
+      <div class="stat"><b>0</b><span>bytes used to train our models</span></div>
+    </div>
+  </section>
+
+  <!-- ============ FEATURES ============ -->
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow-t">Features</p>
+        <h2>Small ring. <em>Long memory.</em></h2>
+        <p class="lede">Halo stays out of the way until you need it — then it remembers better than you do.</p>
+      </div>
+
+      <div class="bento">
+        <article class="b-card wide reveal">
+          <div class="vis vis-tap" aria-hidden="true">
+            <svg class="tap-ring" viewBox="0 0 120 120">
+              <defs><linearGradient id="gTap" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f1ec"/><stop offset=".5" stop-color="#8d8982"/><stop offset="1" stop-color="#d8d3ca"/></linearGradient></defs>
+              <circle class="ripple" cx="60" cy="60" r="30"/>
+              <circle class="ripple r2" cx="60" cy="60" r="30"/>
+              <circle cx="60" cy="60" r="24" fill="none" stroke="url(#gTap)" stroke-width="10"/>
+              <circle cx="60" cy="60" r="29" fill="none" stroke="#fff" stroke-opacity=".25"/>
+            </svg>
+            <div class="wave w-lg">
+              <i style="--h:30;--i:0"></i><i style="--h:60;--i:1"></i><i style="--h:90;--i:2"></i><i style="--h:45;--i:3"></i><i style="--h:100;--i:4"></i><i style="--h:70;--i:5"></i><i style="--h:50;--i:6"></i><i style="--h:85;--i:7"></i><i style="--h:35;--i:8"></i><i style="--h:75;--i:9"></i><i style="--h:95;--i:10"></i><i style="--h:55;--i:11"></i><i style="--h:40;--i:12"></i><i style="--h:80;--i:13"></i><i style="--h:65;--i:14"></i><i style="--h:100;--i:15"></i><i style="--h:50;--i:16"></i><i style="--h:70;--i:17"></i><i style="--h:35;--i:18"></i><i style="--h:60;--i:19"></i>
+            </div>
+            <div class="typed">
+              <div class="typed-row"><span>Summary</span><i style="--w:94%;--i:0"></i></div>
+              <div class="typed-row"><span>Tasks · 3</span><i style="--w:58%;--i:1"></i></div>
+              <div class="typed-row"><span>People · 2</span><i style="--w:40%;--i:2"></i></div>
+            </div>
+          </div>
+          <div class="txt">
+            <h3>One tap. Total recall.</h3>
+            <p>Press the band and Halo starts listening. When you stop, it writes the note — summary, transcript, and the names you met.</p>
+          </div>
+        </article>
+
+        <article class="b-card mid reveal" style="--d:.08s">
+          <div class="vis vis-ask" aria-hidden="true">
+            <div class="q-pill">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+              <span class="q-type">What did Maya say about launch?</span>
+            </div>
+            <div class="a-card">
+              <p>“Let’s lock <mark>October 14</mark> for launch. Pricing freezes Sept 30.”</p>
+              <span class="src">PRODUCT SYNC · TUE 10:04</span>
+            </div>
+          </div>
+          <div class="txt">
+            <h3>Ask your memory.</h3>
+            <p>Search years of conversations the way you’d ask a friend. Halo answers with the exact words and links back to the moment.</p>
+            <a class="link" href="#ask">Try the live demo →</a>
+          </div>
+        </article>
+
+        <article class="b-card reveal">
+          <div class="vis vis-mics" aria-hidden="true">
+            <svg viewBox="0 0 320 170">
+              <defs>
+                <linearGradient id="gMic" gradientUnits="userSpaceOnUse" x1="84" y1="0" x2="236" y2="0"><stop offset="0" stop-color="#a8e6ff"/><stop offset=".5" stop-color="#c7b8ff"/><stop offset="1" stop-color="#ffd7a3"/></linearGradient>
+                <radialGradient id="gMicGlow"><stop offset="0" stop-color="#c7b8ff" stop-opacity=".7"/><stop offset="1" stop-color="#c7b8ff" stop-opacity="0"/></radialGradient>
+              </defs>
+              <text x="14" y="22" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" letter-spacing="1.4" fill="#72747f">CAFÉ · 80 dB</text>
+              <g>
+                <circle class="nz" style="--i:0" cx="38" cy="40" r="2.5"/><circle class="nz" style="--i:1" cx="64" cy="122" r="3"/><circle class="nz" style="--i:2" cx="262" cy="40" r="2.5"/><circle class="nz" style="--i:3" cx="286" cy="114" r="3"/><circle class="nz" style="--i:4" cx="96" cy="30" r="2"/><circle class="nz" style="--i:5" cx="228" cy="142" r="2.5"/><circle class="nz" style="--i:6" cx="22" cy="94" r="2"/><circle class="nz" style="--i:7" cx="298" cy="76" r="2.5"/><circle class="nz" style="--i:8" cx="132" cy="152" r="2"/><circle class="nz" style="--i:9" cx="202" cy="24" r="2"/>
+              </g>
+              <circle cx="160" cy="85" r="24" fill="url(#gMicGlow)"/>
+              <g class="arcs" fill="none" stroke="url(#gMic)" stroke-width="2.2" stroke-linecap="round">
+                <path style="--i:0" d="M176.9 70.9A22 22 0 0 1 176.9 99.1"/><path style="--i:0" d="M143.1 70.9A22 22 0 0 0 143.1 99.1"/>
+                <path style="--i:1" d="M190.6 59.3A40 40 0 0 1 190.6 110.7"/><path style="--i:1" d="M129.4 59.3A40 40 0 0 0 129.4 110.7"/>
+                <path style="--i:2" d="M204.4 47.7A58 58 0 0 1 204.4 122.3"/><path style="--i:2" d="M115.6 47.7A58 58 0 0 0 115.6 122.3"/>
+                <path style="--i:3" d="M218.2 36.1A76 76 0 0 1 218.2 133.9"/><path style="--i:3" d="M101.8 36.1A76 76 0 0 0 101.8 133.9"/>
+              </g>
+              <circle cx="160" cy="85" r="7" fill="url(#gMic)"/>
+              <text x="160" y="160" text-anchor="middle" font-family="ui-monospace,Menlo,Consolas,monospace" font-size="9" letter-spacing="1.4" fill="#a8e6ff">YOUR VOICE</text>
+            </svg>
+          </div>
+          <div class="txt">
+            <h3>Hears you, not the café.</h3>
+            <p>Four beamforming mics and a bone-conduction sensor isolate your voice — even at 80 decibels.</p>
+          </div>
+        </article>
+
+        <article class="b-card reveal" style="--d:.08s">
+          <div class="vis vis-tasks" aria-hidden="true">
+            <ul class="tasks">
+              <li style="--i:0"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><span>Send revised budget</span><em>THU</em></li>
+              <li style="--i:1"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><span>Intro Priya to Lumen</span><em>FRI</em></li>
+              <li style="--i:2"><span class="box"><svg viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg></span><span>Freeze pricing page</span><em>SEP 30</em></li>
+            </ul>
+          </div>
+          <div class="txt">
+            <h3>Action items, extracted.</h3>
+            <p>Halo spots commitments and deadlines, then drops them into your task app before you forget.</p>
+          </div>
+        </article>
+
+        <article class="b-card reveal" style="--d:.16s">
+          <div class="vis vis-priv" aria-hidden="true">
+            <div class="priv-row"><span>End-to-end encryption</span><b class="ok">ON</b></div>
+            <div class="priv-row"><span>Training on your notes</span><b class="off">OFF</b></div>
+            <div class="priv-row"><span>Hardware mic switch</span><span class="switch"><i></i></span></div>
+          </div>
+          <div class="txt">
+            <h3>Private by design.</h3>
+            <p>Audio is encrypted on the ring, in transit and at rest. A hardware switch cuts the mics. We never train on your notes.</p>
+          </div>
+        </article>
+
+        <article class="b-card half reveal">
+          <div class="vis vis-batt" aria-hidden="true">
+            <div class="days">
+              <i style="--i:0"><span>M</span></i><i style="--i:1"><span>T</span></i><i style="--i:2"><span>W</span></i><i style="--i:3"><span>T</span></i><i style="--i:4"><span>F</span></i><i style="--i:5"><span>S</span></i><i style="--i:6"><span>S</span></i>
+            </div>
+            <div class="batt-meta"><b>7 days</b><span>8 h continuous capture · 40 min to full</span></div>
+          </div>
+          <div class="txt">
+            <h3>A week of battery.</h3>
+            <p>Seven days of wear on a 40-minute charge. The pocket case holds three more.</p>
+          </div>
+        </article>
+
+        <article class="b-card half reveal" style="--d:.08s">
+          <div class="vis vis-stack" aria-hidden="true">
+            <span class="app"><i>N</i>Notion</span><span class="app"><i>O</i>Obsidian</span><span class="app"><i>S</i>Slack</span><span class="app"><i>L</i>Linear</span><span class="app"><i>C</i>Calendar</span><span class="app"><i>A</i>Apple Notes</span><span class="app"><i>M</i>Markdown</span>
+          </div>
+          <div class="txt">
+            <h3>Plays well with your stack.</h3>
+            <p>Notes flow into the tools you already live in, formatted the way you like them.</p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ASK DEMO ============ -->
+  <section class="section" id="ask">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow-t">Ask Halo</p>
+        <h2>Your memory, <em>indexed.</em></h2>
+        <p class="lede">Every note is transcribed, summarized and indexed the moment you finish speaking. Then you can just ask.</p>
+      </div>
+
+      <div class="ask-grid">
+        <div class="ask-panel reveal">
+          <form class="ask-form" id="askForm" role="search">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+            <input id="askInput" type="text" placeholder="Ask anything about your notes…" aria-label="Ask anything about your notes" autocomplete="off">
+            <button class="btn btn-primary btn-sm" type="submit">Ask</button>
+          </form>
+          <div class="ask-chips" role="group" aria-label="Example questions">
+            <button class="chip-q" type="button" data-q="launch" aria-pressed="true">When is the launch?</button>
+            <button class="chip-q" type="button" data-q="books" aria-pressed="false">What did Tomás recommend?</button>
+            <button class="chip-q" type="button" data-q="owe" aria-pressed="false">What do I owe Priya?</button>
+            <button class="chip-q" type="button" data-q="idea" aria-pressed="false">What was the onboarding idea?</button>
+          </div>
+          <div class="ask-answer" id="askAnswer" aria-live="polite">
+            <p class="ask-q">You asked · “When is the launch?”</p>
+            <p class="ask-a">Maya moved the launch to <mark>October 14</mark>, with a soft launch for waitlist members on <mark>October 7</mark>. She wants the pricing page frozen by September 30.</p>
+            <div class="ask-src on"><span>Source</span><b>Product sync · Tue 10:04 AM</b></div>
+          </div>
+        </div>
+
+        <div class="memory reveal" style="--d:.1s">
+          <div class="memory-head"><span>Your notes</span><span>1,284</span></div>
+          <article class="note hit" data-id="sync">
+            <span class="match">98% match</span>
+            <h4>Product sync</h4>
+            <div class="meta">Tue · 10:04 AM · 32 min</div>
+            <p>“Let’s lock October 14 for launch. Soft launch to the waitlist on the 7th. Pricing page freezes Sept 30.”</p>
+          </article>
+          <article class="note" data-id="tomas">
+            <span class="match">96% match</span>
+            <h4>Coffee with Tomás</h4>
+            <div class="meta">Fri · 3:18 PM · 41 min</div>
+            <p>“Tomás recommended The Creative Act by Rick Rubin, and Working in Public by Nadia Eghbal.”</p>
+          </article>
+          <article class="note" data-id="priya">
+            <span class="match">99% match</span>
+            <h4>1:1 with Priya</h4>
+            <div class="meta">Mon · 9:30 AM · 18 min</div>
+            <p>“You: I’ll send the revised budget by Thursday and intro you to Lumen’s design lead.”</p>
+          </article>
+          <article class="note" data-id="ideas">
+            <span class="match">94% match</span>
+            <h4>Voice memo — walk</h4>
+            <div class="meta">Sun · 8:12 AM · 2 min</div>
+            <p>“Idea: name the onboarding step ‘First Light’. Keep it to one screen, no password.”</p>
+          </article>
+          <article class="note" data-id="standup">
+            <span class="match">91% match</span>
+            <h4>Design standup</h4>
+            <div class="meta">Wed · 9:02 AM · 14 min</div>
+            <p>“Jules: the haptics feel like a tiny heartbeat. Keep it. Ship the new colorway last.”</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SPECS ============ -->
+  <section class="section" id="specs">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <p class="eyebrow-t">Specifications</p>
+        <h2>Engineered to <em>disappear.</em></h2>
+        <p class="lede">No screen, no notifications, no charging every night. Just a ring that feels like a ring.</p>
+      </div>
+      <div class="specs-grid">
+        <div class="blueprint-card reveal">
+          <svg class="blueprint" viewBox="0 0 500 320" role="img" aria-label="Technical drawing of the Halo ring: top view with a 20.2 millimetre outer diameter, and a cross-section of the 7.6 by 2.6 millimetre band.">
+            <defs>
+              <pattern id="bpGrid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M20 0H0V20" fill="none" stroke="#fff" stroke-opacity=".05"/></pattern>
+              <linearGradient id="bpLine" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a8e6ff"/><stop offset="1" stop-color="#c7b8ff"/></linearGradient>
+            </defs>
+            <rect width="500" height="320" fill="url(#bpGrid)"/>
+            <text x="120" y="30" text-anchor="middle">TOP VIEW</text>
+            <g transform="translate(120 146)">
+              <circle r="88" fill="none" stroke="url(#bpLine)" stroke-width="1.5"/>
+              <circle r="72" fill="none" stroke="url(#bpLine)" stroke-width="1" stroke-opacity=".7"/>
+              <circle r="80" fill="none" stroke="#fff" stroke-opacity=".14" stroke-dasharray="2 5"/>
+              <path d="M-104 0H104M0 -104V104" stroke="#fff" stroke-opacity=".16" stroke-dasharray="7 4"/>
+              <g fill="#a8e6ff"><circle cx="62.4" cy="36" r="3"/><circle cx="-62.4" cy="36" r="3"/><circle cx="62.4" cy="-36" r="3"/><circle cx="-62.4" cy="-36" r="3"/></g>
+              <circle cx="80" cy="0" r="15" fill="none" stroke="#ffd7a3" stroke-opacity=".8" stroke-dasharray="3 3"/>
+              <text x="80" y="-21" text-anchor="middle" class="hot">B</text>
+            </g>
+            <path d="M32 254H208M32 248V260M208 248V260" stroke="#8f919c" fill="none"/>
+            <text x="120" y="274" text-anchor="middle" class="dim">Ø 20.2 MM</text>
+            <g transform="translate(272 50)">
+              <text x="0" y="0">SECTION B</text>
+              <path d="M0 40H160M0 34V46M160 34V46" stroke="#8f919c" fill="none"/>
+              <text x="80" y="30" text-anchor="middle" class="dim">7.6 MM</text>
+              <rect x="0" y="60" width="160" height="48" rx="15" fill="rgba(168,230,255,.05)" stroke="url(#bpLine)" stroke-width="1.6"/>
+              <rect x="16" y="71" width="72" height="26" rx="7" fill="rgba(199,184,255,.14)" stroke="#c7b8ff" stroke-opacity=".7"/>
+              <rect x="98" y="70" width="26" height="12" rx="3" fill="rgba(168,230,255,.18)" stroke="#a8e6ff" stroke-opacity=".8"/>
+              <path d="M111 70V60" stroke="#a8e6ff" stroke-opacity=".8"/>
+              <circle cx="111" cy="93" r="7" fill="rgba(255,215,163,.14)" stroke="#ffd7a3" stroke-opacity=".8"/>
+              <path d="M180 60V108M174 60H186M174 108H186" stroke="#8f919c" fill="none"/>
+              <text x="190" y="87" class="dim">2.6</text>
+              <path d="M44 100V144M124 76H170V164" stroke="#8f919c" fill="none"/>
+              <circle cx="44" cy="100" r="2" fill="#8f919c"/><circle cx="124" cy="76" r="2" fill="#8f919c"/>
+              <text x="0" y="158">LI-PO CELL</text>
+              <text x="170" y="176" text-anchor="end">MICS ×4 · HAPTIC</text>
+              <text x="0" y="204">TI-6AL-4V SHELL · PVD</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="reveal" style="--d:.1s">
+          <dl class="specs-list">
+            <div><dt>Materials</dt><dd>Grade 5 titanium, PVD finish, hypoallergenic inner resin</dd></div>
+            <div><dt>Weight</dt><dd>2.9 g in size 8</dd></div>
+            <div><dt>Sensors</dt><dd>4 MEMS mics · bone-conduction accelerometer · capacitive touch · haptic engine</dd></div>
+            <div><dt>Battery</dt><dd>7 days typical · 8 h continuous capture · 40 min to full</dd></div>
+            <div><dt>Memory</dt><dd>32 GB on-ring — about 60 hours of audio</dd></div>
+            <div><dt>Connectivity</dt><dd>Bluetooth 5.3 LE · Wi-Fi sync through the case</dd></div>
+            <div><dt>Durability</dt><dd>IP68 · water resistant to 100 m</dd></div>
+            <div><dt>Sizes</dt><dd>5–13, including half sizes</dd></div>
+          </dl>
+          <div class="finishes" aria-label="Finishes">
+            <span class="finish"><i style="--c:linear-gradient(135deg,#f3f1ec,#8d8982)"></i>Raw Titanium</span>
+            <span class="finish"><i style="--c:linear-gradient(135deg,#5a5b62,#0d0d10)"></i>Obsidian</span>
+            <span class="finish"><i style="--c:linear-gradient(135deg,#ffe9c9,#b89a6e)"></i>Champagne</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="section" id="pricing">
+    <div class="wrap">
+      <div class="pricing-head reveal">
+        <div class="sec-head flush">
+          <p class="eyebrow-t">Pricing</p>
+          <h2>Buy the ring. <em>Rent the memory.</em></h2>
+          <p class="lede">Halo works out of the box. Halo+ unlocks unlimited recall — and you can cancel any time.</p>
+        </div>
+        <div class="billing" role="group" aria-label="Membership billing period">
+          <button type="button" data-bill="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-bill="yearly" aria-pressed="false">Yearly <span class="save">−20%</span></button>
+        </div>
+      </div>
+
+      <div class="plans">
+        <article class="plan reveal">
+          <h3>Halo</h3>
+          <p class="desc">The ring, the case, and the essentials.</p>
+          <div class="price"><b>$249</b><span>one-time</span></div>
+          <p class="price-sub" data-note data-m="No subscription required" data-y="No subscription required">No subscription required</p>
+          <ul>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Halo 01 ring in any finish</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Charging case + USB-C cable</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Free sizing kit</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>5 hours of AI transcription a month</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>30-day transcript history</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Markdown and audio export</li>
+          </ul>
+          <a class="btn btn-ghost" href="#reserve" data-reserve="Halo">Reserve Halo</a>
+        </article>
+
+        <article class="plan pop reveal" style="--d:.08s">
+          <span class="badge">Most popular</span>
+          <h3>Halo+</h3>
+          <p class="desc">Unlimited memory, unlimited questions.</p>
+          <div class="price"><b>$249</b><span>+ <span data-m="$12" data-y="$10">$12</span>/mo</span></div>
+          <p class="price-sub" data-note data-m="Billed monthly · cancel any time" data-y="Billed annually · cancel any time">Billed monthly · cancel any time</p>
+          <ul>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Everything in Halo</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Unlimited transcription and summaries</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Ask Halo — unlimited recall</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Action items and calendar sync</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Notion, Obsidian, Slack and Linear sync</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Unlimited history · 2-year warranty</li>
+          </ul>
+          <a class="btn btn-primary" href="#reserve" data-reserve="Halo+">Reserve with Halo+</a>
+        </article>
+
+        <article class="plan reveal" style="--d:.16s">
+          <h3>Teams</h3>
+          <p class="desc">A shared memory for the whole org.</p>
+          <div class="price"><b>$299</b><span>+ <span data-m="$24" data-y="$19">$24</span>/seat/mo</span></div>
+          <p class="price-sub" data-note data-m="Billed monthly · 3 seats minimum" data-y="Billed annually · 3 seats minimum">Billed monthly · 3 seats minimum</p>
+          <ul>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Everything in Halo+</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Shared workspaces and permissions</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>CRM and calendar auto-logging</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Admin controls, SSO, SOC 2 reports</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Onboarding and priority support</li>
+            <li><svg class="ck" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.5"/></svg>Volume pricing from 25 seats</li>
+          </ul>
+          <a class="btn btn-ghost" href="#reserve" data-reserve="Teams">Talk to sales</a>
+        </article>
+      </div>
+      <p class="pricing-foot">Every plan includes a free sizing kit, a 30-day trial and a 2-year warranty. Prices in USD.</p>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="section" id="faq">
+    <div class="wrap faq-grid">
+      <div class="sec-head flush reveal">
+        <p class="eyebrow-t">FAQ</p>
+        <h2>Questions, <em>answered.</em></h2>
+        <p class="lede">Still curious? <a class="link" href="#reserve" data-reserve="Halo+">Reserve a ring</a> and we’ll send the full handbook.</p>
+      </div>
+      <div class="faq-list reveal" style="--d:.08s">
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq1-q" aria-expanded="true" aria-controls="faq1"><span>Does Halo record all the time?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a open" id="faq1" role="region" aria-labelledby="faq1-q"><div><p>No. Halo only listens after a deliberate double-tap on the band, or when you say “Halo, take a note.” A physical switch on the inside of the ring disconnects the microphones entirely — you’ll feel a haptic pulse when it engages, and the light band goes dark.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq2-q" aria-expanded="false" aria-controls="faq2"><span>Where does my audio go?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq2" role="region" aria-labelledby="faq2-q"><div><p>Audio is encrypted on the ring with a key that never leaves your devices. Transcription and summaries run on your phone when possible, and on our servers when it helps — always encrypted, never used for training, and deleted the moment you delete the note.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq3-q" aria-expanded="false" aria-controls="faq3"><span>How long does the battery last?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq3" role="region" aria-labelledby="faq3-q"><div><p>About seven days of normal use — an hour or two of capture a day. Continuous capture runs eight hours on a charge. The case holds three full charges and takes the ring to 80% in twenty minutes.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq4-q" aria-expanded="false" aria-controls="faq4"><span>What happens if I don’t subscribe?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq4" role="region" aria-labelledby="faq4-q"><div><p>Your ring keeps working. Without Halo+, you get five hours of AI transcription a month, thirty days of history, and full export of your audio and notes. Nothing is held hostage.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq5-q" aria-expanded="false" aria-controls="faq5"><span>How do I find my size?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq5" role="region" aria-labelledby="faq5-q"><div><p>Every reservation includes a free sizing kit with half sizes from 5 to 13. Wear a sample for a day; if it doesn’t feel right, we’ll send another. Your ring ships once you’re happy with the fit.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq6-q" aria-expanded="false" aria-controls="faq6"><span>Can I use Halo without my phone?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq6" role="region" aria-labelledby="faq6-q"><div><p>Yes. The ring stores up to sixty hours of audio on its own. When you’re back in range, it syncs over Bluetooth and processes everything in the background.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq7-q" aria-expanded="false" aria-controls="faq7"><span>Which languages are supported?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq7" role="region" aria-labelledby="faq7-q"><div><p>Thirty-one languages at launch, with automatic detection when speakers switch mid-conversation. Ask Halo works in all of them.</p></div></div>
+        </div>
+        <div class="faq-item">
+          <h3><button class="faq-q" type="button" id="faq8-q" aria-expanded="false" aria-controls="faq8"><span>When does it ship, and can I return it?</span><span class="ico" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M6 1v10M1 6h10"/></svg></span></button></h3>
+          <div class="faq-a" id="faq8" role="region" aria-labelledby="faq8-q"><div><p>The first batch ships in June 2026. You can cancel your reservation any time before it ships, and you have 30 days after delivery to return the ring for a full refund — membership included.</p></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CLOSING CTA ============ -->
+  <section class="cta">
+    <div class="cta-halo" aria-hidden="true"></div>
+    <div class="wrap">
+      <div class="inner reveal">
+        <p class="eyebrow-t" style="margin:0">First batch · June 2026</p>
+        <h2>Put a halo on <em>your memory.</em></h2>
+        <p class="lede">Reserve today and we’ll send a sizing kit first. You pay nothing until your ring ships.</p>
+        <a class="btn btn-primary" href="#reserve" data-reserve="Halo+">Reserve yours — $249</a>
+        <ul class="micro">
+          <li>30-day trial</li>
+          <li>Free sizing kit</li>
+          <li>2-year warranty</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="9" fill="none" stroke="#c7b8ff" stroke-width="3.2"/></svg>
+          <span>Halo</span>
+        </a>
+        <p class="footer-tag">A titanium ring that remembers everything you say.</p>
+        <p class="footer-note">Halo is a fictional product concept, created as a design demo. No real orders are placed and no data is collected.</p>
+      </div>
+      <div>
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#features">Features</a></li>
+          <li><a href="#ask">Ask Halo</a></li>
+          <li><a href="#specs">Specs</a></li>
+          <li><a href="#pricing">Pricing</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Reserve</h4>
+        <ul>
+          <li><a href="#reserve" data-reserve="Halo">Halo — $249</a></li>
+          <li><a href="#reserve" data-reserve="Halo+">Halo+</a></li>
+          <li><a href="#reserve" data-reserve="Teams">Halo for Teams</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Halo Labs. A concept, not a company.</span>
+      <span>Designed with light.</span>
+    </div>
+  </div>
+</footer>
+
+<dialog class="modal" id="reserve" aria-labelledby="resTitle">
+  <div class="modal-card">
+    <button class="modal-x" type="button" data-close aria-label="Close">×</button>
+    <form id="resForm" class="modal-form">
+      <p class="eyebrow-t">Reservation</p>
+      <h3 id="resTitle">Reserve your Halo</h3>
+      <p class="modal-sub">The first batch ships June 2026. You pay nothing until it ships.</p>
+      <label class="field">Email
+        <input type="email" name="email" required placeholder="you@domain.com" autocomplete="email">
+      </label>
+      <div class="row2">
+        <label class="field">Finish
+          <select name="finish"><option>Raw Titanium</option><option>Obsidian</option><option>Champagne</option></select>
+        </label>
+        <label class="field">Plan
+          <select name="plan" id="resPlan"><option value="Halo">Halo — $249</option><option value="Halo+">Halo+ — $249 + membership</option><option value="Teams">Teams — $299 + seats</option></select>
+        </label>
+      </div>
+      <button class="btn btn-primary" type="submit">Join the first batch</button>
+      <p class="modal-fine">Concept demo — nothing is charged or sent anywhere.</p>
+    </form>
+    <div id="resDone" class="modal-done" hidden>
+      <div class="done-mark" aria-hidden="true">✓</div>
+      <h3>You’re on the list.</h3>
+      <p class="modal-sub">Your sizing kit is queued. Reservation <b id="resCode">H01-0000</b> — keep it for the demo.</p>
+      <button class="btn btn-ghost" type="button" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+  const doc = document;
+  const $ = (s, c) => (c || doc).querySelector(s);
+  const $$ = (s, c) => Array.from((c || doc).querySelectorAll(s));
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* footer year */
+  const year = $('#year');
+  if (year) year.textContent = new Date().getFullYear();
+
+  /* nav */
+  const nav = $('#nav'), burger = $('#burger'), links = $('#navLinks');
+  const onScroll = () => { if (nav) nav.classList.toggle('scrolled', window.scrollY > 10); };
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  const closeMenu = () => {
+    if (!burger) return;
+    burger.setAttribute('aria-expanded', 'false');
+    links.classList.remove('open');
+  };
+  if (burger) {
+    burger.addEventListener('click', () => {
+      const open = burger.getAttribute('aria-expanded') === 'true';
+      burger.setAttribute('aria-expanded', String(!open));
+      links.classList.toggle('open', !open);
+    });
+    $$('a', links).forEach(a => a.addEventListener('click', closeMenu));
+    doc.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+    window.addEventListener('resize', () => { if (window.innerWidth > 880) closeMenu(); });
+  }
+
+  /* scroll reveal */
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduce) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    reveals.forEach(el => io.observe(el));
+  } else {
+    reveals.forEach(el => el.classList.add('in'));
+  }
+
+  /* hero: typed note + recording timer */
+  const noteEl = $('#heroNote');
+  const notes = [
+    'Maya moved the launch to Oct 14. Pricing page freezes Sept 30.',
+    'Idea: call the first step “First Light.” One screen, no password.',
+    'Tomás recommended The Creative Act. Send him the deck.'
+  ];
+  if (noteEl && !reduce) {
+    let idx = 0;
+    const run = () => {
+      const text = notes[idx];
+      let c = 0;
+      noteEl.classList.remove('out');
+      noteEl.textContent = '';
+      const step = () => {
+        noteEl.textContent = text.slice(0, ++c);
+        if (c < text.length) {
+          setTimeout(step, 24 + Math.random() * 26);
+        } else {
+          setTimeout(() => {
+            noteEl.classList.add('out');
+            setTimeout(() => { idx = (idx + 1) % notes.length; run(); }, 420);
+          }, 3000);
+        }
+      };
+      step();
+    };
+    run();
+  }
+  const recTime = $('#recTime');
+  if (recTime && !reduce) {
+    let s = 42;
+    setInterval(() => {
+      s = (s + 1) % 3600;
+      recTime.textContent = String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0');
+    }, 1000);
+  }
+
+  /* feature cards: cursor glow */
+  $$('.b-card').forEach(card => {
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+
+  /* ask demo */
+  const QA = {
+    launch: { q: 'When is the launch?', src: 'sync', match: 98, a: 'Maya moved the launch to <mark>October 14</mark>, with a soft launch for waitlist members on <mark>October 7</mark>. She wants the pricing page frozen by September 30.' },
+    books: { q: 'What did Tomás recommend?', src: 'tomas', match: 96, a: 'Tomás recommended <mark>The Creative Act</mark> by Rick Rubin and <mark>Working in Public</mark> by Nadia Eghbal. He said both are short enough to finish on a flight.' },
+    owe: { q: 'What do I owe Priya?', src: 'priya', match: 99, a: 'Two things: the <mark>revised budget by Thursday</mark>, and an intro to the design lead at Lumen. Halo has already added both to your tasks.' },
+    idea: { q: 'What was the onboarding idea?', src: 'ideas', match: 94, a: 'You wanted to call the first step <mark>“First Light”</mark> — one screen, no password, then straight into the first note.' }
+  };
+  const NOTES = {
+    sync: 'Product sync · Tue 10:04 AM',
+    tomas: 'Coffee with Tomás · Fri 3:18 PM',
+    priya: '1:1 with Priya · Mon 9:30 AM',
+    ideas: 'Voice memo — walk · Sun 8:12 AM',
+    standup: 'Design standup · Wed 9:02 AM'
+  };
+  const answerEl = $('#askAnswer');
+  const chips = $$('.chip-q');
+  const noteCards = $$('.note');
+  const askInput = $('#askInput');
+  let thinkTimer = null;
+
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function typeHTML(el, html, done) {
+    el.innerHTML = html;
+    const chars = [];
+    const walker = doc.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    const texts = [];
+    while (walker.nextNode()) texts.push(walker.currentNode);
+    texts.forEach(t => {
+      const frag = doc.createDocumentFragment();
+      Array.from(t.textContent).forEach(ch => {
+        const s = doc.createElement('span');
+        s.className = 'ch';
+        s.textContent = ch;
+        frag.appendChild(s);
+        chars.push(s);
+      });
+      t.parentNode.replaceChild(frag, t);
+    });
+    let i = 0;
+    (function step() {
+      if (i >= chars.length) { if (done) done(); return; }
+      chars[i++].classList.add('on');
+      setTimeout(step, 16);
+    })();
+  }
+
+  function pick(q) {
+    const s = q.toLowerCase();
+    const has = (...w) => w.some(x => s.includes(x));
+    if (has('launch', 'october', 'ship', 'release', 'when is')) return 'launch';
+    if (has('book', 'recommend', 'tomás', 'tomas', 'read')) return 'books';
+    if (has('priya', 'owe', 'budget', 'thursday', 'intro', 'task')) return 'owe';
+    if (has('onboard', 'first light', 'idea', 'name the')) return 'idea';
+    return null;
+  }
+
+  function render(key, custom) {
+    if (!answerEl) return;
+    const data = QA[key] || {
+      q: custom,
+      src: 'standup',
+      match: 91,
+      a: 'I found 3 notes that mention “<mark>' + esc(custom) + '</mark>”. The closest is <mark>Design standup</mark> — ask a follow-up and I’ll narrow it down.'
+    };
+    clearTimeout(thinkTimer);
+    answerEl.innerHTML = '<div class="thinking" aria-hidden="true"><i></i><i></i><i></i></div>';
+    noteCards.forEach(n => {
+      const hit = n.dataset.id === data.src;
+      n.classList.toggle('hit', hit);
+      if (hit) n.querySelector('.match').textContent = data.match + '% match';
+    });
+    chips.forEach(c => c.setAttribute('aria-pressed', String(c.dataset.q === key)));
+    thinkTimer = setTimeout(() => {
+      answerEl.innerHTML = '<p class="ask-q"></p><p class="ask-a"></p><div class="ask-src"><span>Source</span><b></b></div>';
+      answerEl.querySelector('.ask-q').textContent = 'You asked · “' + data.q + '”';
+      const aEl = answerEl.querySelector('.ask-a');
+      const src = answerEl.querySelector('.ask-src');
+      src.querySelector('b').textContent = NOTES[data.src];
+      if (reduce) { aEl.innerHTML = data.a; src.classList.add('on'); return; }
+      typeHTML(aEl, data.a, () => src.classList.add('on'));
+    }, reduce ? 0 : 520);
+  }
+
+  chips.forEach(c => c.addEventListener('click', () => render(c.dataset.q)));
+  const askForm = $('#askForm');
+  if (askForm) {
+    askForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const q = askInput.value.trim();
+      if (!q) { askInput.focus(); return; }
+      render(pick(q), q);
+    });
+  }
+
+  /* pricing billing toggle */
+  const billBtns = $$('[data-bill]');
+  billBtns.forEach(btn => btn.addEventListener('click', () => {
+    const yearly = btn.dataset.bill === 'yearly';
+    billBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+    $$('[data-m]').forEach(el => { el.textContent = yearly ? el.dataset.y : el.dataset.m; });
+    $$('[data-note]').forEach(el => { el.textContent = yearly ? el.dataset.y : el.dataset.m; });
+  }));
+
+  /* faq accordion */
+  const faqBtns = $$('.faq-q');
+  const setFaq = (btn, open) => {
+    btn.setAttribute('aria-expanded', String(open));
+    const panel = doc.getElementById(btn.getAttribute('aria-controls'));
+    if (panel) panel.classList.toggle('open', open);
+  };
+  faqBtns.forEach(btn => btn.addEventListener('click', () => {
+    const open = btn.getAttribute('aria-expanded') === 'true';
+    faqBtns.forEach(o => { if (o !== btn) setFaq(o, false); });
+    setFaq(btn, !open);
+  }));
+
+  /* reservation dialog */
+  const dlg = $('#reserve');
+  const resForm = $('#resForm');
+  const resDone = $('#resDone');
+  const resPlan = $('#resPlan');
+  const openReserve = plan => {
+    if (!dlg) return;
+    if (plan && resPlan) resPlan.value = plan;
+    resForm.hidden = false;
+    resDone.hidden = true;
+    if (typeof dlg.showModal === 'function') dlg.showModal();
+    else dlg.setAttribute('open', '');
+    const email = resForm.querySelector('input[type="email"]');
+    if (email) setTimeout(() => email.focus(), 60);
+  };
+  const closeReserve = () => {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') dlg.close();
+    else dlg.removeAttribute('open');
+  };
+  $$('[data-reserve]').forEach(el => el.addEventListener('click', e => {
+    e.preventDefault();
+    openReserve(el.dataset.reserve);
+  }));
+  $$('[data-close]', dlg).forEach(el => el.addEventListener('click', closeReserve));
+  if (dlg) dlg.addEventListener('click', e => { if (e.target === dlg) closeReserve(); });
+  if (resForm) {
+    resForm.addEventListener('submit', e => {
+      e.preventDefault();
+      if (!resForm.reportValidity()) return;
+      const code = $('#resCode');
+      if (code) code.textContent = 'H01-' + Math.floor(1000 + Math.random() * 9000);
+      resForm.hidden = true;
+      resDone.hidden = false;
+    });
+  }
+})();
+</script>
+</body>
+</html>

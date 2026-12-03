@@ -1,0 +1,17 @@
+{
+ "skill": "confetti-club-slides",
+ "title": "Confetti Club Slides",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 18.8,
+ "cost_usd": 0.5739,
+ "tokens": {
+  "input": 6958007,
+  "cached_input": 6885264,
+  "output": 55312,
+  "reasoning": 33975
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/confetti-club-slides"
+}

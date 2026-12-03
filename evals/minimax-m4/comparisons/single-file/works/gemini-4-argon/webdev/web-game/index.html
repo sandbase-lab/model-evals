@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Gutter Sailor</title>
+<style>
+  body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #11161d;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  #gameContainer {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    max-height: 850px;
+    box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    overflow: hidden;
+  }
+  canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: rgba(17, 22, 29, 0.75);
+    color: #f0f4f8;
+    text-align: center;
+    transition: opacity 0.3s;
+    backdrop-filter: blur(3px);
+  }
+  h1 {
+    font-size: 3rem;
+    margin: 0 0 10px 0;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    color: #e2e8f0;
+    text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+  }
+  p {
+    font-size: 1.1rem;
+    color: #94a3b8;
+    max-width: 80%;
+    line-height: 1.5;
+    margin: 0 0 30px 0;
+  }
+  .btn {
+    padding: 15px 40px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    color: #1e293b;
+    background: #f8fafc;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(255,255,255,0.2);
+    transition: transform 0.1s, background 0.2s;
+  }
+  .btn:hover {
+    background: #e2e8f0;
+  }
+  .btn:active {
+    transform: scale(0.95);
+  }
+  #hud {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: #f8fafc;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+  }
+  .hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div id="gameContainer">
+  <canvas id="gameCanvas" width="480" height="800"></canvas>
+  
+  <div id="hud" class="hidden">
+    <div>SCORE: <span id="scoreVal">0</span></div>
+    <div>BEST: <span id="highScoreVal">0</span></div>
+  </div>
+
+  <div id="startScreen" class="overlay">
+    <h1>Gutter Sailor</h1>
+    <p>Steer the paper boat through the rainy street.<br>Collect autumn leaves.<br>Avoid the storm drains!</p>
+    <p style="font-size: 0.9rem; color: #cbd5e1;">Use <b>Arrow Keys / A,D</b> or <b>Touch Sides</b> to steer.</p>
+    <button class="btn" id="startBtn">SET SAIL</button>
+  </div>
+
+  <div id="gameOverScreen" class="overlay hidden">
+    <h1 style="color: #f87171;">SUNK!</h1>
+    <p id="finalScoreText">You scored 0 points.</p>
+    <button class="btn" id="restartBtn">SAIL AGAIN</button>
+  </div>
+</div>
+
+<script>
+/**
+ * AUDIO SYSTEM (Web Audio API)
+ */
+class SoundSystem {
+  constructor() {
+    this.ctx = null;
+    this.rainNode = null;
+    this.rainGain = null;
+  }
+
+  init() {
+    if (this.ctx) return;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    this.ctx = new AudioContext();
+    this.startRainSound();
+  }
+
+  startRainSound() {
+    // Generate white noise for rain
+    const bufferSize = this.ctx.sampleRate * 2;
+    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = Math.random() * 2 - 1;
+    }
+
+    this.rainNode = this.ctx.createBufferSource();
+    this.rainNode.buffer = buffer;
+    this.rainNode.loop = true;
+
+    // Bandpass filter to make noise sound like rain
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 1200;
+    filter.Q.value = 0.7;
+
+    this.rainGain = this.ctx.createGain();
+    this.rainGain.gain.value = 0.12;
+
+    this.rainNode.connect(filter);
+    filter.connect(this.rainGain);
+    this.rainGain.connect(this.ctx.destination);
+
+    this.rainNode.start();
+  }
+
+  playLeaf() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(523.25, now); // C5
+    osc.frequency.exponentialRampToValueAtTime(1046.50, now + 0.12); // C6
+
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.15);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.15);
+  }
+
+  playDrain() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(180, now);
+    osc.frequency.exponentialRampToValueAtTime(35, now + 0.7);
+
+    // Wobble effect
+    const lfo = this.ctx.createOscillator();
+    lfo.frequency.value = 15;
+    const lfoGain = this.ctx.createGain();
+    lfoGain.gain.value = 20;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+    lfo.start(now);
+    lfo.stop(now + 0.7);
+
+    gain.gain.setValueAtTime(0.3, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.7);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.7);
+  }
+
+  playBump() {
+    if (!this.ctx) return;
+    const now = this.ctx.currentTime;
+    const osc = this.ctx.createOscillator();
+    const gain = this.ctx.createGain();
+
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(120, now);
+    osc.frequency.linearRampToValueAtTime(50, now + 0.08);
+
+    gain.gain.setValueAtTime(0.2, now);
+    gain.gain.linearRampToValueAtTime(0.01, now + 0.08);
+
+    osc.connect(gain);
+    gain.connect(this.ctx.destination);
+
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+}
+
+/**
+ * GAME LOGIC & RENDERING
+ */
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const W = canvas.width;
+const H = canvas.height;
+const CURB_WIDTH = 45;
+
+const sound = new SoundSystem();
+
+// UI Elements
+const startScreen = document.getElementById('startScreen');
+const gameOverScreen = document.getElementById('gameOverScreen');
+const hud = document.getElementById('hud');
+const scoreVal = document.getElementById('scoreVal');
+const highScoreVal = document.getElementById('highScoreVal');
+const finalScoreText = document.getElementById('finalScoreText');
+
+// Game State
+let state = 'MENU'; // MENU, PLAYING, SINKING, GAMEOVER
+let score = 0;
+let highScore = localStorage.getItem('gutterSailorBest') || 0;
+highScoreVal.innerText = highScore;
+
+let gameSpeed = 280; // pixels per second
+let timeAlive = 0;
+let lastTime = 0;
+
+// Input State
+const keys = { left: false, right: false };
+let touchLeft = false;
+let touchRight = false;
+
+// Entities
+let boat = {};
+let leaves = [];
+let drains = [];
+let raindrops = [];
+let splashes = [];
+let waterLines = [];
+let floatingTexts = [];
+
+let leafSpawnTimer = 0;
+let drainSpawnTimer = 0;
+
+// Initialize background elements
+for (let i = 0; i < 40; i++) {
+  waterLines.push({
+    x: CURB_WIDTH + Math.random() * (W - CURB_WIDTH * 2),
+    y: Math.random() * H,
+    len: 30 + Math.random() * 60,
+    speedMod: 0.8 + Math.random() * 0.4
+  });
+}
+for (let i = 0; i < 80; i++) {
+  raindrops.push({
+    x: Math.random() * W,
+    y: Math.random() * H,
+    len: 15 + Math.random() * 15,
+    speed: 700 + Math.random() * 300
+  });
+}
+
+function resetGame() {
+  score = 0;
+  scoreVal.innerText = score;
+  gameSpeed = 280;
+  timeAlive = 0;
+  
+  boat = {
+    x: W / 2,
+    y: H * 0.78,
+    vx: 0,
+    width: 32,
+    height: 55,
+    angle: 0,
+    scale: 1,
+    sinkTarget: null
+  };
+
+  leaves = [];
+  drains = [];
+  splashes = [];
+  floatingTexts = [];
+  leafSpawnTimer = 0.5;
+  drainSpawnTimer = 1.5;
+}
+
+// Controls Setup
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+  if (e.key === ' ' && (state === 'MENU' || state === 'GAMEOVER')) startGame();
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+  if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+});
+
+function handleTouch(e) {
+  if (state === 'PLAYING') e.preventDefault();
+  touchLeft = false;
+  touchRight = false;
+  const rect = canvas.getBoundingClientRect();
+  for (let i = 0; i < e.touches.length; i++) {
+    const tx = e.touches[i].clientX - rect.left;
+    if (tx < rect.width / 2) touchLeft = true;
+    else touchRight = true;
+  }
+}
+
+canvas.addEventListener('touchstart', handleTouch, { passive: false });
+canvas.addEventListener('touchmove', handleTouch, { passive: false });
+canvas.addEventListener('touchend', handleTouch, { passive: false });
+
+document.getElementById('startBtn').addEventListener('click', startGame);
+document.getElementById('restartBtn').addEventListener('click', startGame);
+
+function startGame() {
+  sound.init();
+  if (sound.ctx && sound.ctx.state === 'suspended') {
+    sound.ctx.resume();
+  }
+  resetGame();
+  state = 'PLAYING';
+  startScreen.classList.add('hidden');
+  gameOverScreen.classList.add('hidden');
+  hud.classList.remove('hidden');
+}
+
+function triggerGameOver(drain) {
+  state = 'SINKING';
+  boat.sinkTarget = drain;
+  sound.playDrain();
+  
+  if (score > highScore) {
+    highScore = score;
+    localStorage.setItem('gutterSailorBest', highScore);
+    highScoreVal.innerText = highScore;
+  }
+}
+
+/**
+ * UPDATE LOOP
+ */
+function update(dt) {
+  // Always update ambient rain & water
+  updateEnvironment(dt);
+
+  if (state === 'PLAYING') {
+    timeAlive += dt;
+    // Increase difficulty
+    gameSpeed = 280 + (timeAlive * 7); 
+    
+    // Boat movement
+    const accel = 1500;
+    const friction = 0.88;
+    
+    if (keys.left || touchLeft) boat.vx -= accel * dt;
+    if (keys.right || touchRight) boat.vx += accel * dt;
+    
+    boat.vx *= Math.pow(friction, dt * 60);
+    boat.x += boat.vx * dt;
+    boat.angle = (boat.vx / 450) * 0.45; // Tilt with velocity
+
+    // Curb collision
+    const minX = CURB_WIDTH + boat.width * 0.6;
+    const maxX = W - CURB_WIDTH - boat.width * 0.6;
+    if (boat.x < minX) {
+      boat.x = minX;
+      if (boat.vx < -100) sound.playBump();
+      boat.vx = Math.abs(boat.vx) * 0.4;
+    } else if (boat.x > maxX) {
+      boat.x = maxX;
+      if (boat.vx > 100) sound.playBump();
+      boat.vx = -Math.abs(boat.vx) * 0.4;
+    }
+
+    // Spawning Drains
+    drainSpawnTimer -= dt;
+    if (drainSpawnTimer <= 0) {
+      spawnDrain();
+      // Spawn faster as game speeds up
+      const minInterval = Math.max(0.45, 1.6 - timeAlive * 0.015);
+      drainSpawnTimer = minInterval + Math.random() * 0.6;
+    }
+
+    // Spawning Leaves
+    leafSpawnTimer -= dt;
+    if (leafSpawnTimer <= 0) {
+      spawnLeaf();
+      leafSpawnTimer = 0.4 + Math.random() * 0.7;
+    }
+
+    // Update Drains
+    for (let i = drains.length - 1; i >= 0; i--) {
+      let d = drains[i];
+      d.y += gameSpeed * dt;
+      d.swirlAngle += 4 * dt;
+
+      // Suction & Collision
+      const dx = d.x - boat.x;
+      const dy = d.y - boat.y;
+      const dist = Math.hypot(dx, dy);
+
+      // Pull boat slightly if close
+      if (dist < d.radius * 2.5) {
+        const pull = (1 - dist / (d.radius * 2.5)) * 500;
+        boat.vx += (dx / dist) * pull * dt;
+      }
+
+      // Hitbox check
+      if (dist < d.radius + boat.width * 0.35) {
+        triggerGameOver(d);
+      }
+
+      if (d.y > H + 100) drains.splice(i, 1);
+    }
+
+    // Update Leaves
+    for (let i = leaves.length - 1; i >= 0; i--) {
+      let l = leaves[i];
+      l.y += (gameSpeed * 0.95) * dt;
+      l.wobble += l.wobbleSpeed * dt;
+      l.x = l.baseX + Math.sin(l.wobble) * 18;
+      l.angle = Math.cos(l.wobble) * 0.4 + l.baseAngle;
+
+      // Collect check
+      const dist = Math.hypot(l.x - boat.x, l.y - boat.y);
+      if (dist < l.radius + boat.width * 0.7) {
+        score += 10;
+        scoreVal.innerText = score;
+        sound.playLeaf();
+        floatingTexts.push({
+          x: l.x,
+          y: l.y,
+          text: '+10',
+          alpha: 1,
+          vy: -60
+        });
+        leaves.splice(i, 1);
+        continue;
+      }
+
+      if (l.y > H + 50) leaves.splice(i, 1);
+    }
+
+  } else if (state === 'SINKING') {
+    // Boat gets sucked into the drain
+    const d = boat.sinkTarget;
+    boat.x += (d.x - boat.x) * 8 * dt;
+    boat.y += (d.y - boat.y) * 8 * dt;
+    boat.angle += 12 * dt;
+    boat.scale -= 1.2 * dt;
+
+    if (boat.scale <= 0) {
+      boat.scale = 0;
+      state = 'GAMEOVER';
+      finalScoreText.innerText = `You collected ${score / 10} leaves for ${score} points.`;
+      gameOverScreen.classList.remove('hidden');
+      hud.classList.add('hidden');
+    }
+  }
+
+  // Update Floating Texts
+  for (let i = floatingTexts.length - 1; i >= 0; i--) {
+    let ft = floatingTexts[i];
+    ft.y += ft.vy * dt;
+    ft.alpha -= 1.5 * dt;
+    if (ft.alpha <= 0) floatingTexts.splice(i, 1);
+  }
+}
+
+function updateEnvironment(dt) {
+  const currentSpeed = (state === 'PLAYING') ? gameSpeed : 150;
+
+  // Water flow lines
+  for (let wl of waterLines) {
+    wl.y += currentSpeed * wl.speedMod * dt;
+    if (wl.y > H) {
+      wl.y = -wl.len;
+      wl.x = CURB_WIDTH + Math.random() * (W - CURB_WIDTH * 2);
+    }
+  }
+
+  // Raindrops
+  for (let r of raindrops) {
+    r.y += r.speed * dt;
+    r.x -= r.speed * 0.15 * dt; // Slight wind angle
+    if (r.y > H) {
+      r.y = -20;
+      r.x = Math.random() * (W + 100);
+    }
+  }
+
+  // Random water splashes
+  if (Math.random() < 0.4) {
+    splashes.push({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 1,
+      maxR: 6 + Math.random() * 8,
+      alpha: 0.6
+    });
+  }
+
+  for (let i = splashes.length - 1; i >= 0; i--) {
+    let s = splashes[i];
+    s.r += 25 * dt;
+    s.y += currentSpeed * 0.5 * dt; // Drift with water
+    s.alpha = 0.6 * (1 - s.r / s.maxR);
+    if (s.r >= s.maxR) splashes.splice(i, 1);
+  }
+}
+
+function spawnDrain() {
+  const radius = 34;
+  const margin = CURB_WIDTH + radius + 10;
+  const x = margin + Math.random() * (W - margin * 2);
+  
+  drains.push({
+    x: x,
+    y: -60,
+    radius: radius,
+    swirlAngle: Math.random() * Math.PI * 2
+  });
+}
+
+function spawnLeaf() {
+  const radius = 14;
+  const margin = CURB_WIDTH + 30;
+  let x = margin + Math.random() * (W - margin * 2);
+  const y = -40;
+
+  // Avoid spawning directly inside a drain
+  for (let d of drains) {
+    if (Math.hypot(x - d.x, y - d.y) < d.radius + 40) {
+      return; // Skip this leaf
+    }
+  }
+
+  const colors = ['#f59e0b', '#ef4444', '#eab308', '#d97706', '#84cc16'];
+  leaves.push({
+    baseX: x,
+    x: x,
+    y: y,
+    radius: radius,
+    color: colors[Math.floor(Math.random() * colors.length)],
+    wobble: Math.random() * Math.PI * 2,
+    wobbleSpeed: 2 + Math.random() * 2,
+    baseAngle: (Math.random() - 0.5),
+    angle: 0
+  });
+}
+
+/**
+ * RENDERING
+ */
+function draw() {
+  // 1. Gutter Background (Wet Asphalt)
+  ctx.fillStyle = '#1e2631';
+  ctx.fillRect(0, 0, W, H);
+
+  // Darker wet channels near the curbs
+  const gradLeft = ctx.createLinearGradient(CURB_WIDTH, 0, CURB_WIDTH + 60, 0);
+  gradLeft.addColorStop(0, 'rgba(10, 15, 22, 0.7)');
+  gradLeft.addColorStop(1, 'rgba(10, 15, 22, 0)');
+  ctx.fillStyle = gradLeft;
+  ctx.fillRect(CURB_WIDTH, 0, 60, H);
+
+  const gradRight = ctx.createLinearGradient(W - CURB_WIDTH, 0, W - CURB_WIDTH - 60, 0);
+  gradRight.addColorStop(0, 'rgba(10, 15, 22, 0.7)');
+  gradRight.addColorStop(1, 'rgba(10, 15, 22, 0)');
+  ctx.fillStyle = gradRight;
+  ctx.fillRect(W - CURB_WIDTH - 60, 0, 60, H);
+
+  // 2. Water Flow Lines
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.12)';
+  ctx.lineWidth = 2;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  for (let wl of waterLines) {
+    ctx.moveTo(wl.x, wl.y);
+    ctx.lineTo(wl.x, wl.y + wl.len);
+  }
+  ctx.stroke();
+
+  // 3. Curbs / Sidewalk
+  drawCurbs();
+
+  // 4. Drains
+  for (let d of drains) {
+    drawDrain(d);
+  }
+
+  // 5. Leaves
+  for (let l of leaves) {
+    drawLeaf(l);
+  }
+
+  // 6. Paper Boat
+  if (state === 'PLAYING' || state === 'SINKING') {
+    drawBoat();
+  }
+
+  // 7. Rain Splashes
+  ctx.lineWidth = 1.5;
+  for (let s of splashes) {
+    ctx.strokeStyle = `rgba(203, 213, 225, ${s.alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  // 8. Floating Score Texts
+  ctx.font = 'bold 20px sans-serif';
+  ctx.textAlign = 'center';
+  for (let ft of floatingTexts) {
+    ctx.fillStyle = `rgba(253, 224, 71, ${ft.alpha})`;
+    ctx.fillText(ft.text, ft.x, ft.y);
+  }
+
+  // 9. Falling RainStreaks
+  ctx.strokeStyle = 'rgba(226, 232, 240, 0.35)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  for (let r of raindrops) {
+    ctx.moveTo(r.x, r.y);
+    ctx.lineTo(r.x - r.len * 0.15, r.y + r.len);
+  }
+  ctx.stroke();
+}
+
+function drawCurbs() {
+  // Left Curb
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(0, 0, CURB_WIDTH, H);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(CURB_WIDTH - 6, 0, 6, H); // Curb edge highlight
+
+  // Right Curb
+  ctx.fillStyle = '#334155';
+  ctx.fillRect(W - CURB_WIDTH, 0, CURB_WIDTH, H);
+  ctx.fillStyle = '#475569';
+  ctx.fillRect(W - CURB_WIDTH, 0, 6, H);
+
+  // Curb joints (moving with gameSpeed to show motion)
+  const offset = (timeAlive * gameSpeed) % 120;
+  ctx.strokeStyle = '#1e293b';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let y = offset - 120; y < H; y += 120) {
+    ctx.moveTo(0, y);
+    ctx.lineTo(CURB_WIDTH, y);
+    ctx.moveTo(W - CURB_WIDTH, y);
+    ctx.lineTo(W, y);
+  }
+  ctx.stroke();
+}
+
+function drawDrain(d) {
+  ctx.save();
+  ctx.translate(d.x, d.y);
+
+  // Outer water vortex/whirlpool
+  ctx.save();
+  ctx.rotate(d.swirlAngle);
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+  ctx.lineWidth = 3;
+  for (let i = 0; i < 4; i++) {
+    ctx.rotate(Math.PI / 2);
+    ctx.beginPath();
+    ctx.arc(0, 0, d.radius * 1.25, 0, Math.PI * 0.6);
+    ctx.stroke();
+  }
+  ctx.restore();
+
+  // Dark pit
+  ctx.fillStyle = '#090b10';
+  ctx.beginPath();
+  ctx.arc(0, 0, d.radius, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Iron Grate Bars (clipped to circle)
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(0, 0, d.radius - 2, 0, Math.PI * 2);
+  ctx.clip();
+
+  ctx.strokeStyle = '#334155';
+  ctx.lineWidth = 5;
+  for (let x = -d.radius + 10; x < d.radius; x += 13) {
+    ctx.beginPath();
+    ctx.moveTo(x, -d.radius);
+    ctx.lineTo(x, d.radius);
+    ctx.stroke();
+  }
+  // Crossbar
+  ctx.beginPath();
+  ctx.moveTo(-d.radius, 0);
+  ctx.lineTo(d.radius, 0);
+  ctx.stroke();
+  ctx.restore();
+
+  // Metal Rim
+  ctx.strokeStyle = '#475569';
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(0, 0, d.radius, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawLeaf(l) {
+  ctx.save();
+  ctx.translate(l.x, l.y);
+  ctx.rotate(l.angle);
+
+  // Drop shadow on water
+  ctx.fillStyle = 'rgba(0,0,0,0.35)';
+  ctx.beginPath();
+  ctx.moveTo(2, -l.radius + 3);
+  ctx.quadraticCurveTo(l.radius + 2, 3, 2, l.radius + 3);
+  ctx.quadraticCurveTo(-l.radius + 2, 3, 2, -l.radius + 3);
+  ctx.fill();
+
+  // Leaf Body
+  ctx.fillStyle = l.color;
+  ctx.beginPath();
+  ctx.moveTo(0, -l.radius);
+  ctx.quadraticCurveTo(l.radius, 0, 0, l.radius);
+  ctx.quadraticCurveTo(-l.radius, 0, 0, -l.radius);
+  ctx.fill();
+
+  // Stem & Vein
+  ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(0, -l.radius + 3);
+  ctx.lineTo(0, l.radius + 5);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawBoat() {
+  ctx.save();
+  ctx.translate(boat.x, boat.y);
+  ctx.rotate(boat.angle);
+  ctx.scale(boat.scale, boat.scale);
+
+  // Water Wake (Ripples behind boat)
+  if (state === 'PLAYING') {
+    ctx.strokeStyle = 'rgba(226, 232, 240, 0.3)';
+    ctx.lineWidth = 2;
+    const wakeFlicker = Math.sin(timeAlive * 25) * 3;
+    ctx.beginPath();
+    ctx.moveTo(-8, 22);
+    ctx.lineTo(-18 - wakeFlicker, 45);
+    ctx.moveTo(8, 22);
+    ctx.lineTo(18 + wakeFlicker, 45);
+    ctx.stroke();
+  }
+
+  // Boat Shadow
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.beginPath();
+  ctx.moveTo(4, -28 + 5);
+  ctx.lineTo(18, 5);
+  ctx.lineTo(4, 28 + 5);
+  ctx.lineTo(-10, 5);
+  ctx.closePath();
+  ctx.fill();
+
+  // Origami Paper Boat Geometry (Top-Down 3/4 View)
+  // Left Hull Outer
+  ctx.fillStyle = '#e2e8f0';
+  ctx.beginPath();
+  ctx.moveTo(0, -30); // Bow
+  ctx.lineTo(-16, 2);
+  ctx.lineTo(0, 28);  // Stern
+  ctx.closePath();
+  ctx.fill();
+
+  // Right Hull Outer (Slightly shaded for 3D look)
+  ctx.fillStyle = '#cbd5e1';
+  ctx.beginPath();
+  ctx.moveTo(0, -30);
+  ctx.lineTo(16, 2);
+  ctx.lineTo(0, 28);
+  ctx.closePath();
+  ctx.fill();
+
+  // Inner Crease / Deck recess
+  ctx.fillStyle = '#94a3b8';
+  ctx.beginPath();
+  ctx.moveTo(0, -20);
+  ctx.lineTo(-11, 2);
+  ctx.lineTo(0, 18);
+  ctx.lineTo(11, 2);
+  ctx.closePath();
+  ctx.fill();
+
+  // Center Sail Peak (Brightest)
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.moveTo(0, -14); // Peak top
+  ctx.lineTo(-10, 3);
+  ctx.lineTo(0, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#f1f5f9';
+  ctx.beginPath();
+  ctx.moveTo(0, -14);
+  ctx.lineTo(10, 3);
+  ctx.lineTo(0, 12);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.restore();
+}
+
+/**
+ * MAIN LOOP
+ */
+function gameLoop(timestamp) {
+  if (!lastTime) lastTime = timestamp;
+  let dt = (timestamp - lastTime) / 1000;
+  lastTime = timestamp;
+
+  // Cap dt to prevent huge jumps if tab is inactive
+  if (dt > 0.1) dt = 0.1;
+
+  update(dt);
+  draw();
+
+  requestAnimationFrame(gameLoop);
+}
+
+// Start the loop immediately so background rain renders on menu
+requestAnimationFrame(gameLoop);
+</script>
+</body>
+</html>

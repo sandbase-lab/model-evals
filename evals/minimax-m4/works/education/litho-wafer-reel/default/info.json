@@ -1,0 +1,18 @@
+{
+ "skill": "litho-wafer-reel",
+ "title": "Litho Wafer Reel",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 28.5,
+ "cost_usd": 0.4387,
+ "tokens": {
+  "input": 4426461,
+  "cached_input": 4348220,
+  "output": 51188,
+  "reasoning": 33106
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/litho-wafer-reel"
+}

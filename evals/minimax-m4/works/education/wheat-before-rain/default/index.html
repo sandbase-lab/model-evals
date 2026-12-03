@@ -1,0 +1,1417 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>The Last Dry Hour · Tollbar Field</title>
+<style>
+:root{--paper:#f2e9cf;--rule:rgba(242,233,207,.4);--chip:rgba(22,27,35,.4);--brass:#e6c272}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#384250}
+body{color:var(--paper);font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Songti SC","Noto Serif CJK SC",Georgia,serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+#stage{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+@media (pointer:fine){#stage{cursor:none}}
+.wash{position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(140% 100% at 58% 42%,rgba(0,0,0,0) 58%,rgba(18,22,30,.34) 100%),linear-gradient(180deg,rgba(18,22,30,.22),rgba(18,22,30,0) 18%)}
+.cap{position:fixed;left:clamp(16px,3vw,38px);top:clamp(14px,3.2vh,32px);z-index:3;max-width:min(440px,calc(100vw - 32px));pointer-events:none}
+.cap h1{font-weight:400;font-style:italic;font-size:clamp(19px,2.2vw,28px);line-height:1.15;text-shadow:0 1px 16px rgba(16,20,28,.55)}
+.cap .sub{display:block;margin-top:5px;font:500 10px/1.4 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.22em;text-transform:uppercase;opacity:.7}
+.wx{pointer-events:auto;margin-top:13px;display:inline-flex;align-items:center;gap:9px;max-width:100%;border:1px solid var(--rule);background:var(--chip);-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px);color:var(--paper);border-radius:999px;padding:5px 14px 5px 6px;font:500 10.5px/1.25 ui-monospace,"SF Mono",Menlo,monospace;letter-spacing:.13em;text-transform:uppercase;text-align:left;cursor:pointer;transition:background .3s,border-color .3s,transform .2s}
+.wx:hover{background:rgba(22,27,35,.62);border-color:rgba(242,233,207,.72)}
+.wx:active{transform:scale(.97)}
+.wx:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+.wx svg{width:24px;height:24px;flex:none}
+.wx #needle{transition:transform .9s cubic-bezier(.3,1.4,.5,1);transform-origin:12px 12px}
+.wx .go{opacity:.55;font-family:inherit;font-style:italic;letter-spacing:.04em;text-transform:none;white-space:nowrap}
+.wx.rush .go{opacity:1;color:var(--brass)}
+.hint{position:fixed;left:50%;bottom:clamp(14px,3.4vh,30px);transform:translateX(-50%);z-index:3;width:max-content;max-width:min(680px,calc(100vw - 32px));text-align:center;font-style:italic;font-size:clamp(12px,1.2vw,14px);line-height:1.5;padding:7px 18px;border-radius:16px;background:rgba(30,24,14,.3);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.45);transition:opacity 1.4s}
+.hint.dim{opacity:.45}
+#ring{position:fixed;left:0;top:0;width:30px;height:30px;margin:-15px 0 0 -15px;border:1.5px solid rgba(242,233,207,.78);border-radius:50%;pointer-events:none;z-index:4;opacity:0;transition:opacity .3s,width .35s,height .35s,margin .35s,border-color .35s}
+#ring.on{opacity:1}
+#ring.press{width:64px;height:64px;margin:-32px 0 0 -32px;border-color:rgba(230,194,114,.9)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:520px){.wx .go{display:none}.cap .sub{letter-spacing:.14em}}
+@media (pointer:coarse){#ring{display:none}}
+</style>
+</head>
+<body>
+<canvas id="stage" role="img"></canvas>
+<div class="wash" aria-hidden="true"></div>
+<header class="cap">
+  <h1 id="ttl"></h1>
+  <span class="sub" id="sub"></span>
+  <button class="wx" id="wx" type="button">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.6" fill="none" stroke="currentColor" stroke-opacity=".45"/><path d="M5.2 15.6a7.6 7.6 0 0 1 13.6 0" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-dasharray="1 2.2"/><path id="needle" d="M12 12.6V4.4" stroke="#e6c272" stroke-width="1.6" stroke-linecap="round"/><circle cx="12" cy="12.6" r="1.7" fill="currentColor"/></svg>
+    <span id="obs"></span><span class="go" id="go"></span>
+  </button>
+</header>
+<p class="hint" id="hint"></p>
+<div id="ring" aria-hidden="true"></div>
+<div class="sr" id="live" role="status"></div>
+
+<script type="module">
+/* field.js — a field of wheat under a travelling gust front. The wind
+ * lives on a low-resolution grid projected into perspective (u, log-Z)
+ * space; each stalk is a damped spring that reads the field at its
+ * ground position.
+ *
+ * Mechanism (gust-front stalk field):
+ *   Grid: rows get denser toward the horizon — `rowY = hy + GH·(j/(GY−1))^GEXP`
+ *   with GEXP>1, so few cells cover the far field and many the near.
+ *   Each cell holds (X,Z) world pos + noise coords (nx,nz).
+ *   `sample(x,y)` bilinearly interpolates the field at a screen point.
+ *   `evalField()`: base wind (turbulence sin products) + for each front
+ *   `f` a travelling band: projected distance `q = X·dx + Z·dz − f.p`,
+ *   front head at `q=0`; `q>0` (behind) decays `exp(−q/le)` and darkens
+ *   the *leading* shoulder `exp(−q/sh) − exp(−q/le)`; `q<0` (ahead)
+ *   decays `exp(q/tl)` and pales the crop (the silvery underside). A
+ *   squall is a front with a curved centreline `q += curv·l²/(1+tr)`
+ *   and lateral gaussian `exp(−l²/w²)` that widens as it runs. A puff
+ *   is a local gaussian burst pushed by the pointer. Light: four soft
+ *   cloud-shadow gaussians + one travelling sun patch in (u, logZ).
+ *   Per cell `tone = .52 + .52·(|w|/(1+.55|w|) − baseRef) + frontTone
+ *   + light` — wind strength itself pales the crop where it blows hard.
+ *   Stalks: `N` in typed arrays (x, y screen; flex spring constant,
+ *   stiffness, phase); per frame the stalk's tip target is the wind
+ *   vector projected to screen and it integrates a damped spring.
+ *   Depth bands draw far stalks as batched strokes, near ones in detail.
+ */
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+class Field {
+  /* Screen space: W×H, horizon hy, field height GH = H−hy, cx = W/2.
+   * World space: X = u·A·Z, Z = s^−DEPTH — a perspective ground plane. */
+  constructor(W, H, R, opt) {
+    opt = opt || {}
+    this.W = W; this.H = H
+    this.R = R || mulberry(11)
+    this.cx = W / 2
+    this.hy = opt.hy == null ? H * .34 : opt.hy       /* horizon y */
+    this.GH = H - this.hy
+    this.T = opt.T || (H - this.hy)                  /* field depth on screen */
+    this.A = opt.A || 1.1                            /* lateral world scale */
+    this.DEPTH = opt.DEPTH || .42                    /* Z = s^−DEPTH */
+    this.GX = opt.GX || 72; this.GY = opt.GY || 121
+    this.GEXP = opt.GEXP || 2.6                      /* row density to horizon */
+    const GN = this.GX * this.GY
+    this.GN = GN
+    this.gX = new Float32Array(GN); this.gZ = new Float32Array(GN)
+    this.gNX = new Float32Array(GN); this.gNZ = new Float32Array(GN)
+    this.gU = new Float32Array(GN); this.gL = new Float32Array(GN); this.gS = new Float32Array(GN)
+    this.gWx = new Float32Array(GN); this.gWz = new Float32Array(GN)
+    this.gTone = new Float32Array(GN); this.gLight = new Float32Array(GN)
+    this.rowY = new Float32Array(this.GY)
+    this.buildGrid()
+    this.fronts = []; this.puffs = []
+    this.baseWind = 0; this.storm = 0; this.time = 0
+    this.shadows = [
+      { u: -.7, l: .25, ru: .6, rl: .3, sp: .030 },
+      { u: .15, l: 1.25, ru: .45, rl: .22, sp: .022 },
+      { u: 1.0, l: .7, ru: .5, rl: .26, sp: .026 },
+      { u: -1.3, l: 1.75, ru: .5, rl: .16, sp: .018 },
+    ]
+    this.sunI = 1
+  }
+  sOf(y) { const s = (y - this.hy) / this.T; return s < .004 ? .004 : s }
+  ZofS(s) { return Math.pow(s, -this.DEPTH) }
+  buildGrid() {
+    const { GX, GY, W, hy, GH, GEXP, A, cx, DEPTH } = this
+    for (let j = 0; j < GY; j++) {
+      const y = hy + GH * Math.pow(j / (GY - 1), GEXP); this.rowY[j] = y
+      const s = this.sOf(y), Z = this.ZofS(s)
+      for (let i = 0; i < GX; i++) {
+        const k = j * GX + i, x = i / (GX - 1) * W, u = (x - cx) / (W / 2)
+        this.gU[k] = u; this.gX[k] = u * A * Z; this.gZ[k] = Z; this.gL[k] = Math.log(Z); this.gS[k] = s
+        this.gNX[k] = u * A * Math.sqrt(Z) * 2.4; this.gNZ[k] = 3.2 * Math.log(Z)
+      }
+    }
+  }
+  /* world (X,Z) → screen (x,y) */
+  toScreen(X, Z) {
+    const s = Math.pow(Z, -1 / this.DEPTH)
+    const y = this.hy + s * this.T
+    const x = this.cx + X / (this.A * Z) * (this.W / 2)
+    return [x, y]
+  }
+  /* screen → grid-cell bilinear sample → {wx, wz, tone, light} */
+  sample(x, y) {
+    const { GX, GY, W, hy, GH, GEXP } = this
+    const gx = clamp(x / W, 0, 1) * (GX - 1), i = Math.min(GX - 2, gx | 0), fx = gx - i
+    const gy = Math.pow(clamp((y - hy) / GH, 0, 1), 1 / GEXP) * (GY - 1), j = Math.min(GY - 2, gy | 0), fy = gy - j
+    const k = j * GX + i
+    const a = (1 - fx) * (1 - fy), b = fx * (1 - fy), c = (1 - fx) * fy, d = fx * fy
+    return {
+      wx: this.gWx[k] * a + this.gWx[k + 1] * b + this.gWx[k + GX] * c + this.gWx[k + GX + 1] * d,
+      wz: this.gWz[k] * a + this.gWz[k + 1] * b + this.gWz[k + GX] * c + this.gWz[k + GX + 1] * d,
+      tone: this.gTone[k] * a + this.gTone[k + 1] * b + this.gTone[k + GX] * c + this.gTone[k + GX + 1] * d,
+      light: this.gLight[k] * a + this.gLight[k + 1] * b + this.gLight[k + GX] * c + this.gLight[k + GX + 1] * d,
+    }
+  }
+  /* a travelling gust front, angle in degrees from screen-left */
+  spawnFront(angDeg, str, speed) {
+    const ang = angDeg * PI / 180, dx = Math.cos(ang), dz = Math.sin(ang)
+    const Zc = 8.5, Xc = this.A * Zc
+    const cs = [[-this.A, 1], [this.A, 1], [-Xc, Zc], [Xc, Zc]]
+    let pmin = 1e9, pmax = -1e9
+    for (const [ux, uz] of cs) { const p = ux * dx + uz * dz; pmin = Math.min(pmin, p); pmax = Math.max(pmax, p) }
+    this.fronts.push({
+      sq: false, dx, dz, p: pmin - .25, pmax: pmax + 2.5,
+      speed: speed == null ? .55 + this.R() * .6 : speed,
+      str: str == null ? .5 + .42 * this.R() : str,
+      tail: .24 + this.R() * .38, le: .035, sh: .15, tl: .5,
+      wob: .08 + .2 * this.R(), wk: .7 + this.R() * 1.1, ph: this.R() * 6,
+      mk: .35 + this.R() * .6, mp: this.R() * 6,
+    })
+    if (this.fronts.length > 9) this.fronts.splice(0, 1)
+  }
+  /* a squall: front along a screen-direction, from a screen point */
+  squall(x, y, ux, uy, spd) {
+    y = clamp(y, this.hy + this.T * .05, this.H)
+    const s = this.sOf(y), Z = this.ZofS(s), X = (x - this.cx) / (this.W / 2) * this.A * Z
+    let dx = ux * (2 * this.A * Z / this.W), dz = -uy * (this.DEPTH * Z / (s * this.T))
+    let n = Math.hypot(dx, dz) || 1; dx /= n; dz /= n
+    if (dz < .52) { dz = .52; dx = (dx < 0 ? -1 : 1) * Math.sqrt(1 - dz * dz) * (Math.abs(dx) > .02 ? 1 : 0); n = Math.hypot(dx, dz); dx /= n; dz /= n }
+    const p0 = X * dx + Z * dz
+    this.fronts.push({
+      sq: true, dx, dz, p: p0 - .05, p0, Z0: Z, pmax: p0 + (9 - Z) / dz,
+      l0: Z * dx - X * dz, w0: .34, curv: .5,
+      speed: .56 * clamp(spd / 1800, .85, 1.25), str: 1.7, tail: .14, tl: .14,
+      le: .03, sh: .13, wob: 0, wk: 1, ph: 0, mk: 1, mp: 0,
+    })
+    if (this.fronts.length > 9) this.fronts.splice(0, 1)
+  }
+  /* a local puff pushed by the pointer (screen x,y, velocity vx,vy) */
+  addPuff(x, y, vx, vy, sp) {
+    const s = this.sOf(y), Z = this.ZofS(s), X = (x - this.cx) / (this.W / 2) * this.A * Z
+    const r = clamp(this.W * .085, 36, 92)
+    this.puffs.push({
+      X, Z, rx: r * (2 * this.A * Z / this.W), rz: r * (this.DEPTH * Z / (s * this.T)),
+      dx: vx / sp, dz: -vy / sp, str: clamp(.35 + sp / 950, .4, 1.45), life: 1,
+      vX: vx * (2 * this.A * Z / this.W) * .55, vZ: -vy * (this.DEPTH * Z / (s * this.T)) * .55,
+    })
+    if (this.puffs.length > 14) this.puffs.shift()
+  }
+  evalLight() {
+    const { GN, gU, gL, gLight, shadows, sunI, storm } = this
+    const su = (this.sunX - this.cx) / (this.W / 2) + .1 * Math.sin(this.time * .05)
+    const sl = .82 + .3 * Math.sin(this.time * .031 + 1)
+    const shK = .27 * (1 - .6 * storm), snK = .36 * sunI
+    for (let k = 0; k < GN; k++) {
+      const u = gU[k], l = gL[k]
+      let sh = 0
+      for (const b of shadows) {
+        const d = (u - b.u) / b.ru, e = (l - b.l) / b.rl, v = d * d + e * e
+        if (v < 6) sh += Math.exp(-v)
+      }
+      const d = (u - su) / .44, e = (l - sl) / .4, v = d * d + e * e
+      gLight[k] = (v < 7 ? snK * Math.exp(-v) : 0) - shK * (sh > 1 ? 1 : sh)
+    }
+  }
+  evalField() {
+    const { GN, gX, gZ, gNX, gNZ, gWx, gWz, gTone, gLight, fronts, puffs } = this
+    const t = this.time, base = this.baseWind, bref = base * .8 / (1 + .44 * base)
+    for (let k = 0; k < GN; k++) {
+      const X = gX[k], Z = gZ[k]
+      let tone = 0, wx, wz
+      const nx = gNX[k], nz = gNZ[k]
+      const n1 = Math.sin(nx * 1.25 - t * 1.6 + 1.4 * Math.sin(nz * .8 + t * .45))
+      const n2 = Math.sin(nz * 1.55 - t * 1.15 + 1.7 * Math.sin(nx * .75 - t * .33))
+      const n3 = Math.sin(nx * 3.3 + nz * 2.6 - t * 2.8) * Math.sin(nx * 2.2 - nz * 3.4 + t * 2.0)
+      wx = base * (.72 + .55 * n1 * n2 + .3 * n3); wz = base * (.28 + .24 * n2)
+      for (const f of fronts) {
+        let q = X * f.dx + Z * f.dz - f.p
+        if (q < -5 * f.tl) continue
+        let l = Z * f.dx - X * f.dz, m, a, e
+        if (f.sq) {
+          l -= f.l0; const tr = f.p - f.p0, w = f.w0 + .3 * tr
+          q += f.curv / (1 + .45 * tr) * l * l
+          m = Math.exp(-(l * l) / (w * w)) / (1 + .035 * tr)
+        } else { q += f.wob * Math.sin(l * f.wk + f.ph); m = .74 + .26 * Math.sin(l * f.mk + f.mp) }
+        if (q > 0) {
+          if (q > 6 * f.sh) continue
+          e = Math.exp(-q / f.le); a = f.str * m * e
+          tone -= (f.sq ? .5 : .4) * f.str * m * (Math.exp(-q / f.sh) - e)
+        } else { a = f.str * m * Math.exp(q / f.tl); if (f.sq) tone += .1 * a }
+        wx += a * f.dx; wz += a * f.dz
+      }
+      for (const f of puffs) {
+        const q = (X - f.X) / f.rx, l = (Z - f.Z) / f.rz, m = q * q + l * l
+        if (m > 7) continue
+        const a = f.str * f.life * Math.exp(-m); wx += a * f.dx; wz += a * f.dz
+      }
+      gWx[k] = wx; gWz[k] = wz
+      const m = Math.hypot(wx, wz)
+      gTone[k] = .52 + .52 * (m / (1 + .55 * m) - bref) + tone + gLight[k]
+    }
+  }
+  /* advance fronts + puffs + light + field; dt in seconds */
+  step(dt) {
+    this.time += dt
+    for (const f of this.fronts) { f.p += f.speed * dt * (1 + this.storm * .4) }
+    this.fronts = this.fronts.filter(f => f.p < f.pmax)
+    for (const p of this.puffs) { p.X += p.vX * dt; p.Z += p.vZ * dt; p.life -= dt * .5 }
+    this.puffs = this.puffs.filter(p => p.life > 0)
+    this.sunX = this.cx + Math.sin(this.time * .04) * this.W * .3
+    this.sunY = this.hy + this.GH * .4
+    this.evalLight(); this.evalField()
+  }
+}
+
+/* the crop: N stalks in typed arrays, springs to the sampled wind */
+class Stalks {
+  constructor(field, N, R) {
+    this.f = field; this.N = N; this.R = R || mulberry(41)
+    this.x = new Float32Array(N); this.y = new Float32Array(N)
+    this.s = new Float32Array(N)      /* depth s ∈[0,1] */
+    this.flex = new Float32Array(N)   /* spring constant */
+    this.kk = new Float32Array(N)     /* damping */
+    this.ph = new Float32Array(N)     /* sway phase */
+    this.tx = new Float32Array(N)     /* tip offset x */
+    this.ty = new Float32Array(N)
+    this.vx = new Float32Array(N); this.vy = new Float32Array(N)
+    this.bend = new Float32Array(N)   /* current bend magnitude */
+    this.lean = new Float32Array(N)   /* rest lean */
+    this.build()
+  }
+  build() {
+    const { f, N, R } = this
+    /* count rows until we have ~N stalks, growing `mult` so cells get
+     * finer toward the horizon; then collect all (x, t) pairs — t runs
+     * to GH, so the crop covers the whole field. */
+    const target = N, a = .05, b = .06, tMax = f.GH
+    let mult = 1
+    const count = m => {
+      let n = 0, t = 1.2, gy, gx
+      while (t < tMax) {
+        gy = Math.max(1.5 * m, a * t); gx = Math.max(3.1 * m, b * t)
+        n += Math.ceil((f.W + gx) / gx); t += gy
+      }
+      return n
+    }
+    while (count(mult) > target && mult < 7) mult *= 1.06
+    const pts = []
+    let t = 1.2, i = 0
+    while (t < tMax && i < N) {
+      const gy = Math.max(1.5 * mult, a * t), gx = Math.max(3.1 * mult, b * t)
+      const cnt = Math.ceil((f.W + gx) / gx)
+      for (let k = 0; k < cnt && i < N; k++, i++) {
+        this.x[i] = (k + R() * .92 - .46) * gx
+        this.y[i] = f.hy + t + R() * gy
+        this.s[i] = f.sOf(this.y[i])
+        this.flex[i] = .8 + R() * 1.4
+        this.kk[i] = .82 + R() * .12
+        this.ph[i] = R() * TAU
+        this.lean[i] = (R() - .5) * .4
+      }
+      t += gy
+    }
+    this.built = i
+    this.N = i                /* only `built` stalks are real */
+  }
+  /* integrate one frame: each stalk's tip chases the wind vector. */
+  step(dt, time) {
+    const { f, N } = this
+    for (let i = 0; i < N; i++) {
+      const sm = f.sample(this.x[i], this.y[i])
+      /* tip target = wind (world) projected to screen offset + sway */
+      const sc = 60 * (this.s[i] ** .5)          /* shorter in the distance */
+      const wxp = sm.wx * sc, wzp = -sm.wz * sc * .3
+      const sway = Math.sin(time * 1.4 + this.ph[i]) * .18 * sc
+      const tX = (wxp + sway) * this.flex[i] + this.lean[i] * sc * .4
+      const tY = Math.abs(wxp + sway) * -.35 + wzp * .4 - this.flex[i] * 4
+      /* damped spring */
+      const ax = (tX - this.tx[i]) * .14 - this.vx[i] * .18
+      const ay = (tY - this.ty[i]) * .14 - this.vy[i] * .18
+      this.vx[i] += ax; this.vy[i] += ay
+      this.tx[i] += this.vx[i]; this.ty[i] += this.vy[i]
+      /* bend excludes the always-on sway: track the wind-driven part */
+      const windX = tX - sway * this.flex[i] - this.lean[i] * sc * .4
+      const windY = tY + this.flex[i] * 4 - wzp * .4
+      this.bend[i] = Math.hypot(windX, windY) / sc
+    }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "The Last Dry Hour · Tollbar Field",
+  "title": "The last dry hour",
+  "sub": "Tollbar Field · storm coming in from the west",
+  "hint": "Draw the pointer through the crop to comb it. Flick fast and a squall runs uphill, hold still to part the ears, tap once to put up a skylark.",
+  "advance": "turn the sky",
+  "advanceAria": "Turn the sky on to its next change",
+  "aria": "Ripe upland wheat on a west-facing slope under a darkening sky, with a lone oak, a line of telegraph poles and a far hedge and farmhouse; gusts cross the crop as moving bands of light and shade.",
+  "obs": [
+   "Still air, high cloud",
+   "Breeze backing into the west",
+   "Gusts combing the hill",
+   "Rain slanting on the wind",
+   "The shower dragging east",
+   "Sun through the cloud break"
+  ],
+  "say": {
+   "lark": "A skylark climbs out of the wheat.",
+   "squall": "A squall runs up the slope.",
+   "thunder": "Thunder rolls over the hedge."
+  },
+  "notes": "A perspective wind grid over several thousand painted stalks, each a damped spring that leans with the wind it samples. Gust fronts and pointer squalls travel across it, paling the crop ahead and darkening it behind. The sky turns through a three-minute weather loop."
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "docTitle": "最后一个干爽的小时 · 道栏坡",
+  "title": "麦子熟了，雷声在山脊上滚",
+  "sub": "道栏坡 · 风暴正从西边压过来",
+  "hint": "用指针梳过麦田；快速一甩，阵风就沿坡卷上去；按住不动，麦穗向两边分开；轻点一下，惊起一只云雀。",
+  "advance": "下一段天色",
+  "advanceAria": "让天色进入下一段变化",
+  "aria": "西边天色渐暗的坡地上是一片成熟的麦田，田边有一棵孤树和一列电线杆，远处是树篱与农舍；阵风掠过，麦浪推出明暗相间的波纹。",
+  "obs": [
+   "无风，云层很高",
+   "风向转西",
+   "阵风梳过山坡",
+   "风雨斜斜地压下来",
+   "阵雨向东拖走",
+   "云缝里透出日光"
+  ],
+  "say": {
+   "lark": "一只云雀从麦田里飞起来了。",
+   "squall": "一阵风沿坡跑了上去。",
+   "thunder": "树篱那边雷声滚过。"
+  },
+  "notes": "一张透视风场覆盖几千根手绘麦秆，每根都是一个阻尼弹簧，按所在位置的风倾斜。阵风前沿和指针甩出的风沿风场推进，前面的麦子发亮，后面的转暗。天色按三分钟一轮的天气循环变化。"
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+
+const $ = (s) => document.querySelector(s)
+const say = (k) => { const line = BRIEF.say && BRIEF.say[k]; if (line) $('#live').textContent = line }
+
+/* ---------- copy (every visible string comes from the brief) ---------- */
+document.title = BRIEF.docTitle || BRIEF.title || ''
+$('#ttl').textContent = BRIEF.title || ''
+$('#sub').textContent = BRIEF.sub || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#go').textContent = BRIEF.advance || ''
+$('#wx').setAttribute('aria-label', BRIEF.advanceAria || '')
+const cv = $('#stage'), g = cv.getContext('2d')
+cv.setAttribute('aria-label', BRIEF.aria || '')
+const OBS = BRIEF.obs || []
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- palette: our own straw, slate and hedge tones ---------- */
+const PAL = {
+  straw: [[42, 33, 18], [98, 70, 31], [160, 116, 47], [208, 164, 84], [234, 204, 138], [247, 233, 192]],
+  haze: [172, 176, 170], slate: [80, 90, 104],
+  skyHi: [52, 60, 74], skyMid: [98, 108, 122], skyLow: [184, 180, 164], skyRim: [224, 212, 178],
+  cloudDeep: [40, 46, 58], cloudMid: [92, 101, 116], cloudLit: [208, 204, 190], rim: [255, 246, 220],
+  ridgeFar: [128, 138, 146], ridgeNear: [100, 112, 102], hedge: [54, 64, 46], wood: [52, 46, 38],
+  poppy: [206, 50, 36], poppyDeep: [118, 22, 20], corn: [72, 102, 196], cornDeep: [38, 54, 122], leaf: [66, 80, 40],
+  bird: [30, 32, 38], lark: [112, 88, 60],
+}
+const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+const strawAt = (t) => { const P = PAL.straw, n = P.length - 1, x = clamp(t, 0, 1) * n, i = Math.min(n - 1, x | 0); return mix3(P[i], P[i + 1], x - i) }
+const sheet = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) })
+const shadeOf = (tone) => clamp(.5 + (tone - .5) * 1.9, 0, 1)
+const NB = 14
+
+/* ---------- weather clock: calm → gusts → rain → clearing, 180 s loop ---------- */
+const CYCLE = 180, STOPS = [0, 12, 50, 92, 128, 150]
+const WX = { tau: 30, run: 0, storm: 0, rain: 0, flash: 0, bolt: null, boltIn: 6, phase: -1, target: null, nextFront: .6, first: true }
+const EV = mulberry(733)
+function phaseAt(u) { if (WX.run < 1.4) return 0; let p = 0; for (let k = 0; k < STOPS.length; k++) if (u >= STOPS[k]) p = k; return p }
+function advanceWeather() {
+  const p = phaseAt(WX.tau), next = STOPS[(Math.max(p, 0) + 1) % STOPS.length]
+  WX.target = next; WX.run = Math.max(WX.run, 1.5); $('#wx').classList.add('rush')
+}
+
+let W = 0, H = 0, dpr = 1, field, stalks, look, clock = 0
+/* resolution scale: drops a step when frames run long, so slow devices keep moving */
+let quality = 1
+const HAND = { on: false, x: 0, y: 0, t: 0, amt: 0 }
+
+/* ---------- sky sprites ---------- */
+function cumulus(w, h, seed, heft) {
+  const r = mulberry(seed), pad = Math.ceil(h * .3) + 4, cw = w + pad * 2, ch = h + pad * 2, blobs = []
+  const n = Math.round(6 + (w / h) * 5)
+  for (let k = 0; k < n; k++) {
+    const u = (k + .2 + r() * .6) / n, crown = Math.pow(Math.sin(Math.PI * u), .8)
+    const rad = h * (.16 + .26 * crown) * (.75 + .5 * r())
+    blobs.push([pad + u * w, pad + h * .78 - crown * h * (.25 + .3 * r()) - rad * .2, rad])
+  }
+  for (let k = 0; k < n / 2; k++) {
+    const u = .18 + .64 * r(), crown = Math.sin(Math.PI * u), rad = h * (.1 + .15 * crown) * (.7 + .5 * r())
+    blobs.push([pad + u * w, pad + h * .42 - crown * h * .3 * r(), rad])
+  }
+  const shape = sheet(cw, ch), m = shape.getContext('2d')
+  m.filter = `blur(${Math.max(1.2, h * .025).toFixed(1)}px)`
+  m.fillStyle = '#fff'; m.beginPath()
+  m.ellipse(pad + w / 2, pad + h * .8, w * .48, h * .14, 0, 0, TAU)
+  for (const [x, y, rad] of blobs) { m.moveTo(x + rad, y); m.arc(x, y, rad, 0, TAU) }
+  m.fill(); m.filter = 'none'
+  const body = sheet(cw, ch), b = body.getContext('2d')
+  b.drawImage(shape, 0, 0)
+  b.globalCompositeOperation = 'source-in'
+  const lg = b.createLinearGradient(0, pad, 0, pad + h)
+  lg.addColorStop(0, rgb(mix3(PAL.cloudMid, PAL.cloudLit, .52 - .4 * heft)))
+  lg.addColorStop(.55, rgb(mix3(PAL.cloudMid, PAL.cloudDeep, .18 + .5 * heft)))
+  lg.addColorStop(1, rgb(mix3(PAL.cloudDeep, [28, 31, 40], .35 * heft)))
+  b.fillStyle = lg; b.fillRect(0, 0, cw, ch)
+  b.globalCompositeOperation = 'source-atop'
+  for (const [x, y, rad] of blobs) {
+    const lx = x + rad * .35, ly = y - rad * .4
+    const lit = b.createRadialGradient(lx, ly, 0, lx, ly, rad * 1.05)
+    lit.addColorStop(0, rgb(PAL.cloudLit, .36 * (1 - .5 * heft))); lit.addColorStop(1, rgb(PAL.cloudLit, 0))
+    b.fillStyle = lit; b.fillRect(lx - rad * 1.1, ly - rad * 1.1, rad * 2.2, rad * 2.2)
+    const dx = x - rad * .25, dy = y + rad * .55
+    const dk = b.createRadialGradient(dx, dy, 0, dx, dy, rad)
+    dk.addColorStop(0, rgb(PAL.cloudDeep, .34)); dk.addColorStop(1, rgb(PAL.cloudDeep, 0))
+    b.fillStyle = dk; b.fillRect(dx - rad, dy - rad, rad * 2, rad * 2)
+  }
+  const rim = sheet(cw, ch), q = rim.getContext('2d'), off = Math.max(2, h * .045)
+  q.drawImage(shape, 0, 0)
+  q.globalCompositeOperation = 'source-in'; q.fillStyle = rgb(PAL.rim); q.fillRect(0, 0, cw, ch)
+  q.globalCompositeOperation = 'destination-out'; q.drawImage(shape, -off, off * 1.2)
+  return { body, rim, w: cw, h: ch, pad }
+}
+
+function rainShaft(w, h, seed) {
+  const c = sheet(w + h * .4, h), q = c.getContext('2d'), r = mulberry(seed)
+  const lg = q.createLinearGradient(0, 0, 0, h)
+  lg.addColorStop(0, rgb(PAL.slate, .55)); lg.addColorStop(.75, rgb(PAL.slate, .3)); lg.addColorStop(1, rgb(PAL.slate, 0))
+  q.fillStyle = lg; q.beginPath(); q.moveTo(h * .3, 0); q.lineTo(h * .3 + w, 0); q.lineTo(w * .96, h); q.lineTo(w * .06, h); q.closePath(); q.fill()
+  q.strokeStyle = rgb([200, 204, 206], .16); q.lineWidth = .7; q.beginPath()
+  for (let k = 0; k < w / 4; k++) { const x = h * .3 + r() * w, y = r() * h * .5, len = h * (.3 + r() * .5); q.moveTo(x, y); q.lineTo(x - len * .28, y + len) }
+  q.stroke()
+  return c
+}
+
+function horizonStrip() {
+  const hb = Math.ceil(field.hy * .2) + 10, c = sheet(W * dpr, hb * dpr), q = c.getContext('2d'), r = mulberry(612)
+  q.scale(dpr, dpr)
+  const base = hb - 2
+  const ridge = (amp, k1, k2, ph, col) => {
+    q.fillStyle = col; q.beginPath(); q.moveTo(0, hb)
+    for (let x = 0; x <= W + 6; x += 6) {
+      const u = x / W, lift = .55 + .3 * Math.sin(u * k1 + ph) + .15 * Math.sin(u * k2 + ph * 1.7) + .05 * Math.sin(u * k2 * 3.1)
+      q.lineTo(x, base - amp * lift)
+    }
+    q.lineTo(W + 6, hb); q.closePath(); q.fill()
+  }
+  ridge(hb * .72, 5.3, 13.1, 1.1, rgb(mix3(PAL.ridgeFar, PAL.haze, .35)))
+  ridge(hb * .42, 7.9, 19.7, 2.6, rgb(mix3(PAL.ridgeNear, PAL.haze, .3)))
+  for (let k = 0; k < 7; k++) {
+    const x = r() * W, wd = W * (.04 + r() * .07), y = base - hb * (.07 + r() * .12)
+    q.fillStyle = rgb(mix3(k % 2 ? [198, 172, 106] : [118, 134, 92], PAL.haze, .45), .65)
+    q.beginPath(); q.moveTo(x, y); q.lineTo(x + wd, y - hb * .035); q.lineTo(x + wd * 1.08, y + hb * .045); q.lineTo(x - wd * .08, y + hb * .055); q.closePath(); q.fill()
+  }
+  const hedge = mix3(PAL.hedge, PAL.haze, .2)
+  q.fillStyle = rgb(hedge); q.beginPath(); q.moveTo(0, base + 2)
+  let gap = 0
+  for (let x = 0; x <= W + 3; x += 3) {
+    if (gap <= 0 && r() < .012) gap = 18 + r() * 60
+    gap -= 3
+    const crown = gap > 0 ? 1 : 3 + 3.6 * Math.abs(Math.sin(x * .09) * Math.sin(x * .023 + 2)) + r() * 1.6
+    q.lineTo(x, base - crown)
+  }
+  q.lineTo(W + 3, base + 2); q.closePath(); q.fill()
+  for (let k = 0; k < Math.round(W / 60); k++) {
+    const x = r() * W, rr = 3.5 + r() * r() * 9
+    q.beginPath(); q.ellipse(x, base - rr * .95, rr * .8, rr, 0, 0, TAU); q.fill()
+    q.fillStyle = rgb(mix3(hedge, PAL.cloudLit, .16)); q.beginPath(); q.ellipse(x + rr * .25, base - rr * 1.3, rr * .4, rr * .45, 0, 0, TAU); q.fill()
+    q.fillStyle = rgb(hedge)
+  }
+  const fx = W * .22, fy = base - 3, s = clamp(hb / 64, .7, 1.6)
+  q.fillStyle = rgb(mix3(hedge, [36, 40, 48], .4))
+  q.fillRect(fx, fy - 9 * s, 14 * s, 9 * s)
+  q.beginPath(); q.moveTo(fx - 1.5 * s, fy - 9 * s); q.lineTo(fx + 7 * s, fy - 15 * s); q.lineTo(fx + 15.5 * s, fy - 9 * s); q.closePath(); q.fill()
+  q.fillRect(fx + 10 * s, fy - 16 * s, 2 * s, 4.5 * s)
+  q.beginPath(); q.moveTo(fx + 17 * s, fy); q.lineTo(fx + 17 * s, fy - 7 * s); q.quadraticCurveTo(fx + 25 * s, fy - 14 * s, fx + 33 * s, fy - 7 * s); q.lineTo(fx + 33 * s, fy); q.closePath(); q.fill()
+  q.fillStyle = 'rgba(250,212,136,.8)'; q.fillRect(fx + 3 * s, fy - 6 * s, 1.7 * s, 1.7 * s)
+  return { c, hb }
+}
+
+function loneTree(h, seed) {
+  const r = mulberry(seed), w = h * 1.5, c = sheet(w * dpr, h * dpr), q = c.getContext('2d'), tips = []
+  q.scale(dpr, dpr)
+  q.strokeStyle = rgb(mix3(PAL.wood, PAL.hedge, .3)); q.lineCap = 'round'
+  const limb = (x, y, ang, len, wid, depth) => {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len
+    q.lineWidth = wid; q.beginPath(); q.moveTo(x, y); q.lineTo(x2, y2); q.stroke()
+    if (depth === 0) { tips.push([x2, y2]); return }
+    const forks = depth > 3 ? 2 : 2 + (r() < .45 ? 1 : 0)
+    for (let k = 0; k < forks; k++) {
+      const spread = (k - (forks - 1) / 2) * (.38 + r() * .22) + (r() - .5) * .2 - (ang + Math.PI / 2) * .18
+      limb(x2, y2, ang + spread, len * (.66 + r() * .14), wid * .64, depth - 1)
+    }
+  }
+  limb(w / 2, h, -Math.PI / 2 + (r() - .5) * .08, h * .3, h * .065, 5)
+  /* an oak reads as a dome: one broad mass behind the clumps on every tip */
+  let cx0 = 0, cy0 = 0, top = h
+  for (const [x, y] of tips) { cx0 += x; cy0 += y; top = Math.min(top, y) }
+  cx0 /= tips.length; cy0 /= tips.length
+  q.fillStyle = rgb(mix3(PAL.hedge, [24, 30, 26], .5)); q.beginPath(); q.ellipse(cx0, (cy0 + top) / 2 + h * .04, h * .42, (cy0 - top) / 2 + h * .14, 0, 0, TAU); q.fill()
+  const tones = [[mix3(PAL.hedge, [24, 30, 26], .45), -.5, .45, 1.3], [PAL.hedge, 0, 0, 1.1], [mix3(PAL.hedge, [150, 160, 110], .38), .45, -.5, .62]]
+  for (const [col, ox, oy, k] of tones) {
+    q.fillStyle = rgb(col); q.beginPath()
+    for (const [x, y] of tips) {
+      if (k < .6 && y > h * .45) continue
+      const rad = h * (.06 + .05 * r()) * k
+      q.moveTo(x + ox * rad + rad, y + oy * rad); q.arc(x + ox * rad, y + oy * rad, rad, 0, TAU)
+    }
+    q.fill()
+  }
+  return { c, w, h }
+}
+
+/* ---------- dressing: everything that is built once per size ---------- */
+function dress() {
+  const n = stalks.N, rnd = mulberry(5150)
+  const ht = new Float32Array(n), jit = new Float32Array(n), push = new Float32Array(n)
+  for (let i = 0; i < n; i++) {
+    const s = stalks.s[i]
+    ht[i] = (3 + field.T * .44 * Math.pow(s, 1.05)) * (.78 + rnd() * .44)
+    jit[i] = (rnd() - .5) * .24
+  }
+  const cuts = [0, .015, .03, .05, .08, .12, .17, .23, .31, .4, .5, .62, .75, .88, 2]
+  const chunks = []
+  let i0 = 0
+  for (let c = 1; c < cuts.length && i0 < n; c++) {
+    let i1 = i0, hs = 0
+    while (i1 < n && stalks.s[i1] < cuts[c]) { hs += ht[i1]; i1++ }
+    if (i1 > i0) {
+      const hm = hs / (i1 - i0), sMid = (cuts[c - 1] + Math.min(1, cuts[c])) / 2
+      chunks.push({ i0, i1, hm, s: sMid, y0: stalks.y[i0], y1: stalks.y[i1 - 1], mode: hm < 10 ? 0 : hm < 58 ? 1 : 2, haze: Math.pow(1 - clamp(sMid, 0, 1), 6) * .62 })
+    }
+    i0 = i1
+  }
+  /* clouds: three drifting layers plus a heavy ceiling */
+  const cr = mulberry(2718), hy = field.hy, clouds = []
+  const layer = (L, count, yA, yB, wA, wB, ratio, heftA, heftB, speed) => {
+    for (let k = 0; k < count; k++) {
+      const w = Math.round(W * (wA + cr() * (wB - wA))), h = Math.round(w * ratio * (.85 + cr() * .3))
+      const spr = cumulus(w, h, 100 + L * 17 + k, heftA + cr() * (heftB - heftA))
+      clouds.push({ L, spr, x0: (k + cr() * .6) / count * (W + spr.w), y: hy * (yA + cr() * (yB - yA)) - spr.h * .5, speed: speed * (.8 + cr() * .4) })
+    }
+  }
+  layer(0, 5, .62, .84, .14, .26, .26, .22, .45, 3.5)
+  layer(1, 4, .3, .56, .26, .42, .24, .5, .72, 8)
+  layer(2, 3, -.02, .2, .5, .78, .2, .8, .95, 14)
+  const shaftHost = clouds.filter((c) => c.L === 1)[1] || clouds[0]
+  const shaft = rainShaft(shaftHost.spr.w * .55, Math.max(20, hy * .5), 55)
+  /* props: lone tree, telegraph poles, flowers through the crop */
+  const props = []
+  const treeS = .05, treeY = hy + treeS * field.T, tree = loneTree(Math.max(48, field.T * .2), 909)
+  props.push({ kind: 'tree', y: treeY, x: field.cx + .42 * W / 2, spr: tree })
+  const poles = []
+  for (const Z of [1.55, 2.0, 2.6, 3.4, 4.5, 6.0, 8.0]) {
+    const [x, y] = field.toScreen(-1.05, Z), s = field.sOf(y), h = 2.5 * field.T * s
+    poles.push({ x, y, s, h, top: y - h, arm: h * .085 })
+  }
+  for (let k = 1; k < poles.length; k++) props.push({ kind: 'pole', y: poles[k].y, k })
+  const fr = mulberry(1213), flowers = [], heaps = []
+  for (let k = 0; k < 8; k++) heaps.push([fr() * W, .08 + fr() * .85])
+  const fN = W < 720 ? 46 : 110
+  for (let k = 0; k < fN; k++) {
+    const [hx, hs] = heaps[k % heaps.length], s = clamp(hs + (fr() - .5) * .16, .04, .97)
+    const y = field.hy + s * field.T, x = hx + (fr() - .5) * W * .18 * (.3 + s)
+    flowers.push({ x, y, s, kind: fr() < .62 ? 0 : 1, h: (3 + field.T * .44 * Math.pow(s, 1.05)) * (.95 + fr() * .25), r: Math.max(1.1, s * field.T * .02), b: 0, v: 0, ph: fr() * TAU })
+  }
+  for (const f of flowers) props.push({ kind: 'flower', y: f.y, f })
+  props.sort((a, b) => a.y - b.y)
+  /* foreground margin: grass blades and a few tall flowers in front of the crop */
+  const mr = mulberry(31337), blades = [], front = []
+  for (let k = 0, m = Math.round(W / 7); k < m; k++) {
+    const x = (k + mr()) / m * W, edge = Math.pow(Math.abs(x / W - .5) * 2, 1.8)
+    blades.push({ x, h: H * (.025 + .07 * mr() * mr() + .08 * edge * mr()), w: 1.2 + mr() * 2.2, lean: (mr() - .5) * .45, tone: mr(), b: 0, v: 0 })
+  }
+  for (const [fx, fh, kind] of [[.045, .16, 0], [.085, .1, 1], [.16, .13, 0], [.83, .12, 1], [.9, .18, 0], [.955, .11, 0], [.6, .07, 1]]) {
+    front.push({ x: fx * W, y: H + 2, s: 1.1, kind, h: fh * H, r: clamp(H * .011, 6, 11) * (.85 + mr() * .3), b: 0, v: 0, ph: mr() * TAU })
+  }
+  /* birds */
+  const br = mulberry(4040)
+  const swallows = [.16, .23, .3, .41, .5, .63].slice(0, W < 720 ? 4 : 6).map((u, k) => ({ u, k, mode: 'perch', t: 0, away: 0, ph: br() * TAU, f1: .5 + br() * .5, f2: .9 + br() * .7, x: 0, y: 0, face: br() < .5 ? -1 : 1, delay: k * .08 + br() * .1 }))
+  const rooks = []
+  for (let k = 0; k < 8; k++) rooks.push({ a: br() * TAU, rx: W * (.06 + br() * .1), ry: hy * (.05 + br() * .07), sp: (.18 + br() * .14) * (br() < .5 ? 1 : -1), ph: br() * TAU, sz: 2.4 + br() * 2 })
+  const ground = sheet(96, 64)
+  return {
+    ht, jit, push, chunks, clouds, shaft, shaftHost, props, poles, flowers, blades, front, swallows, rooks,
+    horizon: horizonStrip(), ground, gctx: ground.getContext('2d'), gimg: ground.getContext('2d').createImageData(96, 64),
+    larks: [], chaff: [], wb: new Float32Array(WGW * WGH), wp: new Float32Array(WGW * WGH), skyCv: null, skyT: -1, cutY: field.hy, rainX: new Float32Array(900), rainY: new Float32Array(900), rainSeeded: false, parted: 0, squalls: 0,
+  }
+}
+
+function sizeCanvas() {
+  dpr = Math.min(1.5, devicePixelRatio || 1) * quality
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
+}
+function build() {
+  W = innerWidth; H = innerHeight
+  sizeCanvas()
+  field = new Field(W, H, mulberry(1907), { hy: Math.round(H * (W < H ? .37 : .33)) })
+  stalks = new Stalks(field, W < 720 ? 5600 : 13000, mulberry(41))
+  look = dress()
+  bakeCrop()
+  window.W = W
+}
+
+/* ---------- wires: a catenary between two arm tips ---------- */
+function wireAt(a, b, u) {
+  const k = 1.3, top = Math.cosh(k), here = Math.cosh(k * (2 * u - 1)), sag = Math.hypot(b[0] - a[0], b[1] - a[1]) * .05
+  return [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + sag * (top - here) / (top - 1)]
+}
+const armTip = (p, side) => [p.x + side * p.arm, p.top + p.h * .035]
+
+/* ---------- live elements ---------- */
+function flushSwallows(why) {
+  let n = 0
+  for (const b of look.swallows) if (b.mode === 'perch') { b.mode = 'lift'; b.t = -b.delay; b.away = 7 + EV() * 5; n++ }
+  if (n && why) say(why)
+}
+function raiseLark(x, y) {
+  if (look.larks.length >= 3) return
+  look.larks.push({ x, y, x0: x, y0: y, t: 0, life: 7.5, ph: EV() * TAU, drift: (EV() - .5) * 30 })
+  for (let k = 0; k < 8; k++) look.chaff.push({ x: x + (EV() - .5) * 14, y, vx: (EV() - .5) * 60, vy: -40 - EV() * 50, life: 1.6, sz: 1 + EV() * 1.4 })
+  say('lark')
+}
+function chaffAt(x, y, vx, vy, n) {
+  for (let k = 0; k < n; k++) look.chaff.push({ x: x + (EV() - .5) * 30, y: y - EV() * 30, vx: vx * .25 + (EV() - .5) * 40, vy: vy * .25 - 20 - EV() * 30, life: 1.2 + EV() * 1.4, sz: .8 + EV() * 1.6 })
+  if (look.chaff.length > 260) look.chaff.splice(0, look.chaff.length - 260)
+}
+function swipeSquall(x, y, dx, dy, speed) {
+  field.squall(x, y, dx, dy, speed); look.squalls++
+  chaffAt(x, y, dx * 3, dy * 3, 14); flushSwallows(); say('squall')
+}
+function press(x, y) { HAND.on = true; HAND.x = x; HAND.y = y; HAND.t = 0 }
+function release() { HAND.on = false }
+
+function tick(dt) {
+  clock += dt
+  /* weather */
+  WX.run += dt
+  const fast = WX.target != null ? 16 : 1
+  const before = WX.tau
+  WX.tau = (WX.tau + dt * fast) % CYCLE
+  if (WX.target != null) {
+    const passed = before <= WX.target ? WX.tau >= WX.target || WX.tau < before : WX.tau >= WX.target && WX.tau < before
+    if (passed) { WX.target = null; $('#wx').classList.remove('rush') }
+  }
+  const u = WX.tau
+  WX.storm = sstep(0, 92, u) * (1 - sstep(138, 168, u))
+  WX.rain = calm ? 0 : sstep(92, 100, u) * (1 - sstep(126, 140, u))
+  const enter = sstep(.15, 2.2, WX.run)
+  field.storm = WX.storm
+  field.baseWind = calm ? .12 : (.34 + .55 * WX.storm + .07 * Math.sin(WX.run * .23)) * enter
+  if (!calm) {
+    WX.nextFront -= dt
+    if (WX.nextFront <= 0) {
+      if (WX.first) { field.spawnFront(26, 1.05, .95); WX.first = false } else field.spawnFront(8 + EV() * 52, null, null)
+      WX.nextFront = (1.8 + EV() * 3.2) * (1 - .45 * WX.storm)
+    }
+    if (WX.storm > .66) {
+      WX.boltIn -= dt
+      if (WX.boltIn <= 0) {
+        WX.flash = 1; WX.boltIn = 4 + EV() * 8
+        const pts = [], x0 = W * (.12 + EV() * .7)
+        let x = x0, y = field.hy * (.3 + EV() * .15)
+        pts.push([x, y]); while (y < field.hy - 2) { y += 6 + EV() * 14; x += (EV() - .5) * 18; pts.push([x, Math.min(y, field.hy - 2)]) }
+        WX.bolt = pts; flushSwallows(); say('thunder')
+      }
+    }
+  }
+  WX.flash *= Math.exp(-dt * 4.2)
+  for (const b of field.shadows) { b.u += b.sp * dt * 2.4; if (b.u > 2) b.u -= 4 }
+  field.step(dt)
+  stalks.step(dt, field.time)
+  /* hand */
+  if (HAND.on) {
+    HAND.t += dt
+    if (HAND.t > .35) flushSwallows()
+    /* a held hand shakes loose a little chaff and keeps the air around it stirring */
+    if (HAND.y > field.hy && EV() < dt * 14) chaffAt(HAND.x + (EV() - .5) * 60, HAND.y, (EV() - .5) * 90, -30, 1)
+    if (EV() < dt * 3) field.addPuff(HAND.x, Math.max(HAND.y, field.hy + 4), (EV() - .5) * 160, -40, 120)
+  }
+  const kb = Math.exp(-dt / 5), kp = Math.exp(-dt / 3.5)
+  for (let k = 0; k < look.wb.length; k++) { look.wb[k] *= kb; look.wp[k] *= kp }
+  HAND.amt += ((HAND.on ? 1 : 0) - HAND.amt) * Math.min(1, dt * (HAND.on ? 3.2 : 2.2))
+  /* phase line */
+  const ph = phaseAt(u)
+  if (ph !== WX.phase) { WX.phase = ph; $('#obs').textContent = OBS[ph] || '' }
+  /* flowers and blades: springs that read the same wind */
+  const springs = (list, k, damp) => {
+    for (const f of list) {
+      const sm = field.sample(f.x, Math.min(f.y, H - 1))
+      let target = clamp(sm.wx * .5, -1.1, 1.1) + Math.sin(clock * 1.3 + (f.ph || f.x)) * .05
+      if (HAND.amt > .01 && f.y < H) { const d = Math.hypot(f.x - HAND.x, (f.y - HAND.y) * 1.8), R = handR(); if (d < R) target += Math.sign(f.x - HAND.x || 1) * (1 - d / R) * 1.1 * HAND.amt }
+      f.v += ((target - f.b) * k - f.v * damp) * dt; f.b += f.v * dt
+    }
+  }
+  springs(look.flowers, 40, 7); springs(look.front, 30, 5); springs(look.blades, 46, 6)
+  /* birds */
+  for (const b of look.swallows) {
+    b.t += dt
+    if (b.mode === 'lift' && b.t > 0) b.mode = 'fly'
+    if (b.mode === 'fly' && b.t > b.away) b.mode = 'home'
+    if (b.mode === 'home' && b.t > b.away + 1.6) { b.mode = 'perch'; b.t = 0 }
+  }
+  for (const r of look.rooks) r.a += r.sp * dt
+  for (let k = look.larks.length - 1; k >= 0; k--) { const l = look.larks[k]; l.t += dt; if (l.t > l.life) look.larks.splice(k, 1) }
+  for (let k = look.chaff.length - 1; k >= 0; k--) {
+    const c = look.chaff[k], sm = field.sample(c.x, clamp(c.y, field.hy + 1, H - 1))
+    c.vx += (sm.wx * 130 - c.vx) * dt * 1.4; c.vy += (12 - c.vy * .4) * dt
+    c.x += c.vx * dt; c.y += c.vy * dt; c.life -= dt
+    if (c.life <= 0 || c.x > W + 20 || c.x < -20) look.chaff.splice(k, 1)
+  }
+  /* rain streaks */
+  const R = look, cap = Math.round(R.rainX.length * clamp(W / 1400, .45, 1))
+  if (!R.rainSeeded) { const rr = mulberry(77); for (let k = 0; k < R.rainX.length; k++) { R.rainX[k] = rr() * (W + 200) - 100; R.rainY[k] = rr() * H } R.rainSeeded = true }
+  const live = Math.round(cap * WX.rain), fall = H * 1.6, slip = 120 + field.baseWind * 160
+  for (let k = 0; k < live; k++) {
+    R.rainY[k] += fall * dt; R.rainX[k] += slip * dt
+    if (R.rainY[k] > H) { R.rainY[k] -= H + 30; R.rainX[k] = ((R.rainX[k] * 7.31 + k * 13.7) % (W + 200)) - 160 }
+  }
+}
+
+/* ---------- drawing ---------- */
+function skyColour(c, darker) { return mix3(c, mix3(c, [30, 34, 44], .7), darker) }
+function drawSkyBase(g) {
+  const hy = field.hy, st = WX.storm
+  const lg = g.createLinearGradient(0, 0, 0, hy)
+  lg.addColorStop(0, rgb(skyColour(PAL.skyHi, st * .6)))
+  lg.addColorStop(.46, rgb(skyColour(PAL.skyMid, st * .5)))
+  lg.addColorStop(.86, rgb(skyColour(PAL.skyLow, st * .45)))
+  lg.addColorStop(1, rgb(skyColour(PAL.skyRim, st * .4)))
+  g.fillStyle = lg; g.fillRect(0, 0, W, hy + 2)
+  const sx = W * .7, sy = hy * .36, glowA = .58 * (1 - .7 * st)
+  const sg = g.createRadialGradient(sx, sy, 0, sx, sy, W * .36)
+  sg.addColorStop(0, rgb([254, 242, 210], glowA)); sg.addColorStop(.4, rgb([240, 224, 186], glowA * .35)); sg.addColorStop(1, rgb([240, 224, 186], 0))
+  g.fillStyle = sg; g.fillRect(0, 0, W, hy + 2)
+  /* light falling through the break */
+  g.save(); g.globalCompositeOperation = 'screen'
+  for (let k = 0; k < 5; k++) {
+    const bx = sx + (k - 2) * W * .11 + Math.sin(clock * .05 + k * 1.7) * W * .02, half = W * (.018 + .012 * ((k * 7) % 3))
+    const a = (.05 + .025 * Math.sin(clock * .3 + k)) * (1 - st)
+    const fg = g.createLinearGradient(0, sy, 0, hy)
+    fg.addColorStop(0, rgb([255, 240, 200], 0)); fg.addColorStop(.35, rgb([255, 240, 200], a)); fg.addColorStop(1, rgb([255, 240, 200], a * .3))
+    g.fillStyle = fg; g.beginPath(); g.moveTo(sx - 3, sy); g.lineTo(sx + 3, sy); g.lineTo(bx + half, hy); g.lineTo(bx - half, hy); g.closePath(); g.fill()
+  }
+  g.restore()
+  const rimA = .5 + .5 * (1 - st)
+  for (let L = 0; L < 3; L++) {
+    for (const c of look.clouds) {
+      if (c.L !== L) continue
+      const span = W + c.spr.w, x = ((c.x0 + c.speed * clock * (1 + st * .8)) % span + span) % span - c.spr.w
+      if (c === look.shaftHost && st > .25) {
+        g.globalAlpha = sstep(.25, .8, st) * .9
+        g.drawImage(look.shaft, x + c.spr.w * .2, c.y + c.spr.h * .72, look.shaft.width, Math.max(10, hy - (c.y + c.spr.h * .72)))
+        g.globalAlpha = 1
+      }
+      g.drawImage(c.spr.body, x, c.y)
+      g.globalAlpha = rimA * (L === 2 ? .7 : 1); g.drawImage(c.spr.rim, x, c.y); g.globalAlpha = 1
+    }
+  }
+  /* the overhead ceiling thickens with the storm */
+  const ceil = g.createLinearGradient(0, 0, 0, hy * .5)
+  ceil.addColorStop(0, rgb([30, 34, 44], .25 + .45 * st)); ceil.addColorStop(1, rgb([30, 34, 44], 0))
+  g.fillStyle = ceil; g.fillRect(0, 0, W, hy * .5)
+  const hz = look.horizon
+  g.drawImage(hz.c, 0, hy - hz.hb + 2, W, hz.hb)
+  if (st > .02) { g.fillStyle = rgb(PAL.slate, .3 * st); g.fillRect(0, hy - hz.hb + 2, W, hz.hb) }
+}
+
+function drawSkyLive() {
+  const hy = field.hy
+  if (WX.flash > .02) {
+    g.fillStyle = rgb([236, 236, 244], WX.flash * .3); g.fillRect(0, 0, W, hy)
+    if (WX.bolt && WX.flash > .3) {
+      g.strokeStyle = rgb([250, 250, 255], WX.flash * .25); g.lineWidth = 5; g.lineJoin = 'round'
+      g.beginPath(); WX.bolt.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke()
+      g.strokeStyle = rgb([255, 255, 255], WX.flash); g.lineWidth = 1.4; g.stroke()
+    }
+  }
+  /* rooks wheeling over the far hedge */
+  g.strokeStyle = rgb(mix3(PAL.bird, PAL.haze, .25), .85); g.lineCap = 'round'; g.lineWidth = 1.3
+  g.beginPath()
+  const ccx = W * .58, ccy = hy * .58
+  for (const r of look.rooks) {
+    const x = ccx + Math.cos(r.a) * r.rx + Math.sin(r.a * 2.3) * r.rx * .2, y = ccy + Math.sin(r.a) * r.ry
+    const flap = Math.sin(clock * 7 + r.ph) * r.sz * .7, s = r.sz
+    g.moveTo(x - s * 1.4, y - flap); g.quadraticCurveTo(x - s * .5, y - flap * .3 - s * .4, x, y); g.quadraticCurveTo(x + s * .5, y - flap * .3 - s * .4, x + s * 1.4, y - flap)
+  }
+  g.stroke()
+}
+
+function drawSky() {
+  const hy = field.hy, cw = Math.ceil(W * dpr), ch = Math.ceil((hy + 2) * dpr)
+  let c = look.skyCv
+  if (!c || c.width !== cw || c.height !== ch) { c = look.skyCv = sheet(cw, ch); look.skyT = -1 }
+  /* clouds drift a few px per second, so the sky is repainted at 12 Hz and copied in between */
+  if (look.skyT < 0 || clock - look.skyT >= 1 / 12 || clock < look.skyT) {
+    const q = c.getContext('2d'); q.setTransform(dpr, 0, 0, dpr, 0, 0); drawSkyBase(q); look.skyT = clock
+  }
+  g.drawImage(c, 0, 0, W, hy + 2)
+  drawSkyLive()
+}
+
+/* ---------- tone, wake and hand helpers ---------- */
+const WGW = 64, WGH = 48
+function toneAt(x, y) {
+  const f = field, gx = clamp(x / W, 0, 1) * (f.GX - 1), i = Math.min(f.GX - 2, gx | 0), fx = gx - i
+  const gy = Math.pow(clamp((y - f.hy) / f.GH, 0, 1), 1 / f.GEXP) * (f.GY - 1), j = Math.min(f.GY - 2, gy | 0), fy = gy - j
+  const k = j * f.GX + i, T = f.gTone
+  return (T[k] * (1 - fx) + T[k + 1] * fx) * (1 - fy) + (T[k + f.GX] * (1 - fx) + T[k + f.GX + 1] * fx) * fy
+}
+function gridAt(A, x, y) {
+  const gx = clamp(x / W, 0, 1) * (WGW - 1), gy = clamp((y - field.hy) / field.GH, 0, 1) * (WGH - 1)
+  const i = Math.min(WGW - 2, gx | 0), j = Math.min(WGH - 2, gy | 0), fx = gx - i, fy = gy - j, k = j * WGW + i
+  return (A[k] * (1 - fx) + A[k + 1] * fx) * (1 - fy) + (A[k + WGW] * (1 - fx) + A[k + WGW + 1] * fx) * fy
+}
+/* a dragged hand leaves a pale, flattened swathe that fades over a few seconds */
+function wakeStamp(x, y, vx, vy, weight) {
+  if (!look || y <= field.hy) return
+  const s = field.sOf(y), r = 34 + 170 * s, amt = clamp(Math.hypot(vx, vy) / 900, .3, .8) * weight, dir = vx < 0 ? -1 : 1
+  const cw = W / (WGW - 1), ch = field.GH / (WGH - 1), rx = r * 1.5
+  const i0 = Math.max(0, Math.floor((x - rx) / cw)), i1 = Math.min(WGW - 1, Math.ceil((x + rx) / cw))
+  const j0 = Math.max(0, Math.floor((y - field.hy - r) / ch)), j1 = Math.min(WGH - 1, Math.ceil((y - field.hy + r) / ch))
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    const dx = (i * cw - x) / rx, dy = (field.hy + j * ch - y) / r, e = Math.exp(-(dx * dx + dy * dy) * 2) * amt
+    if (e < .01) continue
+    const k = j * WGW + i
+    look.wb[k] = Math.min(1.2, look.wb[k] + e); look.wp[k] = clamp(look.wp[k] + e * dir, -1, 1)
+  }
+}
+const handR = () => 90 + 290 * HAND.amt
+/* press-and-hold parts a lane: stalks either side of the hand are pushed flat away from it */
+function handPush(x, y, R) {
+  const dx = x - HAND.x, dy = (y - HAND.y) * .8, d = Math.hypot(dx, dy)
+  if (d >= R) return 0
+  const f = 1 - d / R
+  return f * (1.6 + f) * HAND.amt * (dx < 0 ? -1 : 1)
+}
+const shadeAt = (x, y) => shadeOf(toneAt(x, y)) + .75 * Math.min(1, gridAt(look.wb, x, y))
+const tintNow = () => WX.storm * .18 + WX.rain * .16
+const BASE = .93, NEAR_HM = 125, EAR_REF = 60
+const baseCol = () => strawAt(.2 + .8 * BASE)
+/* how much darker than the baked strip a stalk of this shade should read */
+function mulFor(sh, hz, tint, base) {
+  let t = strawAt(.2 + .8 * clamp(sh, 0, 1))
+  if (tint) t = mix3(t, PAL.slate, tint)
+  return [lerp(Math.min(1, t[0] / base[0]), 1, hz), lerp(Math.min(1, t[1] / base[1]), 1, hz), lerp(Math.min(1, t[2] / base[2]), 1, hz)]
+}
+
+function paintGround() {
+  const { gimg, gctx, ground } = look, d = gimg.data, GW = ground.width, GHt = ground.height
+  const wet = WX.rain * .3 + WX.storm * .12, tint = tintNow(), cut = look.cutY, base = baseCol()
+  const lanes = HAND.amt > .01, R = handR()
+  let o = 0
+  for (let r = 0; r < GHt; r++) {
+    const y = field.hy + (r + .5) / GHt * field.GH, s = field.sOf(y), haze = Math.pow(1 - Math.min(1, s), 6) * .6
+    for (let c = 0; c < GW; c++) {
+      const x = (c + .5) / GW * W, sh = shadeAt(x, y)
+      let col = strawAt(clamp(sh, 0, 1.2) * .58 + .02 + (1 - s) * .12)
+      col = mix3(mix3(col, PAL.slate, wet), PAL.haze, haze)
+      if (lanes) {
+        const ex = (x - HAND.x) / (R * .5), ey = (y - HAND.y) * .8 / (R * .8), lane = HAND.amt * Math.exp(-ex * ex - ey * ey)
+        if (lane > .01) col = mix3(col, PAL.straw[0], .8 * lane)
+      }
+      /* above the near band a multiply pass tones the crop; pre-divide so the soil ends at the same colour */
+      if (y < cut) { const m = mulFor(sh, Math.pow(1 - Math.min(1, s), 6) * .62, tint, base); col = [Math.min(255, col[0] / m[0]), Math.min(255, col[1] / m[1]), Math.min(255, col[2] / m[2])] }
+      d[o++] = col[0]; d[o++] = col[1]; d[o++] = col[2]; d[o++] = 255
+    }
+  }
+  gctx.putImageData(gimg, 0, 0)
+  g.imageSmoothingEnabled = true
+  g.drawImage(ground, 0, field.hy, W, field.GH)
+}
+
+/* ---------- crop ---------- */
+function paletteFor(hz, tint, lift) {
+  const shade = (t) => { let c = strawAt(t); if (tint) c = mix3(c, PAL.slate, tint); if (hz) c = mix3(c, PAL.haze, hz); return lift ? mix3(c, [255, 255, 250], lift) : c }
+  const ear = [], stem = [], awn = []
+  for (let b = 0; b < NB; b++) {
+    const t = (b + .5) / NB
+    ear.push(rgb(shade(.2 + t * .8)))
+    stem.push(rgb(shade(.05 + t * .55)))
+    awn.push(rgb(shade(.35 + t * .65), .8))
+  }
+  return { ear, stem, awn }
+}
+function newPaths() {
+  const P = { ears: [], stems: [], awns: [] }
+  for (let b = 0; b < NB; b++) { P.ears.push(new Path2D()); P.stems.push(new Path2D()); P.awns.push(new Path2D()) }
+  return P
+}
+function earPath(E, A, ex, ey, ax, ay, len, wd, grains) {
+  const nx = -ay / len, ny = ax / len
+  if (grains) {
+    const ang = Math.atan2(ay, ax)
+    for (let k = 0; k < 10; k++) {
+      const v = (k + .5) / 10, px = ex + ax * v, py = ey + ay * v, side = k % 2 ? 1 : -1, taper = 1 - .5 * v * v
+      const gx = px + nx * side * wd * .32 * taper, gy = py + ny * side * wd * .32 * taper, gl = len / 10 * 1.05
+      E.moveTo(gx + Math.cos(ang) * gl, gy + Math.sin(ang) * gl); E.ellipse(gx, gy, gl, wd * .36 * taper, ang + side * .14, 0, TAU)
+    }
+  } else {
+    const mx = ex + ax * .5, my = ey + ay * .5
+    E.moveTo(ex, ey); E.quadraticCurveTo(mx + nx * wd, my + ny * wd, ex + ax, ey + ay); E.quadraticCurveTo(mx - nx * wd, my - ny * wd, ex, ey)
+  }
+  const reach = len * .7
+  for (let k = 0; k < 3; k++) {
+    const v = .35 + k * .25, px = ex + ax * v, py = ey + ay * v, fan = (k - 1) * .5
+    A.moveTo(px, py); A.lineTo(px + (ax / len) * reach + nx * fan * reach * .5, py + (ay / len) * reach + ny * fan * reach * .5)
+  }
+  A.moveTo(ex + ax, ey + ay); A.lineTo(ex + ax + ax / len * reach * .9, ey + ay + ay / len * reach * .9)
+}
+/* one stalk into the bucket paths; big near ears go to `stamps` as sprite placements */
+function addStalk(P, i, lean, mode, b, stamps) {
+  const x = stalks.x[i], y = stalks.y[i], h = look.ht[i], sn = Math.sin(lean), cs = Math.cos(lean)
+  const tx = x + h * sn * .96, ty = y - h * cs * .96
+  if (mode === 0) { P.ears[b].moveTo(x, y); P.ears[b].lineTo(tx, ty); return }
+  const ex = x + h * sn * .7, ey = y - h * (.5 + .22 * cs)
+  P.stems[b].moveTo(x, y); P.stems[b].quadraticCurveTo(x + h * sn * .22, y - h * .56, ex, ey)
+  if (mode === 1) { P.ears[b].moveTo(ex, ey); P.ears[b].lineTo(tx, ty); return }
+  const ax = tx - ex, ay = ty - ey, len = Math.hypot(ax, ay) || 1
+  if (h > 150 && stamps) { stamps.push(b, ex, ey, ax, ay, len); return }
+  earPath(P.ears[b], P.awns[b], ex, ey, ax, ay, len, Math.max(1.4, h * .03), h > 150)
+}
+function paintPaths(q, P, mode, hm, C) {
+  if (mode === 0) {
+    q.lineCap = 'butt'; q.lineWidth = Math.max(.9, hm * .15)
+    for (let b = 0; b < NB; b++) { q.strokeStyle = C.ear[b]; q.stroke(P.ears[b]) }
+    return
+  }
+  q.lineCap = 'butt'; q.lineWidth = Math.max(.7, .5 + hm * .011)
+  for (let b = 0; b < NB; b++) { q.strokeStyle = C.stem[b]; q.stroke(P.stems[b]) }
+  if (mode === 1) {
+    q.lineCap = 'round'; q.lineWidth = Math.max(1.3, hm * .065)
+    for (let b = 0; b < NB; b++) { q.strokeStyle = C.ear[b]; q.stroke(P.ears[b]) }
+    return
+  }
+  q.lineCap = 'round'; q.lineWidth = .7
+  for (let b = 0; b < NB; b++) { q.strokeStyle = C.awn[b]; q.stroke(P.awns[b]) }
+  for (let b = 0; b < NB; b++) { q.fillStyle = C.ear[b]; q.fill(P.ears[b]) }
+}
+const bakedBucket = (i, extra) => clamp(((BASE + look.jit[i] * 1.1 + extra) * NB) | 0, 0, NB - 1)
+
+/* Far and middle bands are painted once into one strip per depth chunk. Each frame a strip is
+ * laid down in narrow columns, every column sheared by the mean spring lean of its own stalks,
+ * and a single multiply pass then paints the travelling light and shade over the whole band. */
+function bakeCrop() {
+  const S = look.S = Math.min(1.5, devicePixelRatio || 1), { ht, chunks } = look, n = stalks.N
+  look.colOf = new Int32Array(n).fill(-1); look.rest = new Float32Array(n); look.invSc = new Float32Array(n)
+  for (let i = 0; i < n; i++) { look.invSc[i] = 1 / (60 * Math.sqrt(stalks.s[i])); look.rest[i] = stalks.lean[i] * .248 }
+  let slot = 0, cut = field.hy
+  for (const ck of chunks) {
+    ck.live = ck.hm >= NEAR_HM
+    if (ck.live) continue
+    let top = 1e9, bot = -1e9
+    for (let i = ck.i0; i < ck.i1; i++) { top = Math.min(top, stalks.y[i] - ht[i] * 1.05); bot = Math.max(bot, stalks.y[i]) }
+    top = Math.floor(top - 3); bot = Math.ceil(bot + 2)
+    const padX = Math.ceil(ck.hm * .6) + 6, sw = W + padX * 2, sh = bot - top
+    const colW = clamp(Math.round(2400 / ck.hm), 12, 200), cols = Math.ceil(sw / colW)
+    const c = sheet(sw * S, sh * S), q = c.getContext('2d')
+    q.setTransform(S, 0, 0, S, padX * S, -top * S)
+    const P = newPaths()
+    for (let i = ck.i0; i < ck.i1; i++) {
+      addStalk(P, i, look.rest[i], ck.mode, bakedBucket(i, 0), null)
+      look.colOf[i] = slot + clamp(((stalks.x[i] + padX) / colW) | 0, 0, cols - 1)
+    }
+    ck.pal = paletteFor(ck.haze, 0, 0)
+    paintPaths(q, P, ck.mode, ck.hm, ck.pal)
+    ck.strip = { c, top, bot, padX, sw, sh, colW, cols, slot, flags: new Uint8Array(cols) }
+    slot += cols
+    cut = Math.max(cut, bot)
+  }
+  look.colSum = new Float32Array(slot); look.colN = new Float32Array(slot)
+  for (let i = 0; i < n; i++) if (look.colOf[i] >= 0) look.colN[look.colOf[i]]++
+  look.cutY = Math.min(cut, H)
+  const bh = Math.max(1, Math.ceil((look.cutY - field.hy) / 2))
+  look.band = sheet(200, bh); look.bctx = look.band.getContext('2d')
+  look.mcv = sheet(field.GX, field.GY); look.mctx = look.mcv.getContext('2d'); look.mimg = look.mctx.createImageData(field.GX, field.GY)
+  look.earKey = ''
+}
+
+function drawStrip(ck, hand, R) {
+  /* nearest sampling keeps the baked stalks crisp under the shear */
+  g.imageSmoothingEnabled = false
+  const s = ck.strip, { colSum, colN, colOf, wp } = look, S = look.S, f = s.flags
+  const rowY = Math.max(ck.y0, Math.min(HAND.y, ck.y1)), nearHand = hand && Math.abs(rowY - HAND.y) * .8 < R
+  let anyLive = false
+  for (let c = 0; c < s.cols; c++) {
+    const x0 = c * s.colW, mid = x0 + s.colW / 2 - s.padX
+    f[c] = nearHand && Math.abs(mid - HAND.x) < R + s.colW ? 1 : 0
+    if (f[c]) { anyLive = true; continue }
+    const j = s.slot + c, lean = (colN[j] ? colSum[j] / colN[j] : 0) + gridAt(wp, mid, ck.y1) * .8
+    const k = Math.tan(clamp(lean, -.95, .95)), w = Math.min(s.colW + .5, s.sw - x0)
+    g.setTransform(dpr, 0, -k * dpr, dpr, (k * s.sh - s.padX) * dpr, s.top * dpr)
+    g.drawImage(s.c, x0 * S, 0, w * S, s.sh * S, x0, 0, w, s.sh)
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0); g.imageSmoothingEnabled = true
+  if (!anyLive) return 0
+  /* columns under the hand are drawn stalk by stalk so the crop can part around it */
+  const P = newPaths()
+  let parted = 0
+  for (let i = ck.i0; i < ck.i1; i++) {
+    if (!f[colOf[i] - s.slot]) continue
+    const x = stalks.x[i], y = stalks.y[i], p = handPush(x, y, R)
+    const lean = clamp(clamp(stalks.tx[i] * look.invSc[i] * .62, -1.25, 1.25) + gridAt(wp, x, y) * .8 + p, -1.5, 1.5)
+    if (Math.abs(p) > .3) parted++
+    addStalk(P, i, lean, ck.mode, bakedBucket(i, Math.abs(p) * .2), null)
+  }
+  paintPaths(g, P, ck.mode, ck.hm, ck.pal)
+  return parted
+}
+
+function shadeBand() {
+  const f = field, cut = look.cutY, tint = tintNow(), base = baseCol(), d = look.mimg.data, wb = look.wb
+  let jMax = 0
+  for (let j = 0; j < f.GY; j++) {
+    const y = f.rowY[j]
+    jMax = j
+    if (y > cut) break
+    const hz = Math.pow(1 - Math.min(1, f.gS[j * f.GX]), 6) * .62
+    for (let i = 0; i < f.GX; i++) {
+      const k = j * f.GX + i, m = mulFor(shadeOf(f.gTone[k]) + .75 * Math.min(1, gridAt(wb, i / (f.GX - 1) * W, y)), hz, tint, base), o = k * 4
+      d[o] = m[0] * 255; d[o + 1] = m[1] * 255; d[o + 2] = m[2] * 255; d[o + 3] = 255
+    }
+  }
+  look.mctx.putImageData(look.mimg, 0, 0)
+  const q = look.bctx, bw = look.band.width
+  for (let j = 0; j < jMax; j++) {
+    const y0 = (f.rowY[j] - f.hy) / 2, y1 = (f.rowY[j + 1] - f.hy) / 2
+    q.drawImage(look.mcv, .5, j + .5, f.GX - 1, 1, 0, y0, bw, y1 - y0 + .75)
+  }
+  g.save(); g.globalCompositeOperation = 'multiply'; g.imageSmoothingEnabled = true
+  g.drawImage(look.band, 0, f.hy, W, look.band.height * 2)
+  g.restore()
+}
+
+/* near ears with grains are stamped from one sprite per colour bucket */
+function bakeEars() {
+  const tint = tintNow(), lift = WX.flash * .25, key = Math.round(tint * 60) + ':' + Math.round(lift * 30)
+  if (look.earKey === key) return
+  look.earKey = key
+  const S = look.S, C = paletteFor(0, tint, lift), L = EAR_REF, w = L * .48, h = L * 1.7, cx = w / 2, by = h - 3
+  look.earSpr = look.earSpr || []
+  for (let b = 0; b < NB; b++) {
+    const c = look.earSpr[b] || (look.earSpr[b] = sheet(w * S, h * S)), q = c.getContext('2d')
+    q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, c.width, c.height); q.setTransform(S, 0, 0, S, 0, 0)
+    const E = new Path2D(), A = new Path2D()
+    earPath(E, A, cx, by, 0, -L, L, L * .125, true)
+    q.lineCap = 'round'; q.lineWidth = .8; q.strokeStyle = C.awn[b]; q.stroke(A)
+    q.fillStyle = C.ear[b]; q.fill(E)
+  }
+  Object.assign(look, { earW: w, earH: h, earCx: cx, earBy: by })
+}
+function drawStamps(st) {
+  for (let k = 0; k < st.length; k += 6) {
+    const b = st[k], ex = st[k + 1], ey = st[k + 2], len = st[k + 5], sc = len / EAR_REF * dpr
+    const c = -st[k + 4] / len * sc, sn = st[k + 3] / len * sc
+    g.setTransform(c, sn, -sn, c, ex * dpr, ey * dpr)
+    g.drawImage(look.earSpr[b], -look.earCx, -look.earBy, look.earW, look.earH)
+  }
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+}
+
+function drawLive(ck, hand, R) {
+  const P = newPaths(), stamps = [], { jit, invSc, wp } = look
+  let parted = 0
+  for (let i = ck.i0; i < ck.i1; i++) {
+    const x = stalks.x[i], y = stalks.y[i]
+    let lean = clamp(stalks.tx[i] * invSc[i] * .62, -1.25, 1.25) + gridAt(wp, x, y) * .8
+    const p = hand ? handPush(x, y, R) : 0
+    if (p) { lean = clamp(lean + p, -1.5, 1.5); if (Math.abs(p) > .3) parted++ }
+    else lean = clamp(lean, -1.5, 1.5)
+    const b = clamp(((shadeAt(x, y) + jit[i] + lean * .07 + Math.abs(p) * .22) * NB) | 0, 0, NB - 1)
+    addStalk(P, i, lean, ck.mode, b, stamps)
+  }
+  paintPaths(g, P, ck.mode, ck.hm, paletteFor(ck.haze, tintNow(), WX.flash * .25))
+  drawStamps(stamps)
+  return parted
+}
+
+function drawCrop() {
+  const { chunks, props, colOf, colSum, invSc, rest } = look, n = stalks.N
+  colSum.fill(0)
+  for (let i = 0; i < n; i++) { const c = colOf[i]; if (c >= 0) colSum[c] += clamp(stalks.tx[i] * invSc[i] * .62, -1.25, 1.25) - rest[i] }
+  const hand = HAND.amt > .01, R = handR()
+  bakeEars()
+  let pi = 0, parted = 0, toned = false
+  for (const ck of chunks) {
+    if (ck.live && !toned) { shadeBand(); toned = true }
+    while (pi < props.length && props[pi].y <= ck.y1) drawProp(props[pi++])
+    parted += ck.live ? drawLive(ck, hand, R) : drawStrip(ck, hand, R)
+  }
+  if (!toned) shadeBand()
+  while (pi < props.length) drawProp(props[pi++])
+  look.parted = parted
+}
+
+function drawProp(p) {
+  if (p.kind === 'tree') {
+    const t = p.spr, sw = field.sample(p.x, p.y).wx * .02
+    g.save(); g.translate(p.x, p.y + 2); g.transform(1, 0, -sw, 1, 0, 0)
+    g.fillStyle = rgb(PAL.hedge, .28 * (1 - .5 * WX.storm)); g.beginPath(); g.ellipse(-t.w * .2, 0, t.w * .45, t.h * .04, 0, 0, TAU); g.fill()
+    g.drawImage(t.c, -t.w / 2, -t.h, t.w, t.h)
+    g.restore()
+    return
+  }
+  if (p.kind === 'pole') {
+    const P = look.poles, q = P[p.k], hz = Math.pow(1 - q.s, 10) * .5, col = rgb(mix3(mix3(PAL.wood, PAL.slate, .25), PAL.haze, hz))
+    const w = Math.max(1, q.h * .022)
+    g.fillStyle = col; g.beginPath(); g.moveTo(q.x - w * .5, q.y); g.lineTo(q.x - w * .32, q.top); g.lineTo(q.x + w * .32, q.top); g.lineTo(q.x + w * .5, q.y); g.closePath(); g.fill()
+    g.fillRect(q.x - q.arm * 1.1, q.top + q.h * .028, q.arm * 2.2, Math.max(1, q.h * .011))
+    if (q.h > 30) for (const sd of [-1, 1]) { g.beginPath(); g.arc(q.x + sd * q.arm, q.top + q.h * .024, Math.max(.8, q.h * .007), 0, TAU); g.fill() }
+    /* wires to the next pole away from us, and on from the nearest one off screen */
+    g.strokeStyle = rgb(mix3(PAL.bird, PAL.haze, hz + .1), .75); g.lineWidth = Math.max(.6, q.h * .0028)
+    const far = P[p.k + 1], near = P[p.k - 1]
+    g.beginPath()
+    for (const sd of [-1, 1]) {
+      if (far) { const a = armTip(q, sd), b = armTip(far, sd); for (let k = 0; k <= 14; k++) { const [x, y] = wireAt(a, b, k / 14); k ? g.lineTo(x, y) : g.moveTo(x, y) } }
+      if (p.k === 1 && near) { const a = armTip(near, sd), b = armTip(q, sd); for (let k = 0; k <= 14; k++) { const [x, y] = wireAt(a, b, k / 14); k ? g.lineTo(x, y) : g.moveTo(x, y) } }
+    }
+    g.stroke()
+    if (p.k === 2) drawSwallows(true)
+    return
+  }
+  drawFlower(p.f)
+}
+
+function drawFlower(f) {
+  const lean = f.b, len = f.h, hx = f.x + Math.sin(lean) * len * .9, hy = f.y - Math.cos(lean) * len * .95, r = f.r
+  const haze = Math.pow(1 - clamp(f.s, 0, 1), 6) * .6, tint = WX.storm * .15
+  const tone = (c) => rgb(mix3(mix3(c, PAL.slate, tint), PAL.haze, haze))
+  if (r > 2.2) {
+    g.strokeStyle = tone(PAL.leaf); g.lineWidth = Math.max(.7, r * .16); g.lineCap = 'round'
+    g.beginPath(); g.moveTo(f.x, f.y); g.quadraticCurveTo(f.x + Math.sin(lean) * len * .3, f.y - len * .55, hx, hy); g.stroke()
+  }
+  if (f.kind === 0) {
+    g.fillStyle = tone(PAL.poppy)
+    if (r <= 2.2) { g.beginPath(); g.arc(hx, hy, r, 0, TAU); g.fill(); return }
+    g.beginPath()
+    for (let k = 0; k < 4; k++) { const a = f.ph + k * TAU / 4, px = hx + Math.cos(a) * r * .5, py = hy + Math.sin(a) * r * .38; g.moveTo(px + r * .72, py); g.ellipse(px, py, r * .72, r * .6, a, 0, TAU) }
+    g.fill()
+    g.fillStyle = tone(mix3(PAL.poppy, [255, 160, 120], .3)); g.beginPath(); g.ellipse(hx + r * .2, hy - r * .25, r * .4, r * .25, -.4, 0, TAU); g.fill()
+    g.fillStyle = tone(PAL.poppyDeep); g.beginPath(); g.arc(hx, hy + r * .05, r * .26, 0, TAU); g.fill()
+  } else {
+    if (r <= 2.2) { g.fillStyle = tone(PAL.corn); g.beginPath(); g.arc(hx, hy, r * .9, 0, TAU); g.fill(); return }
+    g.strokeStyle = tone(PAL.corn); g.lineWidth = Math.max(1, r * .32); g.lineCap = 'round'
+    g.beginPath()
+    for (let k = 0; k < 9; k++) { const a = f.ph + k * TAU / 9, c = Math.cos(a), s = Math.sin(a) * .7; g.moveTo(hx + c * r * .25, hy + s * r * .25); g.lineTo(hx + c * r, hy + s * r) }
+    g.stroke()
+    g.fillStyle = tone(PAL.cornDeep); g.beginPath(); g.arc(hx, hy, r * .28, 0, TAU); g.fill()
+  }
+}
+
+function swallowPose(b) {
+  const P = look.poles, a = armTip(P[2], -1), c = armTip(P[3], -1), [px, py] = wireAt(a, c, b.u)
+  const scale = Math.max(2.2, P[2].h * .02)
+  const fx = W * (.32 + .22 * Math.sin(clock * .42 * b.f1 + b.ph)), fy = field.hy + field.GH * (.1 + .09 * Math.sin(clock * .7 * b.f2 + b.ph * 2))
+  if (b.mode === 'perch') return { x: px, y: py, k: 0, scale }
+  if (b.mode === 'lift') return { x: px, y: py, k: 0, scale }
+  if (b.mode === 'fly') { const m = sstep(0, .7, b.t); return { x: lerp(px, fx, m), y: lerp(py, fy, m) - Math.sin(m * Math.PI) * 30, k: 1, scale: scale * 1.6 } }
+  const m = sstep(b.away, b.away + 1.6, b.t)
+  return { x: lerp(fx, px, m), y: lerp(fy, py, m), k: 1 - m, scale: lerp(scale * 1.6, scale, m) }
+}
+function drawSwallows(perched) {
+  g.fillStyle = rgb(PAL.bird); g.strokeStyle = rgb(PAL.bird); g.lineCap = 'round'
+  for (const b of look.swallows) {
+    const p = swallowPose(b)
+    if (perched !== (p.k === 0)) continue
+    const s = p.scale
+    if (p.k === 0) {
+      g.beginPath(); g.ellipse(p.x, p.y - s * .9, s * .55, s * .85, b.face * .2, 0, TAU); g.fill()
+      g.lineWidth = Math.max(.6, s * .22); g.beginPath(); g.moveTo(p.x - b.face * s * .2, p.y - s * .2); g.lineTo(p.x - b.face * s * .5, p.y + s * .9); g.stroke()
+      continue
+    }
+    const flap = Math.sin(clock * 15 + b.ph) * .9
+    g.lineWidth = Math.max(.8, s * .32)
+    g.beginPath(); g.moveTo(p.x - s * 2.2, p.y - flap * s); g.quadraticCurveTo(p.x - s * .8, p.y - s * .5, p.x, p.y); g.quadraticCurveTo(p.x + s * .8, p.y - s * .5, p.x + s * 2.2, p.y - flap * s); g.stroke()
+    g.beginPath(); g.ellipse(p.x, p.y, s * .7, s * .35, 0, 0, TAU); g.fill()
+  }
+}
+
+function drawFront() {
+  const { blades, front } = look
+  const lg = g.createLinearGradient(0, H * .8, 0, H)
+  lg.addColorStop(0, rgb(PAL.straw[0], 0)); lg.addColorStop(1, rgb(mix3(PAL.straw[0], PAL.leaf, .3), .55 + .1 * WX.storm))
+  g.fillStyle = lg; g.fillRect(0, H * .8, W, H * .2)
+  const cols = [mix3(PAL.leaf, PAL.straw[0], .55), mix3(PAL.leaf, PAL.straw[1], .3), mix3(PAL.leaf, PAL.straw[2], .45)]
+  for (let c = 0; c < 3; c++) {
+    g.fillStyle = rgb(mix3(cols[c], PAL.slate, WX.storm * .2)); g.beginPath()
+    for (const o of blades) {
+      if (((o.tone * 3) | 0) !== c) continue
+      const bend = o.b + o.lean, tx = o.x + Math.sin(bend) * o.h, ty = H - Math.cos(bend) * o.h, mx = o.x + Math.sin(bend) * o.h * .3, my = H - o.h * .5
+      g.moveTo(o.x - o.w, H + 2); g.quadraticCurveTo(mx - o.w * .5, my, tx, ty); g.quadraticCurveTo(mx + o.w * .5, my, o.x + o.w, H + 2); g.closePath()
+    }
+    g.fill()
+  }
+  for (const f of front) drawFlower(f)
+}
+
+function drawAir() {
+  const { larks, chaff } = look
+  if (chaff.length) {
+    g.fillStyle = rgb(PAL.straw[4], .85); g.beginPath()
+    for (const c of chaff) { const a = Math.min(1, c.life); g.rect(c.x, c.y, c.sz * 1.6 * a + .4, c.sz * .6 + .3) }
+    g.fill()
+  }
+  drawSwallows(false)
+  for (const l of larks) {
+    const climb = sstep(0, 3.5, l.t), y = lerp(l.y0, field.hy - field.hy * .25, climb) + Math.sin(l.t * 3) * 6
+    const x = l.x0 + l.drift * l.t + Math.sin(l.t * 1.7 + l.ph) * 10, fade = 1 - sstep(l.life - 1, l.life, l.t)
+    const s = 3.2 + (1 - climb) * 2, wing = Math.sin(l.t * 30) * s
+    l.x = x; l.y = y
+    g.fillStyle = rgb(PAL.lark, fade); g.strokeStyle = rgb(PAL.lark, fade); g.lineWidth = Math.max(.9, s * .4); g.lineCap = 'round'
+    g.beginPath(); g.ellipse(x, y, s * .8, s * .45, -.3, 0, TAU); g.fill()
+    g.beginPath(); g.moveTo(x - s * 1.8, y - wing); g.lineTo(x, y); g.lineTo(x + s * 1.8, y - wing); g.stroke()
+  }
+  if (WX.rain > .01) {
+    const R = look, cap = Math.round(R.rainX.length * clamp(W / 1400, .45, 1)), live = Math.round(cap * WX.rain), slant = .12 + field.baseWind * .1
+    g.strokeStyle = rgb([210, 216, 222], .32); g.lineWidth = 1; g.beginPath()
+    for (let k = 0; k < live; k++) { const x = R.rainX[k], y = R.rainY[k]; g.moveTo(x, y); g.lineTo(x - 16 * slant, y - 16) }
+    g.stroke()
+    g.fillStyle = rgb(PAL.slate, .2 * WX.rain); g.fillRect(0, 0, W, H)
+  }
+  if (WX.flash > .02) { g.fillStyle = rgb([240, 240, 248], WX.flash * .12); g.fillRect(0, field.hy, W, H - field.hy) }
+}
+
+function render() {
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  drawSky()
+  paintGround()
+  drawCrop()
+  drawFront()
+  drawAir()
+  $('#needle').style.transform = `rotate(${(-62 + WX.storm * 124).toFixed(1)}deg)`
+}
+
+/* ---------- input ---------- */
+const ring = $('#ring')
+const ptr = { down: false, x0: 0, y0: 0, t0: 0, lx: null, ly: null, lt: 0, speed: 0, dx: 0, dy: 0, touched: false }
+function touched() { if (!ptr.touched) { ptr.touched = true; setTimeout(() => $('#hint').classList.add('dim'), 900) } }
+cv.addEventListener('pointerdown', (e) => {
+  if (cv.setPointerCapture) try { cv.setPointerCapture(e.pointerId) } catch {}
+  Object.assign(ptr, { down: true, x0: e.clientX, y0: e.clientY, t0: performance.now(), lx: e.clientX, ly: e.clientY, lt: performance.now(), speed: 0 })
+  press(e.clientX, e.clientY); ring.classList.add('press'); touched()
+})
+cv.addEventListener('pointermove', (e) => {
+  ring.style.transform = `translate(${e.clientX}px,${e.clientY}px)`; ring.classList.add('on')
+  const now = performance.now()
+  if (ptr.lx != null) {
+    const dx = e.clientX - ptr.lx, dy = e.clientY - ptr.ly, ms = Math.max(8, now - ptr.lt), d = Math.hypot(dx, dy)
+    if (d > 1) {
+      const sp = d / ms * 1000
+      ptr.speed = ptr.speed * .5 + sp * .5; ptr.dx = dx; ptr.dy = dy
+      if (e.clientY > field.hy) {
+        field.addPuff(e.clientX, e.clientY, dx / ms * 1000, dy / ms * 1000, Math.max(sp, 1))
+        wakeStamp(e.clientX, e.clientY, dx / ms * 1000, dy / ms * 1000, ptr.down ? 1 : .3)
+        if (ptr.down) chaffAt(e.clientX, e.clientY, dx / ms * 1000, dy / ms * 1000, 2)
+      }
+      if (ptr.down) { HAND.x = e.clientX; HAND.y = e.clientY }
+    }
+  }
+  ptr.lx = e.clientX; ptr.ly = e.clientY; ptr.lt = now
+})
+const lift = (e) => {
+  if (!ptr.down) return
+  ptr.down = false; release(); ring.classList.remove('press')
+  const dur = performance.now() - ptr.t0, dist = Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0)
+  if (dist < 12 && dur < 380) { if (e.clientY > field.hy) raiseLark(e.clientX, e.clientY) }
+  else if (ptr.speed > 360 && dist > 40) swipeSquall(e.clientX, Math.max(e.clientY, field.hy + 10), e.clientX - ptr.x0, e.clientY - ptr.y0, ptr.speed)
+}
+cv.addEventListener('pointerup', lift)
+cv.addEventListener('pointercancel', lift)
+cv.addEventListener('pointerleave', () => ring.classList.remove('on'))
+$('#wx').addEventListener('click', () => { advanceWeather(); touched() })
+addEventListener('keydown', (e) => {
+  if (e.key === 'g' || e.key === 'G') swipeSquall(W * .35, field.hy + field.GH * .65, 1, -.4, 1500)
+  if (e.key === 'l' || e.key === 'L') raiseLark(W * .5, field.hy + field.GH * .6)
+})
+let resizeT = 0
+addEventListener('resize', () => { if (CAPTURING) return; clearTimeout(resizeT); resizeT = setTimeout(() => { build(); render() }, 120) })
+
+/* ---------- loop ---------- */
+let last = 0, slow = 0, seen = 0
+function frame(now) {
+  const raw = last ? (now - last) / 1000 : 1 / 60, dt = Math.min(.05, raw); last = now
+  /* slow machines settle on a coarser backing store within the first few frames */
+  seen++
+  slow = seen <= 2 ? raw : slow * .8 + raw * .2
+  if (seen >= 7 && slow > 1 / 40 && quality > .6) { quality = Math.max(.6, quality - .2); sizeCanvas(); seen = 0 }
+  tick(dt); render()
+  requestAnimationFrame(frame)
+}
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set(), init: false }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+window.__scene = {
+  slug: 'wheat-before-rain',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 7 },
+  field: () => field, stalks: () => stalks,
+  /* step(n, dt): advance n whole frames (weather, wind, crop, birds) and draw.
+   * step(dt) with a single fractional argument advances only the engine. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { field.step(a); stalks.step(a, field.time); render(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render()
+  },
+  /* the engine alone, as the mechanism checks drive it */
+  engineStep(dt) { field.step(dt); stalks.step(dt, field.time) },
+  script(t) {
+    if (!COVER.init) { COVER.init = true; WX.tau = 80 }
+    const hy = field.hy, GH = field.GH, a = 1.9, b = 3.3
+    if (t >= a && t <= b) {
+      const u = (t - a) / (b - a), x = W * (.16 + .5 * u), y = hy + GH * (.64 - .1 * Math.sin(u * Math.PI)), vx = W * .5 / (b - a), vy = -GH * .1 * Math.cos(u * Math.PI) * Math.PI / (b - a)
+      field.addPuff(x, y, vx, vy, Math.hypot(vx, vy)); wakeStamp(x, y, vx, vy, 1); chaffAt(x, y, vx, vy, 2); press(x, y)
+    }
+    once('swipe1', t > b, () => { release(); swipeSquall(W * .66, hy + GH * .58, 1, -.35, 1500) })
+    once('lark', t >= 5.2, () => raiseLark(W * .6, hy + GH * .5))
+    once('hold', t >= 7.2, () => press(W * .36, hy + GH * .7))
+    once('let', t >= 9.4, () => release())
+    once('swipe2', t >= 11.5, () => swipeSquall(W * .3, hy + GH * .75, -1, -.5, 1600))
+  },
+  spawnFront: (a, s, v) => field.spawnFront(a, s, v),
+  squall: (x, y, ux, uy, sp) => field.squall(x, y, ux, uy, sp),
+  puff: (x, y, vx, vy, sp) => field.addPuff(x, y, vx, vy, sp),
+  sample: (x, y) => field.sample(x, y),
+  tap: (x, y) => raiseLark(x, y),
+  press, release, advance: advanceWeather,
+  state: () => ({
+    fronts: field.fronts.length, squalls: field.fronts.filter((f) => f.sq).length, squallsSent: look.squalls, puffs: field.puffs.length,
+    baseWind: field.baseWind, storm: WX.storm, rain: WX.rain, phase: WX.phase, tau: WX.tau,
+    toneMid: field.sample(W / 2, field.hy + field.GH * .6).tone,
+    larks: look.larks.map((l) => ({ y: l.y, t: l.t })), swallowsAway: look.swallows.filter((b) => b.mode !== 'perch').length,
+    parted: look.parted, stalks: stalks.N, flowers: look.flowers.length + look.front.length, poles: look.poles.length - 1,
+  }),
+  inspect: () => ({ errors: errs.length }),
+}
+
+build()
+if (CAPTURING) { tick(1 / 60); render() } else { render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

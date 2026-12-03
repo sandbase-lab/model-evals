@@ -1,0 +1,18 @@
+{
+ "skill": "ledgerpress-site",
+ "title": "Ledgerpress gazette site",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.1,
+ "cost_usd": 0.4203,
+ "tokens": {
+  "input": 4528332,
+  "cached_input": 4448324,
+  "output": 43189,
+  "reasoning": 25045
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/ledgerpress-site"
+}

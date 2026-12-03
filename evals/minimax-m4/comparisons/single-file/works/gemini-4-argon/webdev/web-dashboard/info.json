@@ -1,0 +1,14 @@
+{
+ "task": "web-dashboard",
+ "model": "gemini-4-argon",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 6.4,
+ "cost_usd": 0.2778,
+ "tokens": {
+  "input": 100,
+  "cached_input": null,
+  "output": 13872,
+  "reasoning": 0
+ }
+}

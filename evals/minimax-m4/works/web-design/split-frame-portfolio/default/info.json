@@ -1,0 +1,18 @@
+{
+ "skill": "split-frame-portfolio",
+ "title": "Split frame photographer portfolio",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.9,
+ "cost_usd": 0.7794,
+ "tokens": {
+  "input": 9206547,
+  "cached_input": 9103152,
+  "output": 77924,
+  "reasoning": 34381
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/split-frame-portfolio"
+}

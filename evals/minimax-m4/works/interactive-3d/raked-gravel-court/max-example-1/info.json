@@ -1,0 +1,19 @@
+{
+ "skill": "raked-gravel-court",
+ "title": "Raked Gravel Court",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a tango milonga in Buenos Aires",
+ "entry": "index.html",
+ "minutes": 14.7,
+ "cost_usd": 0.326,
+ "tokens": {
+  "input": 2927980,
+  "cached_input": 2865796,
+  "output": 42902,
+  "reasoning": 29681
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/raked-gravel-court"
+}

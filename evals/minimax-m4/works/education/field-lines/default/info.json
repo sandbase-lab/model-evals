@@ -1,0 +1,18 @@
+{
+ "skill": "field-lines",
+ "title": "Field Lines: Charge Bench",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.5,
+ "cost_usd": 0.455,
+ "tokens": {
+  "input": 4655226,
+  "cached_input": 4581364,
+  "output": 53809,
+  "reasoning": 36814
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/field-lines"
+}

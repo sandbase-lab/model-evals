@@ -1,0 +1,18 @@
+{
+ "skill": "winter-core",
+ "title": "Winter Core",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.5,
+ "cost_usd": 0.4496,
+ "tokens": {
+  "input": 4659602,
+  "cached_input": 4600088,
+  "output": 55472,
+  "reasoning": 34405
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/winter-core"
+}

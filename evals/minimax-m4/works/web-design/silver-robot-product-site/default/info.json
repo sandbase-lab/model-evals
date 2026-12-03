@@ -1,0 +1,18 @@
+{
+ "skill": "silver-robot-product-site",
+ "title": "Silver robot product site",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 36.7,
+ "cost_usd": 0.7934,
+ "tokens": {
+  "input": 9340002,
+  "cached_input": 9260416,
+  "output": 86033,
+  "reasoning": 41109
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/silver-robot-product-site"
+}

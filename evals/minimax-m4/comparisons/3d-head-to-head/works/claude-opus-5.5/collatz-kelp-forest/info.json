@@ -1,0 +1,10 @@
+{
+ "skill": "collatz-kelp-forest",
+ "title": "Collatz Kelp Forest",
+ "model": "claude-opus-5.5",
+ "entry": "index.html",
+ "minutes": 10.8,
+ "cost_is_estimate": true,
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/collatz-kelp-forest"
+}

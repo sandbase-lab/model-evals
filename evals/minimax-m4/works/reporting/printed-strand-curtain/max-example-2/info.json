@@ -1,0 +1,19 @@
+{
+ "skill": "printed-strand-curtain",
+ "title": "Printed Strand Curtain",
+ "category": "reporting",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "the migration of monarch butterflies from Canada to Mexico",
+ "entry": "index.html",
+ "minutes": 31.1,
+ "cost_usd": 0.7739,
+ "tokens": {
+  "input": 7038660,
+  "cached_input": 6978444,
+  "output": 121540,
+  "reasoning": 100660
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/printed-strand-curtain"
+}

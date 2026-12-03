@@ -1,0 +1,18 @@
+{
+ "skill": "symmetric-dollhouse-whip",
+ "title": "Symmetric Dollhouse Whip",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.1,
+ "cost_usd": 0.3913,
+ "tokens": {
+  "input": 3725944,
+  "cached_input": 3670820,
+  "output": 52783,
+  "reasoning": 38668
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/symmetric-dollhouse-whip"
+}

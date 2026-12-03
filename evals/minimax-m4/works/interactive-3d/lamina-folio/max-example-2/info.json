@@ -1,0 +1,19 @@
+{
+ "skill": "lamina-folio",
+ "title": "Lamina Folio",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Tokyo train network at rush hour",
+ "entry": "index.html",
+ "minutes": 24.4,
+ "cost_usd": 0.7766,
+ "tokens": {
+  "input": 7829495,
+  "cached_input": 7722000,
+  "output": 98211,
+  "reasoning": 66311
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/lamina-folio"
+}

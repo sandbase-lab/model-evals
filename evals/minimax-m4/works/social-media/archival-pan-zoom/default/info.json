@@ -1,0 +1,18 @@
+{
+ "skill": "archival-pan-zoom",
+ "title": "Archival Pan & Zoom",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 32.3,
+ "cost_usd": 0.4155,
+ "tokens": {
+  "input": 3501397,
+  "cached_input": 3443144,
+  "output": 63476,
+  "reasoning": 47272
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/archival-pan-zoom"
+}

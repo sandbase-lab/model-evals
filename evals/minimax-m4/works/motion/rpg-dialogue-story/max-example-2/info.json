@@ -1,0 +1,19 @@
+{
+ "skill": "rpg-dialogue-story",
+ "title": "RPG Dialogue Story",
+ "category": "motion",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a cricket match in a Mumbai maidan",
+ "entry": "index.html",
+ "minutes": 39.5,
+ "cost_usd": 1.3289,
+ "tokens": {
+  "input": 9489398,
+  "cached_input": 9046260,
+  "output": 168419,
+  "reasoning": 142123
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rpg-dialogue-story"
+}

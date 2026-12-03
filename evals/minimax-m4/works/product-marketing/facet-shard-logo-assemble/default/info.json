@@ -1,0 +1,18 @@
+{
+ "skill": "facet-shard-logo-assemble",
+ "title": "Facet Shard Logo Assemble",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 18.8,
+ "cost_usd": 0.2677,
+ "tokens": {
+  "input": 2850455,
+  "cached_input": 2810892,
+  "output": 30804,
+  "reasoning": 19344
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/branding/facet-shard-logo-assemble"
+}

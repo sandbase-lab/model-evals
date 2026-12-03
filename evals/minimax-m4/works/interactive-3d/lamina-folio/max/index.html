@@ -1,0 +1,1473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries: the folio engine,
+croissant artwork and all figures are authored for the lamina-folio Skill; the
+masthead, editorial copy and brief in this instance are original. Runs fully offline.
+-->
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lamina Folio</title>
+<style>
+  :root {
+    --flour:#FBF3E0; --butter:#F7D98B; --gold:#E9B44C; --crust:#8A4B14; --ink:#3A2412; --ink2:#6b4f2a;
+    --rule:rgba(58,36,18,.35); --wipe:cubic-bezier(.7,0,.2,1); --hold:0;
+  }
+  * { box-sizing:border-box; margin:0 }
+  html { scroll-behavior:smooth }
+  body { background:var(--flour); color:var(--ink); font-family:Georgia,'Times New Roman',serif; line-height:1.65; overflow-x:hidden; user-select:none }
+  .txt p, .dek, .end p, .margin-note, .tasting dd, .named, .figfoot, td, th { user-select:text }
+  body::before { content:''; position:fixed; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:multiply; z-index:50;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .24 0 0 0 0 .18 0 0 0 0 .08 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E") }
+  #motes { position:fixed; inset:0; pointer-events:none; z-index:1 }
+  .wrap { max-width:1240px; margin:0 auto; padding:0 30px; position:relative; z-index:2 }
+
+  /* ── masthead ── */
+  .mast { display:flex; justify-content:space-between; align-items:baseline; gap:18px; padding:18px 0 9px;
+          border-bottom:4px double var(--ink); font:600 10.5px "Courier New",monospace; letter-spacing:.22em; text-transform:uppercase }
+  .mast b { font:italic 400 17px Georgia,serif; letter-spacing:.02em; text-transform:none }
+  .mast > * { opacity:0; transform:translateY(-9px); transition:opacity .7s ease var(--d,0s), transform .7s ease var(--d,0s) }
+  .on .mast > * { opacity:1; transform:none }
+
+  /* ── title spread ── */
+  .spread { position:relative; min-height:96vh; display:flex; flex-direction:column }
+  h1 { font-weight:400; font-size:clamp(40px,6.6vw,88px); line-height:.94; letter-spacing:-.02em; margin:clamp(14px,3vh,36px) 0 0; position:relative; z-index:2 }
+  h1 .wl { display:block; clip-path:inset(-8% 102% -18% -2%); transform:translateX(-30px);
+           transition:clip-path 1s var(--wipe) var(--d,0s), transform 1.15s cubic-bezier(.2,.9,.25,1) var(--d,0s) }
+  .on h1 .wl { clip-path:inset(-8% -2% -18% -2%); transform:none }
+  h1 em { font-style:italic; font-size:.8em; color:var(--crust); position:relative; padding:0 .12em;
+          background-image:linear-gradient(rgba(233,180,76,.8),rgba(233,180,76,.8)); background-repeat:no-repeat;
+          background-position:0 12%; background-size:calc(var(--hold)*104%) 76%; transition:background-size .12s linear }
+  h1 em .fl { position:absolute; left:-6%; bottom:-.22em; width:112%; height:.5em; overflow:visible }
+  h1 em .fl path { fill:none; stroke:var(--gold); stroke-width:2.4; stroke-linecap:round; stroke-dasharray:360; stroke-dashoffset:360;
+                   transition:stroke-dashoffset 1.5s cubic-bezier(.2,.9,.3,1) 1s }
+  .on h1 em .fl path { stroke-dashoffset:0 }
+  .sp-low { flex:1; display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,4vw,64px); align-items:end; padding-bottom:26px }
+  .dek { font:italic 400 clamp(15px,1.4vw,19px)/1.45 Georgia,serif; max-width:26em; margin:10px 0 10px }
+  .byline { font:600 10.5px "Courier New",monospace; letter-spacing:.22em; text-transform:uppercase; color:var(--crust) }
+  .byline b { color:var(--ink); font-weight:600 }
+  .rise { opacity:0; transform:translateY(16px); transition:opacity .8s ease var(--d,0s), transform .9s cubic-bezier(.2,.9,.25,1) var(--d,0s) }
+  .on .rise { opacity:1; transform:none }
+
+  /* recipe card: double-ruled index card */
+  .card { margin-top:16px; max-width:350px; border-top:3px double var(--ink); border-bottom:1px solid var(--ink); padding:9px 2px 6px }
+  .card h4 { font:italic 400 16px Georgia,serif; margin-bottom:6px }
+  .card dl { font:600 10px "Courier New",monospace; letter-spacing:.13em; text-transform:uppercase }
+  .card dl div { display:flex; align-items:baseline; gap:8px; padding:2.2px 0; border-top:1px dotted var(--rule) }
+  .card dt { flex:1; color:var(--crust) }
+  .card dd { font-variant-numeric:tabular-nums }
+  .toc { display:flex; flex-wrap:wrap; gap:4px 18px; padding:10px 0 2px; border-top:1px solid var(--rule); margin-top:14px; max-width:30em;
+         font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase }
+  .toc a { color:var(--ink); text-decoration:none; border-bottom:1px solid transparent }
+  .toc a:hover { color:var(--crust); border-color:var(--crust) }
+  .toc i { font:italic 400 13px Georgia,serif; color:var(--crust); margin-right:.35em }
+
+  /* hero specimen */
+  .specimen { position:relative }
+  #heroCv { width:100%; aspect-ratio:760/500; display:block; cursor:pointer; touch-action:pan-y }
+  .figcap { display:flex; justify-content:space-between; gap:12px; border-top:1px solid var(--rule); padding-top:7px;
+            font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--crust) }
+  .gesture { font:italic 12px Georgia,serif; color:var(--ink2); margin-top:6px }
+
+  /* ── chapters ── */
+  .chap { display:grid; grid-template-columns:minmax(0,5fr) minmax(0,7fr); gap:clamp(24px,4vw,64px); padding:76px 0 }
+  .chap.rev { grid-template-columns:minmax(0,7fr) minmax(0,5fr) }
+  .chap.rev .fig { order:2 }
+  .chap.rev .txt { order:1 }
+  .chnum { font:600 10.5px "Courier New",monospace; letter-spacing:.28em; text-transform:uppercase; color:var(--crust);
+           display:flex; align-items:center; gap:12px; margin-bottom:10px }
+  .chnum::after { content:''; height:1px; width:110px; background:currentColor; opacity:.5 }
+  h2 { font:400 clamp(30px,4vw,48px)/1.02 Georgia,serif; letter-spacing:-.01em; margin:0 0 20px;
+       clip-path:inset(0 100% 0 0); transition:clip-path .9s var(--wipe) }
+  .chap.on h2 { clip-path:inset(0 0 0 0) }
+  h2 i { font-style:italic; font-size:.62em; color:var(--crust); margin-right:.12em }
+  .txt p { margin-bottom:15px; font-size:15.5px; max-width:56ch }
+  .txt p:first-of-type::first-letter { font-size:3.2em; float:left; line-height:.8; padding:4px 9px 0 0; color:var(--crust) }
+  .margin-note { font:italic 12.5px Georgia,serif; color:var(--ink2); border-left:1px solid rgba(138,75,20,.5); padding-left:10px; margin:20px 0; max-width:34ch }
+  .fig { position:sticky; top:44px; height:fit-content; align-self:start }
+  .figtop { display:flex; justify-content:space-between; gap:12px; font:600 10.5px "Courier New",monospace; letter-spacing:.16em;
+            text-transform:uppercase; color:var(--crust); border-bottom:1px solid var(--rule); padding-bottom:6px; margin-bottom:10px }
+  .stagebox { position:relative; border:1px solid var(--rule); background:rgba(138,75,20,.035) }
+  .stagebox::before, .stagebox::after { content:''; position:absolute; width:14px; height:14px; border:1px solid var(--ink); opacity:.4; z-index:2 }
+  .stagebox::before { left:7px; top:7px; border-right:0; border-bottom:0 }
+  .stagebox::after { right:7px; bottom:7px; border-left:0; border-top:0 }
+  .figcv { width:100%; aspect-ratio:1; display:block }
+  .figfoot { border-top:1px solid var(--rule); margin-top:10px; padding-top:7px;
+             font:italic 13px Georgia,serif; color:var(--ink) }
+  .readout { font:600 11px "Courier New",monospace; letter-spacing:.12em; color:var(--ink); padding:8px 2px 0; display:flex; gap:20px; flex-wrap:wrap }
+  .readout b { font-variant-numeric:tabular-nums }
+  .chips { display:flex; gap:8px; padding:10px 2px 0; flex-wrap:wrap }
+  .chip { font:600 10.5px "Courier New",monospace; letter-spacing:.14em; text-transform:uppercase; border:1px solid var(--rule);
+          background:none; padding:6px 12px 6px 8px; cursor:pointer; color:var(--ink); border-radius:99px;
+          display:inline-flex; align-items:center; gap:7px }
+  .chip i { width:11px; height:11px; border-radius:50%; border:1px solid var(--ink); display:block }
+  .chip:hover { background:rgba(247,217,139,.5) }
+  .chip.on { background:var(--ink); color:var(--flour) }
+  .chip.on i { border-color:var(--flour) }
+  .named { font:italic 13px Georgia,serif; color:var(--ink); min-height:2.4em; padding-top:6px }
+  .named b { font:600 10px "Courier New",monospace; letter-spacing:.16em; text-transform:uppercase; font-style:normal; color:var(--crust); margin-right:.5em }
+
+  /* ── pull quote ── */
+  .pull { position:relative; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,10fr); gap:0 3vw; padding:110px 0 80px }
+  .pull .q { font:italic 400 clamp(64px,12vw,140px)/.6 Georgia,serif; color:var(--gold) }
+  .pull p { font:italic 400 clamp(26px,4.6vw,52px)/1.06 Georgia,serif; letter-spacing:-.015em; max-width:15em }
+  .pull p span { display:block; clip-path:inset(0 100% 0 0); transition:clip-path 1s var(--wipe) var(--d,0s) }
+  .pull.on p span { clip-path:inset(0 0 0 0) }
+  .pull figcap, .pull .att { grid-column:2; margin-top:1.6em; font:600 10.5px "Courier New",monospace; letter-spacing:.2em;
+        text-transform:uppercase; color:var(--crust); display:flex; align-items:center; gap:14px }
+  .pull .att::before { content:''; width:56px; height:1px; background:currentColor }
+
+  /* ── tasting + table ── */
+  .tasting { margin:20px 0 0; max-width:36em }
+  .tasting div { display:grid; grid-template-columns:6em 1fr; gap:12px; padding:10px 0; border-top:1px solid var(--rule) }
+  .tasting dt { font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--crust); padding-top:.3em }
+  .tasting dd { font-size:14.5px }
+  table.trouble { width:100%; border-collapse:collapse; font:14px Georgia,serif; margin-top:18px;
+                  border-top:3px double var(--ink); border-bottom:1px solid var(--ink) }
+  table.trouble td, table.trouble th { padding:8px 10px 8px 6px; text-align:left }
+  table.trouble td { border-top:1px solid rgba(58,36,18,.18) }
+  table.trouble tr:hover td { background:rgba(233,180,76,.16) }
+  table.trouble th { font:600 9.5px "Courier New",monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--crust) }
+  table.trouble td:last-child { font:11.5px "Courier New",monospace }
+
+  /* ── colophon ── */
+  .end { display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:18px;
+         border-top:4px double var(--ink); padding:20px 0 10px; margin-top:10px }
+  .end p { font:italic 400 clamp(18px,2.2vw,26px)/1.25 Georgia,serif; max-width:22em }
+  .end .colo { font:600 10.5px "Courier New",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--crust); text-align:right; line-height:2 }
+  .end .colo a { color:var(--ink); text-decoration:none; border-bottom:1px solid currentColor }
+  .end .colo a:hover { color:var(--crust) }
+  footer { padding:10px 0 60px; font:600 10px "Courier New",monospace; letter-spacing:.2em; text-transform:uppercase; color:var(--ink2);
+           display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap }
+
+  @media (max-width:860px) {
+    .mast { flex-wrap:wrap; gap:6px 14px } .mast > :nth-child(3) { display:none }
+    h1 { font-size:13vw }
+    .sp-low { display:flex; flex-direction:column-reverse; gap:8px }
+    .chap, .chap.rev { grid-template-columns:1fr; padding:56px 0 }
+    .chap.rev .fig { order:0 }
+    .fig { position:static }
+    .pull { grid-template-columns:1fr; padding:70px 0 50px } .pull .att { grid-column:1 }
+    .end .colo { text-align:left }
+    table.trouble, table.trouble tbody, table.trouble tr, table.trouble td { display:block }
+    table.trouble thead { display:none }
+    table.trouble tr { border-top:1px solid var(--rule); padding:8px 0 }
+    table.trouble td { border:0; padding:2px 6px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto }
+    h1 .wl, .pull p span, h2 { clip-path:none; transform:none; transition:none }
+    .mast > *, .rise { opacity:1; transform:none; transition:none }
+    h1 em .fl path { stroke-dashoffset:0; transition:none }
+  }
+</style>
+</head>
+<body>
+<canvas id="motes" aria-hidden="true"></canvas>
+<div class="wrap">
+
+  <header class="spread" id="top">
+    <div class="mast" id="mast"></div>
+    <h1 id="h1"></h1>
+    <div class="sp-low">
+      <div class="sp-text">
+        <p class="dek rise" style="--d:.35s" id="lede"></p>
+        <p class="byline rise" style="--d:.45s" id="byline"></p>
+        <aside class="card rise" style="--d:.55s"><h4 id="rcT"></h4><dl id="rc"></dl></aside>
+        <nav class="toc rise" style="--d:.7s" id="toc"></nav>
+      </div>
+      <figure class="specimen">
+        <canvas id="heroCv"></canvas>
+        <figcaption class="figcap"><span id="fig1cap"></span><span class="num">1 : 1</span></figcaption>
+        <div class="gesture hint" id="gesture"></div>
+      </figure>
+    </div>
+  </header>
+
+  <main>
+    <section class="chap" id="ch-block">
+      <div class="txt" data-ch="block"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft1"></span><span id="fv1"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="block"></canvas></div>
+        <figcaption class="figfoot" id="cap1"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap rev" id="ch-turns">
+      <div class="txt" data-ch="turns"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft2"></span><span id="fv2"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="turns"></canvas></div>
+        <figcaption class="figfoot" id="cap2"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap" id="ch-roll">
+      <div class="txt" data-ch="roll"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft3"></span><span id="fv3"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="roll"></canvas></div>
+        <figcaption class="figfoot" id="cap3"></figcaption>
+      </figure>
+    </section>
+
+    <section class="chap rev" id="ch-oven">
+      <div class="txt" data-ch="oven"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft4"></span><span id="fv4"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="oven" id="ovenCv"></canvas></div>
+        <p class="readout"><span id="roStage"></span><span id="roTemp"></span><span id="roGain"></span></p>
+        <div class="chips" id="chips"></div>
+        <p class="named" id="ovNamed"></p>
+        <figcaption class="figfoot" id="cap4"></figcaption>
+      </figure>
+    </section>
+
+    <blockquote class="pull" id="pull">
+      <span class="q" aria-hidden="true">“</span>
+      <p id="pullTxt"></p>
+      <div class="att" id="pullBy"></div>
+    </blockquote>
+
+    <section class="chap" id="ch-shatter">
+      <div class="txt" data-ch="shatter"></div>
+      <figure class="fig">
+        <div class="figtop"><span id="ft5"></span><span id="fv5"></span></div>
+        <div class="stagebox"><canvas class="figcv" data-fig="shatter"></canvas></div>
+        <figcaption class="figfoot" id="cap5"></figcaption>
+      </figure>
+    </section>
+
+    <div class="end">
+      <p id="endLine"></p>
+      <div class="colo" id="colo"></div>
+    </div>
+    <footer><span id="foot"></span><span id="folio"></span></footer>
+  </main>
+</div>
+
+<script type="module">
+/* crumb.js — a scroll-scrubbed lamination model: one parameter `bake` drives
+ * a parametric croissant cross-section from raw coil to open honeycomb.
+ *
+ *   `Coil` — the cross-section before the oven: 12.5 turns of alternating
+ *   dough/butter bands laid on an Archimedean spiral inside a swelling dome.
+ *   `bake` (0..1) separates the layers, opens ~150 butter cells into tapered
+ *   alveoli (each a morphing path), swells the outline ~40%, and drives the
+ *   colour ramp pale dough → deep gold.
+ *   `Folds` — the three letter folds: a counter that ticks 3 → 9 → 27 as
+ *   stripes multiply, and hinged thirds that rotate in.
+ *   `Roll` — a triangle winding into a spiral in plan view + stepped tiers
+ *   in elevation with dashed projection lines.
+ *   All drawing data is deterministic (`mulberry` seed); the page eases
+ *   scroll progress toward `bake` so it never jumps and can be scrubbed
+ *   backwards.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+const eo = t => 1 - Math.pow(1 - t, 3)
+
+/* ── colour ramp: pale dough → deep gold → crust brown ────────────────── */
+function ramp(b) {
+  const A = [243, 226, 188], B = [233, 180, 76], C = [138, 75, 20]
+  const t = eio(b)
+  let c
+  if (t < .6) { const u = t / .6; c = A.map((v, i) => lerp(v, B[i], u)) }
+  else { const u = (t - .6) / .4; c = B.map((v, i) => lerp(v, C[i], Math.min(1, u * 1.25))) }
+  return `rgb(${c.map(v => v | 0).join(',')})`
+}
+
+/* ── the cross-section: one parametric dome + spiral bands + alveoli ────
+ * Geometry: dome outline (flattened base), 12.5 spiral turns at radius
+ * ~0.06..0.94 of the dome. Bands alternate dough/butter. ~150 cells sit on
+ * the spiral; at bake>0 each opens into a tapered tear-drop alveolus whose
+ * size ∝ (1 − r_norm·0.4) + noise, and butter bands shrink to lines. */
+class Coil {
+  constructor(seed) {
+    const R = mulberry(seed)
+    this.cells = []
+    this.TURNS = 12.5
+    const N = 150
+    for (let i = 0; i < N; i++) {
+      const u = i / (N - 1)                       /* along spiral 0..1 */
+      const th = u * this.TURNS * TAU
+      const rn = .10 + .84 * u                    /* normalised radius */
+      const size = .012 + .020 * (1 - rn * .45) * (.55 + .9 * R())   /* alveolus half-size */
+      const tear = .45 + .5 * R()                 /* taper factor */
+      const squash = .8 + .5 * R()
+      const jx = (R() - .5) * .03, jy = (R() - .5) * .03
+      this.cells.push({ u, th, rn, size, tear, squash, jx, jy, kind: R() < .5 ? 'butter' : 'membrane' })
+    }
+    /* layered sine noise for the wobble */
+    this.n1 = R() * TAU, this.n2 = R() * TAU, this.n3 = R() * TAU
+  }
+  /* dome outline at bake b: half-width swells ~40%, base flattened */
+  dome(t, b) {                              /* t: 0..1 around outline */
+    const a = t * TAU
+    const swell = 1 + .4 * b
+    const wob = 1 + .03 * Math.sin(3 * a + this.n1) + .02 * Math.sin(7 * a + this.n2)
+    let x = Math.cos(a) * .5 * swell * wob
+    let y = Math.sin(a) * .34 * swell * wob - .04
+    if (y > 0) y *= .62                      /* flattened base */
+    return [x, y]
+  }
+  /* a point on the spiral at param u (0..1) at bake b — bands separate
+   * outward as cells open */
+  spiralPt(u, b) {
+    const th = u * this.TURNS * TAU
+    const rn = .10 + .84 * u
+    const sep = 1 + b * (.16 + .24 * Math.sin(this.n3 + u * 5))   /* bands push apart */
+    const [dx, dy] = this.dome(0, b)
+    const a = th
+    const wob = 1 + .03 * Math.sin(3 * a + this.n1) + .02 * Math.sin(7 * a + this.n2)
+    return [Math.cos(a) * .5 * rn * sep * wob * (1 + .4 * b),
+            Math.sin(a) * .34 * rn * sep * wob * (1 + .4 * b) - .04]
+  }
+  /* cell polygon (tear-drop alveolus) at bake b → flat band before, open
+   * tapered cell after. Returns {pts:[x,y][], kind, open} */
+  cellPath(cell, b) {
+    const [cx, cy] = this.spiralPt(cell.u, b)
+    const open = eio(b)
+    const r = cell.size * (0.25 + open * 1.15)
+    const rot = cell.th + Math.PI / 2 + open * .7
+    const ca = Math.cos(rot), sa = Math.sin(rot)
+    const pts = []
+    const N = 8
+    for (let i = 0; i < N; i++) {
+      const a = i / N * TAU
+      /* tear drop: pull top of the ellipse toward +rot */
+      const px = Math.cos(a) * r * cell.squash
+      let py = Math.sin(a) * r
+      py += (a < Math.PI ? -1 : 1) * r * cell.tear * open * Math.sin(a) * .9
+      pts.push([cx + jxOf(cell) * 30 * (1 - b) + px * ca - py * sa,
+                cy + jyOf(cell) * 30 * (1 - b) + px * sa + py * ca])
+    }
+    return { pts, kind: cell.kind, open }
+  }
+}
+
+function jxOf(c) { return c.jx }
+function jyOf(c) { return c.jy }
+
+/* ── folds: 1 → 3 → 9 → 27 stripes; hinged thirds rotate in ─────────────── */
+class Folds {
+  constructor() { this.turn = 0 }
+  /* turn 0..3 continuous: each integer is one letter fold. Stripes only
+   * multiply when a fold completes — the counter snaps 1 → 3 → 9 → 27. */
+  bands(t) {
+    const p = clamp(t, 0, 3)
+    return Math.pow(3, Math.min(3, Math.floor(p + 1e-6)))
+  }
+  /* hinge progress for the current fold: which third is swinging */
+  hinge(t) {
+    const p = clamp(t, 0, 3), f = p - Math.floor(p)
+    if (p >= 3 || p <= 0) return { wing: -1, a: 0 }
+    return { wing: Math.floor(p) % 3, a: eo(f) }
+  }
+}
+
+/* ── roll: triangle winds into a spiral in plan + stepped tiers in elevation */
+class Roll {
+  constructor(seed) { this.R = mulberry(seed); this.sp = 0 }
+  set(p) { this.sp = clamp(p, 0, 1) }
+  /* plan view: a point on the wound spiral at arc param u (0..1 of the roll) */
+  spiral(u) {
+    const th = u * 4.2 * TAU * this.sp + .6
+    const r = .05 + .30 * u * this.sp
+    return [Math.cos(th) * r, Math.sin(th) * r * .8]
+  }
+  /* elevation tiers: number of stacked ridges visible */
+  tiers() { return Math.round(3 + this.sp * 9) }
+}
+
+/* ── page state: scroll progress → eased bake ──────────────────────────── */
+class Bake {
+  constructor() { this.cur = 0; this.tgt = 0 }
+  target(v) { this.tgt = clamp(v, 0, 1) }
+  step(dt) {
+    const k = 1 - Math.exp(-dt * .005)
+    this.cur = lerp(this.cur, this.tgt, k)
+    if (Math.abs(this.cur - this.tgt) < .0005) this.cur = this.tgt
+    return this.cur
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "The Croissant, Opened Like a Book — The Proofing Sheet, No. 12",
+  "mast": [
+   "The Proofing Sheet",
+   "Issue No. 12",
+   "The Lamination Desk",
+   "P. 12"
+  ],
+  "kicker": "The Proofing Sheet · Issue No. 12 · The Lamination Desk",
+  "h1": "The Croissant,<br><em>Opened</em><br>Like a Book",
+  "byline": "WORDS & DRAWINGS · MAREN SOLWAY",
+  "lede": "Fold a slab of butter into dough three times and you are holding twenty-seven sheets, each thinner than a page of this supplement. What follows is a drawing of what the oven does to that book — and of the crumb that argues the case.",
+  "seed": 9241,
+  "hero": {
+   "figcap": "FIG. 1 · WHOLE ROLL, PLAN",
+   "dim": "14 CM HORN TO HORN",
+   "hint": "TEAR THIS END",
+   "hint2": "NOW THE OTHER END",
+   "hint3": "BAKE ANOTHER",
+   "tornLab": "THE CRUMB",
+   "gesture": "press and hold to warm it · drag to tilt · tap to tear"
+  },
+  "recipe": {
+   "title": "The formula, weighed out",
+   "rows": [
+    [
+     "Strong flour",
+     "600 g"
+    ],
+    [
+     "Dough, mixed",
+     "1 000 g"
+    ],
+    [
+     "Butter slab",
+     "330 g"
+    ],
+    [
+     "Butter to dough",
+     "1 : 3"
+    ],
+    [
+     "Slab at",
+     "16 °C"
+    ],
+    [
+     "Letter folds",
+     "three"
+    ],
+    [
+     "Proof",
+     "2 h · 27 °C"
+    ],
+    [
+     "Bake",
+     "200 °C · 20 min"
+    ]
+   ]
+  },
+  "labels": {
+   "butter": "BUTTER",
+   "block": "THE SLAB, WRAPPED",
+   "layer": "layer",
+   "layers": "layers",
+   "width": "width",
+   "butterLayers": "BUTTER SHEETS",
+   "plan": "PLAN",
+   "elev": "ELEVATION",
+   "rev": "REV",
+   "tri": "10 CM BASE",
+   "secA": "SECTION · SLAB EXPOSED",
+   "secB": "SECTION · ONE SHEET SEALED",
+   "stage": "STAGE",
+   "air": "AIR",
+   "specimen": "SPECIMEN",
+   "tornEdge": "THE TORN FACE",
+   "pickHint": "Touch any stripe of the section and it will tell you its name.",
+   "namedCell": "one of the small rooms the butter leaves behind."
+  },
+  "kinds": [
+   "membrane",
+   "butter line",
+   "crust"
+  ],
+  "stages": [
+   "RAW COIL",
+   "PROOFED",
+   "OVEN SPRING",
+   "STEAM",
+   "CRUST SET",
+   "DONE"
+  ],
+  "pull": "The oven keeps|an honest|account.",
+  "pullBy": "M. S., second turn, before dawn",
+  "endLine": "Eat it standing up, over the tray, while the crust is still talking.",
+  "coloLines": [
+   "Maren Solway · The Proofing Sheet, No. 12",
+   "Next issue: the crumb of a rye loaf"
+  ],
+  "backTop": "Back to the masthead ↑",
+  "foot": "THE PROOFING SHEET · NO. 12 · DRAWINGS BY THE AUTHOR",
+  "tasting": [
+   [
+    "Sound",
+    "a dry crackle like a page turning, then nothing at all"
+   ],
+   [
+    "Crumb",
+    "open, glossy rooms in a spiral that spring back under a thumb"
+   ],
+   [
+    "Taste",
+    "toasted butter first, then wheat, then a faint sourness"
+   ],
+   [
+    "Evidence",
+    "flakes on the plate and on your sleeve — that is the design working"
+   ]
+  ],
+  "chapters": [
+   {
+    "key": "block",
+    "toc": "The Slab",
+    "cap": "THE BUTTER SLAB",
+    "view": "PLAN + SECTION",
+    "figcap": "Butter beaten into a square, posted into a dough envelope; the four corners close over it and seal.",
+    "paras": [
+     "Every lamination begins as a truce between two materials that would rather not share a room. The dough is lean and elastic — flour, water, yeast, a little sugar — and it has to stay cool enough to hold a shape it does not yet know it has.",
+     "The butter arrives as a slab, not a smear. At sixteen degrees it bends without cracking and yields without melting; a degree either way and the whole arrangement is renegotiated in the tray. Post it into the envelope like a letter you intend to read twenty-seven times."
+    ],
+    "note": "The test is parity of temperament: dough and butter should bend the same amount for the same effort."
+   },
+   {
+    "key": "turns",
+    "toc": "Three Folds",
+    "cap": "THREE LETTER-FOLDS",
+    "view": "ELEVATION",
+    "figcap": "A third over, a third over that — every fold multiplies the stripes by three.",
+    "paras": [
+     "Fold the packet like a business letter — a third over, then a third over that — and the arithmetic starts to run. Each turn triples the count: three layers, then nine, then twenty-seven alternating sheets of dough and butter.",
+     "Rest between turns. Gluten is a memory; work it cold and it forgets to argue, work it warm and it remembers nothing else. The counter on the figure is the whole argument — three patient gestures, and one sheet has become a book."
+    ],
+    "note": "Three is the classical count. A fourth turn makes eighty-one layers and a crumb that reads more like bread — the margin between pastry and lozenge."
+   },
+   {
+    "key": "roll",
+    "toc": "The Winding",
+    "cap": "TRIANGLE TO SPIRAL",
+    "view": "PLAN + ELEVATION",
+    "figcap": "Wound from the wide base without pressing; the tip ends up hidden underneath.",
+    "paras": [
+     "Cut long triangles, nick the base, and wind. This is the second geometry lesson of the morning: a flat sheet becomes a coil, and the coil is what will hold the honeycomb open later.",
+     "Plan and elevation tell the same story two ways. In plan the spiral tightens toward the centre; in elevation the tiers stack like the terraces of a small geological era."
+    ]
+   },
+   {
+    "key": "oven",
+    "toc": "The Oven",
+    "cap": "THE CROSS-SECTION",
+    "view": "SCHEMATIC",
+    "figcap": "Cut through the middle: the coil loosens and opens into honeycomb as the heat arrives.",
+    "paras": [
+     "Here is the moment this supplement was printed for. Heat turns each butter sheet to steam, and steam does what bakers call opening the crumb — it inflates the space it has just vacated.",
+     "Scroll and watch the section: the tight spiral of twenty-seven lines loosens, the membranes part, and irregular air cells — the alveoli — open between them. The outline swells by about forty percent while the colour walks from pale dough to deep gold. The thermometer in the margin is climbing the same hill you are."
+    ],
+    "note": "Butter is roughly sixteen percent water. In a laminated dough every one of those molecules is a small demolition charge set exactly where a gap is wanted."
+   },
+   {
+    "key": "shatter",
+    "toc": "The Break",
+    "cap": "THE EATING",
+    "view": "DETAIL",
+    "figcap": "Two halves and the shards between them; the break is the verdict.",
+    "paras": [
+     "The last measurement is made by hand. A well-set lamination does not so much bite as break, into shards that carry the smell of caramelised casein and a crumb that bends back instead of tearing.",
+     "When it fails, it fails instructively. Butter that ran was too warm; a bready crumb was under-proofed; a pale shell went into an oven that was not yet honest. The roll keeps a record of your patience either way.",
+     "The desk's own record of catastrophes is summarised below."
+    ],
+    "table": {
+     "head": [
+      "FAULT",
+      "CAUSE",
+      "NEXT TIME"
+     ],
+     "rows": [
+      [
+       "Butter puddled on the tray",
+       "Slab warmer than 16 °C",
+       "Chill between every fold"
+      ],
+      [
+       "Crumb like bread",
+       "Proof cut short",
+       "Wait out the full two hours"
+      ],
+      [
+       "Pale, soft crust",
+       "Oven under temperature",
+       "Preheat a full half hour"
+      ],
+      [
+       "Dense, closed centre",
+       "Wound too tightly",
+       "Leave a finger of slack"
+      ],
+      [
+       "Shards, no honeycomb",
+       "Butter too cold; it cracked",
+       "Let the slab come to 16 °C"
+      ]
+     ]
+    }
+   }
+  ],
+  "chapterMarks": [
+   "i",
+   "ii",
+   "iii",
+   "iv",
+   "v",
+   "vi"
+  ],
+  "figFmt": "Fig. {n}"
+ }
+}
+const qs = new URLSearchParams(location.search)
+const LANGQ = qs.get('lang') === 'zh-CN' ? 'zh-CN' : 'en'
+const CAPTURING = qs.get('capture') === '1'
+const BRIEF = BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0] || {}
+document.documentElement.lang = BRIEF.lang || LANGQ
+window.__errs = []
+addEventListener('error', e => window.__errs.push(String(e.message || e)))
+addEventListener('unhandledrejection', e => window.__errs.push(String(e.reason && e.reason.message || e.reason || e)))
+/* capture mode freezes wall-clock noise (crumb seeds, hold puffs, pointer
+   tear wobble) so scripted frames replay deterministically */
+if (CAPTURING) { let rs = mulberry(7); Math.random = () => rs() }
+const $ = s => document.querySelector(s)
+const ROMAN = BRIEF.chapterMarks || ['i','ii','iii','iv','v','vi']
+const figLabel = n => (BRIEF.figFmt || 'Fig. {n}').replace('{n}', n)
+
+document.title = BRIEF.title
+$('#mast').innerHTML = BRIEF.mast.map((m, i) => i === 0 ? `<b style="--d:${i * .07}s">${m}</b>` : `<span style="--d:${i * .07}s">${m}</span>`).join('')
+$('#h1').innerHTML = BRIEF.h1.split(/<br\s*\/?>/).map((l, i) => `<span class="wl" style="--d:${.12 + i * .14}s">${l}</span>`).join('')
+const emEl = $('#h1 em')
+if (emEl) emEl.insertAdjacentHTML('beforeend', `<svg class="fl" viewBox="0 0 220 34" aria-hidden="true"><path d="M6 22 C40 34 78 30 110 20 C136 12 152 6 172 9 C188 12 186 24 172 24 C158 24 164 8 196 6"/></svg>`)
+$('#byline').textContent = BRIEF.byline
+$('#lede').textContent = BRIEF.lede
+$('#rcT').textContent = BRIEF.recipe.title
+$('#rc').innerHTML = BRIEF.recipe.rows.map(r => `<div><dt>${r[0]}</dt><dd>${r[1]}</dd></div>`).join('')
+$('#toc').innerHTML = BRIEF.chapters.map((c, i) => `<a href="#ch-${c.key}"><i>${ROMAN[i]}</i>${c.toc}</a>`).join('')
+BRIEF.chapters.forEach((c, i) => {
+  document.querySelector(`[data-ch="${c.key}"]`).innerHTML =
+    `<div class="chnum">${figLabel(i + 2)}</div><h2><i>${ROMAN[i]}.</i> ${c.toc}</h2>` +
+    c.paras.map(p => `<p>${p}</p>`).join('') +
+    (c.note ? `<div class="margin-note">${c.note}</div>` : '') +
+    (c.key === 'shatter' && BRIEF.tasting ? `<dl class="tasting">${BRIEF.tasting.map(t => `<div><dt>${t[0]}</dt><dd>${t[1]}</dd></div>`).join('')}</dl>` : '') +
+    (c.table ? mkTable(c.table) : '')
+  $('#ft' + (i + 1)).textContent = `${figLabel(i + 2)} · ${c.cap}`
+  $('#fv' + (i + 1)).textContent = c.view || ''
+  $('#cap' + (i + 1)).textContent = c.figcap || ''
+})
+$('#fig1cap').textContent = BRIEF.hero.figcap
+$('#gesture').textContent = BRIEF.hero.gesture
+$('#pullTxt').innerHTML = BRIEF.pull.split('|').map((s, i) => `<span style="--d:${i * .13}s">${s}</span>`).join('')
+$('#pullBy').textContent = BRIEF.pullBy
+$('#endLine').textContent = BRIEF.endLine
+$('#colo').innerHTML = `${BRIEF.coloLines.join('<br>')}<br><a href="#top">${BRIEF.backTop}</a>`
+$('#foot').textContent = BRIEF.foot
+$('#folio').textContent = BRIEF.mast[3]
+$('#chips').innerHTML = BRIEF.kinds.map((k, i) => `<button class="chip" data-k="${i}"><i style="background:${['#F7D98B', '#E9B44C', '#8A4B14'][i % 3]}"></i>${k}</button>`).join('')
+$('#ovNamed').innerHTML = `<b>${BRIEF.labels.specimen}</b>${BRIEF.labels.pickHint}`
+function mkTable(t) { return `<table class="trouble"><tr><th>${t.head.join('</th><th>')}</th></tr>${t.rows.map(r => `<tr><td>${r.join('</td><td>')}</td></tr>`).join('')}</table>` }
+
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let RM = mq.matches
+const dpr = Math.min(2, devicePixelRatio || 1)
+
+/* ── drifting flour motes across the whole page (always alive) ── */
+const motesCv = $('#motes'), mtx = motesCv.getContext('2d')
+const motes = []
+{
+  const R = mulberry(41)
+  for (let i = 0; i < 26; i++) motes.push({ x: R(), y: R(), r: .6 + R() * 1.7, sp: .2 + R() * .6, ph: R() * TAU, a: .05 + R() * .12 })
+}
+function drawMotes(t) {
+  const w = innerWidth, h = innerHeight
+  motesCv.width = w * dpr; motesCv.height = h * dpr
+  mtx.setTransform(dpr, 0, 0, dpr, 0, 0); mtx.clearRect(0, 0, w, h)
+  if (RM) return
+  mtx.fillStyle = '#8A4B14'
+  for (const m of motes) {
+    const x = ((m.x + t * .000004 * m.sp) % 1) * w
+    const y = (m.y + Math.sin(t * .0006 * m.sp + m.ph) * .02) * h
+    mtx.globalAlpha = m.a * (0.6 + 0.4 * Math.sin(t * .001 + m.ph))
+    mtx.beginPath(); mtx.arc(x, y, m.r, 0, TAU); mtx.fill()
+  }
+  mtx.globalAlpha = 1
+}
+
+/* ═══ hero: a shaded crescent specimen built as a width-profiled ribbon ═══ */
+const heroCv = $('#heroCv'), hctx = heroCv.getContext('2d')
+const hero = {
+  torn: 0, crumbs: [], puffs: [],
+  holdT: 0, holding: false, pressPt: null, dragPX: 0,
+  tilt: 0, tiltV: 0, shift: 0, shiftV: 0, dragLastX: 0,
+  pieces: [ { k: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0 },   /* left horn  t∈[0,.30]   */
+            { k: 0, x: 0, y: 0, a: 0, vx: 0, vy: 0, va: 0 } ], /* right horn t∈[.72,1]   */
+  t0: performance.now()
+}
+const V = { w: 760, h: 500 }            /* virtual specimen space */
+const ARC = { cx: 380, cy: 560, r: 330, a0: 202, a1: 338 }   /* spine: bottom arc of a circle above */
+const HERO_R = mulberry(BRIEF.seed * 7 + 13)
+const segBounds = [0, .13, .27, .42, .58, .73, .87, 1]         /* 7 flaky ridges */
+const flakeSeeds = []
+{ const R = mulberry(BRIEF.seed + 5); for (let i = 0; i < 90; i++) flakeSeeds.push({ t: R(), o: R(), l: .3 + R() * .7, w: .5 + R() * 1.8, a: .12 + R() * .3, c: R() < .32 }) }
+
+function spine(t) {           /* t: 0..1 → point + outward normal on the arc */
+  const a = (ARC.a0 + (ARC.a1 - ARC.a0) * t) * Math.PI / 180
+  const nx = Math.cos(a), ny = Math.sin(a)
+  return { x: ARC.cx + ARC.r * nx, y: ARC.cy + ARC.r * ny, nx, ny, tx: -ny, ty: nx }
+}
+function prof(t) {            /* half-width profile: plateau centre, tapered horns */
+  const edge = Math.min(t, 1 - t) / .16
+  const taper = edge >= 1 ? 1 : edge * edge * (3 - 2 * edge)
+  return 88 * taper * (1 + .09 * Math.cos((t - .5) * Math.PI * 2))
+}
+function ribbon(t0, t1, n = 40) {   /* outer edge fwd + inner edge back → closed path */
+  const out = [], inn = []
+  for (let i = 0; i <= n; i++) {
+    const t = lerp(t0, t1, i / n), p = spine(t), w = prof(t)
+    out.push([p.x + p.nx * w, p.y + p.ny * w])
+    inn.push([p.x - p.nx * w * .82, p.y - p.ny * w * .82])
+  }
+  return { out, inn }
+}
+function ribbonPath(ctx, t0, t1) {
+  const { out, inn } = ribbon(t0, t1)
+  ctx.beginPath()
+  out.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))
+  const pA = spine(t0), pB = spine(t1), wA = prof(t0), wB = prof(t1)
+  ctx.quadraticCurveTo(pB.x + pB.tx * wB * .3, pB.y + pB.ty * wB * .3, inn[inn.length - 1][0], inn[inn.length - 1][1])
+  for (let i = inn.length - 2; i >= 0; i--) ctx.lineTo(inn[i][0], inn[i][1])
+  ctx.quadraticCurveTo(pA.x - pA.tx * wA * .3, pA.y - pA.ty * wA * .3, out[0][0], out[0][1])
+  ctx.closePath()
+}
+function jagFace(ctx, t, dir, pc) {      /* torn edge: jagged pale face + alveoli slots */
+  const p = spine(t), w = prof(t), R = mulberry(Math.round(t * 977) + 31)
+  ctx.save()
+  if (pc) { ctx.translate(pc.x, pc.y); ctx.translate(p.x, p.y); ctx.rotate(pc.a); ctx.translate(-p.x, -p.y) }
+  ctx.translate(p.x + dir * 2, p.y)
+  ctx.rotate(Math.atan2(p.ny, p.nx) - Math.PI / 2)
+  ctx.beginPath()
+  const N = 12, H = w * 1.55
+  for (let i = 0; i <= N; i++) { const y = -H / 2 + H * i / N, x = (R() - .5) * 7; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y) }
+  for (let i = N; i >= 0; i--) { const y = -H / 2 + H * i / N, x = -6 - (R() - .5) * 7; ctx.lineTo(x, y) }
+  ctx.closePath()
+  ctx.fillStyle = '#F6E9C6'; ctx.fill()
+  ctx.strokeStyle = 'rgba(110,58,13,.7)'; ctx.lineWidth = 1; ctx.stroke()
+  ctx.fillStyle = 'rgba(138,75,20,.55)'
+  for (let i = 0; i < 8; i++) {
+    ctx.beginPath()
+    ctx.ellipse(-3 + (R() - .5) * 4, -H * .4 + R() * H * .8, 1.4 + R() * 2.2, 3 + R() * 5, (R() - .5) * .5, 0, TAU)
+    ctx.fill()
+  }
+  ctx.restore()
+}
+function drawSpecimenPiece(ctx, t0, t1, glow) {
+  /* shaded ribbon: base wash → per-segment radial puffs → seams → flake strokes → speckle */
+  const NSEG = 44
+  ribbonPath(ctx, t0, t1)
+  const mid = spine((t0 + t1) / 2), wMid = prof((t0 + t1) / 2)
+  const g = ctx.createLinearGradient(mid.x + mid.nx * wMid, mid.y + mid.ny * wMid, mid.x - mid.nx * wMid, mid.y - mid.ny * wMid)
+  g.addColorStop(0, '#F4D386'); g.addColorStop(.38, '#E9B44C'); g.addColorStop(.72, '#B06E1E'); g.addColorStop(1, '#7C400E')
+  ctx.fillStyle = g; ctx.fill()
+  ctx.save(); ribbonPath(ctx, t0, t1); ctx.clip()
+  /* per-ridge shading: light crown, dark trough between ridges */
+  for (let i = 0; i < segBounds.length - 1; i++) {
+    const a = segBounds[i], b = segBounds[i + 1]
+    if (b < t0 || a > t1) continue
+    const tm = (Math.max(a, t0) + Math.min(b, t1)) / 2, p = spine(tm), w = prof(tm) * 1.25
+    const rg = ctx.createRadialGradient(p.x + p.nx * w * .45, p.y + p.ny * w * .45, 4, p.x, p.y, w * 1.7)
+    rg.addColorStop(0, 'rgba(255,240,190,.55)'); rg.addColorStop(.45, 'rgba(233,180,76,.12)'); rg.addColorStop(.8, 'rgba(90,45,8,.28)'); rg.addColorStop(1, 'rgba(90,45,8,0)')
+    ctx.fillStyle = rg
+    ctx.fillRect(p.x - w * 2, p.y - w * 2, w * 4, w * 4)
+  }
+  /* seam strokes at ridge boundaries */
+  ctx.strokeStyle = 'rgba(84,42,8,.5)'; ctx.lineWidth = 2.2
+  for (let i = 1; i < segBounds.length - 1; i++) {
+    const t = segBounds[i]; if (t <= t0 + .01 || t >= t1 - .01) continue
+    const p = spine(t), w = prof(t)
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * .86, p.y - p.ny * w * .86)
+    ctx.quadraticCurveTo(p.x + p.tx * 9, p.y + p.ty * 9, p.x + p.nx * w * .95, p.y + p.ny * w * .95)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(255,235,180,.5)'; ctx.lineWidth = 1.2
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * .86 - p.tx * 3, p.y - p.ny * w * .86 - p.ty * 3)
+    ctx.quadraticCurveTo(p.x + p.tx * 6, p.y + p.ty * 6, p.x + p.nx * w * .95 - p.tx * 3, p.y + p.ny * w * .95 - p.ty * 3)
+    ctx.stroke()
+    ctx.strokeStyle = 'rgba(84,42,8,.5)'; ctx.lineWidth = 2.2
+  }
+  /* short bowed flake strokes across each ridge */
+  for (const f of flakeSeeds) {
+    const t = lerp(t0 + .03, t1 - .03, f.t)
+    if (t < t0 + .015 || t > t1 - .015) continue
+    const p = spine(t), w = prof(t), dir = t < .5 ? -1 : 1
+    const k0 = .82 * f.l, k1 = .95 * f.l
+    ctx.strokeStyle = f.c ? `rgba(255,240,200,${f.a + .12})` : `rgba(94,46,9,${f.a})`
+    ctx.lineWidth = f.w
+    ctx.beginPath()
+    ctx.moveTo(p.x - p.nx * w * k0, p.y - p.ny * w * k0)
+    ctx.quadraticCurveTo(p.x + p.tx * 11 * dir * f.l, p.y + p.ty * 11 * dir * f.l, p.x + p.nx * w * k1, p.y + p.ny * w * k1)
+    ctx.stroke()
+  }
+  /* speckle */
+  const R = mulberry(9)
+  ctx.fillStyle = 'rgba(90,45,8,.3)'
+  for (let i = 0; i < 26; i++) {
+    const t = lerp(t0 + .04, t1 - .04, R()), p = spine(t), w = prof(t), k = (R() - .5) * 1.5
+    ctx.beginPath(); ctx.arc(p.x + p.nx * w * k, p.y + p.ny * w * k, .5 + R(), 0, TAU); ctx.fill()
+  }
+  ctx.restore()
+  ribbonPath(ctx, t0, t1)
+  ctx.strokeStyle = 'rgba(74,36,7,.85)'; ctx.lineWidth = 1.4; ctx.stroke()
+  if (glow > .01) { ribbonPath(ctx, t0, t1); ctx.fillStyle = `rgba(255,214,120,${.22 * glow})`; ctx.fill() }
+}
+function spawnCrumbs(atT, dir) {
+  const p = spine(atT), w = prof(atT), R = CAPTURING ? mulberry(hero.crumbs.length + hero.torn * 977 + 31) : mulberry(Date.now() & 0xffff)
+  for (let i = 0; i < 40; i++) {
+    const off = (R() - .45) * w * 1.3
+    hero.crumbs.push({
+      x: p.x + p.nx * off, y: p.y + p.ny * off,
+      vx: dir * (.6 + R() * 4.4), vy: -(1 + R() * 4.5), rot: R() * TAU, vr: (R() - .5) * .3,
+      r: 1 + R() * 3.2, age: 0, floor: 438 + R() * 14, flour: R() < .25, rest: false,
+      sh: [R(), R(), R(), R()]
+    })
+  }
+}
+function stepPiece(pc, tx, ty, ta, f) {
+  pc.vx += (tx - pc.x) * .075 * f; pc.vy += (ty - pc.y) * .075 * f; pc.va += (ta - pc.a) * .075 * f
+  const d = Math.pow(.82, f); pc.vx *= d; pc.vy *= d; pc.va *= d
+  pc.x += pc.vx * f; pc.y += pc.vy * f; pc.a += pc.va * f
+}
+function drawHero(now) {
+  const cw = heroCv.clientWidth, ch = heroCv.clientHeight
+  heroCv.width = cw * dpr; heroCv.height = ch * dpr
+  hctx.setTransform(dpr, 0, 0, dpr, 0, 0); hctx.clearRect(0, 0, cw, ch)
+  const s = Math.min(cw / V.w, ch / V.h)
+  const t = now - hero.t0, enter = RM ? 99 : t / 1000
+  hctx.save()
+  hctx.translate(cw / 2 - V.w * s / 2, ch / 2 - V.h * s / 2); hctx.scale(s, s)
+
+  /* hold/drag response state */
+  const h = hero.holdT, breath = RM ? 0 : Math.sin(t * .0011) * .008
+  const sway = RM ? 0 : Math.sin(t * .0007) * .006
+  hctx.translate(V.w / 2, 300); hctx.rotate(hero.tilt + sway); hctx.scale(1 + breath + h * .03, 1 + breath + h * .035); hctx.translate(-V.w / 2 + hero.shift, -300 - h * 8)
+
+  /* press glow behind the specimen */
+  if (h > .01) {
+    const rg = hctx.createRadialGradient(380, 300, 30, 380, 300, 360)
+    rg.addColorStop(0, `rgba(233,180,76,${.4 * h})`); rg.addColorStop(1, 'rgba(233,180,76,0)')
+    hctx.fillStyle = rg; hctx.fillRect(0, 0, V.w, V.h)
+  }
+  /* soft ground shadow */
+  hctx.save()
+  hctx.translate(384, 434); hctx.scale(1, .12)
+  const sg = hctx.createRadialGradient(0, 0, 20, 0, 0, 320)
+  sg.addColorStop(0, 'rgba(58,36,18,.30)'); sg.addColorStop(1, 'rgba(58,36,18,0)')
+  hctx.fillStyle = sg; hctx.beginPath(); hctx.arc(0, 0, 320, 0, TAU); hctx.fill()
+  hctx.restore()
+
+  /* drafting axis: dashed centre line, draws itself on entrance */
+  const axA = clamp((enter - .9) / .8, 0, 1)
+  if (axA > 0) {
+    hctx.save(); hctx.strokeStyle = 'rgba(58,36,18,.5)'; hctx.lineWidth = .9
+    hctx.setLineDash([13, 4, 2, 4]); hctx.lineDashOffset = (1 - axA) * 40
+    hctx.beginPath()
+    const n = 50
+    for (let i = 0; i <= n * axA; i++) { const p = spine(-.04 + 1.08 * i / n); i ? hctx.lineTo(p.x, p.y) : hctx.moveTo(p.x, p.y) }
+    hctx.stroke(); hctx.restore()
+  }
+
+  /* pieces: centre body [tL,tR], left horn [.02,.30], right horn [.72,.98] */
+  const cutL = .30, cutR = .72
+  const eIn = i => eio(clamp((enter - .35 - i * .09) / .55, 0, 1))
+  const drawRise = (t0, t1, idx, pc) => {
+    const e = eIn(idx); if (e <= 0) return
+    hctx.save()
+    if (e < 1) { const p = spine((t0 + t1) / 2); hctx.translate(p.x, p.y + (1 - e) * 30); hctx.globalAlpha = e; hctx.scale(.6 + .4 * e, .6 + .4 * e); hctx.translate(-p.x, -p.y) }
+    if (pc && pc.k > 0) { const p = spine((t0 + t1) / 2); hctx.translate(p.x + pc.x, p.y + pc.y); hctx.rotate(pc.a); hctx.translate(-p.x, -p.y) }
+    drawSpecimenPiece(hctx, t0, t1, h)
+    hctx.restore()
+  }
+  if (hero.torn >= 1) { drawRise(.02, cutL, 0, hero.pieces[0]); drawRise(cutL, cutR, 3, null); drawRise(cutR, .98, 1, hero.pieces[1]) }
+  else drawRise(.02, .98, 2, null)
+  if (hero.torn >= 1) { jagFace(hctx, cutR, -1); jagFace(hctx, cutR, 1, hero.pieces[1]) }
+  if (hero.torn >= 2) { jagFace(hctx, cutL, 1); jagFace(hctx, cutL, -1, hero.pieces[0]) }
+  hctx.globalAlpha = 1
+
+  /* torn-piece tag */
+  if (hero.torn >= 1) {
+    const pc = hero.pieces[1], p = spine((cutR + .98) / 2)
+    hctx.strokeStyle = 'rgba(58,36,18,.6)'; hctx.lineWidth = 1
+    hctx.beginPath(); hctx.moveTo(p.x + pc.x + 14, p.y + pc.y - 26); hctx.lineTo(p.x + pc.x - 12, p.y + pc.y - 66); hctx.stroke()
+    hctx.fillStyle = '#3A2412'; hctx.font = '600 11px "Courier New"'; hctx.textAlign = 'right'
+    hctx.fillText(BRIEF.hero.tornLab, p.x + pc.x - 16, p.y + pc.y - 74)
+  }
+
+  /* dimension furniture below */
+  const dimA = clamp((enter - 1.3) / .7, 0, 1)
+  if (dimA > 0) {
+    hctx.globalAlpha = dimA
+    const p0 = spine(.045), p1 = spine(.955)
+    hctx.strokeStyle = 'rgba(58,36,18,.75)'; hctx.lineWidth = 1
+    hctx.beginPath(); hctx.moveTo(p0.x, 452); hctx.lineTo(p1.x, 452); hctx.stroke()
+    for (const px of [p0.x, p1.x]) { hctx.beginPath(); hctx.moveTo(px, 444); hctx.lineTo(px, 460); hctx.stroke() }
+    for (const p of [p0, p1]) { hctx.setLineDash([3, 3]); hctx.beginPath(); hctx.moveTo(p.x, p.y + 90); hctx.lineTo(p.x, 444); hctx.stroke(); hctx.setLineDash([]) }
+    hctx.fillStyle = '#3A2412'; hctx.font = '600 11.5px "Courier New"'; hctx.textAlign = 'center'
+    hctx.fillText(BRIEF.hero.dim, 380, 476)
+    hctx.globalAlpha = 1
+  }
+
+  /* tear hint: leader + pulsing dot */
+  const hintA = clamp((enter - 1.7) / .6, 0, 1)
+  if (hintA > 0) {
+    const atT = hero.torn === 0 ? .86 : hero.torn === 1 ? .16 : -1
+    if (atT >= 0) {
+      const p = spine(atT), pulse = RM ? 1 : 1 + .5 * Math.sin(t * .006)
+      hctx.globalAlpha = hintA
+      hctx.strokeStyle = 'rgba(58,36,18,.7)'; hctx.lineWidth = 1
+      hctx.beginPath(); hctx.moveTo(p.x + 60, p.y - 120); hctx.lineTo(p.x + 14, p.y - 26); hctx.stroke()
+      hctx.fillStyle = '#8A4B14'
+      hctx.beginPath(); hctx.arc(p.x + 10, p.y - 18, 3, 0, TAU); hctx.fill()
+      hctx.strokeStyle = 'rgba(138,75,20,.8)'
+      hctx.beginPath(); hctx.arc(p.x + 10, p.y - 18, 4 + pulse * 4, 0, TAU); hctx.stroke()
+      hctx.fillStyle = '#8A4B14'; hctx.font = '600 11px "Courier New"'; hctx.textAlign = 'center'
+      hctx.fillText(hero.torn === 0 ? BRIEF.hero.hint : BRIEF.hero.hint2, p.x + 74, p.y - 128)
+      hctx.globalAlpha = 1
+    }
+  }
+  /* idle steam wisps above the crown */
+  if (!RM) {
+    hctx.strokeStyle = 'rgba(107,79,42,.35)'; hctx.lineWidth = 1.6; hctx.lineCap = 'round'
+    hctx.setLineDash([20, 14, 7, 16]); hctx.lineDashOffset = -t * .03
+    for (let k = 0; k < 3; k++) {
+      const x0 = 340 + k * 40
+      hctx.beginPath(); hctx.moveTo(x0, 210)
+      hctx.bezierCurveTo(x0 - 12, 190, x0 + 12, 172, x0 + Math.sin(t * .001 + k * 2) * 10, 150)
+      hctx.stroke()
+    }
+    hctx.setLineDash([])
+  }
+
+  /* crumbs */
+  for (const c of hero.crumbs) {
+    const a = Math.max(0, 1 - c.age / 55)
+    hctx.fillStyle = c.flour ? `rgba(251,243,224,${a})` : `rgba(138,75,20,${a * .9})`
+    hctx.save(); hctx.translate(c.x, c.y); hctx.rotate(c.rot)
+    if (c.flour) { hctx.beginPath(); hctx.arc(0, 0, c.r * .6, 0, TAU); hctx.fill() }
+    else { hctx.beginPath(); hctx.moveTo(-c.r, 0); hctx.lineTo(-c.r * .2, -c.r * .8); hctx.lineTo(c.r, -c.r * .2); hctx.lineTo(c.r * .4, c.r * .7); hctx.closePath(); hctx.fill() }
+    hctx.restore()
+  }
+  /* flour puffs while holding */
+  for (const pf of hero.puffs) {
+    hctx.fillStyle = `rgba(251,243,224,${Math.max(0, .65 - pf.age * .028)})`
+    hctx.beginPath(); hctx.arc(pf.x, pf.y - pf.age * pf.vy, pf.r + pf.age * .25, 0, TAU); hctx.fill()
+  }
+  /* press ring at the held point */
+  if (h > .01 && hero.pressPt) {
+    hctx.strokeStyle = `rgba(138,75,20,${.7 * h})`; hctx.lineWidth = 1.6; hctx.setLineDash([4, 5])
+    hctx.beginPath(); hctx.arc(hero.pressPt.x, hero.pressPt.y, 16 + h * 30, 0, TAU); hctx.stroke()
+    hctx.setLineDash([])
+  }
+  hctx.restore()
+}
+function heroLocal(e) {
+  const r = heroCv.getBoundingClientRect()
+  const s = Math.min(r.width / V.w, r.height / V.h)
+  return { x: (e.clientX - r.left - (r.width - V.w * s) / 2) / s, y: (e.clientY - r.top - (r.height - V.h * s) / 2) / s, ok: true }
+}
+heroCv.addEventListener('click', () => {
+  if (hero.torn === 0) { hero.torn = 1; const pc = hero.pieces[1]; pc.k = 1; pc.vx += 4.5; pc.vy -= 3; pc.va += 3.6; spawnCrumbs(.72, 1) }
+  else if (hero.torn === 1) { hero.torn = 2; const pc = hero.pieces[0]; pc.k = 1; pc.vx -= 4.5; pc.vy -= 3; pc.va -= 3.6; spawnCrumbs(.30, -1) }
+  else { hero.torn = 0; hero.pieces.forEach(pc => { pc.k = 0 }); hero.crumbs.length = 0 }
+})
+
+/* hold + drag on the whole spread (also catches presses on the title) */
+let pDown = null
+addEventListener('pointerdown', e => {
+  if (e.target.closest('a,button')) return
+  const inHero = e.target === heroCv
+  pDown = { x: e.clientX, x0: e.clientX, y0: e.clientY, hero: inHero, moved: false }
+  hero.holding = true
+  if (inHero) { hero.pressPt = heroLocal(e); try { heroCv.setPointerCapture(e.pointerId) } catch {} }
+  else hero.pressPt = null
+})
+addEventListener('pointermove', e => {
+  if (!pDown) return
+  const frameDx = e.clientX - pDown.x
+  const totalDx = e.clientX - pDown.x0
+  if (Math.abs(totalDx) > 6 || Math.abs(e.clientY - pDown.y0) > 6) pDown.moved = true
+  if (pDown.moved) {
+    hero.tiltV += frameDx * .0016
+    hero.shiftV += frameDx * .05
+    if (hero.torn && Math.abs(totalDx) > 40) {
+      const pc = hero.pieces[hero.torn === 2 && totalDx < 0 ? 0 : 1]
+      pc.vx += frameDx * .03
+      if (Math.random() < .1) spawnCrumbs(hero.torn === 2 && totalDx < 0 ? .30 : .72, totalDx < 0 ? -1 : 1)
+    }
+    pDown.x = e.clientX
+  }
+})
+addEventListener('pointerup', () => { pDown = null; hero.holding = false })
+addEventListener('pointercancel', () => { pDown = null; hero.holding = false })
+
+/* ── chapter figures ── */
+const coil = new Coil(BRIEF.seed), folds = new Folds(), roll = new Roll(BRIEF.seed), bake = new Bake()
+const figs = {}
+document.querySelectorAll('.figcv').forEach(cv => { figs[cv.dataset.fig] = { cv, ctx: cv.getContext('2d') } })
+
+let prog = { block: 0, turns: 0, roll: 0, oven: 0, shatter: 0 }, ovenOff = 0
+function readScroll() {
+  const vh = innerHeight
+  for (const k of Object.keys(prog)) {
+    const el = $('#ch-' + k)
+    if (!el) continue
+    const r = el.getBoundingClientRect()
+    prog[k] = clamp((vh * .75 - r.top) / (r.height + vh * .3), 0, 1)
+  }
+  bake.target(clamp(prog.oven + ovenOff, 0, 1))
+}
+addEventListener('scroll', readScroll, { passive: true }); readScroll()
+
+const stages = BRIEF.stages
+function figFrame(ctx, cv) {
+  const w = cv.clientWidth, h = cv.clientHeight
+  cv.width = w * dpr; cv.height = h * dpr
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h)
+  return { w, h, s: Math.min(w, h) * .86, cx: w / 2, cy: h / 2 }
+}
+/* ground line + hatch + contact shadow shared by the figures */
+function ground(ctx, w, h, shade) {
+  const y = h * .82
+  ctx.strokeStyle = 'rgba(58,36,18,.7)'; ctx.lineWidth = 1
+  ctx.beginPath(); ctx.moveTo(w * .08, y); ctx.lineTo(w * .92, y); ctx.stroke()
+  ctx.strokeStyle = 'rgba(58,36,18,.3)'
+  for (let x = w * .1; x < w * .9; x += (w * .8) / 22) { ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - 8, y + 8); ctx.stroke() }
+  if (shade) {
+    ctx.save(); ctx.translate(w / 2, y - 1); ctx.scale(1, .09)
+    const g = ctx.createRadialGradient(0, 0, 6, 0, 0, w * .32)
+    g.addColorStop(0, 'rgba(58,36,18,.3)'); g.addColorStop(1, 'rgba(58,36,18,0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, w * .32, 0, TAU); ctx.fill()
+    ctx.restore()
+  }
+}
+function mono(ctx, px, col) { ctx.font = `600 ${px || 10.5}px "Courier New"`; ctx.fillStyle = col || '#3A2412' }
+
+function drawBlock(t) {
+  const { ctx } = figs.block, { w, h, s, cx } = figFrame(ctx, figs.block.cv)
+  const p = prog.block
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .5)
+  const bw = s * .52, bh = s * .34
+  /* dashed cross guides */
+  ctx.strokeStyle = 'rgba(58,36,18,.4)'; ctx.setLineDash([3, 5]); ctx.lineWidth = .8
+  ctx.beginPath(); ctx.moveTo(0, -bh); ctx.lineTo(0, bh); ctx.moveTo(-bw * .8, 0); ctx.lineTo(bw * .8, 0); ctx.stroke(); ctx.setLineDash([])
+  ctx.fillStyle = '#EFE0C0'; ctx.strokeStyle = '#3A2412'; ctx.lineWidth = 1.2
+  ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.strokeRect(-bw / 2, -bh / 2, bw, bh)
+  const sw = bw * .52 * Math.min(1, p * 2.2), sh = bh * .58
+  const bg = ctx.createLinearGradient(-sw / 2, -sh / 2, sw / 2, sh / 2)
+  bg.addColorStop(0, '#FBE7A9'); bg.addColorStop(1, '#EDB84F')
+  ctx.fillStyle = bg; ctx.strokeStyle = '#8A4B14'
+  ctx.fillRect(-sw / 2, -sh / 2, sw, sh); ctx.strokeRect(-sw / 2, -sh / 2, sw, sh)
+  /* butter highlight strokes */
+  ctx.strokeStyle = 'rgba(251,243,224,.6)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'
+  for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.moveTo(-sw / 2 + 8 + k * 14, -sh / 2 + 8); ctx.lineTo(-sw / 2 + 20 + k * 14, -sh / 2 + 20); ctx.stroke() }
+  ctx.textAlign = 'center'; mono(ctx, 10.5)
+  if (p > .25) { ctx.fillText(BRIEF.labels.butter, 0, -sh / 2 - 8); ctx.beginPath(); ctx.arc(0, -sh / 2 - 5, 1.8, 0, TAU); ctx.fill() }
+  const fa = clamp((p - .55) / .45, 0, 1)
+  ctx.strokeStyle = '#3A2412'; ctx.setLineDash([4, 3])
+  const fl = bw * .24
+  for (const side of [-1, 1]) {
+    const fx = side * (bw / 2 - fl * fa * 2)
+    ctx.beginPath(); ctx.moveTo(side * bw / 2, -bh / 2); ctx.lineTo(fx, 0); ctx.lineTo(side * bw / 2, bh / 2); ctx.stroke()
+    if (fa > .9) { ctx.fillStyle = 'rgba(239,224,192,.85)'; ctx.beginPath(); ctx.moveTo(side * bw / 2, -bh / 2); ctx.lineTo(fx, 0); ctx.lineTo(side * bw / 2, bh / 2); ctx.fill() }
+  }
+  ctx.setLineDash([])
+  if (fa > .9) { mono(ctx, 10.5); ctx.fillText(BRIEF.labels.block, 0, bh / 2 + 20) }
+  /* section strip at the bottom */
+  const sy = bh / 2 + 34
+  ctx.strokeStyle = '#3A2412'; ctx.lineWidth = 1
+  ctx.strokeRect(-bw / 2, sy, bw, 7)
+  ctx.fillStyle = '#F2C860'; ctx.fillRect(-bw / 2 + bw * .08, sy - 6, bw * .84 * (fa > .9 ? 1 : Math.min(1, p * 2.2)), 5)
+  if (fa > .9) ctx.strokeRect(-bw / 2, sy - 12, bw, 6)
+  mono(ctx, 9.5, '#6b4f2a'); ctx.fillText(fa > .9 ? BRIEF.labels.secB : BRIEF.labels.secA, 0, sy + 20)
+  ctx.restore()
+}
+
+function drawTurns(t) {
+  const { ctx } = figs.turns, { w, h, s, cx } = figFrame(ctx, figs.turns.cv)
+  const p = prog.turns * 3
+  const bands = folds.bands(p)
+  const { wing, a } = folds.hinge(p)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .55)
+  const bw = s * .7, bh = s * .34, gy = bh / 2 + 10
+  /* big counter, top-left */
+  mono(ctx, 9.5, '#8A4B14'); ctx.textAlign = 'left'
+  ctx.fillText(BRIEF.labels.butterLayers, -s * .46, -s * .5)
+  ctx.font = `400 ${s * .3}px Georgia,serif`; ctx.fillStyle = 'rgba(58,36,18,.92)'
+  ctx.fillText(String(bands), -s * .46, -s * .22)
+  ctx.font = `400 ${s * .09}px Georgia,serif`; ctx.fillStyle = 'rgba(138,75,20,.55)'
+  ctx.fillText('×3 ×3', -s * .46 + s * .19, -s * .23)
+  ctx.fillStyle = '#EFE0C0'; ctx.strokeStyle = '#3A2412'; ctx.lineWidth = 1.2
+  ctx.fillRect(-bw / 2, -bh / 2, bw, bh); ctx.strokeRect(-bw / 2, -bh / 2, bw, bh)
+  const n = bands
+  for (let i = 0; i < n; i++) {
+    const x = -bw / 2 + bw * i / n
+    if (i % 2) continue
+    ctx.fillStyle = '#F7D98B'
+    ctx.fillRect(x + .6, -bh / 2 + 2, bw / n - 1.2, bh - 4)
+  }
+  ctx.strokeStyle = 'rgba(58,36,18,.55)'; ctx.setLineDash([4, 4])
+  ctx.beginPath(); ctx.moveTo(-bw / 6, -bh / 2); ctx.lineTo(-bw / 6, bh / 2); ctx.moveTo(bw / 6, -bh / 2); ctx.lineTo(bw / 6, bh / 2); ctx.stroke()
+  ctx.setLineDash([])
+  if (wing >= 0) {
+    const x0 = wing === 1 ? -bw / 2 : bw / 6
+    ctx.save(); ctx.translate(x0 + bw / 6, 0); ctx.scale(Math.cos(a * Math.PI), 1)
+    ctx.strokeStyle = '#8A4B14'; ctx.lineWidth = 2
+    ctx.strokeRect(-bw / 6, -bh / 2, bw / 3, bh); ctx.restore()
+    /* roller pin while folding */
+    const pa = Math.sin(a * Math.PI)
+    if (pa > .25) {
+      ctx.save(); ctx.translate(x0 + bw / 6 + Math.sin(a * Math.PI * 2) * bw * .25, -bh / 2 - 16)
+      ctx.fillStyle = '#E9B44C'; ctx.strokeStyle = '#8A4B14'; ctx.lineWidth = 1
+      const pw = 70, ph = 13
+      ctx.beginPath(); ctx.roundRect(-pw / 2, -ph / 2, pw, ph, ph / 2); ctx.fill(); ctx.stroke()
+      ctx.fillStyle = '#8A4B14'
+      ctx.beginPath(); ctx.roundRect(-pw / 2 - 16, -3, 16, 6, 3); ctx.roundRect(pw / 2, -3, 16, 6, 3); ctx.fill()
+      ctx.strokeStyle = 'rgba(251,243,224,.55)'; ctx.lineWidth = 2
+      ctx.beginPath(); ctx.moveTo(-pw / 2 + 10, -3); ctx.lineTo(pw / 2 - 10, -3); ctx.stroke()
+      ctx.restore()
+    }
+  }
+  mono(ctx, 11, '#8A4B14'); ctx.textAlign = 'center'
+  ctx.fillText(`${bands} ${bands === 1 ? BRIEF.labels.layer : BRIEF.labels.layers}`, 0, gy + 24)
+  ctx.restore()
+}
+
+function drawRoll(t) {
+  const { ctx } = figs.roll, { w, h, s, cx } = figFrame(ctx, figs.roll.cv)
+  roll.set(prog.roll)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .5)
+  const R0 = s * .42
+  const sc = s * 1.55   /* plan spiral scale */
+  mono(ctx, 9.5, '#8A4B14'); ctx.textAlign = 'left'
+  ctx.fillText(BRIEF.labels.plan, -s * .46, -R0 * 1.02)
+  ctx.fillText(BRIEF.labels.elev, R0 * .62, -R0 * 1.02)
+  ctx.textAlign = 'right'
+  ctx.fillText(`${BRIEF.labels.rev} ${(prog.roll * 3).toFixed(2)}`, s * .46, -R0 * 1.02)
+  /* elevation tiers */
+  ctx.strokeStyle = 'rgba(58,36,18,.5)'; ctx.lineWidth = 1
+  const tiers = roll.tiers(), tw = s * .26
+  const eg = ctx.createLinearGradient(R0 * .66, 0, R0 * .66 + tw, 0)
+  eg.addColorStop(0, '#EAD6A6'); eg.addColorStop(.5, '#FDF6E3'); eg.addColorStop(1, '#E0C286')
+  ctx.fillStyle = eg
+  for (let i = 0; i < tiers; i++) {
+    const y = -R0 * .9 + i * (R0 * 1.8 / tiers)
+    ctx.fillRect(R0 * .66, y, tw, R0 * 1.8 / tiers)
+    ctx.strokeRect(R0 * .66, y, tw, R0 * 1.8 / tiers)
+  }
+  /* plan spiral */
+  ctx.strokeStyle = '#8A4B14'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; ctx.beginPath()
+  for (let u = 0; u <= 1.001; u += .01) {
+    const [px, py] = roll.spiral(u)
+    const X = -s * .08 + px * sc, Y = py * sc * .82
+    u === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
+  }
+  ctx.stroke()
+  ctx.strokeStyle = 'rgba(251,243,224,.5)'; ctx.lineWidth = 1; ctx.beginPath()
+  for (let u = 0; u <= 1.001; u += .01) {
+    const [px, py] = roll.spiral(u)
+    const X = -s * .08 + px * sc + 2, Y = py * sc * .82 + 2
+    u === 0 ? ctx.moveTo(X, Y) : ctx.lineTo(X, Y)
+  }
+  ctx.stroke()
+  /* triangle ghost (unwound state) top-left */
+  if (prog.roll < .9) {
+    ctx.strokeStyle = 'rgba(58,36,18,.4)'; ctx.setLineDash([3, 3])
+    ctx.beginPath(); ctx.moveTo(-s * .44, -R0 * .28); ctx.lineTo(-s * .44, -R0 * .78); ctx.lineTo(-s * .14, -R0 * .28); ctx.closePath(); ctx.stroke()
+    ctx.setLineDash([])
+    mono(ctx, 9, '#8A4B14'); ctx.textAlign = 'center'
+    ctx.fillText(BRIEF.labels.tri, -s * .3, -R0 * .88)
+  }
+  ctx.strokeStyle = 'rgba(138,75,20,.4)'; ctx.setLineDash([2, 5])
+  for (let i = 0; i < 5; i++) { const u = i / 4; const [px, py] = roll.spiral(u); ctx.beginPath(); ctx.moveTo(-s * .08 + px * sc + .3 * s * Math.cos(0), py * sc * .82); ctx.lineTo(R0 * .66, -R0 * .9 + u * R0 * 1.8); ctx.stroke() }
+  ctx.setLineDash([])
+  ctx.restore()
+}
+
+let hoverCell = -1, kindSel = -1
+function drawOven(t, b) {
+  const { ctx } = figs.oven, { w, h, s, cx } = figFrame(ctx, figs.oven.cv)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .48)
+  const fit = s * .86
+  ctx.scale(fit / s, fit / s)
+  ctx.fillStyle = ramp(b * .6)
+  ctx.strokeStyle = '#3A2412'; ctx.lineWidth = 1.4
+  ctx.beginPath()
+  for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+  ctx.closePath(); ctx.fill(); ctx.stroke()
+  ctx.strokeStyle = ramp(b)
+  ctx.lineWidth = s * .012
+  ctx.beginPath()
+  for (let u = 0; u <= 1.001; u += .004) { const [x, y] = coil.spiralPt(u, b); u === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+  ctx.stroke()
+  ctx.save()
+  ctx.beginPath()
+  for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+  ctx.closePath(); ctx.clip()
+  for (let i = 0; i < coil.cells.length; i++) {
+    const c = coil.cells[i], { pts, kind, open } = coil.cellPath(c, b)
+    if (open < .06) continue
+    const isHover = i === hoverCell, isKind = kindSel >= 0 && ((kindSel === 0 && kind === 'membrane') || (kindSel === 1 && kind === 'butter'))
+    ctx.beginPath()
+    pts.forEach(([x, y], j) => j === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s))
+    ctx.closePath()
+    ctx.fillStyle = isHover || isKind ? 'rgba(247,217,139,.92)' : `rgba(${148 + b * 50},${88 + b * 30},${26},${.1 + open * .38})`
+    ctx.fill()
+    if (isHover) { ctx.strokeStyle = '#8A4B14'; ctx.lineWidth = 1.4; ctx.stroke() }
+  }
+  ctx.restore()
+  if (b > .5) {
+    ctx.strokeStyle = `rgba(138,75,20,${(b - .5) * 1.4})`; ctx.lineWidth = s * .02
+    ctx.beginPath()
+    for (let i = 0; i <= 64; i++) { const [x, y] = coil.dome(i / 64, b); i === 0 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.stroke()
+    ctx.strokeStyle = `rgba(251,243,224,${(b - .5) * .9})`; ctx.lineWidth = 2.4; ctx.lineCap = 'round'
+    ctx.beginPath()
+    for (let i = 24; i <= 34; i++) { const [x, y] = coil.dome(i / 64, b); i === 24 ? ctx.moveTo(x * s, y * s) : ctx.lineTo(x * s, y * s) }
+    ctx.stroke()
+  }
+  if (b > .55 && !RM) {
+    ctx.strokeStyle = `rgba(107,79,42,${(b - .55) * .5})`; ctx.lineWidth = 1.6
+    ctx.setLineDash([6, 8]); ctx.lineDashOffset = -t / 22
+    for (let k = 0; k < 3; k++) {
+      const x0 = (k - 1) * s * .18
+      ctx.beginPath(); ctx.moveTo(x0, -s * .30)
+      ctx.bezierCurveTo(x0 - 14, -s * .38, x0 + 14, -s * .46, x0 + Math.sin(t / 700 + k) * 8, -s * .55)
+      ctx.stroke()
+    }
+    ctx.setLineDash([])
+  }
+  const tx = -s * .55, th = s * .8, ty = -th / 2
+  ctx.strokeStyle = '#3A2412'; ctx.lineWidth = 1.2; ctx.strokeRect(tx - 5, ty, 10, th)
+  ctx.fillStyle = '#8A4B14'; ctx.beginPath(); ctx.arc(tx, ty + th + 7, 8, 0, TAU); ctx.fill()
+  const temp = 16 + (200 - 16) * b
+  ctx.fillStyle = '#C0392B'
+  const mh = th * clamp((temp - 16) / 200, 0, 1)
+  ctx.fillRect(tx - 4, ty + th - mh, 8, mh)
+  ctx.strokeStyle = 'rgba(58,36,18,.5)'; ctx.lineWidth = .8
+  for (let d = 0; d <= 10; d++) { const yy = ty + th - th * d / 10; ctx.beginPath(); ctx.moveTo(tx - 5, yy); ctx.lineTo(tx - 5 - (d % 5 ? 4 : 8), yy); ctx.stroke() }
+  mono(ctx, 10); ctx.textAlign = 'right'
+  ctx.fillText(`${temp.toFixed(0)}°C`, tx - 9, ty + th - mh + 4)
+  if (hoverCell >= 0) {
+    const c = coil.cells[hoverCell], [px, py] = coil.spiralPt(c.u, b)
+    ctx.strokeStyle = '#8A4B14'; ctx.lineWidth = 1
+    ctx.beginPath(); ctx.moveTo(px * s, py * s); ctx.lineTo(-s * .46, s * .42); ctx.stroke()
+    ctx.fillStyle = '#3A2412'; ctx.beginPath(); ctx.arc(px * s, py * s, 2.5, 0, TAU); ctx.fill()
+    mono(ctx, 11); ctx.textAlign = 'right'
+    ctx.fillText(c.kind.toUpperCase(), -s * .48, s * .45)
+  }
+  ctx.restore()
+}
+
+function drawShatter(t) {
+  const { ctx } = figs.shatter, { w, h, s, cx } = figFrame(ctx, figs.shatter.cv)
+  ground(ctx, w, h, true)
+  ctx.save(); ctx.translate(cx, h * .46)
+  const spread = .35 + .4 * prog.shatter
+  for (const side of [-1, 1]) {
+    ctx.save(); ctx.translate(side * s * spread * .5, Math.sin(t / 800 + side) * 3)
+    const cr = ramp(.75)
+    ctx.fillStyle = cr
+    ctx.beginPath()
+    ctx.moveTo(-side * s * .3, -s * .14); ctx.quadraticCurveTo(side * s * .1, -s * .2, side * s * .3, 0)
+    ctx.quadraticCurveTo(side * s * .1, s * .16, -side * s * .3, s * .12); ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = 'rgba(74,36,7,.6)'; ctx.lineWidth = 1; ctx.stroke()
+    /* score marks on the crust */
+    ctx.strokeStyle = 'rgba(74,36,7,.35)'; ctx.lineWidth = 1.1
+    for (let k = 0; k < 4; k++) {
+      const x0 = -side * s * .22 + side * k * s * .12
+      ctx.beginPath(); ctx.moveTo(x0, -s * .11); ctx.quadraticCurveTo(x0 + side * s * .04, -s * .02, x0, s * .09); ctx.stroke()
+    }
+    /* torn inner face: pale jagged disc at the cut end */
+    const R = mulberry(side * 99 + 7)
+    ctx.fillStyle = '#F6E9C6'
+    ctx.beginPath()
+    const N = 10, fx = -side * s * .3
+    for (let i = 0; i <= N; i++) {
+      const yy = -s * .135 + s * .255 * i / N, xx = fx + side * (R() - .3) * s * .035
+      i ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy)
+    }
+    for (let i = N; i >= 0; i--) {
+      const yy = -s * .135 + s * .255 * i / N, xx = fx + side * s * .055 + side * (R() - .3) * s * .035
+      ctx.lineTo(xx, yy)
+    }
+    ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = 'rgba(110,58,13,.5)'; ctx.lineWidth = .9; ctx.stroke()
+    ctx.fillStyle = 'rgba(58,36,18,.5)'
+    for (let i = 0; i < 9; i++) {
+      ctx.beginPath()
+      ctx.ellipse(fx + side * s * .03 + (R() - .5) * s * .05, (R() - .5) * s * .2, 1.3 + R() * 1.8, 2.6 + R() * 4.5, (R() - .5) * .4, 0, TAU)
+      ctx.fill()
+    }
+    ctx.restore()
+  }
+  const R2 = mulberry(55)
+  ctx.fillStyle = '#8A4B14'
+  for (let i = 0; i < 14; i++) {
+    const px = (R2() - .5) * s * 1.4, py = (R2() - .5) * s * .7 + Math.sin(t / 900 + i) * 4
+    ctx.beginPath(); ctx.arc(px, py, .8 + R2() * 1.8, 0, TAU); ctx.fill()
+  }
+  mono(ctx, 9.5, '#8A4B14'); ctx.textAlign = 'center'
+  ctx.fillText(BRIEF.labels.tornEdge, 0, -s * .32)
+  ctx.restore()
+}
+
+/* oven interactions */
+const ovenCv = $('#ovenCv')
+ovenCv.addEventListener('pointermove', e => {
+  if (e.buttons) return
+  const r = ovenCv.getBoundingClientRect(), s = Math.min(r.width, r.height) * .9
+  const mx = (e.clientX - r.left - r.width / 2) / s, my = (e.clientY - r.top - r.height / 2) / s
+  let best = -1, bd = .05
+  coil.cells.forEach((c, i) => {
+    const [px, py] = coil.spiralPt(c.u, bake.cur)
+    const d = Math.hypot(px - mx, py - my)
+    if (d < bd) { bd = d; best = i }
+  })
+  hoverCell = best
+  $('#ovNamed').innerHTML = best >= 0 ? `<b>${coil.cells[best].kind.toUpperCase()}</b>${BRIEF.labels.namedCell}` : `<b>${BRIEF.labels.specimen}</b>${BRIEF.labels.pickHint}`
+})
+ovenCv.addEventListener('pointerleave', () => { hoverCell = -1 })
+let ovDrag = null
+ovenCv.addEventListener('pointerdown', e => { ovDrag = e.clientX; try { ovenCv.setPointerCapture(e.pointerId) } catch {} })
+ovenCv.addEventListener('pointermove', e => { if (ovDrag != null && e.buttons) { ovenOff = clamp(ovenOff + (e.clientX - ovDrag) / ovenCv.clientWidth * 1.3, -.4, .4); ovDrag = e.clientX; readScroll() } })
+ovenCv.addEventListener('pointerup', () => ovDrag = null)
+document.querySelectorAll('.chip[data-k]').forEach(b => b.addEventListener('click', () => {
+  kindSel = +b.dataset.k === kindSel ? -1 : +b.dataset.k
+  document.querySelectorAll('.chip[data-k]').forEach(x => x.classList.toggle('on', +x.dataset.k === kindSel))
+}))
+
+/* headings + pullquote wipes */
+const io = new IntersectionObserver(es => es.forEach(e => e.target.classList.toggle('on', e.isIntersecting)), { threshold: .18 })
+document.querySelectorAll('.chap').forEach(el => io.observe(el)); io.observe($('#pull'))
+
+/* choreographed entrance — in capture mode the recorder steps manually,
+   so reveal the spread synchronously instead of waiting for two RAFs */
+if (CAPTURING) {
+  $('#top').classList.add('on')
+  document.querySelectorAll('.chap,#pull').forEach(el => el.classList.add('on'))
+} else {
+  requestAnimationFrame(() => requestAnimationFrame(() => $('#top').classList.add('on')))
+}
+
+/* frame loop */
+let last = 0, paused = false
+function frame(now) {
+  if (!CAPTURING) requestAnimationFrame(frame)
+  const dt = Math.min(60, now - last); last = now; if (dt <= 0 || paused) return
+  stepWorld(now, dt)
+}
+function stepWorld(now, dt) {
+  const f = dt / 16.7
+  if (RM) bake.cur = bake.tgt; else bake.step(dt)
+  /* hold eases in/out, drives the title swatch */
+  const holdOn = hero.holding && !(pDown && pDown.moved)
+  hero.holdT = clamp(hero.holdT + (holdOn ? (1 - hero.holdT) * .16 * f : -hero.holdT * .12 * f), 0, 1)
+  document.documentElement.style.setProperty('--hold', hero.holdT.toFixed(3))
+  if (hero.holding && !RM && Math.random() < .16) {
+    const p = spine(.3 + Math.random() * .4), w = prof(.5)
+    hero.puffs.push({ x: p.x + p.nx * w * .8, y: p.y + p.ny * w * .8, vy: .4 + Math.random() * .8, r: .8 + Math.random() * 1.8, age: 0 })
+  }
+  /* tilt/shift springs back to rest */
+  hero.tiltV += -hero.tilt * .06 * f; hero.tiltV *= Math.pow(.86, f); hero.tilt += hero.tiltV * f; hero.tilt = clamp(hero.tilt, -.12, .12)
+  hero.shiftV += -hero.shift * .06 * f; hero.shiftV *= Math.pow(.86, f); hero.shift += hero.shiftV * f; hero.shift = clamp(hero.shift, -26, 26)
+  /* torn pieces spring to their separated pose */
+  stepPiece(hero.pieces[0], hero.pieces[0].k * -62, hero.pieces[0].k * 46, hero.pieces[0].k * -.34, f)
+  stepPiece(hero.pieces[1], hero.pieces[1].k * 66, hero.pieces[1].k * 40, hero.pieces[1].k * .38, f)
+  for (const c of hero.crumbs) {
+    if (c.rest) continue
+    c.age += dt / 16; c.vy += .3 * f; c.vx *= Math.pow(.99, f); c.x += c.vx * f; c.y += c.vy * f; c.rot += c.vr * f
+    if (c.y >= c.floor) { c.y = c.floor; if (c.vy > 1.5) { c.vy *= -.32; c.vx *= .5 } else { c.rest = true; c.age = Math.min(c.age, 40) } }
+  }
+  hero.crumbs = hero.crumbs.filter(c => c.age < 55)
+  for (const pf of hero.puffs) pf.age += f
+  hero.puffs = hero.puffs.filter(p => p.age < 26)
+  drawMotes(now)
+  drawHero(now)
+  drawBlock(now); drawTurns(now); drawRoll(now)
+  drawOven(now, bake.cur); drawShatter(now)
+  const b = bake.cur
+  const st = stages[Math.min(stages.length - 1, Math.floor(b * stages.length))]
+  $('#roStage').innerHTML = `${BRIEF.labels.stage} <b>${st}</b>`
+  $('#roTemp').innerHTML = `${BRIEF.labels.air} <b>${(16 + 184 * b).toFixed(0)}°C</b>`
+  $('#roGain').innerHTML = `${BRIEF.labels.width} <b>+${(b * 40).toFixed(0)}%</b>`
+}
+if (!CAPTURING) requestAnimationFrame(frame)
+
+/* capture-mode simulation clock: script(t) and step() both drive the world
+   with this accumulated `now`, so entrance, sway and motes stay deterministic */
+let simNow = 0
+const tearNow = () => heroCv.dispatchEvent(new MouseEvent('click'))
+function script(t) {
+  /* deterministic cover choreography: specimen rises, tears into horns,
+     then bakes a fresh one; chapter figures scrub in sync underneath */
+  const cyc = t % 12
+  prog.block = clamp(cyc / 6, 0, 1)
+  prog.turns = clamp((cyc - 1) / 7, 0, 1)
+  prog.roll = clamp((cyc - 2) / 8, 0, 1)
+  prog.shatter = clamp((cyc - 4) / 6, 0, 1)
+  prog.oven = .5 + .5 * Math.sin(t * .35)
+  bake.target(prog.oven)
+  hero.holding = Math.sin(t * 1.7) > .55
+  const want = cyc < 3.2 ? 0 : cyc < 5.6 ? 1 : cyc < 10.8 ? 2 : 0
+  while (hero.torn !== want) tearNow()
+}
+window.__scene = {
+  slug: 'lamina-folio',
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6.2 },
+  coil, folds, roll, bake, hero, prog,
+  pause: b => { paused = b },
+  setOven: v => { bake.tgt = v; bake.cur = v; prog.oven = v; ovenOff = 0 },
+  setProg: (k, v) => { prog[k] = v },
+  hover: i => { hoverCell = i },
+  kind: k => { kindSel = k },
+  tear: tearNow,
+  crumbs: () => hero.crumbs.length,
+  torn: () => hero.torn,
+  state: () => ({ bake: bake.cur, tgt: bake.tgt, torn: hero.torn, crumbs: hero.crumbs.length,
+                 bands: folds.bands(prog.turns * 3), cells: coil.cells.length,
+                 cellsOpen: coil.cells.filter(c => coil.cellPath(c, bake.cur).open > .5).length,
+                 stage: stages[Math.min(stages.length - 1, Math.floor(bake.cur * stages.length))] }),
+  script,
+  inspect: () => ({ errors: window.__errs.length }),
+  step: (a = 1, b) => {
+    /* lab calls step(1, 1/24) with seconds; the shoot harness calls step(16) ms */
+    let n, dtMs
+    if (a < 1) { n = 1; dtMs = a * 1000 }
+    else if (b !== undefined && b < 1) { n = a; dtMs = b * 1000 }
+    else { n = 1; dtMs = a }
+    for (let i = 0; i < n; i++) { simNow += dtMs; stepWorld(simNow, dtMs) }
+  },
+}
+</script>
+</body>
+</html>

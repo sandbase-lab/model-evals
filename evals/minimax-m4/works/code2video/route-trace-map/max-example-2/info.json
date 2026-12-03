@@ -1,0 +1,19 @@
+{
+ "skill": "route-trace-map",
+ "title": "Route Trace Map",
+ "category": "code2video",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a desert night sky with the Milky Way over Atacama (astronomy)",
+ "entry": "build-v1/index.html",
+ "minutes": 19.5,
+ "cost_usd": 0.4104,
+ "tokens": {
+  "input": 3278194,
+  "cached_input": 3237924,
+  "output": 69767,
+  "reasoning": 53090
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/route-trace-map"
+}

@@ -1,0 +1,19 @@
+{
+ "skill": "gale-wren-parasols",
+ "title": "Gale-Wren Parasols",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a 3D-printed prosthetic hand being designed",
+ "entry": "index.html",
+ "minutes": 17.8,
+ "cost_usd": 0.4758,
+ "tokens": {
+  "input": 4387795,
+  "cached_input": 4332676,
+  "output": 69379,
+  "reasoning": 47442
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/gale-wren-parasols"
+}

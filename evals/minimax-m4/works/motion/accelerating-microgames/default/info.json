@@ -1,0 +1,18 @@
+{
+ "skill": "accelerating-microgames",
+ "title": "Accelerating Microgames",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 51.6,
+ "cost_usd": 0.3236,
+ "tokens": {
+  "input": 3221698,
+  "cached_input": 3165156,
+  "output": 38735,
+  "reasoning": 29311
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/accelerating-microgames"
+}

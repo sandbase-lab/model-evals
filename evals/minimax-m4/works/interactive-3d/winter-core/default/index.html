@@ -1,0 +1,1623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the core strata, age model,
+ice-crystal slide and polarised shading are drawn by code authored for this Skill.
+Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter Core · Core H4 at Halvard Dome</title>
+<style>
+  :root {
+    --snow: #f2f7fa; --sheet: #fafcfd; --line: #d3e1ea; --tray: #e3edf3;
+    --ink: #142230; --ink2: #3f5568; --mute: #50667a; --ice: #29698f; --frost: #9fc3d9;
+    --signal: #b23f19; --dust: #85561a; --gas: #2e6451;
+    --rail: 300px; --panel: 320px; --read: 50vh;
+    --serif: Georgia, "Songti SC", "Noto Serif CJK SC", serif;
+    --sans: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0 }
+  html { background: var(--snow) }
+  body { background: var(--snow); color: var(--ink); font-family: var(--serif); min-height: 100vh; -webkit-tap-highlight-color: transparent }
+  html.capture *, html.capture *::before { transition: none !important }
+  svg { display: block }
+  /* left rail: title, depth gauge and field notes stay put while the page scroll drills the core */
+  #rail { position: fixed; left: 0; top: 0; bottom: 0; width: var(--rail); padding: 28px 24px 16px 32px; z-index: 4;
+          display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; background: var(--snow); border-right: 1px solid var(--line) }
+  h1 { font-size: 30px; font-weight: 400; letter-spacing: .3em; text-transform: uppercase; line-height: 1.05 }
+  h1 i { font-style: normal; color: var(--ice) }
+  .house { font: 600 9.5px var(--mono); letter-spacing: .2em; color: var(--ice); text-transform: uppercase; margin-top: 9px }
+  .hint { font: italic 13px/1.5 var(--serif); color: var(--ink2); margin-top: 12px; opacity: 0; transition: opacity 1.6s }
+  .hint.on { opacity: 1 }
+  #gauge { margin: 16px 0 4px; border-top: 1px solid var(--line); padding-top: 12px; flex: none }
+  #num { font: 300 44px var(--mono); color: var(--ink); letter-spacing: -.01em; line-height: 1 }
+  #num small { font-size: 18px; color: var(--mute); margin-left: 4px }
+  #zone { font: italic 14.5px var(--serif); color: var(--ice); margin-top: 8px }
+  #age { font: 11.5px var(--mono); color: var(--ink2); margin-top: 6px }
+  #lam { font: 10.5px var(--mono); color: var(--mute); margin-top: 4px; letter-spacing: .06em; text-transform: uppercase }
+  #notes { flex: 1 1 auto; min-height: 0; overflow-y: auto; scrollbar-width: none; padding: 4px 0;
+           -webkit-mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 20px), transparent);
+           mask-image: linear-gradient(transparent, #000 16px, #000 calc(100% - 20px), transparent) }
+  #notes::-webkit-scrollbar { display: none }
+  .note { margin: 14px 0; padding-left: 10px; border-left: 2px solid transparent; font-size: 14px; line-height: 1.6; color: var(--mute); transition: color .5s, border-color .5s }
+  .note.on { color: var(--ink); border-left-color: var(--ice) }
+  .note .m { font: 10.5px var(--mono); color: var(--ice); letter-spacing: .04em }
+  /* right panel: the proxy log and the polarised slide */
+  #panel { position: fixed; right: 0; top: 0; bottom: 0; width: var(--panel); padding: 24px 24px 16px; z-index: 4;
+           display: flex; flex-direction: column; user-select: none; -webkit-user-select: none; background: var(--sheet); border-left: 1px solid var(--line) }
+  .ph { display: flex; justify-content: space-between; align-items: baseline; font: 600 9.5px var(--mono); letter-spacing: .2em; color: var(--ice); text-transform: uppercase }
+  .ph span:last-child { color: var(--mute); letter-spacing: .08em }
+  #reads { display: grid; grid-template-columns: 30px repeat(3, 1fr); margin-top: 12px; column-gap: 4px }
+  .rd .k { display: flex; align-items: center; gap: 4px; font: 11px var(--sans); color: var(--mute) }
+  .rd .k svg { width: 12px; height: 12px; flex: none }
+  .rd .v { font: 15px var(--mono); margin-top: 3px; white-space: nowrap }
+  .rd .u { font: 10px var(--mono); color: var(--mute); margin-top: 2px; white-space: nowrap }
+  .rd.t .v { color: var(--ice) } .rd.d .v { color: var(--dust) } .rd.c .v { color: var(--gas) }
+  #logWrap { position: relative; flex: 1 1 auto; min-height: 110px; margin-top: 8px }
+  #log { position: absolute; inset: 0; width: 100%; height: 100% }
+  #legend { font: italic 11.5px/1.45 var(--serif); color: var(--mute); margin-top: 6px; flex: none }
+  #sec { flex: none; margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px }
+  #mosWrap { position: relative; width: min(100%, 34vh); aspect-ratio: 1; margin: 10px auto 0 }
+  #mos { width: 100%; height: 100%; display: block; border-radius: 50%; cursor: ew-resize; touch-action: none; outline: none; box-shadow: 0 6px 22px rgba(20,50,75,.22) }
+  #mos:focus-visible { box-shadow: 0 0 0 3px var(--ice) }
+  #mosRing { position: absolute; inset: -7px; pointer-events: none }
+  #secmeta { font: 10.5px var(--mono); color: var(--ink2); margin-top: 10px; text-align: center }
+  #phiRead { color: var(--ice) }
+  /* core column: one page pixel of scroll is one pixel of core; the reading line marks the gauge depth */
+  #shaft { margin: 0 var(--panel) 0 var(--rail); display: flex; justify-content: center; position: relative;
+           padding: var(--read) 0 calc(100vh - var(--read)); user-select: none; -webkit-user-select: none }
+  #coreCol { position: relative; width: 200px }
+  #tray { position: absolute; left: 30px; right: 30px; top: -6px; bottom: -6px; border-radius: 4px;
+          background: linear-gradient(90deg, #d4e2eb, var(--tray) 16%, var(--tray) 84%, #d4e2eb); box-shadow: inset 0 0 0 1px rgba(41,105,143,.16) }
+  /* surface camp and the station sheet fill the band above the core top and scroll away with it */
+  #camp { position: absolute; left: 0; top: 0; width: 100%; height: var(--read); pointer-events: none; display: block }
+  #record { position: absolute; left: 22px; top: 24px; width: 244px; z-index: 2; padding: 12px 14px 12px; border-radius: 6px;
+            background: rgba(250,252,253,.92); border: 1px solid var(--line); box-shadow: 0 6px 20px rgba(30,70,100,.08) }
+  #record h2 { font: 600 9.5px var(--mono); letter-spacing: .2em; color: var(--ice); text-transform: uppercase; margin-bottom: 8px }
+  #record dl { display: grid; grid-template-columns: 14px 70px 1fr; gap: 6px 8px; align-items: start }
+  #record svg { width: 14px; height: 14px; margin-top: 1px }
+  #record dt { font: 11px/1.3 var(--sans); color: var(--mute) }
+  #record dd { font: 12.5px/1.3 var(--serif); color: var(--ink) }
+  #readln { position: sticky; top: var(--read); height: 0; z-index: 3; pointer-events: none }
+  #readln::before { content: ""; position: absolute; left: 26px; right: 26px; top: 0; border-top: 1px solid rgba(41,105,143,.7) }
+  #readln::after { content: ""; position: absolute; right: 18px; top: -5px; border: 5px solid transparent; border-right: 8px solid var(--ice); border-left: 0 }
+  #coreCv { position: relative; display: block; width: 128px; margin: 0 auto; box-shadow: 0 0 0 1px rgba(30,70,100,.22), 0 8px 26px rgba(30,70,100,.16) }
+  #rul { position: absolute; left: 0; top: 0; bottom: 0; width: 40px }
+  #rul .m { position: absolute; font: 10px var(--mono); color: var(--ink2); right: 12px; transform: translateY(-50%) }
+  /* drawn callouts at the depths where the ice changes */
+  .call { position: absolute; left: 164px; display: flex; align-items: center; gap: 2px; pointer-events: none; white-space: nowrap; transform: translateY(-9px) }
+  .call svg { width: 44px; height: 18px; flex: none; overflow: visible }
+  .call span { max-width: calc((100vw - var(--rail) - var(--panel)) / 2 - 122px) }
+  .call b { display: block; font: 12.5px/1.2 var(--serif); font-weight: 400; color: var(--ink); white-space: normal }
+  .call small { display: block; font: 10px/1.3 var(--mono); color: var(--mute) }
+  #hit { position: absolute; inset: 0; cursor: crosshair }
+  #cutln { position: absolute; left: 0; right: 0; border-top: 1px dashed var(--signal); pointer-events: none; display: none; z-index: 2 }
+  #cutln .z { position: absolute; left: 4px; top: -16px; font: 10px var(--mono); color: var(--signal); white-space: nowrap; background: rgba(242,247,250,.85); padding: 0 3px }
+  /* the end of the hole: a field-log entry, the final tally and the way back up */
+  #endcard { position: absolute; left: 50%; transform: translateX(-50%); width: min(540px, calc(100vw - var(--rail) - var(--panel) - 36px)); z-index: 3;
+             padding: 16px 18px 16px; border-radius: 8px; background: var(--sheet); border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(30,70,100,.12);
+             opacity: 0; transition: opacity .8s; pointer-events: none }
+  #endcard.on { opacity: 1; pointer-events: auto }
+  #endcard header { display: flex; align-items: center; gap: 10px }
+  #endcard header svg { width: 26px; height: 26px; flex: none }
+  #endcard h2 { font: 400 19px/1.2 var(--serif); color: var(--ink) }
+  #endStats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0 10px; padding: 10px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line) }
+  #endStats dt { font: 10.5px/1.3 var(--sans); color: var(--mute) }
+  #endStats dd { font: 15px var(--mono); color: var(--ink); margin-top: 3px }
+  #endNote { font: italic 14px/1.6 var(--serif); color: var(--ink2) }
+  #endNote span { display: block; font: 10.5px var(--mono); font-style: normal; color: var(--mute); margin-top: 4px }
+  #up { margin-top: 12px; display: inline-flex; align-items: center; gap: 8px; font: 600 13px var(--sans); color: #fff; background: var(--ice);
+        border: 0; border-radius: 999px; padding: 9px 16px 9px 12px; cursor: pointer }
+  #up svg { width: 14px; height: 16px }
+  #up:hover, #up.press { background: #1f5677 }
+  #up:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+  /* drifting snow and ice glints over the shaft */
+  #snow { position: fixed; top: 0; bottom: 0; left: var(--rail); right: var(--panel); width: calc(100vw - var(--rail) - var(--panel)); height: 100vh; pointer-events: none; z-index: 3 }
+  @media (max-width: 1120px) { :root { --rail: 260px; --panel: 284px } h1 { font-size: 25px } #record { width: 200px } }
+  @media (max-width: 1040px) { .call { display: none } }
+  @media (max-width: 980px) { #record dl { grid-template-columns: 14px 1fr } #record dt { grid-column: 2 } #record dd { grid-column: 2; margin-top: -4px } #record svg { grid-row: span 2 } }
+  /* phones and narrow windows: the core runs down the left edge, the rail and panel stack beside it */
+  @media (max-width: 720px) {
+    :root { --rail: 0px; --panel: 0px; --read: 44vh }
+    #rail { left: 192px; right: 0; width: auto; bottom: auto; height: 50%; padding: 12px 10px 4px 6px; border-right: 0 }
+    #panel { left: 192px; right: 0; width: auto; top: 50%; padding: 8px 10px 10px 6px; border-left: 0; border-top: 1px solid var(--line); background: var(--snow) }
+    h1 { font-size: 17px; letter-spacing: .22em }
+    .house { font-size: 8px; letter-spacing: .14em; margin-top: 6px }
+    .hint { font-size: 11.5px; margin-top: 7px }
+    #gauge { margin: 8px 0 2px; padding-top: 7px }
+    #num { font-size: 27px } #num small { font-size: 13px }
+    #zone { font-size: 12px; margin-top: 5px } #age { font-size: 10px } #lam { font-size: 9px }
+    .note { font-size: 12px; line-height: 1.5; margin: 8px 0; padding-left: 7px }
+    #reads { grid-template-columns: 20px repeat(3, 1fr); margin-top: 6px; column-gap: 2px }
+    .rd .k { font-size: 9.5px; gap: 2px } .rd .k svg { width: 9px; height: 9px }
+    .rd .v { font-size: 11px } .rd .u { font-size: 8.5px }
+    #logWrap { min-height: 70px; margin-top: 4px }
+    #legend { display: none }
+    #sec { margin-top: 6px; padding-top: 6px }
+    #mosWrap { width: min(100%, 18vh); margin-top: 6px }
+    #secmeta { font-size: 9px; margin-top: 6px }
+    #shaft { margin: 0; justify-content: flex-start }
+    #coreCol { width: 192px }
+    #camp { width: 192px }
+    #tray { left: 36px; right: 16px }
+    #coreCv { margin: 0 0 0 42px }
+    #rul .m { right: 8px; font-size: 9px }
+    #readln::before { left: 34px; right: 14px } #readln::after { right: 6px }
+    #record { left: 6px; top: 8px; width: 180px; padding: 8px 9px }
+    #record h2 { font-size: 8px; margin-bottom: 5px }
+    #record dl { grid-template-columns: 1fr; gap: 0 }
+    #record svg { display: none }
+    #record dt { grid-column: 1; font-size: 9px; margin-top: 4px } #record dd { grid-column: 1; font-size: 11px; margin-top: 0 }
+    #endcard { left: 6px; transform: none; width: 180px; padding: 10px }
+    #endcard header svg { width: 18px; height: 18px }
+    #endcard h2 { font-size: 15px }
+    #endStats { grid-template-columns: 1fr 1fr; gap: 6px; margin: 8px 0; padding: 6px 0 }
+    #endStats dt { font-size: 9px } #endStats dd { font-size: 12px }
+    #endNote { font-size: 11.5px; line-height: 1.5 }
+    #up { font-size: 11.5px; padding: 7px 12px 7px 9px; margin-top: 8px }
+    #snow { left: 0; right: auto; width: 192px }
+  }
+</style>
+</head>
+<body>
+<div id="rail">
+  <h1 id="t1"></h1>
+  <div class="house" id="house"></div>
+  <p class="hint" id="hint"></p>
+  <div id="gauge" role="status">
+    <div id="num">0.0<small>m</small></div>
+    <div id="zone"></div>
+    <div id="age"></div>
+    <div id="lam"></div>
+  </div>
+  <div id="notes"></div>
+</div>
+<div id="panel">
+  <section id="traces">
+    <h3 class="ph"><span id="logTitle"></span><span id="logSpan"></span></h3>
+  </section>
+  <div id="reads">
+    <span></span>
+    <div class="rd t"><div class="k"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M5 1.5v6.2a2.2 2.2 0 1 0 2 0V1.5a1 1 0 0 0-2 0z" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="6" cy="9.6" r="1.1" fill="currentColor"/></svg><span></span></div><div class="v"></div><div class="u"></div></div>
+    <div class="rd d"><div class="k"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="3.2" cy="4" r="1.3" fill="currentColor"/><circle cx="8" cy="3" r=".9" fill="currentColor"/><circle cx="6.3" cy="7.4" r="1.6" fill="currentColor"/><circle cx="2.6" cy="9.4" r=".8" fill="currentColor"/><circle cx="9.6" cy="9" r="1" fill="currentColor"/></svg><span></span></div><div class="v"></div><div class="u"></div></div>
+    <div class="rd c"><div class="k"><svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-width="1.1"/><circle cx="4.6" cy="4.6" r="1" fill="currentColor"/></svg><span></span></div><div class="v"></div><div class="u"></div></div>
+  </div>
+  <div id="logWrap"><canvas id="log" role="img"></canvas></div>
+  <p id="legend"></p>
+  <div id="sec">
+    <div class="ph" id="seclbl"></div>
+    <div id="mosWrap"><canvas id="mos" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="179"></canvas><svg id="mosRing" viewBox="-140 -140 280 280" aria-hidden="true"><g id="ringTicks"></g><g id="ringPtr"><path d="M0 -121 L-4 -131 L4 -131 Z" fill="#b23f19"/></g></svg></div>
+    <div id="secmeta"><span id="fabric"></span> · <span id="phiRead"></span></div>
+  </div>
+</div>
+<div id="shaft">
+  <canvas id="camp" aria-hidden="true"></canvas>
+  <section id="record"><h2 id="recTitle"></h2><dl id="recRows"></dl></section>
+  <div id="coreCol">
+    <div id="tray"></div>
+    <div id="readln"></div>
+    <canvas id="coreCv" role="img"></canvas>
+    <div id="rul" aria-hidden="true"></div>
+    <div id="calls" aria-hidden="true"></div>
+    <div id="cutln" aria-hidden="true"><span class="z"></span></div>
+    <div id="hit"></div>
+    <section id="endcard">
+      <header><svg viewBox="0 0 26 26" aria-hidden="true"><rect x="9" y="1" width="8" height="13" rx="1.5" fill="none" stroke="#29698f" stroke-width="1.4"/><path d="M8 14h10l-1.6 6.5L13 25l-3.4-4.5z" fill="#142230"/><path d="M10 4.5h6M10 8h6M10 11h6" stroke="#9fc3d9" stroke-width="1"/></svg><h2 id="endH"></h2></header>
+      <dl id="endStats"></dl>
+      <p id="endNote"></p>
+      <button id="up" type="button"><svg viewBox="0 0 14 16" aria-hidden="true"><path d="M7 15V2M2 7l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="upLbl"></span></button>
+    </section>
+  </div>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<script type="module">
+/* core.js — the model behind the page. Depths are metres below the snow.
+ *
+ * Three parts:
+ *   1. Layer physics. Snow density rises through the firn; one year's snow
+ *      gets thinner the deeper it is buried; an age table is accumulated
+ *      from those thicknesses, so every depth has a date.
+ *   2. Stratigraphy. `scanline(z, row)` gives the colour of one pixel row of
+ *      the column: a tint that darkens with depth, a light/dark couplet per
+ *      year, then tephra, a refrozen melt crust, dust and basal silt.
+ *   3. Proxy records. `proxies(z)` reads three traces from the ice at
+ *      depth z through its age: an oxygen-isotope temperature proxy that
+ *      swings between glacial and interglacial values, insoluble dust that
+ *      climbs in cold times and spikes at the ash bands, and CO₂ from the
+ *      trapped air, which only exists below the depth where the pores seal and is younger
+ *      than the ice around it.
+ *   4. A polarised slide. `cutSection` scatters ice grains in a disc, each
+ *      with a c-axis angle and a birefringence phase; `shadeSection` lights
+ *      every grain by sin²(2(filter − axis)), so turning the filter makes
+ *      the grains blink on and off one by one.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi)
+const fade = t => t * t * (3 - 2 * t)
+const sst = (a, b, x) => fade(clamp((x - a) / (b - a), 0, 1))
+function h1(n) {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453
+  return v - Math.floor(v)
+}
+const mix = (a, b, u) => a * (1 - u) + b * u
+/* 1-D value noise: hashed lattice values blended with a smooth fade */
+const vn = x => { const k = Math.floor(x); return mix(h1(k), h1(k + 1), fade(x - k)) }
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+const ICE_DENSITY = 917
+const AGE_STEP = .1
+/* column tint stops: [depth m, r, g, b] */
+const DEPTH_TINT = [[0, 251, 253, 254], [12, 243, 249, 252], [70, 222, 235, 243], [300, 201, 222, 235], [560, 180, 207, 225], [660, 160, 193, 216], [800, 141, 178, 204]]
+const LAYER_WEIGHT = [1, .82, .55]
+const SILT = [146, 128, 108], MELT_CRUST = [176, 208, 228], TEPHRA = [52, 54, 60], DUST = [178, 150, 112]
+const BEDROCK = [[112, 1], [92, .9], [76, .8]]
+/* chance of a dust stripe in a given metre, by depth */
+const DUST_ODDS = [[40, .05], [660, .16], [772, .5], [Infinity, .9]]
+/* depth zones: [deeper limit, key]; the page shows the brief's label for each key */
+const ZONES = [[70, 'firn'], [430, 'bubble'], [560, 'brittle'], [651, 'clear'], [772, 'glacial'], [Infinity, 'debris']]
+/* pores seal here; below it the bubbles hold air, above it the firn is open to the sky */
+const CLOSE_OFF = 68
+/* below this the layers are folded, so ages and proxy values are scrambled */
+const FOLDED = 776
+const ISO_COLD = -40.9, ISO_SPAN = 6, ISO_PER_DEGREE = .67
+const bump = (a, at, width) => Math.exp(-(((a - at) / width) ** 2))
+
+/* Climate state for snow that fell `a` years ago: 1 is today's warmth, 0 full glacial.
+ * The Holocene starts with an abrupt step; before it sit a cold reversal, a warm
+ * interstadial and the glacial maximum. Hashed noise gives the trace its texture. */
+function climateAt(a) {
+  const holocene = 1 - sst(11500, 11700, a)
+  const interstadial = (sst(12800, 12920, a) - sst(14550, 14750, a)) * (.5 + .18 * sst(12900, 14600, a))
+  const warmMid = .045 * bump(a, 8000, 1900) - .09 * bump(a, 8200, 90)
+  const noise = (vn(a / 45) - .5) * .035 + (vn(a / 260 + 7) - .5) * .05 + (vn(a / 1100 + 4) - .5) * .07 * (1 - holocene)
+  return holocene + interstadial + warmMid * holocene - .07 * bump(a, 21500, 2600) + noise
+}
+/* atmospheric CO₂ (ppm) for air that was sealed `g` years ago: a two-step deglacial rise
+ * and a slow late-Holocene climb, smoother than the local temperature */
+function co2At(g) {
+  const firstRise = 1 - sst(14600, 17900, g), secondRise = 1 - sst(11500, 12900, g)
+  return 188 + 44 * firstRise + 32 * secondRise + 16 * (1 - sst(900, 7200, g)) + (vn(g / 520 + 3) - .5) * 3
+}
+
+/* move colour `c` toward `target` by fraction k, in place */
+function pull(c, target, k) { for (let ch = 0; ch < 3; ch++) c[ch] += (target[ch] - c[ch]) * k }
+
+class IceCore {
+  constructor(H = 800, ash = [148.6, 371.0, 702.4], melt = 31.2) {
+    this.H = H; this.END = H + 2.2
+    this.ASH = ash; this.MELT = melt
+    this.ACC = .11; this.HP = 820
+    this.dust = this.#scatterDust()
+    this.ageT = this.#accumulateAge()
+  }
+  /* one possible dust stripe per metre, decided by a hash of the metre */
+  #scatterDust() {
+    const stripes = new Map()
+    for (let m = Math.ceil(this.END); m-- > 0;) {
+      const odds = DUST_ODDS.find(([below]) => m < below)[1]
+      if (h1(m * 3.7 + 9) >= odds) continue
+      stripes.set(m, { z: m + h1(m + .5), hw: .03 + h1(m * 1.3) * .08, a: .22 + h1(m * 2.1) * .4 })
+    }
+    return stripes
+  }
+  /* running sum of years per metre, sampled every AGE_STEP (midpoint rule) */
+  #accumulateAge() {
+    const table = new Float32Array(Math.round(this.END / AGE_STEP) + 3)
+    let years = 0
+    table.forEach((_, i) => {
+      if (i > 0) years = Math.fround(years + AGE_STEP / this.layerThickness((i - .5) * AGE_STEP))
+      table[i] = years
+    })
+    return table
+  }
+  density(z) { return z < 80 ? 400 + z * 6.4 : ICE_DENSITY }
+  /* metres of ice that one year of snowfall occupies at depth z */
+  layerThickness(z) {
+    const squeeze = Math.max(.02, 1 - z / this.HP)
+    return this.ACC * squeeze * ICE_DENSITY / this.density(z)
+  }
+  age(z) {
+    const t = this.ageT, q = clamp(z, 0, this.END) / AGE_STEP, k = Math.floor(q)
+    const lo = t[k], hi = t[Math.min(t.length - 1, k + 1)]
+    return lo + (hi - lo) * (q - k)
+  }
+  /* The three records in the ice at depth z. Trapped air is sealed at close-off, so the
+   * gas is younger than its ice by the age of the ice at that depth. */
+  proxies(z) {
+    const d = clamp(z, 0, this.H), a = this.age(d), folded = d > FOLDED
+    const scramble = folded ? (vn(d * 2.3 + 5) - .5) * .3 : 0
+    const c = climateAt(a) + scramble
+    const d18O = ISO_COLD + ISO_SPAN * c
+    let dustLog = 2.82 - 1.45 * c + (vn(a / 70 + 2) - .5) * .22 + 1.4 * sst(772, 800, d)
+    for (const ash of this.ASH) dustLog += .75 * bump(d, ash, .35)
+    const co2 = d < CLOSE_OFF ? null : co2At(Math.max(0, a - this.age(CLOSE_OFF))) + (folded ? (vn(d * 1.7) - .5) * 14 : 0)
+    if (this.isoTop === undefined) this.isoTop = ISO_COLD + ISO_SPAN * climateAt(0)
+    return { z: d, age: a, folded, d18O, dT: (d18O - this.isoTop) / ISO_PER_DEGREE, dust: 10 ** dustLog, co2 }
+  }
+  zone(z) {
+    if (z >= this.H) return 'bedrock'
+    return ZONES.find(([below]) => z < below)[1]
+  }
+  #tint(z) {
+    const j = DEPTH_TINT.findIndex((stop, n) => n > 0 && z <= stop[0])
+    const seg = j < 0 ? DEPTH_TINT.length - 2 : j - 1
+    const A = DEPTH_TINT[seg], B = DEPTH_TINT[seg + 1]
+    const t = clamp((z - A[0]) / (B[0] - A[0]), 0, 1)
+    return [1, 2, 3].map(ch => A[ch] + (B[ch] - A[ch]) * t)
+  }
+  /* brightness offset from the annual couplet plus slow drift and grain */
+  #layerShift(z, row) {
+    const years = this.age(z)
+    const visible = clamp((this.layerThickness(z) * 100 - 1.1) / 2.6, 0, 1)
+    const winter = .5 + .5 * Math.cos(TAU * years)
+    const couplet = -visible * (15 + 9 * Math.exp(-z / 40)) * Math.pow(winter, 5) + visible * 2.5 * (1 - winter)
+    const drift = (vn(years / 6.3) - .5) * 11 + (vn(years / 31 + 9) - .5) * 9 + (1 - visible) * (h1(row * 1.37) - .5) * 11
+    return couplet + drift
+  }
+  /* colour of one pixel row of the column at depth z */
+  scanline(z, row) {
+    if (z >= this.H) {
+      const grit = vn(z * 31) * 14 + h1(row) * 8
+      return BEDROCK.map(([base, w]) => base + grit * w)
+    }
+    const c = this.#tint(z), shift = this.#layerShift(z, row)
+    LAYER_WEIGHT.forEach((w, ch) => { c[ch] += shift * w })
+    if (z > 768) pull(c, SILT, sst(768, 800, z) * (.42 + .3 * vn(z * 9)))
+    const fromMelt = Math.abs(z - this.MELT)
+    if (fromMelt < .11) pull(c, MELT_CRUST, 1 - sst(.07, .11, fromMelt))
+    for (const depth of this.ASH) {
+      const off = Math.abs(z - depth)
+      if (off < .13) pull(c, TEPHRA, (1 - sst(.05, .12 + h1(row) * .01, off)) * .9)
+    }
+    const stripe = this.dust.get(Math.floor(z))
+    if (stripe) {
+      const off = Math.abs(z - stripe.z)
+      if (off < stripe.hw) pull(c, DUST, stripe.a * (1 - sst(stripe.hw * .4, stripe.hw, off)))
+    }
+    return c
+  }
+}
+
+/* ---- polarised slide ---- */
+
+/* a uniform random point in a disc of radius R·spread centred at (R, R) */
+function pointInDisc(rand, R, spread) {
+  const a = rand() * TAU, q = Math.sqrt(rand()) * R * spread
+  return [R + Math.cos(a) * q, R + Math.sin(a) * q]
+}
+function nearestSq(xs, ys, count, x, y) {
+  let best = 1e12
+  for (let j = count; j-- > 0;) {
+    const dx = xs[j] - x, dy = ys[j] - y
+    best = Math.min(best, dx * dx + dy * dy)
+  }
+  return best
+}
+/* best-candidate scatter: of a few random tries, keep the one farthest from
+ * every grain already placed, which spaces the grains fairly evenly */
+function placeGrains(rand, N, R) {
+  const g = { xs: new Float32Array(N), ys: new Float32Array(N), axis: new Float32Array(N), phase: new Float32Array(N) }
+  let placed = 0
+  while (placed < N) {
+    let gap = -1, at = [R, R]
+    for (let tries = placed < 30 ? 16 : 6; tries > 0; tries--) {
+      const p = pointInDisc(rand, R, 1.07), d = nearestSq(g.xs, g.ys, placed, p[0], p[1])
+      if (d > gap) { gap = d; at = p }
+    }
+    g.xs[placed] = at[0]; g.ys[placed] = at[1]
+    g.axis[placed] = rand() * Math.PI; g.phase[placed] = rand()
+    placed++
+  }
+  return g
+}
+/* coarse grid over the disc; members of each square listed in grain order */
+function gridOf(g, N, S) {
+  const n = Math.max(2, Math.floor(Math.sqrt(N) * .85)), origin = -S * .08, size = S * 1.16 / n
+  const slot = v => clamp(Math.floor((v - origin) / size), 0, n - 1)
+  const home = new Int32Array(N), first = new Int32Array(n * n + 1)
+  g.xs.forEach((x, i) => { home[i] = slot(g.ys[i]) * n + slot(x); first[home[i] + 1]++ })
+  for (let s = 1; s < first.length; s++) first[s] += first[s - 1]
+  const cursor = first.slice(0, -1), members = new Int32Array(N)
+  home.forEach((h, i) => { members[cursor[h]++] = i })
+  return { n, slot, first, members }
+}
+/* for every pixel: which grain owns it, and how far it sits from a boundary */
+function rasterise(g, N, S, R, w1, w2) {
+  const grid = gridOf(g, N, S), wob = S / 464, wall = 1.7 * wob, R2 = R * R
+  const rowSwing = Float64Array.from({ length: S }, (_, y) => 4.5 * wob * Math.sin(y * .05 / wob + w1))
+  const colSwing = Float64Array.from({ length: S }, (_, x) => 4.5 * wob * Math.sin(x * .046 / wob + w2))
+  const cell = new Int16Array(S * S).fill(-1), edge = new Uint8Array(S * S)
+  for (let p = 0; p < S * S; p++) {
+    const x = p % S, y = (p - x) / S, ox = x - R, oy = y - R, rr = ox * ox + oy * oy
+    if (rr > R2) continue
+    /* bend the lookup point so grain walls come out curved, not polygonal */
+    const px = x + rowSwing[y] + 2 * wob * Math.sin(y * .13 / wob + x * .09 / wob)
+    const py = y + colSwing[x] + 2 * wob * Math.cos(x * .12 / wob - y * .1 / wob)
+    const cx = grid.slot(px), cy = grid.slot(py)
+    let near = 1e12, next = 1e12, owner = 0
+    for (let row = Math.max(0, cy - 2), rowEnd = Math.min(grid.n - 1, cy + 2); row <= rowEnd; row++) {
+      const a = grid.first[row * grid.n + Math.max(0, cx - 2)], b = grid.first[row * grid.n + Math.min(grid.n - 1, cx + 2) + 1]
+      for (let m = a; m < b; m++) {
+        const i = grid.members[m], dx = g.xs[i] - px, dy = g.ys[i] - py, d = dx * dx + dy * dy
+        if (d < near) { next = near; near = d; owner = i } else if (d < next) next = d
+      }
+    }
+    cell[p] = owner
+    const border = clamp((Math.sqrt(next) - Math.sqrt(near)) / wall, 0, 1)
+    edge[p] = (95 + 160 * border) * (1 - .28 * Math.pow(rr / R2, 3))
+  }
+  return { cell, edge }
+}
+function dirtCount(z, ash) {
+  if (z > 772) return Math.round(20 + (z - 772) * 4)
+  const nearAsh = ash.some(a => Math.abs(z - a) < .5) ? 60 : 0
+  return z > 651 ? Math.max(nearAsh, 14) : nearAsh
+}
+/* bubbles (k 0) thin out with depth; grit (k 1) appears at tephra and below */
+function inclusions(rand, z, R, wob, ash) {
+  const list = [], firn = z < 70
+  const bubbles = firn ? Math.round(26 * (1 - z / 90)) : Math.round(22 * sst(38, 76, z) * (1 - sst(556, 628, z)))
+  const shrink = clamp((z - 60) / 520, 0, 1)
+  for (let left = bubbles; left > 0; left--) {
+    const [x, y] = pointInDisc(rand, R, .9)
+    const size = firn ? 2 + rand() * 4.5 : (5.5 - 3.6 * shrink) * (.6 + rand() * .7)
+    list.push({ x, y, r: size * wob, k: 0 })
+  }
+  for (let left = dirtCount(z, ash); left > 0; left--) {
+    const [x, y] = pointInDisc(rand, R, .93)
+    list.push({ x, y, r: (.8 + rand() * rand() * (z > 772 ? 7 : 2.4)) * wob, k: 1 })
+  }
+  return { list, bubbles }
+}
+
+/* Slide cut at depth z: grain count falls with depth (deeper = coarser). */
+function cutSection(z, seed, S, R, ash = [148.6, 371.0, 702.4]) {
+  const rand = mulberry(seed * 7 + 3)
+  const N = Math.round(700 * Math.exp(-z / 190)) + 14
+  const g = placeGrains(rand, N, R)
+  const w1 = rand() * 6, w2 = rand() * 6
+  const { cell, edge } = rasterise(g, N, S, R, w1, w2)
+  const inc = inclusions(rand, z, R, S / 464, ash)
+  return { z, seed, S, R, N, th: g.axis, ret: g.phase, cell, edge, inc: inc.list, nb: inc.bubbles }
+}
+
+/* interference colours the phase cycles through */
+const INTERFERENCE = [[232, 238, 243], [246, 231, 180], [244, 201, 182], [217, 189, 227], [180, 205, 238], [189, 229, 214]]
+function interferenceTable() {
+  const n = INTERFERENCE.length
+  return Uint8Array.from({ length: 256 * 3 }, (_, j) => {
+    const t = ((j / 3) | 0) / 256 * n, seg = Math.floor(t), ch = j % 3
+    const from = INTERFERENCE[seg % n][ch], to = INTERFERENCE[(seg + 1) % n][ch]
+    return from + (to - from) * fade(t - seg)
+  })
+}
+/* grain brightness between crossed filters: dark when the axis lines up */
+function brightness(filter, axis) {
+  const s = Math.sin(2 * (filter - axis))
+  return Math.pow(s * s, .72)
+}
+const EXTINCT = [24, 40, 60]
+function grainColours(M, filter, table) {
+  const out = new Float32Array(M.N * 3)
+  M.th.forEach((axis, i) => {
+    const lit = brightness(filter, axis)
+    let hue = M.ret[i] + .2 * Math.sin(2 * filter + axis * 3); hue -= Math.floor(hue)
+    const at = (hue * 256 | 0) * 3
+    for (let ch = 0; ch < 3; ch++) out[i * 3 + ch] = EXTINCT[ch] + (table[at + ch] - EXTINCT[ch]) * lit
+  })
+  return out
+}
+/* write the slide into ImageData `img` for filter angle `filter` */
+function shadeSection(M, filter, table, img) {
+  const tint = grainColours(M, filter, table), px = img.data, { cell, edge } = M
+  for (let p = cell.length; p-- > 0;) {
+    const o = p * 4, grain = cell[p]
+    if (grain < 0) { px[o + 3] = 0; continue }
+    const shade = edge[p] / 255, at = grain * 3
+    px[o] = tint[at] * shade; px[o + 1] = tint[at + 1] * shade; px[o + 2] = tint[at + 2] * shade; px[o + 3] = 255
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Winter Core · Core H4 at Halvard Dome",
+  "title": "Core H4 — From the Snow Surface to Rock",
+  "titleHtml": "Core H<i>4</i>",
+  "house": "HALVARD DOME ICE PROJECT · SEASON 1",
+  "hint": "Scroll to lower the barrel down the hole. Click the column to cut a thin slide at that depth, then drag across the slide to turn the polarising filter.",
+  "ash": [
+   148.6,
+   371,
+   702.4
+  ],
+  "melt": 26.4,
+  "ui": {
+   "section": "polarised thin section",
+   "cut": "slide",
+   "coreAria": "Ice core column, 800 metres from the snow surface down to rock. Scroll to lower the drill; click to cut a slide at that depth.",
+   "slideAria": "Thin slide of ice between crossed polarising filters. Drag across it, or use the left and right arrow keys, to turn the filter.",
+   "readAria": "Drill depth below the snow surface",
+   "callAge": "{z} m · ≈{a} yr",
+   "callDepth": "{z} m · no date"
+  },
+  "zones": {
+   "firn": "firn · snow not yet ice",
+   "bubble": "bubble ice · air sealed in",
+   "brittle": "brittle ice · cracks easily",
+   "clear": "clear ice · air in clathrate",
+   "glacial": "glacial ice · cold and dusty",
+   "debris": "basal ice · rock flour",
+   "bedrock": "bedrock"
+  },
+  "gauge": {
+   "top": "this season's snow, not yet firn",
+   "bed": "bedrock · the bit is on rock",
+   "folded": "folded ice · no usable date",
+   "years": "fell about {a} years ago",
+   "nolam": "no annual layers left",
+   "lamline": "a year of snow takes {l}"
+  },
+  "notes": [
+   {
+    "z": 9,
+    "text": "One year of snow is about 22 cm thick up here, so each year shows as a pair of stripes: pale summer grains over darker winter ones. Count the pairs and you are counting years."
+   },
+   {
+    "z": 68,
+    "text": "At this depth the weight overhead finally closes the pores. Air that was last in touch with the sky is sealed into bubbles, and from here down the core keeps its own sample of the atmosphere."
+   },
+   {
+    "z": 148,
+    "text": "A thread of volcanic ash: one eruption, a few days of fallout. It sits at the same depth in every core on the dome, which makes it a marker the whole project can date against."
+   },
+   {
+    "z": 262,
+    "text": "A year now takes up about 7.5 cm, a third of what it took near the surface. The ice is spreading outward from the dome and stretching every layer thin, so the same metres hold three times as many years."
+   },
+   {
+    "z": 430,
+    "text": "Brittle ice. It comes up whole and then breaks on the tray, so each run is logged and packed in foam within minutes of leaving the barrel."
+   },
+   {
+    "z": 660,
+    "text": "Ice from the last cold stage. Oxygen-18 is about six per mil lower than in the warm ice above it and dust is more than thirty times higher: this snow fell when the dome was much colder."
+   },
+   {
+    "z": 780,
+    "text": "Rock flour and small stones scraped off the bed. Flow has folded these layers, so the gauge gives up on an age and the log is hatched from here down."
+   }
+  ],
+  "runs": 229,
+  "record": {
+   "title": "Drill site sheet",
+   "rows": [
+    [
+     "pin",
+     "Site",
+     "Halvard Dome, 1 480 m up"
+    ],
+    [
+     "core",
+     "Core",
+     "H4, 98 mm across"
+    ],
+    [
+     "span",
+     "Interval",
+     "0 to 800.0 m, snow to rock"
+    ],
+    [
+     "days",
+     "Drilling",
+     "29 days, 229 runs"
+    ],
+    [
+     "pen",
+     "Logged by",
+     "Birk Hallvorsen"
+    ]
+   ]
+  },
+  "log": {
+   "title": "Downhole log",
+   "span": "0–800 m",
+   "aria": "Three proxy traces plotted against depth, with a cursor at the current drill depth",
+   "legend": "Each trace grows toward the right of its own track. Hatched spans cannot be read: firn still open to the sky, and the folded ice at the bed.",
+   "tracks": {
+    "t": {
+     "short": "δ¹⁸O",
+     "name": "Oxygen-18 in the ice, read as a temperature proxy",
+     "sub": "ΔT ≈ {v} °C"
+    },
+    "d": {
+     "short": "dust",
+     "name": "Wind-blown dust locked in the ice"
+    },
+    "c": {
+     "short": "CO₂",
+     "name": "Carbon dioxide in the trapped air",
+     "none": "no sealed air"
+    }
+   }
+  },
+  "marks": [
+   [
+    26.4,
+    "melt crust"
+   ],
+   [
+    68,
+    "pores seal off"
+   ],
+   [
+    148.6,
+    "ash band 1"
+   ],
+   [
+    371,
+    "ash band 2"
+   ],
+   [
+    430,
+    "brittle ice begins"
+   ],
+   [
+    560,
+    "bubbles turn to clathrate"
+   ],
+   [
+    653,
+    "the Holocene step"
+   ],
+   [
+    702.4,
+    "ash band 3"
+   ],
+   [
+    708,
+    "full glacial ice below"
+   ],
+   [
+    772,
+    "rock flour from the bed"
+   ],
+   [
+    800,
+    "bedrock"
+   ]
+  ],
+  "end": {
+   "title": "Bedrock at 800 metres",
+   "years": "≈ {a} yr",
+   "stats": {
+    "depth": "hole depth",
+    "oldest": "oldest dated",
+    "runs": "runs logged",
+    "cuts": "slides cut"
+   },
+   "note": "Day 29, a little after four in the morning. The last barrel came up heavy with grey rock flour and the shoe carried a fresh scratch of gneiss across its face. We logged run 229, set the cap on the hole and stood by the winch while the rime hissed off the drum.",
+   "sign": "Birk Hallvorsen, drill log, page 87",
+   "up": "Winch back to the surface"
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "docTitle": "冬日冰芯 · 哈尔瓦穹丘 H4 孔",
+  "title": "H4 孔 —— 从雪面钻到基岩",
+  "titleHtml": "冰芯 H<i>4</i>",
+  "house": "哈尔瓦穹丘冰芯计划 · 第 1 季",
+  "hint": "滚动页面把钻具往下放。点击冰芯柱可在该深度切一片薄片，再在薄片上拖动以转动偏振滤镜。",
+  "ash": [
+   148.6,
+   371,
+   702.4
+  ],
+  "melt": 26.4,
+  "ui": {
+   "section": "偏振薄片",
+   "cut": "薄片",
+   "coreAria": "冰芯柱，自雪面到基岩共 800 米。滚动页面下放钻具；点击可在该深度切一片薄片。",
+   "slideAria": "夹在正交偏振滤镜之间的冰薄片。在其上拖动，或使用左右方向键转动滤镜。",
+   "readAria": "钻深（自雪面起算）",
+   "callAge": "{z} 米 · ≈{a} 年",
+   "callDepth": "{z} 米 · 无年代"
+  },
+  "zones": {
+   "firn": "粒雪 · 尚未成冰",
+   "bubble": "气泡冰 · 空气已封存",
+   "brittle": "脆冰 · 容易开裂",
+   "clear": "透明冰 · 气体成笼形水合物",
+   "glacial": "冰期冰 · 寒冷多尘",
+   "debris": "底部冰 · 岩粉",
+   "bedrock": "基岩"
+  },
+  "gauge": {
+   "top": "本季新雪，尚未压实",
+   "bed": "基岩 · 钻头已触岩",
+   "folded": "褶皱冰 · 无可用年代",
+   "years": "约 {a} 年前落下",
+   "nolam": "已无年层",
+   "lamline": "一年积雪厚 {l}"
+  },
+  "notes": [
+   {
+    "z": 9,
+    "text": "在这里，一年积雪厚约 22 厘米，所以每一年都表现为一对条纹：浅色的夏季颗粒压在较暗的冬季颗粒之上。数条纹，就是数年头。"
+   },
+   {
+    "z": 68,
+    "text": "到这一深度，上方的重量终于把孔隙压闭。最后与大气相通的空气被封进气泡，从这里往下，冰芯自带一份大气的样品。"
+   },
+   {
+    "z": 148,
+    "text": "一缕火山灰：一次喷发，几天的沉降。它在穹丘上的每一根冰芯里都出现在同一深度，因此成了全项目都能对上的年代标尺。"
+   },
+   {
+    "z": 262,
+    "text": "现在一年只占约 7.5 厘米，接近地表时的三分之一。冰从穹丘向外流动，把每一层都拉薄，同样的米数里装着三倍的年头。"
+   },
+   {
+    "z": 430,
+    "text": "脆冰。取上来时还完整，上了托盘就碎，所以每一回次出筒后几分钟内就要记录完毕并装进泡沫箱。"
+   },
+   {
+    "z": 660,
+    "text": "末次冰期的冰。氧-18 比上方的暖期冰低约六千分比，粉尘高出三十多倍：这些雪落下时，穹丘要冷得多。"
+   },
+   {
+    "z": 780,
+    "text": "从岩床刮上来的岩粉和小石块。冰流把这些层揉成了褶皱，深度计从此不再给出年代，记录也从这里开始画上阴影。"
+   }
+  ],
+  "runs": 229,
+  "record": {
+   "title": "钻场记录",
+   "rows": [
+    [
+     "pin",
+     "站位",
+     "哈尔瓦穹丘，海拔 1 480 米"
+    ],
+    [
+     "core",
+     "冰芯",
+     "H4，直径 98 毫米"
+    ],
+    [
+     "span",
+     "孔段",
+     "0 至 800.0 米，雪面到基岩"
+    ],
+    [
+     "days",
+     "钻进",
+     "29 天，229 回次"
+    ],
+    [
+     "pen",
+     "记录",
+     "比克·哈尔沃森"
+    ]
+   ]
+  },
+  "log": {
+   "title": "井下记录",
+   "span": "0–800 米",
+   "aria": "三条代用指标曲线按深度绘制，游标位于当前钻深",
+   "legend": "每条曲线在自己的轨道内向右增长。画阴影的部分读不出来：仍与大气相通的粒雪，以及底部的褶皱冰。",
+   "tracks": {
+    "t": {
+     "short": "δ¹⁸O",
+     "name": "冰中的氧-18，作为温度指标",
+     "sub": "ΔT ≈ {v} °C"
+    },
+    "d": {
+     "short": "粉尘",
+     "name": "封存在冰中的风成粉尘"
+    },
+    "c": {
+     "short": "CO₂",
+     "name": "封存空气中的二氧化碳",
+     "none": "尚无封存空气"
+    }
+   }
+  },
+  "marks": [
+   [
+    26.4,
+    "融冻壳"
+   ],
+   [
+    68,
+    "孔隙封闭"
+   ],
+   [
+    148.6,
+    "火山灰层 1"
+   ],
+   [
+    371,
+    "火山灰层 2"
+   ],
+   [
+    430,
+    "脆冰开始"
+   ],
+   [
+    560,
+    "气泡转为笼形水合物"
+   ],
+   [
+    653,
+    "全新世阶跃"
+   ],
+   [
+    702.4,
+    "火山灰层 3"
+   ],
+   [
+    708,
+    "以下为盛冰期冰"
+   ],
+   [
+    772,
+    "来自岩床的岩粉"
+   ],
+   [
+    800,
+    "基岩"
+   ]
+  ],
+  "end": {
+   "title": "800 米处见基岩",
+   "years": "≈ {a} 年",
+   "stats": {
+    "depth": "终孔深度",
+    "oldest": "最老可定年冰",
+    "runs": "回次数",
+    "cuts": "已切薄片"
+   },
+   "note": "第 29 天，清晨四点刚过。最后一筒上来时沉甸甸地裹着灰色岩粉，钻靴端面上留着一道新鲜的片麻岩划痕。我们记下第 229 回次，给孔口盖上盖子，守在绞车旁听鼓筒上的霜嘶嘶化掉。",
+   "sign": "比克·哈尔沃森，钻探日志第 87 页",
+   "up": "绞车回到地表"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+/* ?capture=1: no animation loop of our own; a recorder drives __scene.script + step */
+const CAPTURING = QS.has('capture')
+if (CAPTURING) document.documentElement.classList.add('capture')
+const errs = []
+addEventListener('error', e => errs.push(String(e.message || e)))
+
+const $ = s => document.querySelector(s)
+const fill = (tpl, map) => tpl.replace(/\{(\w)\}/g, (_, k) => map[k])
+/* every visible string, label and the title come from the brief */
+document.title = BRIEF.docTitle || BRIEF.title || ''
+$('#t1').innerHTML = BRIEF.titleHtml || ''
+$('#house').textContent = BRIEF.house || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#seclbl').textContent = BRIEF.ui.section
+$('#coreCv').setAttribute('aria-label', BRIEF.ui.coreAria || '')
+$('#mos').setAttribute('aria-label', BRIEF.ui.slideAria || '')
+$('#gauge').setAttribute('aria-label', BRIEF.ui.readAria || '')
+$('#log').setAttribute('aria-label', BRIEF.log.aria)
+$('#traces').setAttribute('aria-label', BRIEF.log.aria)
+$('#logTitle').textContent = BRIEF.log.title
+$('#logSpan').textContent = BRIEF.log.span
+$('#legend').textContent = BRIEF.log.legend
+const READS = { t: $('.rd.t'), d: $('.rd.d'), c: $('.rd.c') }
+for (const [k, el] of Object.entries(READS)) {
+  el.querySelector('.k span').textContent = BRIEF.log.tracks[k].short
+  el.title = BRIEF.log.tracks[k].name
+}
+if (CAPTURING) $('#hint').classList.add('on')
+else setTimeout(() => $('#hint').classList.add('on'), 1800)
+const zoneName = z => (BRIEF.zones && BRIEF.zones[core.zone(z)]) || core.zone(z)
+
+const core = new IceCore(800, BRIEF.ash, BRIEF.melt)
+const PPM = 24, END = core.END, RUNS = BRIEF.runs
+const coreCv = $('#coreCv'), g = coreCv.getContext('2d')
+const hit = $('#hit'), cutln = $('#cutln')
+const mos = $('#mos'), mctx = mos.getContext('2d')
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let reduced = mq.matches
+if (mq.addEventListener) mq.addEventListener('change', () => { reduced = mq.matches })
+
+let CW = 128, dpr = 1, scrollM = 0, cuts = 0, clock = 0
+const LUT = interferenceTable()
+let M = null, phi = .5, mosaicSeed = 1, mosaicZ = 0, paintedPhi = NaN, paintedM = null
+
+/* years as a plain grouped number in the page language */
+const yearsText = a => Math.round(a < 1000 ? a : a / 10) * (a < 1000 ? 1 : 10)
+const groupDigits = n => BRIEF.lang === 'zh-CN' ? String(n) : String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ')
+
+/* station sheet: who drilled what, where */
+const ICONS = {
+  pin: '<path d="M7 13s4.5-4.4 4.5-7.6a4.5 4.5 0 0 0-9 0C2.5 8.6 7 13 7 13z" fill="none" stroke="#29698f" stroke-width="1.2"/><circle cx="7" cy="5.5" r="1.5" fill="#29698f"/>',
+  core: '<rect x="4" y="1" width="6" height="12" rx="3" fill="#e3edf3" stroke="#29698f" stroke-width="1.2"/><path d="M4.5 5h5M4.5 8.5h5" stroke="#29698f" stroke-width=".8"/>',
+  span: '<path d="M7 1v12M4 2.5h6M4 11.5h6" stroke="#29698f" stroke-width="1.2" fill="none"/><path d="M5.5 9.5 7 11.5 8.5 9.5" stroke="#29698f" stroke-width="1" fill="none"/>',
+  days: '<rect x="1.5" y="2.5" width="11" height="10" rx="1.5" fill="none" stroke="#29698f" stroke-width="1.2"/><path d="M1.5 5.5h11M4.5 1v3M9.5 1v3" stroke="#29698f" stroke-width="1.2"/><path d="M4 8h2M8 8h2M4 10.5h2" stroke="#29698f" stroke-width="1"/>',
+  pen: '<path d="M2 12l1-3.5 6.5-6.5 2.5 2.5L5.5 11z" fill="none" stroke="#29698f" stroke-width="1.2" stroke-linejoin="round"/><path d="M8.3 3.2l2.5 2.5" stroke="#29698f" stroke-width="1"/>',
+}
+$('#recTitle').textContent = BRIEF.record.title
+$('#recRows').innerHTML = BRIEF.record.rows.map(([icon, k, v]) =>
+  `<svg viewBox="0 0 14 14" aria-hidden="true">${ICONS[icon] || ''}</svg><dt>${k}</dt><dd>${v}</dd>`).join('')
+
+/* notes */
+$('#notes').innerHTML = BRIEF.notes.map(n =>
+  `<p class="note" data-z="${n.z}"><span class="m">${n.z} m</span> — ${n.text}</p>`).join('')
+/* light up the note nearest the current depth */
+const noteEls = [...document.querySelectorAll('.note')]
+const notesBox = $('#notes')
+let shownNote = null
+function litNotes(z) {
+  let near = null, best = Infinity
+  for (const n of noteEls) {
+    const d = Math.abs(+n.dataset.z - z)
+    n.classList.toggle('on', d < 60)
+    if (d < best) { best = d; near = n }
+  }
+  /* keep the note for this depth in view inside the rail */
+  if (near && near !== shownNote) {
+    shownNote = near
+    const top = near.offsetTop - notesBox.offsetTop - (notesBox.clientHeight - near.offsetHeight) / 2
+    notesBox.scrollTo({ top: Math.max(0, top), behavior: reduced || CAPTURING ? 'auto' : 'smooth' })
+  }
+}
+
+/* ruler and callouts beside the column */
+function buildRul() {
+  $('#rul').innerHTML = ''
+  for (let m = 0; m <= core.H; m += 100) {
+    const e = document.createElement('span'); e.className = 'm'
+    e.style.top = (m * PPM) + 'px'; e.textContent = m
+    $('#rul').appendChild(e)
+  }
+}
+function buildCalls() {
+  $('#calls').innerHTML = BRIEF.marks.map(([z, label], i) => {
+    const sub = z >= FOLDED ? fill(BRIEF.ui.callDepth, { z: z.toFixed(1) }) : fill(BRIEF.ui.callAge, { z: z.toFixed(1), a: groupDigits(yearsText(core.age(z))) })
+    const rise = i % 2 ? 6 : -6
+    return `<div class="call" style="top:${z * PPM}px"><svg viewBox="0 0 44 18" aria-hidden="true">` +
+      `<circle cx="1.5" cy="9" r="2" fill="#29698f"/><path d="M1.5 9H18L26 ${9 + rise}H44" fill="none" stroke="#29698f" stroke-width="1"/></svg>` +
+      `<span style="transform:translateY(${rise}px)"><b>${label}</b><small>${sub}</small></span></div>`
+  }).join('')
+}
+
+/* core render: the full column baked once at low res, scroll = translate */
+function renderCore() {
+  const Hpx = Math.round(END * PPM)
+  /* the column is ~19 000 px tall; keep the backing store under the 32 767 px canvas limit */
+  CW = 128; dpr = Math.min(2, devicePixelRatio || 1, 32000 / Hpx)
+  coreCv.width = Math.round(CW * dpr); coreCv.height = Math.round(Hpx * dpr)
+  coreCv.style.height = Hpx + 'px'
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  /* row-by-row scanline colour */
+  const img = g.createImageData(Math.round(CW * dpr), Math.round(Hpx * dpr))
+  const d = img.data, Wpx = Math.round(CW * dpr), HpxD = Math.round(Hpx * dpr)
+  for (let j = 0; j < HpxD; j++) {
+    const z = j / (dpr * PPM)
+    const [r, gg, b] = core.scanline(z, j)
+    for (let i = 0; i < Wpx; i++) {
+      const o = (j * Wpx + i) * 4
+      /* edge rounding, a glossy highlight a third of the way across, slight horizontal grain */
+      const u = i / Wpx, edge = Math.abs(u - .5) * 2
+      const sh = 1 - edge * edge * .3 + .06 * Math.exp(-(((u - .34) / .07) ** 2)) + (h1(i * 1.7 + j * .3) - .5) * .05
+      d[o] = r * sh; d[o + 1] = gg * sh; d[o + 2] = b * sh; d[o + 3] = 255
+    }
+  }
+  g.putImageData(img, 0, 0)
+  /* surface marks, one metre at a time; each metre has its own seeded stream */
+  for (let m = 0; m < core.H; m++) {
+    const rand = mulberry(m + 17), y = m * PPM
+    for (const mark of MARKS) mark(rand, m, y)
+  }
+  runBreaks()
+}
+
+const dot = (x, y, r) => { g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill() }
+/* firn: white grains and faint blue pores, thinning out toward 72 m */
+function firnGrain(rand, m, y) {
+  if (m >= 72) return
+  const k = Math.pow(1 - m / 72, .8)
+  for (let left = Math.round(150 * k); left > 0; left--) {
+    const x = rand() * CW, yy = y + rand() * PPM, size = .5 + rand() * 1.1
+    g.fillStyle = rand() < .55 ? `rgba(255,255,255,${.5 + rand() * .45})` : `rgba(118,150,178,${.1 + rand() * .2 * (.5 + k)})`
+    dot(x, yy, size)
+  }
+}
+/* trapped air: bubbles appear below the firn, shrink, and are gone by ~630 m */
+function airBubbles(rand, m, y) {
+  const amount = sst(38, 76, m) * (1 - sst(556, 628, m))
+  if (amount <= 0) return
+  const count = Math.round((16 + 14 * rand()) * amount), shrink = clamp((m - 60) / 520, 0, 1)
+  g.fillStyle = `rgba(255,255,255,${.5 + .28 * (1 - shrink)})`
+  for (let left = count; left > 0; left--) {
+    const x = 3 + rand() * (CW - 6), yy = y + rand() * PPM
+    dot(x, yy, (2.5 - 1.75 * shrink) * (.55 + rand() * .75))
+  }
+}
+/* brittle ice: one or two jagged hairline cracks per metre, peaking mid-zone */
+function cracks(rand, m, y) {
+  if (m < 428 || m >= 562) return
+  const peak = Math.sin(Math.PI * (m - 428) / 134)
+  const count = [.95, .6].reduce((n, odds) => n + (rand() < peak * odds), 0)
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = .9
+  for (let left = count; left > 0; left--) {
+    let x = rand() * CW * .5, yy = y + rand() * PPM
+    g.beginPath(); g.moveTo(x, yy)
+    for (const stop = x + CW * (.3 + rand() * .6); x < stop;) {
+      x += 5 + rand() * 11
+      yy += (rand() - .5) * 12 + (rand() - .5) * 6
+      g.lineTo(x, yy)
+    }
+    g.stroke()
+  }
+}
+/* tephra: a scatter of dark shards around each ash depth */
+function tephra(rand, m, y) {
+  for (const depth of core.ASH) {
+    if (Math.floor(depth) !== m) continue
+    for (let left = 46; left > 0; left--) {
+      g.fillStyle = `rgba(40,42,48,${.3 + rand() * .5})`
+      g.fillRect(rand() * CW, y + (rand() - .5) * PPM * .4, .6 + rand() * 1.3, .6 + rand() * .9)
+    }
+  }
+}
+/* basal ice: grit grows denser and coarser toward the bed */
+function grit(rand, m, y) {
+  if (m < 772) return
+  const k = (m - 771) / 29
+  for (let left = Math.round(4 + 26 * k * k); left > 0; left--) {
+    const x = rand() * CW, yy = y + rand() * PPM, size = .7 + rand() * rand() * (2 + 6.5 * k), tone = rand()
+    g.fillStyle = `rgb(${96 + tone * 46 | 0},${82 + tone * 40 | 0},${70 + tone * 36 | 0})`
+    g.fillRect(x, yy, size, size * .8)
+  }
+}
+const MARKS = [firnGrain, airBubbles, cracks, tephra, grit]
+/* the core comes up in runs: a slightly ragged hairline where each run ends */
+function runBreaks() {
+  const rand = mulberry(263)
+  g.lineWidth = .8
+  for (let k = 1; k < RUNS; k++) {
+    const y = (k * core.H / RUNS + (rand() - .5) * .8) * PPM
+    g.strokeStyle = `rgba(28,52,72,${.22 + rand() * .14})`
+    g.beginPath(); g.moveTo(0, y)
+    for (let x = 8; x <= CW; x += 8) g.lineTo(x, y + (rand() - .5) * 2.2 + Math.sin(x / 19 + k) * 1.1)
+    g.stroke()
+  }
+}
+
+/* gauge */
+let lastZ = -1
+function setGauge(z) {
+  if (Math.abs(z - lastZ) < .02) return
+  lastZ = z
+  $('#num').innerHTML = z.toFixed(1) + '<small>m</small>'
+  $('#zone').textContent = zoneName(z)
+  const age = core.age(z)
+  $('#age').textContent = z < .05 ? BRIEF.gauge.top : z >= core.H ? BRIEF.gauge.bed : z >= FOLDED ? BRIEF.gauge.folded : BRIEF.gauge.years.replace('{a}', fmtAge(age))
+  $('#lam').textContent = z >= core.H ? BRIEF.gauge.nolam : BRIEF.gauge.lamline.replace('{l}', fmtLam(z))
+}
+const fmtAge = a => a < 1000 ? Math.round(a) : a < 1e6 ? (a / 1000).toFixed(1) + 'k' : (a / 1e6).toFixed(2) + 'M'
+/* one year's thickness, in cm above 2 cm and whole mm below */
+function fmtLam(z) {
+  const cm = core.layerThickness(z) * 100
+  const [value, unit, places] = cm >= 2 ? [cm, 'cm', 1] : [cm * 10, 'mm', 0]
+  return `${value.toFixed(places)} ${unit}`
+}
+
+/* ---------- proxy log: three traces against depth, baked once; only the cursor moves ---------- */
+const logCv = $('#log'), lctx = logCv.getContext('2d')
+const MINUS = '−'
+const signed = (v, places) => (v < -.05 ? MINUS : v > .05 ? '+' : '') + Math.abs(v).toFixed(places)
+/* each track maps its value to 0 (left edge) … 1 (right edge) */
+const TRACKS = [
+  { key: 't', colour: '#29698f', tint: 'rgba(41,105,143,.13)', of: p => (p.d18O + 42.4) / 9 },
+  { key: 'd', colour: '#85561a', tint: 'rgba(133,86,26,.13)', of: p => (Math.log10(p.dust) - .9) / 3.3 },
+  { key: 'c', colour: '#2e6451', tint: 'rgba(46,100,81,.13)', of: p => p.co2 === null ? null : (p.co2 - 176) / 116 },
+]
+const LOG = { base: null, w: 0, h: 0, k: 1, top: 8, bottom: 10, axis: 30, gap: 5, reveal: CAPTURING ? 1 : 0, z: 0, cursorY: 0 }
+const logY = z => LOG.top + clamp(z, 0, core.H) / core.H * (LOG.h - LOG.top - LOG.bottom)
+const trackBox = n => { const tw = (LOG.w - LOG.axis - LOG.gap * 2) / 3; return { x: LOG.axis + n * (tw + LOG.gap), w: tw } }
+function hatch(q, x, y0, w, y1, colour) {
+  q.save(); q.beginPath(); q.rect(x, y0, w, y1 - y0); q.clip()
+  q.strokeStyle = colour; q.lineWidth = .8; q.beginPath()
+  for (let s = -w; s < y1 - y0 + w; s += 5) { q.moveTo(x, y0 + s); q.lineTo(x + w, y0 + s - w) }
+  q.stroke(); q.restore()
+}
+function bakeLog() {
+  const w = logCv.clientWidth, h = logCv.clientHeight
+  if (!w || !h) return
+  const k = Math.min(2, devicePixelRatio || 1)
+  Object.assign(LOG, { w, h, k, axis: w < 200 ? 20 : 30, gap: w < 200 ? 3 : 5 })
+  logCv.width = Math.round(w * k); logCv.height = Math.round(h * k)
+  const base = document.createElement('canvas'); base.width = logCv.width; base.height = logCv.height
+  const q = base.getContext('2d'); q.scale(k, k)
+  const yTop = logY(0), yBed = logY(core.H)
+  /* track paper, glacial-zone tint, open firn and folded ice hatched */
+  TRACKS.forEach((_, n) => {
+    const { x, w: tw } = trackBox(n)
+    q.fillStyle = '#ffffff'; q.fillRect(x, yTop, tw, yBed - yTop)
+    q.fillStyle = 'rgba(41,105,143,.07)'; q.fillRect(x, logY(651), tw, logY(772) - logY(651))
+    hatch(q, x, logY(FOLDED), tw, yBed, 'rgba(80,102,122,.32)')
+    if (n === 2) hatch(q, x, yTop, tw, logY(CLOSE_OFF), 'rgba(80,102,122,.32)')
+    q.strokeStyle = '#d3e1ea'; q.lineWidth = 1; q.strokeRect(x + .5, yTop + .5, tw - 1, yBed - yTop - 1)
+  })
+  /* depth grid and axis labels */
+  q.font = `${w < 200 ? 8 : 9.5}px ui-monospace, Menlo, Consolas, monospace`; q.textAlign = 'right'; q.textBaseline = 'middle'
+  for (let m = 0; m <= core.H; m += 100) {
+    const y = Math.round(logY(m)) + .5
+    q.strokeStyle = m % 200 ? 'rgba(41,105,143,.10)' : 'rgba(41,105,143,.2)'; q.lineWidth = 1
+    q.beginPath(); q.moveTo(LOG.axis - 3, y); q.lineTo(w, y); q.stroke()
+    if (m % 200 === 0 || h > 260) { q.fillStyle = '#3f5568'; q.fillText(m, LOG.axis - 5, y) }
+  }
+  /* the traces: sampled every 0.1 m so the ash spikes survive, one filled path and one line each */
+  const step = .1
+  TRACKS.forEach((tr, n) => {
+    const { x, w: tw } = trackBox(n), pts = []
+    for (let z = 0; z <= core.H; z += step) {
+      const u = tr.of(core.proxies(z))
+      if (u !== null) pts.push([x + 2 + clamp(u, 0, 1) * (tw - 4), logY(z)])
+    }
+    q.beginPath(); q.moveTo(x, pts[0][1])
+    for (const [px, py] of pts) q.lineTo(px, py)
+    q.lineTo(x, pts[pts.length - 1][1]); q.closePath(); q.fillStyle = tr.tint; q.fill()
+    q.beginPath(); pts.forEach(([px, py], i) => i ? q.lineTo(px, py) : q.moveTo(px, py))
+    q.strokeStyle = tr.colour; q.lineWidth = 1.1; q.lineJoin = 'round'; q.stroke()
+  })
+  LOG.base = base
+  drawLog()
+}
+function drawLog() {
+  if (!LOG.base) return
+  const { w, h, k } = LOG, bw = logCv.width, bh = logCv.height
+  lctx.setTransform(1, 0, 0, 1, 0, 0); lctx.clearRect(0, 0, bw, bh)
+  /* on first load the traces are plotted top to bottom */
+  const shown = LOG.reveal >= 1 ? bh : Math.round(bh * (LOG.top / h + fade(LOG.reveal) * (1 - LOG.top / h)))
+  if (shown > 0) lctx.drawImage(LOG.base, 0, 0, bw, shown, 0, 0, bw, shown)
+  lctx.setTransform(k, 0, 0, k, 0, 0)
+  const z = LOG.z, y = logY(z), p = core.proxies(z)
+  LOG.cursorY = y
+  const breath = reduced ? .5 : .5 + .5 * Math.sin(clock * 2.4)
+  lctx.fillStyle = `rgba(41,105,143,${.08 + .1 * breath})`
+  lctx.fillRect(LOG.axis, y - 5 - 3 * breath, w - LOG.axis, 10 + 6 * breath)
+  lctx.strokeStyle = '#142230'; lctx.lineWidth = 1
+  lctx.beginPath(); lctx.moveTo(LOG.axis - 6, Math.round(y) + .5); lctx.lineTo(w, Math.round(y) + .5); lctx.stroke()
+  lctx.fillStyle = '#142230'; lctx.beginPath(); lctx.moveTo(LOG.axis - 1, y); lctx.lineTo(LOG.axis - 7, y - 4); lctx.lineTo(LOG.axis - 7, y + 4); lctx.fill()
+  TRACKS.forEach((tr, n) => {
+    const u = tr.of(p); if (u === null) return
+    const { x, w: tw } = trackBox(n), px = x + 2 + clamp(u, 0, 1) * (tw - 4)
+    lctx.fillStyle = '#ffffff'; lctx.beginPath(); lctx.arc(px, y, 3.6 + breath, 0, TAU); lctx.fill()
+    lctx.strokeStyle = tr.colour; lctx.lineWidth = 1.6; lctx.stroke()
+  })
+}
+let readZ = -1
+function setTrace(z) {
+  LOG.z = clamp(z, 0, core.H)
+  if (Math.abs(LOG.z - readZ) < .05) return
+  readZ = LOG.z
+  const p = core.proxies(LOG.z), L = BRIEF.log.tracks
+  const put = (el, v, u) => { el.querySelector('.v').textContent = v; el.querySelector('.u').textContent = u }
+  put(READS.t, signed(p.d18O, 1) + ' ‰', fill(L.t.sub, { v: signed(p.dT, 1) }))
+  put(READS.d, p.dust < 1000 ? String(Math.round(p.dust)) : (p.dust / 1000).toFixed(1), p.dust < 1000 ? 'ng/g' : 'µg/g')
+  if (p.co2 === null) put(READS.c, '—', L.c.none)
+  else put(READS.c, String(Math.round(p.co2)), 'ppm')
+}
+
+/* mosaic */
+function sizeMosaic() {
+  const s = mos.clientWidth; if (!s) return
+  const px = Math.min(480, Math.round(s * Math.min(2, devicePixelRatio || 1)))
+  if (mos.width !== px) { mos.width = mos.height = px }
+  return px
+}
+function rebuildMosaic(z) {
+  const px = sizeMosaic(); if (!px) return
+  mosaicZ = z; mosaicSeed = Math.round(z * 10) + 3
+  M = cutSection(z, mosaicSeed, px, px / 2)
+  $('#fabric').textContent = zoneName(z)
+  paint()
+}
+function paint() {
+  if (!M || (phi === paintedPhi && M === paintedM)) return
+  paintedPhi = phi; paintedM = M
+  const img = M.img || (M.img = mctx.createImageData(M.S, M.S))
+  shadeSection(M, phi, LUT, img)
+  mctx.putImageData(img, 0, 0)
+  for (const b of M.inc) {
+    mctx.beginPath(); mctx.arc(b.x, b.y, b.r, 0, TAU)
+    if (b.k) { mctx.fillStyle = 'rgba(46,36,30,.85)'; mctx.fill() }
+    else { mctx.fillStyle = 'rgba(12,24,36,.72)'; mctx.fill(); mctx.strokeStyle = 'rgba(240,248,252,.75)'; mctx.lineWidth = Math.max(1, M.S / 300); mctx.stroke() }
+  }
+  const deg = ((phi * 180 / Math.PI) % 180 + 180) % 180
+  $('#ringPtr').setAttribute('transform', `rotate(${deg.toFixed(1)})`)
+  $('#phiRead').textContent = String(Math.round(deg) % 180).padStart(3, '0') + '°'
+  mos.setAttribute('aria-valuenow', Math.round(deg) % 180)
+}
+/* polariser ticks */
+{ let s = ''; for (let a = 0; a < 360; a += 5) { const L = a % 90 === 0 ? 10 : a % 15 === 0 ? 6 : 3; s += `<line x1="0" y1="-116" x2="0" y2="${-116 - L}" transform="rotate(${a})" stroke="rgba(41,105,143,${a % 90 === 0 ? .95 : .5})" stroke-width="1"/>`; } $('#ringTicks').innerHTML = s }
+
+/* polariser drag */
+let pd = false
+mos.addEventListener('pointerdown', e => { pd = true; mos.setPointerCapture(e.pointerId); e.preventDefault() })
+mos.addEventListener('pointermove', e => {
+  if (!pd) return
+  const r = mos.getBoundingClientRect()
+  phi = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) / 2
+  paint()
+})
+const dropDrag = () => { pd = false }
+mos.addEventListener('pointerup', dropDrag)
+mos.addEventListener('pointercancel', dropDrag)
+mos.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { phi += (e.key === 'ArrowRight' ? 1 : -1) * .05; paint(); e.preventDefault() }
+})
+
+/* ---------- the end of the hole ---------- */
+const endcard = $('#endcard'), upBtn = $('#up')
+$('#endH').textContent = BRIEF.end.title
+$('#endcard').setAttribute('aria-label', BRIEF.end.title)
+$('#endNote').innerHTML = `${BRIEF.end.note}<span>${BRIEF.end.sign}</span>`
+$('#upLbl').textContent = BRIEF.end.up
+function endStats() {
+  const S = BRIEF.end.stats
+  $('#endStats').innerHTML = [
+    [S.depth, core.H.toFixed(1) + ' m'],
+    [S.oldest, fill(BRIEF.end.years, { a: groupDigits(Math.round(core.age(FOLDED) / 100) * 100) })],
+    [S.runs, String(RUNS)],
+    [S.cuts, String(cuts)],
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')
+}
+let atBed = false
+function setEnd(z) {
+  const now = z >= core.H - .5
+  if (now === atBed) return
+  atBed = now
+  if (now) endStats()
+  endcard.classList.toggle('on', now)
+}
+/* winch back up: an eased climb in the live page, a jump under reduced motion or capture */
+let ascent = null
+function surface() {
+  if (reduced || CAPTURING) { ascent = null; drillTo(0); return }
+  ascent = { from: scrollM, t: 0, dur: clamp(1 + scrollM / 360, 1, 3) }
+}
+upBtn.addEventListener('click', surface)
+const cancelAscent = () => { if (ascent) { ascent = null; rebuildMosaic(scrollM) } }
+addEventListener('wheel', cancelAscent, { passive: true })
+addEventListener('touchstart', cancelAscent, { passive: true })
+addEventListener('keydown', e => { if (e.key !== 'Enter' && e.key !== ' ') cancelAscent() })
+
+/* page scroll = drill depth at the reading line: one scrolled pixel is one pixel of core */
+let fastMove = false
+function showDepth(z) {
+  scrollM = clamp(z, 0, END)
+  setGauge(scrollM); litNotes(scrollM); setTrace(scrollM); setEnd(scrollM)
+  /* the slide follows the drill, re-cut every few metres (not while the winch races up) */
+  if (!fastMove && !ascent && Math.abs(scrollM - mosaicZ) > 4) rebuildMosaic(scrollM)
+}
+const onScroll = () => showDepth((window.scrollY || document.documentElement.scrollTop) / PPM)
+/* drive the drill from code (cover script, tests): scroll and update in the same frame */
+function drillTo(z) {
+  window.scrollTo(0, clamp(z, 0, END) * PPM)
+  showDepth(z)
+}
+const depthAt = clientY => (clientY - coreCv.getBoundingClientRect().top) / PPM
+function markCut(z) {
+  cutln.style.display = 'block'
+  cutln.style.top = (z * PPM) + 'px'
+  cutln.querySelector('.z').textContent = BRIEF.ui.cut + ' ' + z.toFixed(1)
+}
+hit.addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return
+  const z = depthAt(e.clientY)
+  if (z <= .2 || z + .3 >= END) return
+  markCut(z)
+  setGauge(z)
+})
+hit.addEventListener('pointerleave', () => { cutln.style.display = 'none'; setGauge(scrollM) })
+function takeSlide(z) {
+  if (!(z > 0 && z < core.H)) return false
+  rebuildMosaic(z); cuts++
+  return true
+}
+hit.addEventListener('click', e => takeSlide(depthAt(e.clientY)))
+
+/* ---------- surface camp: baked sky and silhouettes, clouds, flags and blowing snow between ---------- */
+const camp = $('#camp'), cctx = camp.getContext('2d')
+const CAMP = { back: null, front: null, w: 0, h: 0, k: 1, flags: [], snow: [], clouds: [], cx: 0, foot: 0, top: 0 }
+function cloudSprite(rnd, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h
+  const q = c.getContext('2d')
+  for (let n = 0; n < 7; n++) {
+    const x = w * (.15 + .7 * rnd()), y = h * (.45 + .25 * rnd()), r = h * (.3 + .3 * rnd())
+    const grd = q.createRadialGradient(x, y, 0, x, y, r)
+    grd.addColorStop(0, 'rgba(255,255,255,.95)'); grd.addColorStop(.6, 'rgba(255,255,255,.5)'); grd.addColorStop(1, 'rgba(255,255,255,0)')
+    q.fillStyle = grd; q.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  return c
+}
+function bakeCamp() {
+  const w = camp.clientWidth, h = camp.clientHeight
+  if (!w || !h) return
+  const k = Math.min(2, devicePixelRatio || 1)
+  const cx = $('#coreCol').offsetLeft + coreCv.offsetLeft + coreCv.offsetWidth / 2
+  Object.assign(CAMP, { w, h, k, cx })
+  camp.width = Math.round(w * k); camp.height = Math.round(h * k)
+  const layer = () => { const c = document.createElement('canvas'); c.width = camp.width; c.height = camp.height; const q = c.getContext('2d'); q.scale(k, k); return [c, q] }
+  const [back, sky] = layer(), [front, q] = layer()
+  const foot = h, rnd = mulberry(41), narrow = w < 300
+  /* a pale polar sky that fades into the page at the top and hazes at the horizon */
+  const grd = sky.createLinearGradient(0, 0, 0, foot)
+  grd.addColorStop(0, 'rgba(196,218,233,0)'); grd.addColorStop(.3, 'rgba(184,210,228,.95)'); grd.addColorStop(.62, '#cfe1ed'); grd.addColorStop(.86, '#e4eff5'); grd.addColorStop(1, '#f4f8fb')
+  sky.fillStyle = grd; sky.fillRect(0, 0, w, foot)
+  /* a far nunatak ridge in blue haze, then the snow plain the core comes out of */
+  q.beginPath(); q.moveTo(0, foot - 18)
+  for (let x = 0; x <= w; x += 6) q.lineTo(x, foot - 20 - 30 * Math.pow(vn(x / 90 + 3), 2.2) - 7 * vn(x / 23))
+  q.lineTo(w, foot); q.lineTo(0, foot); q.closePath()
+  q.fillStyle = 'rgba(126,156,180,.55)'; q.fill()
+  q.beginPath(); q.moveTo(0, foot - 18)
+  for (let x = 0; x <= w; x += 6) q.lineTo(x, foot - 16 - 14 * Math.pow(vn(x / 60 + 8), 2) - 4 * vn(x / 17))
+  q.lineTo(w, foot); q.lineTo(0, foot); q.closePath()
+  q.fillStyle = 'rgba(160,188,208,.6)'; q.fill()
+  const plain = q.createLinearGradient(0, foot - 22, 0, foot)
+  plain.addColorStop(0, '#eef5f9'); plain.addColorStop(1, '#fbfdfe')
+  q.beginPath(); q.moveTo(0, foot - 11)
+  for (let x = 0; x <= w; x += 8) q.lineTo(x, foot - 10 - 5 * vn(x / 40 + 11))
+  q.lineTo(w, foot); q.lineTo(0, foot); q.closePath(); q.fillStyle = plain; q.fill()
+  /* wind-carved sastrugi: short blue strokes on the plain */
+  q.strokeStyle = 'rgba(90,130,160,.28)'; q.lineWidth = .8; q.beginPath()
+  for (let n = Math.round(w / 9); n > 0; n--) { const x = rnd() * w, y = foot - 2 - rnd() * 7, l = 4 + rnd() * 10; q.moveTo(x, y); q.quadraticCurveTo(x + l / 2, y - 1.2, x + l, y) }
+  q.stroke()
+  const dark = '#1d3243'
+  /* drill mast over the hole: two splayed legs, X bracing, a sheave; the cable is drawn live */
+  /* keep the mast clear of the station sheet when the sheet reaches over the hole */
+  const rec = $('#record'), spread = narrow ? 22 : 30
+  const overHole = rec.offsetLeft + rec.offsetWidth > cx - spread - 14, clearance = foot - 6 - (rec.offsetTop + rec.offsetHeight) - 22
+  const mh = Math.max(56, Math.min(foot * (narrow ? .36 : .52), 180, overHole ? clearance : Infinity)), top = foot - 6 - mh
+  Object.assign(CAMP, { foot, top })
+  q.strokeStyle = dark; q.lineWidth = 3; q.lineCap = 'round'
+  q.beginPath(); q.moveTo(cx - spread, foot - 6); q.lineTo(cx - 5, top); q.moveTo(cx + spread, foot - 6); q.lineTo(cx + 5, top); q.stroke()
+  q.lineWidth = 1.1; q.beginPath()
+  for (let u = 0; u < 5; u++) {
+    const a = u / 5, b = (u + 1) / 5, la = spread - (spread - 5) * a, lb = spread - (spread - 5) * b
+    const ya = foot - 6 - mh * a, yb = foot - 6 - mh * b
+    q.moveTo(cx - la, ya); q.lineTo(cx + lb, yb); q.moveTo(cx + la, ya); q.lineTo(cx - lb, yb)
+  }
+  q.stroke()
+  q.fillStyle = dark; q.beginPath(); q.arc(cx, top - 2, 5, 0, TAU); q.fill()
+  q.fillStyle = '#b23f19'; q.fillRect(cx - 9, top - 12, 18, 4)
+  /* a drill shelter at the foot of the mast: a low arched tent over the hole */
+  q.fillStyle = 'rgba(29,50,67,.85)'; q.beginPath(); q.moveTo(cx - spread - 8, foot - 5); q.quadraticCurveTo(cx, foot - 34, cx + spread + 8, foot - 5); q.closePath(); q.fill()
+  /* winch hut beside the mast, with one lit window */
+  const hx = cx + spread + 12
+  if (hx + 38 < w) {
+    q.fillStyle = '#2d4a5f'; q.fillRect(hx, foot - 28, 36, 22)
+    q.fillStyle = dark; q.beginPath(); q.moveTo(hx - 3, foot - 28); q.lineTo(hx + 18, foot - 37); q.lineTo(hx + 39, foot - 28); q.closePath(); q.fill()
+    q.fillStyle = '#e8b25a'; q.fillRect(hx + 22, foot - 22, 7, 5)
+    q.strokeStyle = 'rgba(255,255,255,.9)'; q.lineWidth = 1.2; q.beginPath(); q.moveTo(hx - 2, foot - 28.5); q.lineTo(hx + 18, foot - 37.5); q.lineTo(hx + 38, foot - 28.5); q.stroke()
+  }
+  /* an orange pyramid tent with guy lines, and a sledge with two drums, where the column leaves room */
+  const tx = cx - 150
+  if (tx > 30) {
+    q.fillStyle = '#c9542a'; q.beginPath(); q.moveTo(tx - 26, foot - 5); q.lineTo(tx, foot - 46); q.lineTo(tx + 26, foot - 5); q.closePath(); q.fill()
+    q.fillStyle = '#93391a'; q.beginPath(); q.moveTo(tx, foot - 46); q.lineTo(tx + 26, foot - 5); q.lineTo(tx + 9, foot - 5); q.closePath(); q.fill()
+    q.strokeStyle = 'rgba(29,50,67,.45)'; q.lineWidth = .6; q.beginPath()
+    q.moveTo(tx, foot - 46); q.lineTo(tx - 44, foot - 6); q.moveTo(tx, foot - 46); q.lineTo(tx + 44, foot - 6); q.stroke()
+    const sx = tx + 62
+    q.fillStyle = dark; q.fillRect(sx, foot - 9, 34, 3)
+    q.fillStyle = '#2a698f'; q.fillRect(sx + 4, foot - 21, 11, 12); q.fillStyle = '#c9542a'; q.fillRect(sx + 18, foot - 21, 11, 12)
+  }
+  CAMP.back = back; CAMP.front = front
+  /* cloud sprites drifting behind the ridge */
+  CAMP.clouds = [0, 1, 2, 3].map(i => ({ img: cloudSprite(rnd, Math.round(190 + 90 * rnd()), 60), x: rnd() * w, y: foot * (.16 + .15 * i), v: 7 + 7 * rnd() }))
+  /* marker flags on bamboo canes, set out along the traverse line */
+  CAMP.flags = [cx - 92, cx + 112, cx + 196, cx - 236, cx - 60].filter(x => x > 8 && x < w - 20).map((x, i) => ({ x, y: foot - 7, h: 30 + i * 3, ph: rnd() * TAU }))
+  /* wind-blown snow, seeded so a capture repeats */
+  CAMP.snow = Array.from({ length: Math.round(w / 9) }, () => ({ x: rnd() * w, y: foot - 3 - rnd() * foot * .6, v: 26 + rnd() * 60, len: 4 + rnd() * 9 }))
+  drawCamp()
+}
+function drawCamp() {
+  if (!CAMP.back || window.scrollY > CAMP.h + 40) return
+  const { w, k, cx, foot, top } = CAMP, t = clock
+  cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.clearRect(0, 0, camp.width, camp.height); cctx.drawImage(CAMP.back, 0, 0)
+  cctx.setTransform(k, 0, 0, k, 0, 0)
+  for (const c of CAMP.clouds) {
+    const span = w + c.img.width, x = ((c.x + c.v * t) % span + span) % span - c.img.width
+    cctx.drawImage(c.img, x, c.y)
+  }
+  cctx.setTransform(1, 0, 0, 1, 0, 0); cctx.drawImage(CAMP.front, 0, 0); cctx.setTransform(k, 0, 0, k, 0, 0)
+  /* the winch cable, its depth marks paying out down the hole */
+  cctx.strokeStyle = 'rgba(29,50,67,.75)'; cctx.lineWidth = .9; cctx.setLineDash([5, 4]); cctx.lineDashOffset = -t * 14
+  cctx.beginPath(); cctx.moveTo(cx, top + 2); cctx.lineTo(cx, foot); cctx.stroke(); cctx.setLineDash([])
+  cctx.strokeStyle = '#2a3c4c'; cctx.lineWidth = 1.2; cctx.beginPath()
+  for (const f of CAMP.flags) { cctx.moveTo(f.x, f.y); cctx.lineTo(f.x, f.y - f.h) }
+  cctx.stroke()
+  cctx.fillStyle = '#c4461d'; cctx.beginPath()
+  for (const f of CAMP.flags) {
+    const wave = Math.sin(t * 7 + f.ph) * 2.2, flagTop = f.y - f.h
+    cctx.moveTo(f.x, flagTop); cctx.quadraticCurveTo(f.x + 7, flagTop + 2 + wave, f.x + 15, flagTop + 4 + wave * 1.4); cctx.lineTo(f.x, flagTop + 9)
+  }
+  cctx.fill()
+  cctx.strokeStyle = 'rgba(255,255,255,.95)'; cctx.lineWidth = 1; cctx.beginPath()
+  for (const p of CAMP.snow) {
+    const x = (p.x + p.v * t) % (w + 20) - 10, y = p.y + Math.sin(t * 1.3 + p.x) * 2
+    cctx.moveTo(x, y); cctx.lineTo(x - p.len, y + p.len * .12)
+  }
+  cctx.stroke()
+}
+
+/* ---------- falling snow over the surface, glints on the cut ice at every depth ---------- */
+const snowCv = $('#snow'), sctx = snowCv.getContext('2d')
+const SNOW = { w: 0, h: 0, k: 1, flakes: [], glints: [], coreX: 0 }
+function sizeSnow() {
+  const w = snowCv.clientWidth, h = snowCv.clientHeight
+  if (!w || !h) return
+  const k = Math.min(2, devicePixelRatio || 1), rnd = mulberry(77)
+  Object.assign(SNOW, { w, h, k, coreX: $('#coreCol').offsetLeft + coreCv.offsetLeft })
+  snowCv.width = Math.round(w * k); snowCv.height = Math.round(h * k)
+  SNOW.flakes = Array.from({ length: Math.round(w * h / 7000) }, () => ({ x: rnd() * w, y: rnd() * h, r: .8 + rnd() * 1.8, v: 9 + rnd() * 18, sway: 6 + rnd() * 14, ph: rnd() * TAU, a: rnd() < .5 ? 0 : 1 }))
+  SNOW.glints = Array.from({ length: 7 }, (_, i) => ({ period: 2.6 + 2.2 * h1(i * 5.1), ph: h1(i * 3.3) }))
+}
+function drawSnow() {
+  const { w, h, k } = SNOW
+  sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.clearRect(0, 0, snowCv.width, snowCv.height)
+  if (reduced || !w) return
+  sctx.setTransform(k, 0, 0, k, 0, 0)
+  const t = clock, read = innerHeight * (innerWidth > 720 ? .5 : .44)
+  /* flakes thin out once the drill is underground and come back at the surface */
+  const air = 1 - sst(4, 40, scrollM)
+  if (air > 0) {
+    for (const tone of [0, 1]) {
+      sctx.fillStyle = tone ? `rgba(84,124,156,${.42 * air})` : `rgba(255,255,255,${.95 * air})`
+      sctx.beginPath()
+      for (const f of SNOW.flakes) {
+        if (f.a !== tone) continue
+        const y = (f.y + f.v * t) % (h + 10) - 5, x = ((f.x + Math.sin(t * .7 + f.ph) * f.sway + t * 6) % (w + 10) + w + 10) % (w + 10) - 5
+        sctx.moveTo(x + f.r, y); sctx.arc(x, y, f.r, 0, TAU)
+      }
+      sctx.fill()
+    }
+  }
+  /* glints: brief four-point sparkles on the core near the reading line */
+  for (let i = 0; i < SNOW.glints.length; i++) {
+    const gl = SNOW.glints[i], cyc = t / gl.period + gl.ph, n = Math.floor(cyc), life = cyc - n
+    const a = Math.pow(Math.sin(Math.PI * clamp(life / .4, 0, 1)), 3)
+    if (a < .02) continue
+    const x = SNOW.coreX + 10 + h1(n * 7.7 + i) * 108, y = read - 120 + h1(n * 3.1 + i * 9) * 300, s = 4 + 4 * h1(i + n)
+    if (y < read && scrollM < .5) continue
+    sctx.strokeStyle = `rgba(41,105,143,${.45 * a})`; sctx.lineWidth = 2.4
+    sctx.beginPath(); sctx.moveTo(x - s, y); sctx.lineTo(x + s, y); sctx.moveTo(x, y - s); sctx.lineTo(x, y + s); sctx.stroke()
+    sctx.strokeStyle = `rgba(255,255,255,${a})`; sctx.lineWidth = 1
+    sctx.beginPath(); sctx.moveTo(x - s, y); sctx.lineTo(x + s, y); sctx.moveTo(x, y - s); sctx.lineTo(x, y + s); sctx.stroke()
+  }
+}
+
+function layout() {
+  renderCore(); bakeCamp(); bakeLog(); sizeSnow(); rebuildMosaic(mosaicZ)
+  endcard.style.top = (END * PPM + 22) + 'px'
+}
+buildRul()
+buildCalls()
+layout()
+setGauge(0); litNotes(0); setTrace(0); drawLog()
+addEventListener('scroll', onScroll, { passive: true })
+let resizeT = 0
+addEventListener('resize', () => { if (CAPTURING) return; clearTimeout(resizeT); resizeT = setTimeout(() => { layout(); onScroll() }, 120) })
+
+/* the filter turns slowly on its own so the slide keeps changing */
+const SPIN = .15
+function tick(dt) {
+  if (!reduced) clock += dt
+  if (!reduced && !pd) phi += dt * SPIN
+  if (LOG.reveal < 1) LOG.reveal = reduced ? 1 : Math.min(1, LOG.reveal + dt / 4.2)
+  if (ascent) {
+    ascent.t += dt
+    const u = clamp(ascent.t / ascent.dur, 0, 1)
+    drillTo(ascent.from * (1 - fade(u)))
+    if (u >= 1) { ascent = null; rebuildMosaic(0) }
+  }
+  paint(); drawCamp(); drawLog(); drawSnow()
+}
+let last = 0
+function frame(now) {
+  const dt = Math.min(.05, last ? (now - last) / 1000 : 1 / 60); last = now
+  tick(dt)
+  requestAnimationFrame(frame)
+}
+
+/* ---------- cover choreography and test hooks ---------- */
+/* drill stops for the cover: [arrive s, leave s, depth m]; a slide is cut on arrival at each stop above the bed */
+const STOPS = [[0, 2.2, 0], [4.2, 5.2, 148.6], [7.2, 8, 448], [9.8, 12.2, 662], [13.6, 15.9, END]]
+const COVER_T = 17.5, RISE = [15.9, 17]
+const COVER = { cut: new Set(), last: -1 }
+function coverDepth(t) {
+  if (t >= RISE[0]) return END * (1 - fade(clamp((t - RISE[0]) / (RISE[1] - RISE[0]), 0, 1)))
+  for (let k = 0; k < STOPS.length; k++) {
+    const [arrive, leave, z] = STOPS[k]
+    if (t < arrive) { const [, prevLeave, prevZ] = STOPS[k - 1]; return prevZ + (z - prevZ) * fade((t - prevLeave) / (arrive - prevLeave)) }
+    if (t <= leave) return z
+  }
+  return END
+}
+
+window.__scene = {
+  slug: 'winter-core',
+  ready: false,
+  cover: { fps: 24, frames: Math.round(COVER_T * 24), posterAt: 11 },
+  /* script(t): the opening station sheet, then the drill descends stop by stop while the proxy
+   * cursor follows; a slide is cut at the ash band, the brittle zone and the cold glacial ice,
+   * where the filter sweeps a half turn; the end card shows at bedrock and the winch hauls back
+   * to the surface so the loop closes. The filter turns exactly one full turn per loop. */
+  script(t) {
+    if (t < COVER.last) COVER.cut.clear()
+    COVER.last = t
+    fastMove = t > RISE[0] && t < RISE[1]
+    drillTo(coverDepth(t))
+    STOPS.forEach(([arrive, , z], k) => {
+      if (k > 0 && z < core.H && t >= arrive && !COVER.cut.has(k)) { COVER.cut.add(k); takeSlide(z); markCut(z) }
+    })
+    if (t >= STOPS[4][0]) cutln.style.display = 'none'
+    if (t >= RISE[1] && mosaicZ !== 0) { fastMove = false; rebuildMosaic(0) }
+    upBtn.classList.toggle('press', t > RISE[0] - .3 && t < RISE[0] + .3)
+    const [sweepFrom, sweepTo] = [STOPS[3][0], STOPS[3][1]]
+    phi = .35 + Math.PI / COVER_T * t + Math.PI * fade(clamp((t - sweepFrom) / (sweepTo - sweepFrom), 0, 1))
+    paint()
+  },
+  /* step(n, dt): advance n whole frames and draw; step(dt) with one fractional argument advances by dt */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { tick(a); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+  },
+  inspect: () => ({ errors: errs.length }),
+  core: () => core,
+  lam: z => core.layerThickness(z),
+  ageAt: z => core.age(z),
+  zone: z => core.zone(z),
+  zoneLabel: z => zoneName(z),
+  rowRGB: (z, i) => core.scanline(z, i || 0),
+  proxies: z => core.proxies(z),
+  mosaic: () => M,
+  rebuildMosaic: z => rebuildMosaic(z),
+  phi: () => phi,
+  setPhi: p => { phi = p; paint() },
+  grainBrightness: i => brightness(phi, M.th[i]),
+  grainCount: () => M ? M.N : 0,
+  depth: () => scrollM,
+  setDepth: z => { setGauge(z); rebuildMosaic(z) },
+  drillTo,
+  takeSlide,
+  surface,
+  state: () => ({
+    z: mosaicZ, depth: scrollM, phi, grains: M ? M.N : 0, inclusions: M ? M.inc.length : 0, cuts,
+    gauge: $('#num').textContent, cutShown: cutln.style.display === 'block',
+    lit: noteEls.filter(n => n.classList.contains('on')).map(n => +n.dataset.z), notesTop: notesBox.scrollTop,
+    trace: { z: LOG.z, y: LOG.cursorY, top: logY(0), bed: logY(core.H), t: READS.t.querySelector('.v').textContent, d: READS.d.querySelector('.v').textContent, c: READS.c.querySelector('.v').textContent },
+    ended: endcard.classList.contains('on'), scrollY: window.scrollY, ascending: !!ascent,
+  }),
+}
+window.__scene.ready = true
+if (CAPTURING) { paint(); drawLog(); drawCamp() } else requestAnimationFrame(frame)
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "skill": "ebru-paper-marbling",
+ "title": "Ebru Paper Marbling",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.7,
+ "cost_usd": 0.18,
+ "tokens": {
+  "input": 1632971,
+  "cached_input": 1598412,
+  "output": 23362,
+  "reasoning": 13429
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/ebru-paper-marbling"
+}

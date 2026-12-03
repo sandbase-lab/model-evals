@@ -1,0 +1,18 @@
+{
+ "skill": "window-papercut-light",
+ "title": "Window Papercut Light",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 24.1,
+ "cost_usd": 0.3403,
+ "tokens": {
+  "input": 2816097,
+  "cached_input": 2760460,
+  "output": 50901,
+  "reasoning": 36242
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/window-papercut-light"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "chrome-blob-spit-type",
+ "title": "Chrome Blob Spit Type",
+ "category": "branding",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 16.2,
+ "cost_usd": 0.3289,
+ "tokens": {
+  "input": 3160318,
+  "cached_input": 3091888,
+  "output": 38571,
+  "reasoning": 30479
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/branding/chrome-blob-spit-type"
+}

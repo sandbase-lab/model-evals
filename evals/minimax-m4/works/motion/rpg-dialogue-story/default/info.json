@@ -1,0 +1,18 @@
+{
+ "skill": "rpg-dialogue-story",
+ "title": "RPG Dialogue Story",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 23.6,
+ "cost_usd": 0.5352,
+ "tokens": {
+  "input": 5481159,
+  "cached_input": 5397388,
+  "output": 63967,
+  "reasoning": 43658
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rpg-dialogue-story"
+}

@@ -1,0 +1,19 @@
+{
+ "skill": "lyric-pv",
+ "title": "Lyric PV",
+ "category": "product-marketing",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a tea harvest on a Darjeeling hillside",
+ "entry": "index.html",
+ "minutes": 16.0,
+ "cost_usd": 0.3327,
+ "tokens": {
+  "input": 3279380,
+  "cached_input": 3208772,
+  "output": 37336,
+  "reasoning": 25589
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/lyric-pv"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "limited-toon-classroom",
+ "title": "Limited Toon Classroom",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 21.2,
+ "cost_usd": 0.3772,
+ "tokens": {
+  "input": 3428783,
+  "cached_input": 3354884,
+  "output": 48488,
+  "reasoning": 33067
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/limited-toon-classroom"
+}

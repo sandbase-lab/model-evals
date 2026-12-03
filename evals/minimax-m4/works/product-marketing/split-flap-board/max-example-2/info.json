@@ -1,0 +1,19 @@
+{
+ "skill": "split-flap-board",
+ "title": "Split-Flap Board",
+ "category": "product-marketing",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a hospital night-shift nurse station (calm, respectful tone)",
+ "entry": "index.html",
+ "minutes": 20.6,
+ "cost_usd": 0.4301,
+ "tokens": {
+  "input": 4239307,
+  "cached_input": 4168116,
+  "output": 53151,
+  "reasoning": 35884
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/split-flap-board"
+}

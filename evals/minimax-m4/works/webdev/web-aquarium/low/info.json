@@ -1,0 +1,16 @@
+{
+ "task": "web-aquarium",
+ "category": "webdev",
+ "variant": "low",
+ "reasoning_effort": "low",
+ "prompt": "Create a single self-contained HTML file: an interactive bioluminescent deep-sea aquarium. Clicking drops food that procedurally generated creatures swim toward with flocking behaviour; include a depth gauge and a day/night toggle. No external resources. Return only the HTML in one code block.",
+ "entry": "index.html",
+ "minutes": 7.6,
+ "cost_usd": 0.1101,
+ "tokens": {
+  "input": 256,
+  "cached_input": null,
+  "output": 35465,
+  "reasoning": 20043
+ }
+}

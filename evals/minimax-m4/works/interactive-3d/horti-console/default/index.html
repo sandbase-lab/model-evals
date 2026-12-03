@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARES-HORT Console</title>
+<style>
+  :root { --amber:#FFB000; --hot:#FF6A00; --dim:#5A3A00; --bg:#040200; --tube:#0A0600 }
+  * { box-sizing:border-box; margin:0 }
+  html, body { height:100% }
+  body { background:var(--bg); color:var(--amber); font-family:Menlo,Consolas,"DejaVu Sans Mono","Courier New",monospace; overflow:hidden }
+
+  /* the room: dark hull, warm halo behind the monitor */
+  .room { position:fixed; inset:0; overflow:hidden;
+    background:radial-gradient(ellipse 58% 62% at 50% 47%, #2a1700 0%, #140b00 34%, #0A0600 62%, #040200 100%) }
+  .room::before { content:''; position:absolute; inset:0; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .6 0 0 0 0 .4 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E") }
+
+  /* sols counted by hand on the wall either side of the set */
+  .wall { position:absolute; top:50%; width:200px; opacity:0; transition:opacity 2.4s ease 1.1s; pointer-events:none }
+  .wall svg { display:block; width:100%; height:auto; overflow:visible }
+  .wallL { right:calc(50% + var(--mw, 760px)/2 + 52px); transform:translateY(-52%) rotate(-1.2deg) }
+  .wallR { left:calc(50% + var(--mw, 760px)/2 + 52px); transform:translateY(-52%) rotate(.8deg) }
+  .room.wide .wall { opacity:.85 }
+
+  /* the set: moulded bezel, recessed well, curved glass */
+  #term { position:absolute; inset:var(--m, 12px); padding:var(--bz, 24px) var(--bz, 24px) 0;
+    border-radius:24px; display:flex; flex-direction:column;
+    background:linear-gradient(176deg, rgba(51,36,19,.55) 0%, transparent 14%), linear-gradient(176deg, #2a1d10 0%, #1b1209 16%, #130c05 58%, #0b0703 100%);
+    box-shadow:inset 0 1px 0 rgba(255,214,150,.16), inset 0 -3px 4px rgba(0,0,0,.85), inset 1px 0 0 rgba(255,200,130,.05), inset -1px 0 0 rgba(0,0,0,.6),
+      0 30px 80px rgba(0,0,0,.9), 0 0 150px rgba(255,150,0,.10) }
+  #term::before { content:''; position:absolute; inset:0; border-radius:inherit; pointer-events:none; opacity:.5; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.4' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .7 0 0 0 0 .55 0 0 0 0 .35 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23g)'/%3E%3C/svg%3E") }
+  .well { flex:1; min-height:0; position:relative; padding:5px; border-radius:20px; background:#030200;
+    box-shadow:inset 0 4px 10px #000, inset 0 0 0 1px #000, 0 1px 0 rgba(255,214,150,.10), 0 -1px 0 rgba(0,0,0,.7) }
+  #tube { position:relative; height:100%; border-radius:15px; overflow:hidden; padding:var(--py, 16px) var(--px, 20px);
+    background:radial-gradient(ellipse 75% 70% at 50% 46%, #1c1000 0%, #110900 55%, #0A0600 100%);
+    touch-action:none; transition:filter 1.3s cubic-bezier(.3,.1,.2,1) }
+  #tube.save { filter:brightness(.78) saturate(.94) }
+  #tube.hold { filter:brightness(1.08) }
+
+  #screen { position:relative; font-size:var(--fs, 14px); line-height:var(--rh, 18px); white-space:pre;
+    letter-spacing:var(--ls, 0px); user-select:none; cursor:default; font-variant-ligatures:none; font-kerning:none;
+    text-shadow:0 0 1px rgba(255,176,0,.85), 0 0 6px rgba(255,160,0,.55), 0 0 16px rgba(255,106,0,.22) }
+  #screen.live { animation:flick 6.1s steps(1,end) infinite }
+  #tube.save #screen.live { animation-duration:1.7s }
+  @keyframes flick { 0%,100%{opacity:1} 7%{opacity:.965} 8%{opacity:1} 31%{opacity:.985} 33%{opacity:1} 58%{opacity:.955} 59%{opacity:.99} 60%{opacity:1} 83%{opacity:.975} 85%{opacity:1} }
+  #screen span { display:inline-block; width:var(--cw, 9px); text-align:center }
+  #screen span.w { text-align:left }
+  .a1 { color:rgba(255,176,0,.62); text-shadow:0 0 5px rgba(255,150,0,.34) }
+  .a2 { color:var(--dim); text-shadow:0 0 5px rgba(255,140,0,.16) }
+  .a3 { color:var(--hot); text-shadow:0 0 2px rgba(255,106,0,.9), 0 0 10px rgba(255,106,0,.7), 0 0 22px rgba(255,80,0,.35) }
+  .a4 { background:var(--amber); color:var(--bg); text-shadow:none; box-shadow:0 0 9px rgba(255,176,0,.55) }
+  .a5 { background:var(--hot); color:var(--bg); text-shadow:none; box-shadow:0 0 12px rgba(255,106,0,.75) }
+  .a6 { background:rgba(255,176,0,.62); color:var(--bg); text-shadow:none }
+
+  /* glass artefacts */
+  .fx { position:absolute; inset:0; pointer-events:none }
+  #scan { background:repeating-linear-gradient(to bottom, transparent 0 1.6px, rgba(0,0,0,.33) 1.6px, rgba(0,0,0,.33) 3px) }
+  #roll { inset:auto 0 auto 0; top:0; height:24%;
+    background:linear-gradient(to bottom, transparent 0%, rgba(255,176,0,.035) 40%, rgba(255,190,60,.085) 50%, rgba(255,176,0,.02) 62%, transparent 100%);
+    animation:roll 8.5s linear infinite; will-change:transform }
+  @keyframes roll { 0%{transform:translateY(-110%)} 100%{transform:translateY(520%)} }
+  #glass { border-radius:inherit;
+    background:radial-gradient(ellipse 120% 90% at 22% 4%, rgba(255,236,200,.075) 0%, rgba(255,236,200,.02) 26%, transparent 46%),
+      radial-gradient(ellipse 78% 76% at 50% 50%, transparent 58%, rgba(0,0,0,.34) 86%, rgba(0,0,0,.72) 100%);
+    box-shadow:inset 0 0 55px 12px rgba(0,0,0,.7), inset 0 0 6px 2px #000 }
+  #beam { background:linear-gradient(to bottom, #FFB000, #FFE1A0 50%, #FFB000);
+    box-shadow:0 0 40px 10px rgba(255,176,0,.8); opacity:0; transform:scale(0,.004) }
+  #beam.on { animation:warm .62s cubic-bezier(.22,.9,.24,1) both }
+  @keyframes warm { 0%{transform:scale(0,.004);opacity:1} 26%{transform:scale(1,.004);opacity:1} 34%{transform:scale(1,.004);opacity:1}
+    82%{transform:scale(1,1);opacity:.2} 100%{transform:scale(1,1);opacity:0} }
+
+  /* chin: engraved plate, vent grille, power lamp */
+  .chin { height:var(--chin, 46px); display:flex; align-items:center; justify-content:space-between; gap:12px; padding:0 6px }
+  .plate { display:flex; align-items:baseline; gap:.9em; padding:6px 12px 5px; border-radius:3px; white-space:nowrap;
+    font:600 9px/1 "Gill Sans","Trebuchet MS",Futura,"Century Gothic",sans-serif; letter-spacing:.32em; text-transform:uppercase;
+    color:#4b3923; text-shadow:0 1px 0 rgba(255,220,170,.13), 0 -1px 0 rgba(0,0,0,.95);
+    background:linear-gradient(#1c130a, #140d06); box-shadow:inset 0 1px 1px rgba(0,0,0,.9), inset 0 -1px 0 rgba(255,214,150,.05), 0 1px 0 rgba(255,214,150,.07) }
+  .plate b { font-size:12px; letter-spacing:.2em; font-weight:700 }
+  .vents { flex:1; max-width:180px; height:12px; border-radius:2px; opacity:.9;
+    background:repeating-linear-gradient(90deg, #040301 0 3px, rgba(255,214,150,.05) 3px 4px, transparent 4px 9px) }
+  .lamp { display:flex; align-items:center; gap:8px; font:600 8px/1 "Gill Sans","Trebuchet MS",sans-serif; letter-spacing:.3em;
+    color:#4b3923; text-shadow:0 1px 0 rgba(255,220,170,.1), 0 -1px 0 #000 }
+  .led { width:8px; height:8px; border-radius:50%;
+    background:radial-gradient(circle at 38% 34%, #FFE2A0 0%, #FFB000 45%, #8a5a00 100%);
+    box-shadow:0 0 0 2px #050301, 0 0 9px 3px rgba(255,176,0,.6); transition:background .6s, box-shadow .6s }
+  .led.save { background:radial-gradient(circle at 38% 34%, #FFC090 0%, #FF6A00 50%, #7a2c00 100%);
+    box-shadow:0 0 0 2px #050301, 0 0 10px 3px rgba(255,106,0,.7); animation:pulse 1.6s infinite }
+  @keyframes pulse { 50%{opacity:.35} }
+
+  /* f-key row under the chin */
+  #fkeys { display:grid; grid-template-columns:repeat(9,1fr); gap:6px; padding:8px 4px 4px }
+  .fk { border:1px solid rgba(255,176,0,.3); background:#0d0803; color:var(--amber); font:600 9px/1.2 Menlo,monospace;
+    letter-spacing:.1em; padding:7px 2px; cursor:pointer; border-radius:5px; text-align:center;
+    text-shadow:0 0 6px rgba(255,176,0,.4); box-shadow:inset 0 1px 0 rgba(255,214,150,.08), 0 2px 4px rgba(0,0,0,.6) }
+  .fk:hover { background:rgba(255,176,0,.13) }
+  .fk:active { background:rgba(255,176,0,.25); color:#fff }
+  .fk:focus-visible { outline:1px solid var(--hot) }
+
+  /* invisible text trap: keeps the typed line in the raster itself */
+  #cliin { position:absolute; left:-500px; top:0; width:60px; opacity:0; pointer-events:none }
+  .hint { margin:10px 4px 0; font-size:10px; letter-spacing:.22em; color:var(--amber); opacity:.55; text-transform:uppercase; white-space:pre-wrap }
+
+  @media (max-width:699px) {
+    .wall { display:none }
+    .well { padding:3px; border-radius:16px } #tube { border-radius:12px }
+    .plate { font-size:6.5px; padding:5px 8px 4px; letter-spacing:.2em; gap:.6em } .plate b { font-size:9px }
+    .vents { max-width:44px; height:9px } .lamp { font-size:6.5px }
+    #glass { box-shadow:inset 0 0 26px 6px rgba(0,0,0,.7), inset 0 0 4px 1px #000 }
+    #fkeys { grid-template-columns:repeat(5,1fr) }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    #roll { display:none } #screen.live { animation:none } #beam.on { animation:none; opacity:0 }
+    .led.save { animation:none } #tube, .wall { transition:none }
+  }
+</style>
+</head>
+<body>
+<main class="room" id="room">
+  <div class="wall wallL" id="wallL"></div>
+  <div class="wall wallR" id="wallR"></div>
+  <div id="term">
+    <div class="well">
+      <div id="tube">
+        <pre id="screen"></pre>
+        <input id="cliin" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="command line">
+        <div class="fx" id="beam"></div>
+        <div class="fx" id="roll"></div>
+        <div class="fx" id="scan"></div>
+        <div class="fx" id="glass"></div>
+      </div>
+    </div>
+    <div class="chin">
+      <div class="plate"><span id="plateName">Grow Room Unit</span><b id="plateUnit">GRU-2</b></div>
+      <div class="vents"></div>
+      <div class="lamp"><span>PWR</span><i class="led" id="led"></i></div>
+    </div>
+    <div id="fkeys"></div>
+    <p class="hint" id="hint"></p>
+  </div>
+  <span id="probe" style="position:absolute;visibility:hidden;white-space:pre;font-size:100px;left:-9999px;top:0">WGWGWGWGWGWGWGWGWGWGWGWGWGWGWGWGWGWGWGWG</span>
+</main>
+
+<script>
+/* cell.js — a character-cell operations console: an 80×39 screen buffer
+ * composed every frame, a Mars-sol clock, six planter beds whose crops
+ * advance through stage sprites, a dust-storm/power-save state machine,
+ * and a typed command line.
+ *
+ *   `Buf` — the 80×39 char buffer: put/fill/bar/spark/frame/blit; compose()
+ *   returns the rows for the DOM text renderer.
+ *   `Sol` — Mars time: a sol is 24 h 39 m 35 s; LMST derives from the real
+ *   clock through a sol epoch + site offset, and ticks in Mars seconds.
+ *   `Sim` — the greenhouse model: atmosphere (O2, CO2, pressure, humidity),
+ *   power (solar insolation curve × dust factor, battery, loads, net),
+ *   water loop (reservoir, condensate, per-bed moisture), beds 1–6 (crop,
+ *   stage 0–7, soil texture, droop). The `storm` state machine arrives on a
+ *   timer, climbs the dust index, sags solar, sheds lamps (ornamental
+ *   first), and demands `PWR` load allocation against a draining battery.
+ *   `Cmd` — HELP/STATUS/WATER/LIGHTS/VENT/HARVEST/LOG/SCRUB/NAME/PWR/ACK/
+ *   MUSIC + a few unlisted words; output types out char-by-char.
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+
+/* ── the screen buffer ── */
+class Buf {
+  constructor(w, h) { this.w = w; this.h = h; this.clear() }
+  clear() { this.g = Array.from({ length: this.h }, () => Array(this.w).fill(' ')); this.attr = Array.from({ length: this.h }, () => Array(this.w).fill(0)) }
+  put(x, y, s, a = 0) { for (let i = 0; i < s.length; i++) { const X = x + i; if (X >= 0 && X < this.w && y >= 0 && y < this.h) { this.g[y][X] = s[i]; this.attr[y][X] = a } } }
+  putc(x, y, c, a = 0) { if (x >= 0 && x < this.w && y >= 0 && y < this.h) { this.g[y][x] = c; this.attr[y][x] = a } }
+  fill(x, y, w, h, c, a = 0) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) this.putc(x + i, y + j, c, a) }
+  /* box-drawing frame with a title */
+  frame(x, y, w, h, title, a = 0) {
+    this.put(x, y, '┌' + '─'.repeat(w - 2) + '┐', a)
+    for (let j = 1; j < h - 1; j++) { this.putc(x, y + j, '│', a); this.putc(x + w - 1, y + j, '│', a) }
+    this.put(x, y + h - 1, '└' + '─'.repeat(w - 2) + '┘', a)
+    if (title) this.put(x + 2, y, `[ ${title} ]`, a)
+  }
+  /* block-element horizontal bar: v 0..1 over w cells, ▁▂▃▄▅▆▇█ fill */
+  bar(x, y, w, v, a = 0) {
+    const full = Math.floor(v * w), part = v * w - full
+    const blocks = ' ▁▂▃▄▅▆▇█'
+    for (let i = 0; i < w; i++) this.putc(x + i, y, i < full ? '█' : i === full ? blocks[Math.round(part * 8)] : '░', a)
+  }
+  /* sparkline of ▁▂▃▄▅▆▇█ over w cells from a series */
+  spark(x, y, w, series, a = 0) {
+    const mx = Math.max(1e-6, ...series)
+    const blocks = '▁▂▃▄▅▆▇█'
+    const n = series.length
+    for (let i = 0; i < w; i++) {
+      const v = series[Math.floor(i * n / w)] || 0
+      this.putc(x + i, y, blocks[Math.min(7, Math.round(v / mx * 7))], a)
+    }
+  }
+  rows() { return this.g.map(r => r.join('')) }
+}
+
+/* ── Mars sol clock ── */
+const SOL_MS = 24 * 3600 * 1000 + 39 * 60 * 1000 + 35 * 1000   /* 24:39:35 */
+class Sol {
+  constructor(epochMs, offsetH) { this.epoch = epochMs; this.off = offsetH }
+  /* now → {sol, h, m, s, frac} at the site */
+  at(nowMs) {
+    const ms = nowMs - this.epoch + this.off * 3600 * 1000
+    const sol = Math.floor(ms / SOL_MS)
+    const inSol = ms - sol * SOL_MS
+    const total = inSol / 1000
+    const h = Math.floor(total / 3600) % 24, m = Math.floor(total / 60) % 60, s = Math.floor(total % 60)
+    return { sol, h, m, s, frac: inSol / SOL_MS }
+  }
+  fmt(t) { return `${String(t.h).padStart(2, '0')}:${String(t.m).padStart(2, '0')}:${String(t.s).padStart(2, '0')}` }
+}
+
+/* ── crop sprites: 8 growth stages per crop, drawn into the soil row ── */
+const CROPS = {
+  potato:   { name: 'POTATO',   rows: ['.', ',', 'ı', 'l', 'ʄ', 'Ψ', 'ψ', 'Ψ'], soil: '·' },
+  wheat:    { name: 'DWF WHEAT',rows: ['.', 'ı', 'l', 'l', '‖', 'ψ', 'Ψ', 'Ψ'], soil: '˙' },
+  lettuce:  { name: 'LETTUCE',  rows: ['.', '˙', 'o', 'o', 'O', 'O', 'ʘ', 'ʘ'], soil: '˙' },
+  soy:      { name: 'SOY',      rows: ['.', ',', 'ı', 'l', '†', '‡', '‡', 'Ψ'], soil: '·' },
+  radish:   { name: 'RADISH',   rows: ['.', 'ı', 'l', 'Y', 'Y', 'Ϋ', 'Ϋ', 'Ψ'], soil: '○' },
+  sunflower:{ name: 'TANSY',    rows: ['.', ',', 'ı', 'l', 'Ŀ', 'Υ', 'Ψ', '☺'], soil: '·' },
+}
+
+/* ── the greenhouse model ── */
+class Sim {
+  constructor(seed, tune = {}) {
+    this.R = mulberry(seed)
+    /* storm schedule in seconds as [base, spread]: first front, front length, gap between fronts */
+    this.S = { first: [50, 30], dur: [40, 50], gap: [90, 120], ...tune }
+    const S = this.S
+    this.o2 = 20.9; this.co2 = 820; this.press = 84.1; this.hum = 41
+    this.insol = .72; this.dust = .12; this.batt = 86
+    this.loads = { lamp: 1, heat: 1, pump: 1, link: 1, life: 1 }
+    this.storm = 0; this.stormT = S.first[0] + this.R() * S.first[1]   /* first storm ~50 s */
+    this.stormDur = 0; this.ack = true; this.psave = false
+    this.beds = ['potato', 'wheat', 'lettuce', 'soy', 'radish', 'sunflower'].map((crop, i) => ({
+      i, crop, stage: 3 + Math.floor(this.R() * 3), moist: .55 + this.R() * .3,
+      lamp: 1, droop: 0, name: CROPS[crop].name, ripe: 0, yieldCt: 0, harvested: 0,
+    }))
+    this.hist = { insol: [], dust: [], hum: [] }
+    this.log = []
+    this.t = 0
+  }
+  say(s, a = 0) { this.log.push({ s, a, t: this.t }); if (this.log.length > 60) this.log.shift() }
+  /* per-second step */
+  step(dt) {
+    this.t += dt
+    /* atmosphere drift */
+    const wet = this.beds.reduce((a, b) => a + b.moist, 0) / 6
+    this.hum = clamp(this.hum + wet * .012 - (this.loads.pump ? .02 : 0), 30, 82)
+    this.co2 = clamp(this.co2 - .4 + (this.loads.pump ? 0 : .3), 400, 1600)
+    this.o2 = clamp(this.o2 + .002 - (this.loads.pump ? 0 : .003), 17, 23)
+    /* insolation: bell curve across the sol × dust attenuation */
+    const frac = (this.t / 88775) % 1
+    const bell = Math.max(0, Math.sin(frac * Math.PI))
+    this.insol = bell * (1 - this.dust)
+    /* storm state machine */
+    if (this.storm <= 0 && this.t > this.stormT) { this.storm = .001; this.stormDur = this.S.dur[0] + this.R() * this.S.dur[1]; this.ack = false; this.say('DUST FRONT ON APPROACH — IR REG 4', 2) }
+    if (this.storm > 0) {
+      this.storm = Math.min(1, this.storm + dt / 8)
+      this.dust = clamp(this.dust + dt * .006, 0, .88)
+      if (this.storm >= 1 && this.t > this.stormT + this.stormDur) { this.storm = 0; this.stormT = this.t + this.S.gap[0] + this.R() * this.S.gap[1]; this.say('FRONT PASSING — ARRAY EFF ' + Math.round((1 - this.dust) * 100) + '%', 0) }
+    }
+    /* power: net vs battery; power-save sheds loads when batt < 20 or storm */
+    const gen = this.insol * 100, use = this.loads.lamp * 22 + this.loads.heat * 18 + this.loads.pump * 12 + this.loads.link * 9 + this.loads.life * 30
+    const net = gen - use
+    this.batt = clamp(this.batt + net * dt / 900, 0, 100)
+    const wantSave = this.batt < 20 || this.storm > .4
+    if (wantSave && !this.psave) { this.psave = true; this.say('POWER SAVE — SHEDDING NON-ESSENTIAL', 2); this.shed() }
+    if (!wantSave && this.psave && this.batt > 30) this.psave = false
+    if (this.batt <= 12) this.say('BROWNOUT LOCK — LIFE SUPPORT ONLY', 2), this.loads = { lamp: 0, heat: 0, pump: 1, link: 0, life: 1 }
+    /* beds: moisture drains, droop follows; valve 4 sticks */
+    for (const b of this.beds) {
+      b.moist = clamp(b.moist - dt * .004 - (b.lamp ? .002 : 0), 0, 1)
+      const want = b.moist < .3 ? 1 : 0
+      b.droop = lerp(b.droop, want, 1 - Math.exp(-dt * 2.4))
+      b.ripe = clamp(b.ripe + dt * (b.lamp ? .004 : .001), 0, 1)
+      b.stage = clamp(Math.floor(b.ripe * 8), 0, 7)
+    }
+    /* auto-irrigate all but bed 4 (sticky valve) */
+    for (const b of this.beds) if (b.i !== 3 && b.moist < .25 && this.loads.pump) { b.moist = Math.min(1, b.moist + .3); this.say(`BED ${b.i + 1} MOISTURE LOW — IRRIGATING 40 S`, 0) }
+    /* history */
+    this.hist.insol.push(this.insol); if (this.hist.insol.length > 80) this.hist.insol.shift()
+    this.hist.dust.push(this.dust); if (this.hist.dust.length > 80) this.hist.dust.shift()
+    this.hist.hum.push(this.hum); if (this.hist.hum.length > 80) this.hist.hum.shift()
+  }
+  shed() {
+    /* shed ornamental lamp (bed 6) first, then others */
+    const order = [5, 4, 3, 2, 1, 0]
+    for (const i of order.slice(0, 3)) { this.beds[i].lamp = 0 }
+    this.say(`LAMP B6 OFF (ORNAMENTAL)`, 1)
+  }
+  ackStorm() { this.ack = true; this.say('ALARM ACK — OPERATOR PRESENT', 0) }
+  water(i) { const b = this.beds[i]; if (!b) return 'NO SUCH BED'; b.moist = Math.min(1, b.moist + .4); this.say(`MANUAL WATER BED ${i + 1}`, 0); return `BED ${i + 1} IRRIGATED — MOISTURE ${Math.round(b.moist * 100)}%` }
+  vent() { this.hum = Math.max(30, this.hum - 14); this.say('VENTED — HUMIDITY DROPPING', 0); return `VENTED · HUM ${Math.round(this.hum)}%` }
+  harvest(i) {
+    const b = this.beds[i]
+    if (!b) return 'NO SUCH BED'
+    if (i === 5) return 'HARVEST 6 REFUSED — TANSY SITS UNDER OPERATOR LOCKOUT'
+    if (b.ripe < .55) return `BED ${i + 1} NOT READY — ${b.name} AT STAGE ${b.stage + 1}/8`
+    const y = Math.round(3 + b.ripe * 9 + this.R() * 3)
+    b.yieldCt += y; b.ripe = 0; b.stage = 0; b.harvested++
+    this.say(`HARVEST BED ${i + 1} — YIELD ${y} UNITS`, 0)
+    return `BED ${i + 1} HARVESTED — YIELD ${y} UNITS`
+  }
+  scrub() { const before = this.dust; this.dust = Math.max(0, this.dust - .5); this.say('SCRUB PASS COMPLETE', 0); return `ARRAY CLEANED — DUST ${Math.round(before * 100)}% → ${Math.round(this.dust * 100)}%` }
+}
+
+/* ── the command line ── */
+function exec(sim, line, who) {
+  const [cmd, ...args] = line.trim().toUpperCase().split(/\s+/)
+  const bed = args[0] !== undefined ? +args[0] - 1 : -1
+  switch (cmd) {
+    case 'HELP': return ['WATER <B> · LIGHTS <0-100> · VENT · SCRUB', 'HARVEST <B> · LOG · PWR · NAME <B> <NAME> · MUSIC', 'ACK · STATUS · CLEAR']
+    case 'STATUS': return sim.beds.map(b => `B${b.i + 1} ${b.name.padEnd(9)} STG${b.stage + 1} MOIST ${Math.round(b.moist * 100)}%${b.droop > .5 ? ' DROOP' : ''}${b.lamp ? '' : ' LAMP OFF'}`)
+    case 'WATER': return [sim.water(bed)]
+    case 'LIGHTS': { const v = clamp((+args[0] || 0) / 100, 0, 1); sim.loads.lamp = v > .1 ? 1 : 0; sim.beds.forEach(b => b.lamp = v > .1 ? 1 : 0); return [`LAMPS ${v > .1 ? 'ON' : 'OFF'} AT ${Math.round(v * 100)}%`] }
+    case 'VENT': return [sim.vent()]
+    case 'HARVEST': return [sim.harvest(bed)]
+    case 'LOG': return sim.log.slice(-8).map(l => l.s)
+    case 'SCRUB': return [sim.scrub()]
+    case 'NAME': { const b = sim.beds[bed]; if (!b) return ['NO SUCH BED']; b.name = args.slice(1).join(' ') || b.name; return [`BED ${bed + 1} NAMED ${b.name}`] }
+    case 'PWR': return [`LOADS  LAMP ${sim.loads.lamp}  HEAT ${sim.loads.heat}  PUMP ${sim.loads.pump}  LINK ${sim.loads.link}`, `BATT ${Math.round(sim.batt)}%  NET ${Math.round(sim.insol * 100 - 91)} kW`]
+    case 'ACK': sim.ackStorm(); return ['ALARM ACKNOWLEDGED']
+    case 'MUSIC': return ['♪ DAISY, DAISY… (square-wave, 8 bars)']
+    case 'CLEAR': return []
+    case 'GROW': sim.beds.forEach(b => { b.ripe = Math.min(1, b.ripe + .15); b.stage = clamp(Math.floor(b.ripe * 8), 0, 7) }); return ['(UNLISTED) GROWTH TICK APPLIED']
+    case 'SOL': return [`SOL ${412} · LMST·SITE 4`]
+    case 'YES': return ['NOTED.']
+    case '': return []
+    default:
+      if (who && who.words.includes(cmd)) return [who.text]
+      return [`? ${cmd} — TYPE HELP`]
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "ARES-HORT Console — Hollow Reach",
+  "seed": 7309,
+  "log0": "06:12 OPERATOR NOTE: TANSY WAS ALREADY FACING THE LAMP. NOBODY TOLD HER TO.",
+  "log1": "06:31 BED 4 MOISTURE LOW — VALVE STICKY, MANUAL WATERING DUE",
+  "hello": "GOOD MORNING, DR. MARROW-QUILL. SIX BEDS RESTORED. HELP LISTS COMMANDS · F1 WORKS TOO.",
+  "prompt": "ARES>",
+  "larder": 38.4,
+  "sim": {
+   "dur": [
+    150,
+    220
+   ]
+  },
+  "notes": [
+   "OPERATOR NOTE: COUNTED THE POTATO ROWS TWICE. STILL SIX. PROUD.",
+   "OPERATOR NOTE: LETTUCE NEVER ASKS ME ANYTHING. I APPRECIATE IT.",
+   "OPERATOR NOTE: TOLD THE SOY ABOUT THE STORM. IT DID NOT REACT.",
+   "OPERATOR NOTE: THE WHEAT IS LOUD WHEN THE VENT OPENS. I LIKE THAT.",
+   "OPERATOR NOTE: RADISHES ARE READY AND I AM NOT. HARVEST TOMORROW.",
+   "OPERATOR NOTE: TANSY IS NOT A CROP. TANSY IS A COLLEAGUE.",
+   "OPERATOR NOTE: SCRUBBED THE ARRAY WITH MY SLEEVE. HALF A POINT.",
+   "OPERATOR NOTE: DUST MAKES EVERY SUNSET ONE COLOUR. STILL WATCH."
+  ],
+  "sys": [
+   "CONDENSATE RECLAIM — 2.1 L BACK IN THE TANK",
+   "LAMP BALLAST 3 SWAPPED — FLICKER GONE",
+   "REGOLITH HEAT SINK -58 C / DRAW NOMINAL",
+   "RELAY WINDOW: 2 PACKETS HELD, NO RETURN",
+   "CO2 SCRUBBER BED 2 REGENERATING",
+   "NUTRIENT DOSER — 1.4 L IN, EC ON TARGET",
+   "PRESSURE TIDE +0.2 kPa — NIGHT CYCLE",
+   "AIRLOCK C SEAL CHECK PASSED (CYCLES: 0)"
+  ],
+  "term": {
+   "storm": "▲ DUST FRONT OVERHEAD — POWER-SAVE ON — ENTER / TAP TO ACK ",
+   "link": "EARTH RELAY: {m} MIN {s} S LIGHT DELAY",
+   "linkShed": "EARTH RELAY: SHED — TALKING TO THE DUST",
+   "hint": "TYPE AT THE PROMPT · HELP LISTS COMMANDS",
+   "maker": "(C) 2083 ARES HABITAT WORKS",
+   "memTest": "CORE TEST  ",
+   "phosphor": "PHOSPHOR P3  AMBER, WARMED UP",
+   "input": "INPUT   1 OPERATOR ON SHIFT",
+   "bootTitle": "ARES-HORT CULTIVATION CONTROL v4.2 — HOLLOW REACH — SOL 412",
+   "bootOperator": "OPERATOR: DR. I. MARROW-QUILL — HORTICULTURE",
+   "waking": "WAKING SIX BEDS ",
+   "skip": "PRESS ANY KEY TO SKIP",
+   "stormShort": "▲ DUST FRONT — PWR SAVE — TAP TO ACK ▲",
+   "linkShort": "EARTH RELAY {m} MIN DELAY",
+   "linkShedShort": "RELAY SHED — SOLO",
+   "phosphorShort": "PHOSPHOR P3 AMBER",
+   "annexShort": "HOLLOW REACH · SOL 412",
+   "operatorShort": "OP: DR. MARROW-QUILL",
+   "wakingShort": "WAKING BEDS ",
+   "skipShort": "TAP SKIPS",
+   "plate": "Reach Grow Room",
+   "aria": "Hollow Reach command line",
+   "site": "HOLLOW REACH",
+   "siteShort": "HOLLOW REACH",
+   "unit": "GRU-7",
+   "logBy": "MARROW-QUILL, I.",
+   "whoWords": [
+    "IQ",
+    "IONE",
+    "QUILL"
+   ],
+   "who": "DR. MARROW-QUILL IS ON SOL 412. LAST ENTRY: \"TANSY IS NOT A CROP. TANSY IS A COLLEAGUE.\""
+  }
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = Object.values(BRIEFS).find(x => x.lang === LANGQ) || BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0]
+const $ = s => document.querySelector(s)
+document.documentElement.lang = BRIEF.lang || 'en'
+document.title = BRIEF.title
+window.__errs = window.__errs || []; addEventListener('error', e => window.__errs.push(String(e.message)))
+/* console copy comes from the brief; engine messages stay English and are mapped for display */
+const T = BRIEF.term
+if (T.plate) $('#plateName').textContent = T.plate
+if (T.hint) $('#hint').textContent = T.hint
+if (T.aria) $('#cliin').setAttribute('aria-label', T.aria)
+/* site identity: brief-driven, falling back to the Skill's own names */
+const SITE = T.site || 'ANNEX THREE', SITE_S = T.siteShort || 'ANNEX 3', UNIT = T.unit || 'GRU-2', LOGBY = T.logBy || 'MERIDIAN-VOSS, E.'
+const WHO = { words: T.whoWords || ['EM', 'EMMY', 'MERIDIAN'], text: T.who || 'DR. MERIDIAN-VOSS IS ON SOL 412. LAST ENTRY: "TANSY KEEPS TILTING INTO THE LAMP. LET HER."' }
+if (T.unit) $('#plateUnit').textContent = T.unit
+const fmt = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => v[k])
+const EVENTS = Object.entries(BRIEF.events || {}).map(([src, out]) => {
+  const keys = []
+  const re = new RegExp('^' + src.replace(/[.*+?^$()|[\]\\]/g, '\\$&').replace(/\\?\{(\w+)\\?\}/g, (_, k) => (keys.push(k), '(.*?)')) + '$')
+  return { re, keys, out }
+})
+function evText(s) {
+  const head = s.match(/^(\d\d:\d\d(?::\d\d)? |> )?(.*)$/s)
+  for (const e of EVENTS) {
+    const m = head[2].match(e.re)
+    if (m) return (head[1] || '') + fmt(e.out, Object.fromEntries(e.keys.map((k, i) => [k, m[i + 1]])))
+  }
+  return s
+}
+/* a CJK glyph is twice a cell wide, so it takes its own cell plus a blank one */
+const wz = s => s.replace(/[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/g, '$& ')
+const shown = s => wz(evText(s))
+const isW = c => /[\u2e80-\u9fff\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(c)
+const mq = matchMedia('(prefers-reduced-motion: reduce)')
+let RM = mq.matches
+
+/* ── 412 sols counted on the wall ──
+   Each sol is a stroke object; a bundle is four uprights plus a slash, laid out
+   five bundles to a course. Strokes are collected first, then serialised. */
+const SVGNS = 'http://www.w3.org/2000/svg'
+function* lehmer(seed) { let v = seed; for (;;) { v = (v * 16807) % 2147483647; yield v / 2147483647 } }
+function wallMarks(holder, bundles, loose, seed) {
+  const rnd = lehmer(seed), j = k => rnd.next().value * k
+  const COURSE = 5, PITCH_X = 40, PITCH_Y = 38
+  const strokes = { old: [], fresh: [] }
+  const slots = bundles + (loose > 0 ? 1 : 0)
+  for (let b = 0; b < slots; b++) {
+    const full = b < bundles, list = full ? strokes.old : strokes.fresh
+    const ox = 8 + PITCH_X * (b % COURSE) + j(3)
+    const oy = 6 + PITCH_Y * ((b - b % COURSE) / COURSE) + j(4)
+    for (let u = 0, cnt = full ? 4 : loose; u < cnt; u++) {
+      const ux = ox + 6 * u + j(2), top = oy + j(3), dx = j(2.4) - 1.2, foot = oy + 21 + j(4)
+      list.push([ux, top, ux + dx, foot])
+    }
+    if (full) { const a = oy + 16 + j(5), z = oy + 3 + j(5); list.push([ox - 4, a, ox + 23, z]) }
+  }
+  const svg = document.createElementNS(SVGNS, 'svg')
+  svg.setAttribute('viewBox', [0, 0, COURSE * PITCH_X + 8, PITCH_Y * Math.ceil(slots / COURSE) + 10].join(' '))
+  const ink = [['old', 'var(--dim)', .62, 1.5], ['fresh', 'var(--amber)', .5, 1.6]]
+  for (const [key, colour, alpha, weight] of ink) {
+    if (!strokes[key].length) continue
+    const path = document.createElementNS(SVGNS, 'path')
+    path.setAttribute('d', strokes[key].map(q => q.map(n => n.toFixed(1))).map(([a, b, c, e]) => `M${a} ${b}L${c} ${e}`).join(''))
+    Object.assign(path.style, { fill: 'none', stroke: colour, strokeOpacity: alpha, strokeWidth: weight, strokeLinecap: 'round' })
+    svg.appendChild(path)
+  }
+  holder.replaceChildren(svg)
+}
+wallMarks($('#wallL'), 41, 0, 412); wallMarks($('#wallR'), 41, 2, 9041)
+
+/* ── engine state ── */
+let snd = false, hold = 0, ventT = 0, face = 1, faceT = 21
+const SOLMS = 24 * 3600 * 1000 + 39 * 60 * 1000 + 35 * 1000
+const sol = new Sol(Date.now() - 412 * SOLMS, 14)
+const sim = new Sim(BRIEF.seed, BRIEF.sim || {})
+/* extra histories for the extra gauge sparklines */
+sim.hist.o2 = []; sim.hist.co2 = []; sim.hist.press = []
+const R = mulberry(BRIEF.seed + 7)
+/* the beds were planted sols ago: start mid-growth, like a working greenhouse */
+sim.beds.forEach(b => { b.ripe = .38 + R() * .5; b.stage = clamp(Math.floor(b.ripe * 8), 0, 7) })
+sim.beds[5].ripe = .8; sim.beds[5].stage = 6   /* Tansy is nearly in bloom */
+const NOTES = BRIEF.notes || [], SYSM = BRIEF.sys || []
+let noteT = 12 + R() * 8, noteI = 0, sysT = 20 + R() * 10, sysI = 0
+let larder = BRIEF.larder || 40
+
+/* raster: dynamic grid of spans, narrow (40 col) below 700 px */
+let COLS = 80, ROWS = 39, buf = new Buf(COLS, ROWS), cells = [], cw = 9, rh = 18
+const scr = $('#screen')
+const CLS = ['', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6']
+function buildCells() {
+  scr.innerHTML = ''; cells = []
+  for (let r = 0; r < ROWS; r++) {
+    const row = []
+    for (let c = 0; c < COLS; c++) { const s = document.createElement('span'); s.textContent = ' '; scr.appendChild(s); row.push(s) }
+    scr.appendChild(document.createTextNode('\n'))
+    cells.push(row)
+  }
+}
+function paint() {
+  for (let y = 0; y < ROWS; y++) {
+    const g = buf.g[y], at = buf.attr[y]
+    for (let x = 0; x < COLS; x++) {
+      const s = cells[y][x], a = at[x]
+      if (s.textContent !== g[x]) s.textContent = g[x]
+      const cls = isW(g[x]) ? ((CLS[a] ? CLS[a] + ' ' : '') + 'w') : (CLS[a] || '')
+      if (s.className !== cls) s.className = cls
+    }
+  }
+}
+
+/* ── drawing helpers (ours; kept out of the engine) ── */
+const SP = '▁▂▃▄▅▆▇█'
+function putR(xr, y, s, a = 0) { buf.put(xr - s.length, y, s, a) }
+/* clockwise ring of border cells for a w×h box, walked as four legs from the top-left corner */
+const LOOPS = new Map()
+function loopCells(w, h) {
+  const id = w * 1000 + h
+  if (LOOPS.has(id)) return LOOPS.get(id)
+  const corner = { '0,0': '┌', [`${w - 1},0`]: '┐', [`${w - 1},${h - 1}`]: '┘', [`0,${h - 1}`]: '└' }
+  const out = []
+  let cx = 0, cy = 0
+  for (const [sx, sy, steps] of [[1, 0, w - 1], [0, 1, h - 1], [-1, 0, w - 1], [0, -1, h - 1]]) {
+    for (let s = 0; s < steps; s++, cx += sx, cy += sy) out.push([cx, cy, corner[cx + ',' + cy] || (sy ? '│' : '─')])
+  }
+  LOOPS.set(id, out)
+  return out
+}
+/* box that draws its own perimeter, p = 0..1, with a bright trace head */
+function frameP(x, y, w, h, title, p, a = 2) {
+  if (p <= 0) return false
+  const path = loopCells(w, h), n = path.length
+  const k = p >= 1 ? n : Math.floor(n * Math.min(1, p / .85))
+  path.slice(0, k).forEach(([cx, cy, g]) => buf.putc(x + cx, y + cy, g, a))
+  if (k < n) buf.putc(x + path[k][0], y + path[k][1], '█', 3)
+  if (title && k >= title.length + 6) buf.put(x + 2, y, `[ ${title} ]`, 1)
+  return p >= 1
+}
+/* range-normalised sparkline */
+function sprk(x, y, w, series, lo, hi, a = 1) {
+  const n = series.length
+  for (let i = 0; i < w; i++) {
+    const v = series[Math.floor(i * n / w)] || lo
+    buf.putc(x + i, y, SP[clamp(Math.floor((v - lo) / (hi - lo) * 8), 0, 7)], a)
+  }
+}
+/* hash for the array-dust map */
+function hsh(i) { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v) }
+function dustMap(x, y, n) {
+  const d = sim.dust
+  for (let i = 0; i < n; i++) {
+    const h = hsh(i), dusty = h < d * 1.38
+    buf.putc(x + i, y, dusty ? (h < d * .5 ? '▓' : h < d * .95 ? '▒' : '░') : '╬', dusty ? 1 : 0)
+  }
+}
+/* sol day-curve: bell of insolation, dimmer in the past, hot cell = now */
+function dayCurve(x, y, w, rows, frac) {
+  const nowc = Math.floor(frac * w)
+  for (let i = 0; i < w; i++) {
+    const hf = (i + .5) / w
+    let v = Math.max(0, Math.sin(Math.PI * hf))          /* bell across the sol */
+    if (i === nowc) v = sim.insol
+    else if (i < nowc) v *= .86
+    for (let r = 0; r < rows; r++) {
+      const lv = clamp(Math.round(v * rows * 8) - (rows - 1 - r) * 8, 0, 8)
+      buf.putc(x + i, y + r, lv ? SP[lv - 1] : (r === rows - 1 ? '_' : ' '), i === nowc ? 3 : i < nowc ? 1 : 2)
+    }
+  }
+}
+
+/* ── crop figures, our own 12-column drawings ── */
+const ART = {
+  potato: [
+    ['  o o    o o  ', '  \\|/    \\|/  '],
+    ['  oOo  oOo   ', ' o\\|/oo\\|/o  ', '  ~|~  ~|~   '],
+    ['  oOo  oOo   ', ' Oo%Oo oO%oO ', ' o\\|/Oo\\|/o  ', ' ~~|~~~~|~~  '],
+    ['   *    *    ', ' oOoOo oOoOo ', ' O%oO%oO%oO% ', ' oO\\|/oO\\|/o ', ' ~~~|~~~~|~~ '],
+    ['  * *  * *   ', ' oO*OooO*OoO ', 'O%oO%OO%oO%O ', 'oO%\\|/Oo\\|/%O', '~~oO|~~oO|~~', '~~~~|~~~~|~~']],
+  lettuce: [
+    ['  (o)   (o)  '],
+    ['  ,~.   ,~.  ', ' ((@)) ((@)) '],
+    [' .~~~. .~~~. ', '((~@~)~(~@~))', ' `~~~\' `~~~\' '],
+    [' .~~~. .~~~. ', '(( ~ )(( ~ ))', '((~@~)((~@~))', ' `~-~\' `~-~\' '],
+    [' .~-~. .~-~. ', '((~~~)((~~~))', '{(~@~){(~@~)}', '((~~~)((~~~))', ' `~-~\' `~-~\' ']],
+  soy: [
+    ['  ♣ ♣   ♣ ♣  ', '   Y     Y   '],
+    ['  ♣ ♣   ♣ ♣  ', ' ♣\\|/♣ ♣\\|/♣ ', '   |     |   '],
+    ['  ♣ ♣   ♣ ♣  ', ' ♣\\|/♣ ♣\\|/♣ ', '  ♣|♣   ♣|♣  ', ' ♣\\|/♣ ♣\\|/♣ ', '   |     |   '],
+    ['  ♣ ♣   ♣ ♣  ', ' ♣\\|/♣ ♣\\|/♣ ', '  (|♣   ♣|)  ', ' ♣\\|/♣ ♣\\|/♣ ', '  ♣|)   (|♣  ', '   |     |   '],
+    ['  ♣ ♣   ♣ ♣  ', ' ♣\\|/♣ ♣\\|/♣ ', '  §|♣   ♣|§  ', ' ♣\\|/§ §\\|/♣ ', '  §|♣   ♣|§  ', ' ♣\\|/♣ ♣\\|/♣ ', '   |     |   ']],
+  radish: [
+    [' v  v  v  v  '],
+    ['\\|/\\|/\\|/\\|/ '],
+    [' w  w  w  w  ', '\\|/\\|/\\|/\\|/ '],
+    ['\\W/\\W/\\W/\\W/ ', ' Y  Y  Y  Y  '],
+    [' w  w  w  w  ', '\\W/\\W/\\W/\\W/ ', ' Y  Y  Y  Y  ']],
+  sunflower: [
+    ['    \\|/      ', '     |       '],
+    ['    \\|/      ', '    _|       ', '     |_      ', '     |       '],
+    ['    \\|/      ', '     |_/     ', '   \\_|       ', '     |_/     ', '     |       '],
+    ['     _       ', '    (o)      ', '     |_/     ', '   \\_|       ', '     |_/     ', '   \\_|       ', '     |       '],
+    ['   \\ | /     ', '  --(@)--    ', '   / | \\     ', '     |_/     ', '   \\_|       ', '     |_/     ', '   \\_|       ', '     |       ']],
+}
+/* wheat: eleven columns of culms built bottom-up as strings, then turned into rows.
+   Odd columns are main culms (jointed, eared); even ones are shorter tillers. */
+const CULM_SHORT = [3, 0, 2, 1, 3, 0, 2, 0, 3, 1, 2]
+const CULM_TOP = ['ı', 'ı', 'ı', 'ı', 'ı', 'ı', 'ψ', 'Ψ']
+function culm(k, stage) {
+  const tall = [0, 0, 0, 2, 3, 5, 6, 7][clamp(stage, 0, 7)]
+  const len = Math.max(0, tall - CULM_SHORT[k]), main = (k & 1) === 1
+  if (!len) return ''
+  let ear
+  if (!main) ear = stage === 7 ? 'ψ' : '╵'
+  else ear = stage === 5 && k % 4 === 1 ? 'ψ' : CULM_TOP[stage]
+  let body = ''
+  for (let j = 0; j < len - 1; j++) {
+    const joint = main && j > 0 && (j + k) % 3 === 0
+    body += joint ? (k % 4 === 1 ? '├' : '┤') : '│'
+  }
+  return body + ear
+}
+function wheatRows(stage) {
+  const cols = Array.from({ length: 12 }, (_, k) => (k < 11 ? culm(k, stage) : '').padEnd(8))
+  return Array.from({ length: 8 }, (_, r) => cols.map(c => c[7 - r]).join(''))
+}
+const SEEDS = { potato: [3, 8], wheat: [1, 3, 5, 7, 9], lettuce: [3, 9], soy: [3, 9], radish: [1, 4, 7, 10], sunflower: [5] }
+const DROOP = { '/': '\\', '\\': '/', 'O': 'o', '*': '.', 'ψ': '?', 'Ψ': '?', '♣': ',', '@': 'o', 'W': 'w', '§': ';', '-': ' ', 'Y': 'v' }
+const BLANK = '            '
+/* sway: view a 12-cell window over the row framed by blanks, offset by o */
+const sway = (row, o) => o === 0 ? row : (BLANK + row + BLANK).substr(BLANK.length - o, 12)
+function plantRows(b, stage, t, vent) {
+  let rows
+  if (stage <= 2) {
+    const r = BLANK.split(''), c = '.,ı'[stage]
+    SEEDS[b.crop].forEach(x => r[x] = c)
+    rows = [r.join('')]
+  } else if (b.crop === 'wheat') rows = wheatRows(stage)
+  else rows = ART[b.crop][clamp(stage - 3, 0, 4)].map(s => s.padEnd(12))
+  rows = rows.slice(); while (rows.length < 8) rows.unshift(BLANK)
+  let top = 0; while (top < 8 && rows[top] === BLANK) top++
+  if (b.droop > .5) {
+    rows = rows.map(s => [...s].map(c => DROOP[c] !== undefined ? DROOP[c] : c).join(''))
+    if (top < 6) { rows.splice(top, 1); rows.unshift(BLANK); top++ }
+  }
+  if (stage <= 2) return rows
+  const amp = 1 + hold * 2.2 + (vent ? 1.4 : 0)
+  const sun = b.crop === 'sunflower', heads = sun ? (stage === 7 ? 3 : stage === 6 ? 2 : 1) : 0
+  for (let i = top; i < 8; i++) {
+    const rel = (i - top) / Math.max(1, 8 - top)
+    let o = 0
+    if (!RM && rel < .34 + (vent ? .33 : 0)) {
+      const sv = Math.sin(t * (vent ? 3.1 : 1.15) + b.i * 1.7 - rel * 2.2) * amp
+      o = sv > .5 ? 1 : sv < -.5 ? -1 : 0
+      if (vent && rel < .2 && Math.abs(sv) > 1.6) o *= 2
+    }
+    if (sun) o = (i - top < heads) ? clamp((stage >= 6 && b.droop < .5 ? face : 0) + o, -1, 1) : 0
+    rows[i] = sway(rows[i], o)
+  }
+  return rows
+}
+
+/* ── panels ── */
+function drawStatus(t, solt) {
+  const hot = !sim.ack
+  buf.put(0, 0, ' ARES-HORT v4.2 ', 4)
+  buf.put(17, 0, SITE, 0); buf.put(31, 0, 'SOL ' + solt.sol, 0)
+  buf.put(41, 0, 'LMST', 1); buf.put(46, 0, sol.fmt(solt), 0)
+  const idx = 2.1 + sim.dust * 20
+  buf.put(57, 0, 'DUST IDX', 1); buf.put(66, 0, idx.toFixed(1), idx > 4.5 ? 3 : 0)
+  sprk(70, 0, 10, sim.hist.dust.slice(-40).map(v => 2.1 + v * 20), 1.4, 8.6, idx > 4.5 ? 3 : 1)
+  if (hot && (RM || t % 720 < 430)) buf.put(0, 1, wz(T.storm).padEnd(80, ' '), 5)
+  else if (hot) buf.put(0, 1, ' '.repeat(80), 0)
+  else {
+    buf.put(1, 1, wz(sim.loads.link ? fmt(T.link, { m: 11 + Math.floor((t / 44000) % 3), s: 42 - Math.floor((t / 1000) % 40) }) : T.linkShed), 1)
+    buf.put(43, 1, 'LAMPS', 1); buf.put(49, 1, String(sim.loads.lamp ? 100 : 0).padStart(3) + ' %', 0)
+    const temp = 21 + sim.hum * .03 - (sim.loads.heat ? 0 : 19)
+    buf.put(57, 1, 'DOME', 1); buf.put(62, 1, temp.toFixed(1).padStart(4) + ' C', temp < 10 ? 3 : 0)
+    putR(80, 1, 'SND ' + (snd ? 'ON ' : 'OFF'), snd ? 0 : 1)
+  }
+}
+
+function drawAtmos(x, y, w, h, p) {
+  if (!frameP(x, y, w, h, 'ATMOSPHERE', p)) return
+  const iw = w - 2
+  const gauges = [
+    ['O2', sim.o2.toFixed(1), '%', (sim.o2 - 17) / 6, sim.hist.o2, 19.5, 22.2, sim.o2 < 19],
+    ['CO2', String(Math.round(sim.co2)), 'ppm', (sim.co2 - 300) / 1100, sim.hist.co2, 560, 1620, sim.co2 > 1300],
+    ['PRESS', sim.press.toFixed(1), 'kPa', sim.press / 101, sim.hist.press, 56, 92, false],
+    ['HUMID', String(Math.round(sim.hum)), '%', sim.hum / 100, sim.hist.hum.slice(-40), 40, 96, sim.hum >= 85]]
+  gauges.forEach((r, i) => {
+    const yy = y + 1 + i * 2
+    buf.put(x + 1, yy, r[0], 1); buf.put(x + 6, yy, r[1].padStart(6), r[6] ? 3 : 0); buf.put(x + 13, yy, r[2], 1)
+    sprk(x + iw - 6, yy, 7, r[4], r[5], r[6] ? r[5] + 4 : r[2] === 'ppm' ? 1600 : r[2] === 'kPa' ? 92 : 22.2, 1)
+    buf.bar(x + 1, yy + 1, iw, clamp(r[3], 0, 1), r[6] ? 3 : 0)
+  })
+  const yy = y + 9
+  buf.put(x + 1, yy, 'DOME SKIN', 1); putR(x + iw, yy, '-61 C', 0)
+  buf.put(x + 1, yy + 1, ventT > 0 ? 'VENT OPEN' : 'VENT SHUT', ventT > 0 ? 3 : 1)
+}
+
+function drawPower(x, y, w, h, p, solt) {
+  if (!frameP(x, y, w, h, 'POWER', p)) return
+  const P = sim, iw = w - 2, low = P.batt < 25
+  const gen = P.insol * 4.4, use = P.loads.lamp * .9 + P.loads.heat * 1.1 + P.loads.pump * .5 + P.loads.link * .3 + P.loads.life * 1.3
+  const net = gen - use
+  buf.put(x + 1, y + 1, 'SOLAR', 1); buf.put(x + 7, y + 1, gen.toFixed(2), 0); buf.put(x + 12, y + 1, 'kW', 1)
+  sprk(x + iw - 8, y + 1, 9, P.hist.insol.slice(-40).map(v => v * 4.4), 0, 4.4, 1)
+  buf.bar(x + 1, y + 2, iw, clamp(P.insol / .95, 0, 1), 0)
+  buf.put(x + 1, y + 3, 'DUST', 1); buf.put(x + 6, y + 3, String(Math.round(P.dust * 100)).padStart(2) + '%', P.dust > .34 ? 3 : 0)
+  dustMap(x + 11, y + 3, iw - 10)
+  buf.put(x + 1, y + 4, 'BATT', 1); buf.put(x + 6, y + 4, String(Math.round(P.batt)).padStart(3) + '%', low ? 3 : 0)
+  buf.bar(x + 11, y + 4, iw - 10, P.batt / 100, low ? 3 : 0)
+  buf.put(x + 1, y + 5, 'LOAD', 1); buf.put(x + 6, y + 5, use.toFixed(2), 0)
+  buf.put(x + 12, y + 5, 'NET', 1); buf.put(x + 16, y + 5, (net >= 0 ? '+' : '') + net.toFixed(2) + ' kW', net < -1 ? 3 : 0)
+  buf.put(x + 1, y + 6, 'SOL ' + solt.sol + ' ARRAY CURVE', 2)
+  if (P.psave) putR(x + iw + 1, y + 6, ' PWR SAVE ', 5)
+  dayCurve(x + 1, y + 7, iw, 3, solt.frac)
+}
+
+function drawPipes(x, y, t) {
+  /* reservoir tank left, feed line right, return channel under: ours, drawn fresh */
+  const pump = sim.loads.pump
+  buf.put(x, y, '┌───┐', 2); buf.put(x + 1, y, 'RES', 1); buf.put(x + 6, y, '──┐', 2)
+  buf.put(x + 14, y, '┌─────────┐', 2); buf.put(x + 15, y, 'BEDS', 1)
+  buf.put(x, y + 1, '│   │═════╪═╪═╪═╪═╪═╪═│', 2)
+  buf.put(x, y + 2, '│   │     └────╥──────┘', 2)
+  buf.put(x, y + 3, '└───┘          ║', 2)
+  buf.put(x, y + 4, '  ╚══════════════╩════', 2)
+  const wet = sim.beds.reduce((a, b) => a + b.moist, 0) / 6
+  const l2 = clamp(Math.round(wet * 10), 0, 8), l1 = clamp(Math.round(wet * 10 - 8), 0, 8)
+  buf.put(x + 1, y + 2, l2 ? SP[l2 - 1].repeat(3) : '', 0); buf.put(x + 1, y + 1, l1 ? SP[l1 - 1].repeat(3) : '', 0)
+  const ph = Math.floor(t / 110)
+  for (let i = 0; i < 7; i++) buf.putc(x + 7 + i * 2, y + 1, pump ? ((((i - ph) % 3) + 3) % 3 === 0 ? '►' : '═') : '·', pump ? 0 : 2)
+  if (!pump) buf.put(x + 7, y + 2, 'NO PUMP', 3)
+  for (let i = 0; i < 6; i++) buf.putc(x + 15 + i, y + 1, String(i + 1), sim.beds[i].moist < .25 ? 3 : 0)
+  buf.put(x + 1, y + 4, '╚', 2)
+  buf.put(x + 4, y + 4, `+${(1.2 + sim.hum / 100).toFixed(1)}L/h`, 1)
+  buf.put(x + 13, y + 4, '[TRAP]', 0)
+}
+function drawWater(x, y, w, h, p, t) {
+  if (!frameP(x, y, w, h, 'WATER LOOP', p)) return
+  const iw = w - 2, wet = sim.beds.reduce((a, b) => a + b.moist, 0) / 6
+  buf.put(x + 1, y + 1, 'RESERVOIR', 1); putR(x + iw - 2, y + 1, (250 + wet * 190).toFixed(1), 0); putR(x + iw, y + 1, 'L', 1)
+  buf.bar(x + 1, y + 2, iw, wet, 0)
+  buf.put(x + 1, y + 3, 'RECOVERY 94%', 1)
+  putR(x + iw, y + 3, sim.loads.pump ? 'PUMP IDLE' : 'PUMP SHED', sim.loads.pump ? 1 : 3)
+  drawPipes(x + 1, y + 4, t)
+}
+
+function drawBed(b, x, y, t) {
+  const sel = selBed === b.i
+  buf.put(x, y, ' ' + (b.i + 1) + ' ', sel ? 4 : 1)
+  buf.put(x + 3, y, CROPS[b.crop].name.padEnd(9), sel ? 0 : 1)
+  const lit = b.lamp
+  if (lit) buf.put(x + 1, y + 1, '▀'.repeat(11), 0)
+  else { buf.put(x + 1, y + 1, '─'.repeat(11), 2); buf.put(x + 4, y + 1, ' SHED ', 3) }
+  const rows = plantRows(b, b.stage, t, ventT > 0)
+  const ps = (b.droop > .5 || !lit) ? 1 : 0
+  for (let r = 0; r < 8; r++) for (let k = 0; k < 12; k++) {
+    const c = rows[r][k]; if (c !== ' ') buf.putc(x + k, y + 2 + r, c, ps)
+  }
+  buf.put(x, y + 10, (b.moist > .55 ? '▓' : b.moist > .28 ? '▒' : '░').repeat(12), b.moist > .28 ? 1 : 2)
+  if (b.crop === 'radish' && b.stage >= 3) SEEDS.radish.forEach(sx => buf.putc(x + sx, y + 10, '.ooO●'[clamp(b.stage - 3, 0, 4)], 0))
+  if (b.crop === 'potato' && b.stage >= 5) [[3], [3, 8], [2, 5, 8, 10]][clamp(b.stage - 5, 0, 2)].forEach((sx, q) => buf.putc(x + sx, y + 10, b.stage === 7 && q % 2 === 0 ? 'O' : 'o', 0))
+  const dry = b.moist < .24
+  buf.put(x, y + 11, 'H2O', 1)
+  buf.put(x + 4, y + 11, String(Math.min(99, Math.round(b.moist * 100))).padStart(2) + '%', dry ? 3 : 0)
+  buf.put(x + 8, y + 11, `S${b.stage}/7`, 1)
+  const blink = RM || (t % 1300 < 800)
+  if (b.moist < .25 && sim.loads.pump && b.i !== 3) buf.put(x, y + 12, 'IRRIGATING' + '.'.repeat(0), 0)
+  else if (dry) buf.put(x, y + 12, blink ? 'THIRSTY' : b.name, blink ? 3 : 1)
+  else if (b.stage >= 7 && b.crop !== 'sunflower' && blink) buf.put(x, y + 12, ' READY ', 4)
+  else buf.put(x, y + 12, b.name.slice(0, 12), 1)
+}
+function drawBeds(x, y, w, h, p, t) {
+  if (!frameP(x, y, w, h, 'BEDS 1–6', p)) return
+  const lar = `[ LARDER ${larder.toFixed(1)} kg ]`
+  putR(x + w - 2, y, lar, 1)
+  for (let i = 0; i < 6; i++) {
+    const bx = x + 1 + i * 13, by = y + 1
+    if (i < 5) for (let r = 0; r < 13; r++) buf.putc(bx + 12, by + r, '│', 2)
+    drawBed(sim.beds[i], bx, by, t)
+  }
+}
+
+function drawLog(x, y, w, h, p) {
+  if (!frameP(x, y, w, h, 'LOG', p)) return
+  putR(x + w - 2, y, '[ ' + LOGBY + ' ]', 2)
+  const tail = sim.log.slice(-(h - 2))
+  tail.forEach((l, i) => {
+    const s = shown(l.s).slice(0, w - 3)
+    buf.put(x + 1, y + 1 + (h - 2 - tail.length) + i, s, CLS_A[l.a] || l.a)
+  })
+}
+const CLS_A = { 1: 1, 2: 3 }
+
+/* ── the whole dashboard ── */
+const FKS = ['HELP', 'WATER', 'LIGHT', 'VENT', 'SCRUB', 'HARVEST', 'LOG', 'PWR', 'SND']
+const FK_X0 = 3
+const fkStride = i => 4 + FKS[i].length          /* F, digit, space, name, space */
+function drawGlassKeys(y) {
+  let x = FK_X0
+  for (let i = 0; i < 9; i++) {
+    buf.put(x, y, 'F' + (i + 1), 1)
+    buf.put(x + 2, y, ` ${FKS[i]} `, i === 8 && snd ? 4 : (i === 8 ? 5 : 4))
+    x += fkStride(i)
+  }
+}
+function drawPrompt(y, t) {
+  buf.put(0, y, '>', 0)
+  buf.put(2, y, (BRIEF.prompt || 'ARES>') + ' ' + cliLine, 0)
+  if (RM || t % 1060 < 620) buf.putc(3 + (BRIEF.prompt || 'ARES>').length + cliLine.length, y, '█', 3)
+  if (!cliLine) putR(COLS, y, wz(T.hint), 2)
+}
+
+function drawBoot(bt) {
+  if (bt < .35) return
+  buf.put(2, 1, UNIT + ' ROM 4.2', 0)
+  putR(COLS - 2, 1, wz(T.maker), 1)
+  if (bt > .45) buf.put(2, 3, wz(T.memTest) + String(clamp(Math.floor((bt - .45) / .3 * 640) * 1, 0, 640)).padStart(4, '0') + 'K' + (bt > .78 ? '  OK' : ''), 0)
+  if (bt > .8) buf.put(2, 4, wz(T.phosphor), 1)
+  if (bt > .86) buf.put(2, 5, wz(T.input), 1)
+  if (bt < .95) return
+  const wm = 'A R E S — H O R T'
+  const ly = 8, lx = Math.floor((COLS - wm.length - 6) / 2)
+  if (bt > .95) buf.put(lx, ly, '╔' + '═'.repeat(wm.length + 4) + '╗', 0)
+  if (bt > 1.0) buf.put(lx, ly + 1, '║  ' + wm + '  ║', 4)
+  if (bt > 1.05) buf.put(lx, ly + 2, '╚' + '═'.repeat(wm.length + 4) + '╝', 0)
+  const tl = [wz(T.bootTitle), wz(T.bootOperator)]
+  for (let i = 0; i < tl.length; i++) {
+    const at = 1.2 + i * .12
+    if (bt > at) buf.put(Math.floor((COLS - tl[i].length) / 2), ly + 4 + i, tl[i], i === 0 ? 0 : 1)
+  }
+  const wk = wz(T.waking)
+  if (bt > 1.5) buf.put(Math.floor((COLS - wk.length) / 2), ly + 7, wk + '...'.slice(0, 1 + Math.floor(bt * 8) % 3), 0)
+  putR(COLS - 2, ROWS - 2, wz(T.skip), 2)
+}
+
+function compose(t, solt) {
+  buf.clear()
+  if (NARROW) return composeNarrow(t, solt)
+  if (bootT < 2.7 && !bootSkip) return drawBoot(bootT)
+  const P = [0, 1, 2, 3, 4, 5].map(i => bootSkip ? 1 : clamp((bootT - 2.7 - i * .16) / .5, 0, 1))
+  if (P[0] > 0) drawStatus(t, solt)
+  buf.put(0, 2, '─'.repeat(80), 2)
+  if (P[0] > 0) drawAtmos(0, 3, 26, 11, P[0])
+  if (P[1] > 0) drawPower(27, 3, 27, 11, P[1], solt)
+  if (P[2] > 0) drawWater(55, 3, 25, 11, P[2], t)
+  if (P[3] > 0) drawBeds(0, 14, 80, 15, P[3], t)
+  if (P[4] > 0) drawLog(0, 29, 80, 6, P[4])
+  if (P[5] > 0) {
+    const last = sim.log[sim.log.length - 1]
+    if (last) buf.put(1, 35, shown(last.s).slice(0, 70), last.a)
+    buf.put(72, 35, `[ SEL ${selBed + 1} ]`, selBed >= 0 ? 1 : 2)
+    drawPrompt(36, t)
+    buf.put(0, 37, '─'.repeat(80), 2)
+    drawGlassKeys(38)
+  }
+}
+
+/* narrow layout: same panels stacked, 40 columns */
+function composeNarrow(t, solt) {
+  if (bootT < 2.7 && !bootSkip) return drawBootNarrow(bootT)
+  const P = [0, 1, 2, 3, 4, 5].map(i => bootSkip ? 1 : clamp((bootT - 2.7 - i * .16) / .5, 0, 1))
+  if (P[0] > 0) {
+    buf.put(0, 0, ' ARES-HORT ', 4); buf.put(12, 0, SITE_S, 0); putR(40, 0, 'SOL ' + solt.sol, 0)
+    buf.put(0, 1, 'LMST', 1); buf.put(5, 1, sol.fmt(solt), 0)
+    const idx = 2.1 + sim.dust * 20
+    buf.put(15, 1, 'DUST', 1); buf.put(20, 1, idx.toFixed(1), idx > 4.5 ? 3 : 0)
+    sprk(24, 1, 6, sim.hist.dust.slice(-30).map(v => 2.1 + v * 20), 1.4, 8.6, 1)
+    putR(40, 1, 'SND ' + (snd ? 'ON' : 'OFF'), snd ? 0 : 1)
+    if (!sim.ack && (RM || t % 720 < 430)) buf.put(0, 2, wz(T.stormShort).padEnd(40, ' '), 5)
+    else buf.put(0, 2, wz(sim.loads.link ? fmt(T.linkShort, { m: 11 + Math.floor((t / 44000) % 3) }) : T.linkShedShort), 1)
+  }
+  if (P[0] > 0 && frameP(0, 3, 40, 7, 'ATMOSPHERE', P[0])) {
+    const g = [['O2', sim.o2.toFixed(1) + '%', (sim.o2 - 17) / 6], ['CO2', Math.round(sim.co2) + '', (sim.co2 - 300) / 1100],
+               ['PRS', sim.press.toFixed(1) + 'k', sim.press / 101], ['HUM', Math.round(sim.hum) + '%', sim.hum / 100]]
+    g.forEach((r, i) => { const yy = 4 + Math.floor(i / 2) * 2, xx = i % 2 ? 21 : 1
+      buf.put(xx, yy, r[0], 1); buf.put(xx + 4, yy, r[1].padStart(6), 0); buf.bar(xx, yy + 1, 17, clamp(r[2], 0, 1), 0) })
+  }
+  if (P[1] > 0 && frameP(0, 10, 40, 8, 'POWER', P[1])) {
+    const low = sim.batt < 25
+    buf.put(1, 11, 'SOLAR', 1); buf.put(7, 11, (sim.insol * 4.4).toFixed(2), 0); buf.bar(14, 11, 24, clamp(sim.insol / .95, 0, 1), 0)
+    buf.put(1, 12, 'DUST', 1); buf.put(6, 12, String(Math.round(sim.dust * 100)).padStart(2) + '%', sim.dust > .34 ? 3 : 0)
+    dustMap(11, 12, 27)
+    buf.put(1, 13, 'BATT', 1); buf.put(6, 13, String(Math.round(sim.batt)).padStart(3) + '%', low ? 3 : 0)
+    buf.bar(12, 13, 26, sim.batt / 100, low ? 3 : 0)
+    dayCurve(1, 14, 38, 2, solt.frac)
+  }
+  if (P[2] > 0 && frameP(0, 18, 40, 8, 'WATER LOOP', P[2])) {
+    const wet = sim.beds.reduce((a, b) => a + b.moist, 0) / 6
+    buf.put(1, 19, 'RESERVOIR', 1); putR(37, 19, (250 + wet * 190).toFixed(0) + ' L', 0); buf.bar(1, 20, 37, wet, 0)
+    drawPipes(2, 21, t)
+  }
+  if (P[3] > 0 && frameP(0, 26, 40, 14, 'BEDS', P[3])) {
+    for (let i = 0; i < 6; i++) {
+      const b = sim.beds[i], bx = 1 + (i % 3) * 13, by = 27 + Math.floor(i / 3) * 6
+      if (i % 3 < 2) for (let r = 0; r < 6; r++) buf.putc(bx + 12, by + r, '│', 2)
+      buf.put(bx, by, ' ' + (i + 1) + ' ', selBed === i ? 4 : 1); buf.put(bx + 3, by, b.name.slice(0, 9), 1)
+      const rows = plantRows(b, b.stage, t, ventT > 0)
+      for (let r = 4; r < 8; r++) for (let k = 0; k < 12; k++) { const c = rows[r][k]; if (c !== ' ') buf.putc(bx + k, by + 1 + r - 4, c, b.droop > .5 ? 1 : 0) }
+      buf.put(bx, by + 4, (b.moist > .4 ? '▒' : '░').repeat(12), b.moist > .28 ? 1 : 2)
+      buf.put(bx, by + 5, 'H2O' + String(Math.round(b.moist * 100)).padStart(3) + '%', b.moist < .24 ? 3 : 0)
+      buf.put(bx + 8, by + 5, `S${b.stage}/7`, 1)
+    }
+  }
+  if (P[4] > 0 && frameP(0, 41, 40, 5, 'LOG', P[4])) {
+    sim.log.slice(-3).forEach((l, i) => buf.put(1, 42 + i, shown(l.s).slice(0, 37), l.a))
+  }
+  if (P[5] > 0) {
+    const last = sim.log[sim.log.length - 1]
+    if (last) buf.put(0, 46, shown(last.s).slice(0, 39), last.a)
+    drawPrompt(47, t)
+    buf.put(0, 48, '─'.repeat(40), 2)
+    const short = ['HELP', 'WTR', 'LGT', 'VNT', 'SCR', 'HRV', 'LOG', 'PWR', 'SND']
+    for (let i = 0; i < 9; i++) buf.put(1 + (i % 5) * 8 + (i >= 5 ? 4 : 0), i < 5 ? 49 : 50, `F${i + 1}${short[i]}`, i === 8 && !snd ? 5 : 4)
+    putR(40, 51, `SEL ${selBed + 1}`, 1)
+  }
+}
+function drawBootNarrow(bt) {
+  if (bt < .35) return
+  buf.put(1, 1, UNIT + ' ROM 4.2', 0)
+  if (bt > .45) buf.put(1, 3, 'MEM ' + String(clamp(Math.floor((bt - .45) / .3 * 640), 0, 640)).padStart(4, '0') + 'K OK', 0)
+  if (bt > .8) buf.put(1, 4, wz(T.phosphorShort), 1)
+  if (bt < .95) return
+  const ly = 7
+  buf.put(1, ly, '╔' + '═'.repeat(20) + '╗', 0)
+  buf.put(1, ly + 1, '║  A R E S — H O R T   ║', 4)
+  buf.put(1, ly + 2, '╚' + '═'.repeat(20) + '╝', 0)
+  if (bt > 1.2) buf.put(2, ly + 4, wz(T.annexShort), 1)
+  if (bt > 1.35) buf.put(2, ly + 5, wz(T.operatorShort), 1)
+  if (bt > 1.5) buf.put(2, ly + 7, wz(T.wakingShort) + '...'.slice(0, 1 + Math.floor(bt * 8) % 3), 0)
+  putR(40, ROWS - 2, wz(T.skipShort), 2)
+}
+
+/* ── input: command line + f-keys + pointer ── */
+let cliLine = '', selBed = 0, AC = null, bootT = 0, bootSkip = false, paused = false
+const cli = $('#cliin')
+cli.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const out = exec(sim, cliLine, WHO)
+    sim.say('> ' + cliLine)
+    out.forEach(s => sim.say(s))
+    if (/VENT/.test(cliLine.toUpperCase())) ventT = 8
+    if (/HARVEST/.test(cliLine.toUpperCase())) larder = (BRIEF.larder || 40) + sim.beds.reduce((a, b) => a + b.yieldCt, 0) * .4
+    cliLine = ''; cli.value = ''
+  } else if (e.key === 'Escape') { cliLine = ''; cli.value = '' }
+})
+cli.addEventListener('input', () => cliLine = cli.value.toUpperCase())
+const fkeys = FKS
+const fkEl = $('#fkeys')
+fkeys.forEach((k, i) => {
+  const b = document.createElement('button'); b.className = 'fk'; b.textContent = `F${i + 1} ${k}`
+  b.addEventListener('click', () => runF(i))
+  fkEl.appendChild(b)
+})
+function runF(i) {
+  if (i === 0) sim.say('COMMANDS: WATER <B> LIGHTS <0-100> VENT SCRUB HARVEST <B> LOG PWR NAME ACK MUSIC')
+  else if (i === 1) sim.water(selBed)
+  else if (i === 2) { sim.loads.lamp = sim.loads.lamp ? 0 : 1; sim.beds.forEach(b => b.lamp = sim.loads.lamp) }
+  else if (i === 3) { sim.vent(); ventT = 8 }
+  else if (i === 4) sim.scrub()
+  else if (i === 5) { const r = sim.harvest(selBed); sim.say(r); larder = (BRIEF.larder || 40) + sim.beds.reduce((a, b) => a + b.yieldCt, 0) * .4 }
+  else if (i === 6) sim.say('LOG TAIL: ' + sim.log.slice(-3).map(l => l.s).join(' | '))
+  else if (i === 7) sim.say(`LOADS L${sim.loads.lamp} H${sim.loads.heat} P${sim.loads.pump} E${sim.loads.link} S${sim.loads.life} BATT ${Math.round(sim.batt)}%`)
+  else if (i === 8) { snd = !snd; if (snd && !AC) AC = new (window.AudioContext || window.webkitAudioContext)(); sim.say('SOUND ' + (snd ? 'ON' : 'OFF')) }
+}
+addEventListener('keydown', e => {
+  if (bootT < 2.7 && !bootSkip && !['Shift', 'Control', 'Alt', 'Meta', 'Tab'].includes(e.key)) { bootSkip = true; bootT = 3; e.preventDefault(); return }
+  if (/^F[1-9]$/.test(e.key)) { e.preventDefault(); runF(+e.key.slice(1) - 1) }
+  else if (e.key === 'Enter' && !sim.ack) sim.ackStorm()
+})
+addEventListener('keydown', e => {
+  if (e.key === 'b' || e.key === 'B') selBed = (selBed + 1) % 6
+  if (e.key >= '1' && e.key <= '6' && e.target !== cli) selBed = +e.key - 1
+})
+
+/* pointer: hold brightens the tube and doubles the sway; drag scrubs the roll band;
+   a tap inside the beds frame selects that bed; the glass f-key strip works too */
+const tube = $('#tube'), roll = $('#roll')
+function cellAt(e) {
+  const r = scr.getBoundingClientRect()
+  return { c: Math.floor((e.clientX - r.left) / cw), y: Math.floor((e.clientY - r.top) / rh) }
+}
+let sdown = false, sxy = null
+tube.addEventListener('pointerdown', e => {
+  if (bootT < 2.7 && !bootSkip) { bootSkip = true; bootT = 3; return }
+  sdown = true; sxy = [e.clientX, e.clientY]; hold = 1
+  tube.classList.add('hold'); cli.focus({ preventScroll: true })
+  if (!sim.ack) { sim.ackStorm(); return }
+  if (NARROW) return
+  const { c, y } = cellAt(e)
+  if (y >= 15 && y <= 27 && c >= 1 && c < 79) {
+    const i = clamp(Math.floor((c - 1) / 13), 0, 5)
+    selBed = i; const b = sim.beds[i]
+    sim.say(`BED ${i + 1} ${CROPS[b.crop].name} "${b.name}" — S${b.stage}/7 H2O ${Math.round(b.moist * 100)}%`)
+  } else if (y === 38 && c >= FK_X0) {
+    let x = FK_X0
+    for (let i = 0; i < 9; i++) { const w = fkStride(i); if (c >= x && c < x + w) { runF(i); break } x += w }
+  }
+})
+tube.addEventListener('pointermove', e => {
+  if (!sdown) return
+  const dy = e.clientY - sxy[1]
+  roll.style.transform = `translateY(${clamp(dy / tube.clientHeight * 420, -110, 480)}%)`
+})
+const release = () => { sdown = false; hold = 0; tube.classList.remove('hold'); roll.style.transform = '' }
+tube.addEventListener('pointerup', release)
+tube.addEventListener('pointercancel', release)
+tube.addEventListener('pointerleave', release)
+
+/* ── fit: character grid fills the tube ── */
+let NARROW = false
+/* chrome thickness per layout: margin, bezel, chin, glass padding, well, F-key row */
+const CHROME = {
+  narrow: () => ({ cols: 40, rows: 52, m: 4, bz: 6, chin: 28, px: 8, py: 8, well: 3, keys: 66, cap: 14 }),
+  wide: (vw, vh) => ({ cols: 80, rows: 39, m: Math.round(clamp(vh * .015, 8, 14)), bz: Math.round(clamp(vw * .016, 12, 22)),
+    chin: 44, px: Math.round(clamp(vw * .014, 12, 20)), py: 14, well: 5, keys: 52, cap: 17 }),
+}
+/* the glass area left once every chrome layer has taken its share */
+function glassArea(L, vw, vh) {
+  const side = L.m + L.bz + L.px + L.well
+  const stack = [2 * L.m, L.bz, L.chin, 2 * L.py, 2 * L.well, L.keys].reduce((a, b) => a + b, 0)
+  return { w: vw - 2 * side, h: vh - stack }
+}
+function fit() {
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight
+  const nw = vw < 700, L = CHROME[nw ? 'narrow' : 'wide'](vw, vh), area = glassArea(L, vw, vh)
+  const glyph = $('#probe').getBoundingClientRect().width / 4000     /* advance per px of font size */
+  const col = Math.floor(area.w / L.cols)
+  const size = Math.max(4, Math.min(col / glyph, area.h / (L.rows * 1.2), L.cap))
+  cw = Math.max(5, col)
+  rh = Math.max(7, Math.min(Math.round(size * 1.2), Math.floor(area.h / L.rows)))
+  const monitor = L.cols * cw + 2 * (L.px + L.bz + L.well)
+  const vars = { cw, rh, ls: Math.max(0, cw - glyph * size), m: L.m, bz: L.bz, px: L.px, py: L.py, chin: L.chin, mw: monitor }
+  const room = $('#room')
+  for (const k in vars) room.style.setProperty('--' + k, vars[k] + 'px')
+  room.style.setProperty('--fs', size.toFixed(2) + 'px')
+  room.classList.toggle('wide', vw - monitor > 500 && vh > 520)
+  if (L.cols === COLS && L.rows === ROWS && cells.length === L.rows) return
+  COLS = L.cols; ROWS = L.rows; NARROW = nw; buf = new Buf(COLS, ROWS); buildCells()
+}
+addEventListener('resize', fit)
+
+/* ── go ── */
+sim.say(BRIEF.log0); sim.say(BRIEF.log1)
+fit()
+if (RM) { bootSkip = true; bootT = 99 } else { $('#beam').classList.add('on') }
+setTimeout(() => scr.classList.add('live'), 2800)
+
+let last = 0
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+function frame(now) {
+  requestAnimationFrame(frame)
+  const dt = Math.min(80, now - last); last = now; if (dt <= 0) return
+  if (paused) { paint(); return }
+  stepWorld(now, dt)
+}
+function stepWorld(now, dt) {
+  const dsec = dt / 1000
+  bootT += dsec
+  if (bootT >= 2.7) bootSkip = true
+  sim.step(dsec)
+  sim.hist.o2.push(sim.o2); if (sim.hist.o2.length > 80) sim.hist.o2.shift()
+  sim.hist.co2.push(sim.co2); if (sim.hist.co2.length > 80) sim.hist.co2.shift()
+  sim.hist.press.push(sim.press); if (sim.hist.press.length > 80) sim.hist.press.shift()
+  /* ambience: operator notes and system chatter ride the same event log */
+  noteT -= dsec; if (noteT <= 0 && NOTES.length) { sim.say(sol.fmt(sol.at(Date.now())) + ' ' + NOTES[noteI % NOTES.length], 1); noteI++; noteT = 24 + R() * 14 }
+  sysT -= dsec; if (sysT <= 0 && SYSM.length) { sim.say(sol.fmt(sol.at(Date.now())) + ' ' + SYSM[sysI % SYSM.length]); sysI++; sysT = 30 + R() * 18 }
+  faceT -= dsec; if (faceT <= 0) { face = -face; faceT = 17 + R() * 9 }
+  if (ventT > 0) ventT -= dsec
+  const solt = sol.at(Date.now())
+  compose(now, solt)
+  paint()
+  tube.classList.toggle('save', sim.psave)
+  $('#led').classList.toggle('save', sim.psave)
+}
+if (!CAPTURING) requestAnimationFrame(frame)
+
+const runCmd = line => { const o = exec(sim, line, WHO); o.forEach(s => sim.say(s)); if (/VENT/.test(line.toUpperCase())) ventT = 8; return o }
+const cap = { fired: new Set() }
+window.__scene = {
+  sim, sol,
+  get buf() { return buf },
+  pause: b => { paused = b; if (b) { bootSkip = true; bootT = 99 } },
+  compose: t => { compose(t, sol.at(t)); paint() },
+  exec: runCmd,
+  selBed: i => { selBed = i },
+  state: () => ({ rows: buf.rows().slice(), storm: sim.storm, ack: sim.ack, psave: sim.psave, batt: sim.batt, beds: sim.beds.map(b => ({ stage: b.stage, moist: b.moist, droop: b.droop, lamp: b.lamp })), sol: sol.at(Date.now()) }),
+  text: (x, y, w) => buf.g[y].slice(x, x + w).join(''),
+  stepMs: dt => stepWorld(performance.now(), dt),
+  // deterministic capture contract used by the Lab cover recorder (dt in seconds)
+  ready: true,
+  slug: 'horti-console',
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script(s) {
+    /* skip the boot roll, then run a shift: water bed 4, vent, ask status */
+    bootSkip = true; bootT = 99; scr.classList.add('live')
+    const cues = [[2.5, 'WATER 4'], [6.5, 'VENT'], [9.5, 'STATUS']]
+    for (const [at, cmd] of cues) if (s >= at && !cap.fired.has(at)) { cap.fired.add(at); runCmd(cmd) }
+    if (s < 2.5) cap.fired.clear()
+  },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) stepWorld(performance.now(), dt * 1000) },
+  inspect: () => ({ errors: window.__errs?.length ?? 0 }),
+}
+</script>
+</body>
+</html>

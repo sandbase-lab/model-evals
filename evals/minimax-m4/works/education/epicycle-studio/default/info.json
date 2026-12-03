@@ -1,0 +1,18 @@
+{
+ "skill": "epicycle-studio",
+ "title": "Epicycle Studio: Ink Portrait",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 17.2,
+ "cost_usd": 0.4394,
+ "tokens": {
+  "input": 4556871,
+  "cached_input": 4503132,
+  "output": 55235,
+  "reasoning": 39601
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/epicycle-studio"
+}

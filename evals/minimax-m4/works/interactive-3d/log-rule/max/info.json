@@ -1,0 +1,18 @@
+{
+ "skill": "log-rule",
+ "title": "Log Rule",
+ "category": "interactive-3d",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 17.5,
+ "cost_usd": 0.4332,
+ "tokens": {
+  "input": 4042469,
+  "cached_input": 3988348,
+  "output": 61432,
+  "reasoning": 39488
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/log-rule"
+}

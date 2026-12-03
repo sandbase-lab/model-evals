@@ -1,0 +1,18 @@
+{
+ "skill": "scrapbook-resume-site",
+ "title": "Scrapbook designer resume site",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.7,
+ "cost_usd": 0.8915,
+ "tokens": {
+  "input": 10218900,
+  "cached_input": 10110324,
+  "output": 96502,
+  "reasoning": 51422
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/scrapbook-resume-site"
+}

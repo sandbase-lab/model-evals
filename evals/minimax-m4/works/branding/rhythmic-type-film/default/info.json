@@ -1,0 +1,17 @@
+{
+ "skill": "rhythmic-type-film",
+ "title": "Rhythmic Type Film",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 20.2,
+ "cost_usd": 0.5267,
+ "tokens": {
+  "input": 5205678,
+  "cached_input": 5148312,
+  "output": 72077,
+  "reasoning": 52164
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rhythmic-type-film"
+}

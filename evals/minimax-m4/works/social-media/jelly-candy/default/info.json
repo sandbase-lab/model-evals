@@ -1,0 +1,18 @@
+{
+ "skill": "jelly-candy",
+ "title": "Jelly Candy: Fruit Bears",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 21.0,
+ "cost_usd": 0.6692,
+ "tokens": {
+  "input": 7012927,
+  "cached_input": 6937368,
+  "output": 84472,
+  "reasoning": 47327
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/jelly-candy"
+}

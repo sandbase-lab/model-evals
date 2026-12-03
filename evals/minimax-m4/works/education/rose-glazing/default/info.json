@@ -1,0 +1,18 @@
+{
+ "skill": "rose-glazing",
+ "title": "Rose Glazing",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 186.0,
+ "cost_usd": 0.2179,
+ "tokens": {
+  "input": 1914675,
+  "cached_input": 1868680,
+  "output": 28275,
+  "reasoning": 15653
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/rose-glazing"
+}

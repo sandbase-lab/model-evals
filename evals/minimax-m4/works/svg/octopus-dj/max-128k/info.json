@@ -1,0 +1,17 @@
+{
+ "task": "octopus-dj",
+ "category": "svg",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Generate an animated SVG of an octopus DJ playing four turntables at once in a neon club.\nUse viewBox=\"0 0 800 600\". Use CSS or SMIL animation only, no JavaScript. The animation loops seamlessly.\nReturn only the SVG code, starting with <svg and ending with </svg>.",
+ "entry": "drawing.svg",
+ "minutes": 17.1,
+ "cost_usd": 0.369,
+ "tokens": {
+  "input": 263,
+  "cached_input": null,
+  "output": 118955,
+  "reasoning": 102334
+ }
+}

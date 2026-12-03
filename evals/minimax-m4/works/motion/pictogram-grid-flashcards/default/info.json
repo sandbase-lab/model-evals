@@ -1,0 +1,18 @@
+{
+ "skill": "pictogram-grid-flashcards",
+ "title": "Pictogram Grid Flashcards",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.0,
+ "cost_usd": 0.279,
+ "tokens": {
+  "input": 2826718,
+  "cached_input": 2773976,
+  "output": 31639,
+  "reasoning": 20990
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/pictogram-grid-flashcards"
+}

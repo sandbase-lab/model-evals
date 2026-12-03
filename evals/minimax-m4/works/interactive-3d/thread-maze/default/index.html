@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Salt Maze</title>
+<style>
+:root{
+  --clay:#C6602B;
+  --ink:#191009;
+  --slip:#EDDCBB;
+  --ox:#743014;
+  --brine:#2C7A69;
+  --ins:"Lithos Pro","Trajan Pro",Optima,Candara,"Gill Sans",Georgia,serif;
+  --wipe:cubic-bezier(.58,.04,.22,1);
+  --pop:cubic-bezier(.24,.86,.3,1.14);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--clay)}
+body{
+  background:var(--clay); color:var(--ink); font-family:var(--ins);
+  text-transform:uppercase; letter-spacing:.2em; min-height:100vh;
+  display:flex; flex-direction:column; overflow-x:hidden;
+}
+/* fired clay: painted grain + wheel marks + vessel curvature */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:40;
+  background-image:
+    repeating-linear-gradient(180deg,rgba(25,16,9,0) 0 7px,rgba(25,16,9,.05) 7px 8px,rgba(25,16,9,0) 8px 17px,rgba(237,220,187,.045) 17px 18px),
+    var(--grain,none);
+  background-size:auto,192px 384px}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:41;
+  background:linear-gradient(90deg,rgba(25,16,9,.27),rgba(25,16,9,0) 12%,rgba(237,220,187,.08) 30%,rgba(25,16,9,0) 47%,rgba(25,16,9,0) 85%,rgba(25,16,9,.31))}
+.crack{position:fixed;inset:0;width:100%;height:100%;z-index:42;pointer-events:none}
+.crack path{fill:none;vector-effect:non-scaling-stroke}
+
+/* black glaze band */
+.band{
+  background:
+    linear-gradient(176deg,rgba(237,220,187,.15),rgba(237,220,187,0) 34%,rgba(237,220,187,0) 72%,rgba(237,220,187,.07)),
+    linear-gradient(98deg,rgba(237,220,187,0) 24%,rgba(237,220,187,.06) 33%,rgba(237,220,187,0) 40%),
+    var(--ink);
+  color:var(--slip);
+}
+.wipe{clip-path:inset(0 102% 0 -1%);animation:reveal 1.05s var(--wipe) forwards;animation-delay:calc(var(--i,0)*.12s)}
+@keyframes reveal{to{clip-path:inset(0 -2% 0 -1%)}}
+
+.headrow{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;padding:clamp(8px,1.8vh,16px) clamp(14px,3vw,44px)}
+.headrow small{font-size:10.5px;letter-spacing:.34em;opacity:.62;white-space:nowrap}
+.headrow .r{text-align:right}
+.tw{display:flex;align-items:center;gap:clamp(8px,1.2vw,20px);grid-column:2}
+h1{font-weight:500;font-size:min(4.4vw,46px);line-height:1.1;white-space:nowrap;letter-spacing:.2em}
+.w{display:inline-block;white-space:nowrap}
+.w i{display:inline-block;font-style:normal}
+.disc{width:1.08em;height:1.08em;font-size:min(4.4vw,46px);border-radius:50%;flex:none;position:relative;
+  background:var(--slip);
+  box-shadow:inset 0 0 0 .05em var(--slip),inset 0 0 0 .08em var(--brine),inset 0 .1em .18em rgba(25,16,9,.3)}
+.disc::after{content:"";position:absolute;inset:33%;border-radius:50%;border:1.5px dotted rgba(116,48,20,.6);transition:opacity .5s}
+.disc.full::after{opacity:0}
+
+.orn{display:block;width:100%;height:27px}
+.orn.flip svg{transform:scaleY(-1)}
+.orn.coil{height:23px;margin-top:1px}
+
+/* the field: verse | tondo | controls */
+.field{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(10px,1.8vw,28px);padding:clamp(6px,1.4vh,14px) clamp(12px,3vw,44px);flex:1;min-height:0}
+.tondo{position:relative;width:min(calc(100vh - 296px),52vw);min-width:280px;max-width:640px;aspect-ratio:1;margin:0 auto}
+#maze{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:pointer;border-radius:50%}
+.side{display:flex;flex-direction:column;gap:clamp(10px,2vh,22px);width:min(216px,20vw)}
+.side.vr{align-items:flex-end;text-align:right;justify-self:end}
+.side.ac{align-items:flex-start;text-align:left}
+.palm{width:clamp(64px,7vw,108px);height:auto;display:block}
+.side.ac .palm{transform:scaleX(-1)}
+.creed{font-size:clamp(11px,1.15vw,17px);line-height:2;font-weight:600}
+.creed b{display:block;font-weight:600}
+.creed b:nth-of-type(2){color:var(--brine)}
+.lbl{font-size:10px;letter-spacing:.34em;opacity:.8;margin-bottom:2px}
+.sizes,.acts{display:flex;flex-direction:column;gap:7px}
+.side.vr .sizes{align-items:flex-end}
+.side.ac .acts{align-items:flex-start}
+.sidenote{font-size:10.5px;line-height:1.8;letter-spacing:.08em;opacity:.85;max-width:24ch}
+.legend{list-style:none;font-size:10px;line-height:2.15;letter-spacing:.16em}
+.legend li{white-space:nowrap}
+.legend i{font-style:normal;display:inline-block;min-width:3.2em;text-align:center;padding:0 .5em;margin-right:.5em;background:var(--ink);color:var(--slip);letter-spacing:.1em}
+
+.btn{font:inherit;font-size:11px;letter-spacing:.22em;text-transform:uppercase;cursor:pointer;
+  border:0;padding:.78em 1.2em .74em 1.4em;min-height:32px;
+  display:inline-flex;align-items:center;gap:.8em;
+  background:var(--ink);color:var(--slip);
+  box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 3px rgba(237,220,187,.5);
+  transition:background .26s var(--wipe),transform .26s var(--pop)}
+.btn svg{width:15px;height:15px;flex:none}
+.btn svg *{stroke:currentColor;fill:none;stroke-width:1.3;stroke-linecap:round}
+.btn:hover{background:var(--ox);transform:translateX(3px)}
+.side.vr .btn:hover{transform:translateX(-3px)}
+.btn:active{transform:scale(.96)}
+.btn[aria-pressed="true"]{background:var(--slip);color:var(--ink);
+  box-shadow:inset 0 0 0 2px var(--slip),inset 0 0 0 3px var(--ink),0 0 0 2px var(--ink)}
+
+/* cream pause panel over the tondo */
+.panel{position:absolute;left:50%;top:50%;width:min(92%,420px);transform:translate(-50%,-50%);
+  background:var(--slip);color:var(--ink);text-align:center;padding:20px 18px 18px;z-index:6;
+  box-shadow:0 0 0 3px var(--slip),0 0 0 5px var(--ink),0 0 0 8px var(--slip),0 0 0 9px var(--ox),0 20px 40px rgba(25,16,9,.4);
+  visibility:hidden;opacity:0;clip-path:inset(-24px 50% -44px 50%);
+  transition:clip-path .6s var(--wipe),opacity .22s,visibility 0s .6s}
+.panel.on{visibility:visible;opacity:1;clip-path:inset(-24px -22px -44px -22px);transition-delay:0s}
+.panel .pk{font-size:10px;letter-spacing:.4em;color:var(--brine);margin-bottom:6px}
+.panel h2{font-size:clamp(16px,2vw,24px);font-weight:600;line-height:1.35;letter-spacing:.16em;margin-bottom:8px}
+.panel .pp{font-size:10.5px;line-height:1.9;letter-spacing:.18em;margin-bottom:14px}
+
+/* four-way disc for fingers */
+.pad{display:none;position:relative;width:126px;height:126px;flex:none;touch-action:none;user-select:none}
+.pad>svg{position:absolute;inset:0;width:100%;height:100%}
+.pad button{position:absolute;width:42px;height:42px;padding:0;border:0;background:transparent;cursor:pointer;border-radius:50%;transition:transform .16s var(--pop)}
+.pad button svg{width:100%;height:100%;display:block}
+.pad button path{fill:var(--slip)}
+.pad button:active path{fill:var(--clay)}
+.pad button:active{transform:scale(.85)}
+.pad .u{left:42px;top:4px}.pad .d{left:42px;bottom:4px}.pad .l{left:4px;top:42px}.pad .r{right:4px;top:42px}
+@media (hover:none),(pointer:coarse){.pad{display:block}.keysonly{display:none}}
+
+/* dancing-floor status strip */
+.dance{display:grid;grid-template-columns:auto auto minmax(0,1fr) minmax(0,1.2fr);align-items:center;
+  gap:clamp(14px,3vw,46px);padding:11px clamp(12px,3vw,44px) 12px;font-size:12px}
+.dance div{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dance span{display:block;font-size:9px;letter-spacing:.36em;opacity:.58;margin-bottom:3px}
+.dance b{font-weight:500}
+.dance .msg{text-align:right}
+.hint{text-align:center;font-size:9.5px;letter-spacing:.3em;padding:7px 10px 9px}
+
+@media (max-width:1000px){
+  .headrow small{display:none}
+  .field{grid-template-columns:1fr;justify-items:center;gap:8px;padding:6px 12px}
+  .tondo{order:-1;width:min(94vw,calc(100vh - 390px))}
+  .palm,.legend,.sidenote{display:none}
+  .side{width:100%;flex-direction:row;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+  .creed{font-size:10px;line-height:1.6;letter-spacing:.12em;text-align:center;width:100%}
+  .creed b{display:inline}
+  .sizes,.acts{flex-direction:row}
+  .dance{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.6fr);gap:4px 10px;padding:9px 12px 10px;font-size:11px}
+  .dance .msg{grid-column:1/-1;grid-row:1;text-align:center}
+  .orn{height:22px}.orn.coil{height:19px}
+}
+@media (prefers-reduced-motion:reduce){ .wipe,.panel,.btn,.pad button{animation:none;transition:none;clip-path:none} }
+</style>
+</head>
+<body>
+<svg class="crack" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M1000,0 L1000,64 L984,55 L972,38 L952,30 L946,0 Z" fill="#C6602B"/>
+  <path d="M1000,64 L984,55 L972,38 L952,30 L946,0" stroke="#743014" stroke-width="1.5"/>
+  <path d="M1000,0 L1000,64 L984,55 L972,38 L952,30 L946,0 Z" fill="rgba(237,220,187,.18)"/>
+  <path d="M0,378 L26,386 L48,376 L74,388 L98,382 L116,394" stroke="rgba(25,16,9,.4)" stroke-width=".9"/>
+  <path d="M48,376 L60,362 L56,349" stroke="rgba(25,16,9,.3)" stroke-width=".7"/>
+  <path d="M0,380 L26,388 L48,378 L74,390 L98,384 L116,396" stroke="rgba(237,220,187,.2)" stroke-width=".7"/>
+  <path d="M1000,610 L978,604 L962,617 L934,608 L922,594 L902,589" stroke="rgba(25,16,9,.38)" stroke-width=".9"/>
+  <path d="M962,617 L954,634 L938,643" stroke="rgba(25,16,9,.28)" stroke-width=".7"/>
+  <path d="M292,1000 L297,976 L289,958 L295,944" stroke="rgba(237,220,187,.2)" stroke-width=".8"/>
+</svg>
+
+<header class="band headrow wipe" style="--i:0">
+  <small id="tleft">A black-figure tondo · the walk in and out</small>
+  <div class="tw"><h1 id="doct">The Thread Maze</h1><span class="disc" id="disc" aria-hidden="true"></span></div>
+  <small class="r" id="tright">Attic plate · sixth century</small>
+</header>
+<svg class="orn wipe" style="--i:1" aria-hidden="true"><rect width="100%" height="100%" fill="url(#key)"/></svg>
+
+<main class="field">
+  <aside class="side vr wipe" style="--i:3">
+    <svg class="palm" viewBox="-56 -96 112 124" aria-hidden="true">
+      <g fill="#191009">
+        <path d="M0,-18 C-8,-42 -7,-74 0,-94 C7,-74 8,-42 0,-18 Z"/>
+        <path d="M0,-18 C-14,-36 -26,-58 -31,-80 C-15,-66 -4,-44 0,-18 Z"/>
+        <path d="M0,-18 C14,-36 26,-58 31,-80 C15,-66 4,-44 0,-18 Z"/>
+        <path d="M-2,-16 C-22,-26 -38,-42 -47,-60 C-27,-52 -10,-36 -2,-16 Z"/>
+        <path d="M2,-16 C22,-26 38,-42 47,-60 C27,-52 10,-36 2,-16 Z"/>
+        <path d="M-3,-14 C-26,-16 -44,-24 -55,-36 C-36,-36 -14,-28 -3,-14 Z"/>
+        <path d="M3,-14 C26,-16 44,-24 55,-36 C36,-36 14,-28 3,-14 Z"/>
+        <circle cy="-2" r="12"/>
+        <rect x="-44" y="19" width="88" height="3.6"/>
+      </g>
+      <g fill="none" stroke="#191009" stroke-width="4.4" stroke-linecap="round">
+        <path d="M-12,4 C-34,2 -44,14 -36,19 C-30,22.5 -24,16 -29,12"/>
+        <path d="M12,4 C34,2 44,14 36,19 C30,22.5 24,16 29,12"/>
+      </g>
+      <circle cy="-2" r="3.2" fill="#2C7A69"/>
+      <path d="M-7,-3 A7,7 0 0 1 7,-3" fill="none" stroke="#EDDCBB" stroke-width="1"/>
+    </svg>
+    <p class="creed" id="verse"></p>
+    <div class="sidenote" id="glaze"></div>
+    <div class="sizes" role="group" aria-label="labyrinth size">
+      <p class="lbl" id="llab">Labyrinth</p>
+      <button class="btn" data-size="0" aria-pressed="false"></button>
+      <button class="btn" data-size="1" aria-pressed="true"></button>
+      <button class="btn" data-size="2" aria-pressed="false"></button>
+    </div>
+    <div class="pad" id="pad">
+      <svg viewBox="-63 -63 126 126" aria-hidden="true">
+        <circle r="62" fill="#191009"/><circle r="61" fill="none" stroke="#EDDCBB" stroke-width=".9" opacity=".6"/>
+        <circle r="13" fill="#743014"/><circle r="13" fill="none" stroke="#EDDCBB" stroke-width="1"/>
+      </svg>
+      <button class="u" data-d="3" aria-label="Up"><svg viewBox="0 0 42 42"><path d="M21,11 L31,26 L21,22 L11,26 Z"/></svg></button>
+      <button class="r" data-d="0" aria-label="Right"><svg viewBox="0 0 42 42"><path d="M31,21 L16,31 L20,21 L16,11 Z"/></svg></button>
+      <button class="d" data-d="1" aria-label="Down"><svg viewBox="0 0 42 42"><path d="M21,31 L11,16 L21,20 L31,16 Z"/></svg></button>
+      <button class="l" data-d="2" aria-label="Left"><svg viewBox="0 0 42 42"><path d="M11,21 L26,11 L22,21 L26,31 Z"/></svg></button>
+    </div>
+  </aside>
+
+  <div class="tondo">
+    <canvas id="maze"></canvas>
+    <div class="panel" id="panel">
+      <p class="pk" id="pk"></p><h2 id="ph"></h2><p class="pp" id="pp"></p>
+      <div><button class="btn" id="pb1"></button></div>
+    </div>
+  </div>
+
+  <aside class="side ac wipe" style="--i:4">
+    <svg class="palm" viewBox="-56 -96 112 124" aria-hidden="true">
+      <g fill="#191009">
+        <path d="M0,-18 C-8,-42 -7,-74 0,-94 C7,-74 8,-42 0,-18 Z"/>
+        <path d="M0,-18 C-14,-36 -26,-58 -31,-80 C-15,-66 -4,-44 0,-18 Z"/>
+        <path d="M0,-18 C14,-36 26,-58 31,-80 C15,-66 4,-44 0,-18 Z"/>
+        <path d="M-2,-16 C-22,-26 -38,-42 -47,-60 C-27,-52 -10,-36 -2,-16 Z"/>
+        <path d="M2,-16 C22,-26 38,-42 47,-60 C27,-52 10,-36 2,-16 Z"/>
+        <path d="M-3,-14 C-26,-16 -44,-24 -55,-36 C-36,-36 -14,-28 -3,-14 Z"/>
+        <path d="M3,-14 C26,-16 44,-24 55,-36 C36,-36 14,-28 3,-14 Z"/>
+        <circle cy="-2" r="12"/>
+        <rect x="-44" y="19" width="88" height="3.6"/>
+      </g>
+      <g fill="none" stroke="#191009" stroke-width="4.4" stroke-linecap="round">
+        <path d="M-12,4 C-34,2 -44,14 -36,19 C-30,22.5 -24,16 -29,12"/>
+        <path d="M12,4 C34,2 44,14 36,19 C30,22.5 24,16 29,12"/>
+      </g>
+      <circle cy="-2" r="3.2" fill="#2C7A69"/>
+      <path d="M-7,-3 A7,7 0 0 1 7,-3" fill="none" stroke="#EDDCBB" stroke-width="1"/>
+    </svg>
+    <ul class="legend" id="legend"></ul>
+    <div class="sidenote" id="rnote"></div>
+    <div class="acts">
+      <button class="btn" id="bdrum" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3,1.5 C3,9 5,13 8,13 C11,13 13,9 13,1.5 M4,4.4 H12 M6.4,4.4 V12.4 M9.6,4.4 V12.4 M5,15 H11"/></svg><span id="ldrum">Drum off</span></button>
+      <button class="btn" id="brest" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M5.4,3 V13 M10.6,3 V13"/></svg><span>Rest</span></button>
+      <button class="btn" id="bauto" aria-pressed="false"><svg viewBox="0 0 16 16"><path d="M3,8 H9 M8,4.5 L12.5,8 L8,11.5"/></svg><span>Walk for me</span></button>
+      <button class="btn" id="bnew"><svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.2"/><path d="M8,8 V4.8 A3.2,3.2 0 1 1 4.8,8"/></svg><span>New maze</span></button>
+    </div>
+  </aside>
+</main>
+
+<svg class="orn coil wipe" style="--i:5" aria-hidden="true"><rect width="100%" height="100%" fill="url(#coil)"/></svg>
+<div class="orn flip wipe" style="--i:6"><svg aria-hidden="true" style="display:block;width:100%;height:100%"><rect width="100%" height="100%" fill="url(#key)"/></svg></div>
+<footer class="band dance wipe" style="--i:7">
+  <div><span id="st1l">Thread out</span><b id="scub">0 cubits</b></div>
+  <div><span id="st2l">Water-clock</span><b id="stime">0:00</b></div>
+  <div><span id="st3l">Labyrinth</span><b id="sname">&nbsp;</b></div>
+  <div class="msg"><b id="smsg">Fresh glaze, still wet</b></div>
+</footer>
+<div class="band hint" id="hint"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="key" width="20" height="27" patternUnits="userSpaceOnUse">
+      <rect width="20" height="2" fill="#191009"/><rect y="25" width="20" height="2" fill="#191009"/>
+      <path d="M2,22 V5.5 H14.5 V18.5 H7 V11.5 H11 M0,22 H20" fill="none" stroke="#191009" stroke-width="2.2" stroke-linecap="square"/>
+    </pattern>
+    <pattern id="coil" width="34" height="23" patternUnits="userSpaceOnUse">
+      <rect y="19.5" width="34" height="3.5" fill="#191009"/>
+      <path d="M0,19.7 C10,19.7 19.4,17.5 19.4,10.2 C19.4,5.2 14.6,3 11.8,5.8 C9.8,8 11.3,11.6 15,10.8" fill="none" stroke="#191009" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="26" cy="7.4" r="1.9" fill="#2C7A69"/>
+    </pattern>
+  </defs>
+</svg>
+
+<script type="module">
+const BRIEFS = {
+ "en": {
+  "copy": {
+   "en": {
+    "docTitle": "The Salt Maze",
+    "titleLeft": "The rake and the rope",
+    "titleRight": "A tidal plate",
+    "note": "He sleeps in the brine. The rope remembers.",
+    "verse": [
+     "Rake in.",
+     "Wake him.",
+     "Follow your rope home."
+    ],
+    "glaze": "The glaze remembers only the pans your rake has crossed.",
+    "rightNote": "The rope pays out behind you as you rake. Step back and it reels itself in.",
+    "sizes": [
+     "Shallows",
+     "The pans",
+     "The deep"
+    ],
+    "legend": [
+     "rake",
+     "keep raking",
+     "tap ahead",
+     "rest"
+    ],
+    "legendKeys": [
+     "arrows",
+     "hold",
+     "swipe",
+     "p"
+    ],
+    "drumOff": "Drum off",
+    "drumOn": "Drum on",
+    "rest": "Rest",
+    "goOn": "Go on",
+    "auto": "Rake for me",
+    "newMaze": "New pans",
+    "statThread": "Rope out",
+    "statClock": "Tide-clock",
+    "statMaze": "Salt pans",
+    "statMsg": "Wet slip, still soft",
+    "unitCubits": "fathoms",
+    "asleep": "asleep",
+    "hint": "ARROWS OR SWIPE TO RAKE · REACH THE BRINE · COME HOME ON YOUR OWN ROPE",
+    "msgWet": "Wet slip, still soft",
+    "msgIn": "The pans lie open — he sleeps",
+    "msgOn": "Rake on",
+    "msgWakes": "He wakes",
+    "msgOut": "He stirs behind you — keep to the rope",
+    "msgCaught": "The rope falls slack.",
+    "msgWon": "Open shore",
+    "restTitle": "A rest",
+    "restBody": "The painted raker waits on the clay.",
+    "labyrinth": "Pan depth"
+   }
+  }
+ },
+ "zh-CN": {
+  "_note": "English copy only: this build has no Chinese translation, so the same English copy is served on the zh-CN route as well. Kept because scripts/build.mjs requires one *-en.json and one *-zh.json brief for the default bilingual build.",
+  "copy": {
+   "en": {
+    "docTitle": "The Salt Maze",
+    "titleLeft": "The rake and the rope",
+    "titleRight": "A tidal plate",
+    "note": "He sleeps in the brine. The rope remembers.",
+    "verse": [
+     "Rake in.",
+     "Wake him.",
+     "Follow your rope home."
+    ],
+    "glaze": "The glaze remembers only the pans your rake has crossed.",
+    "rightNote": "The rope pays out behind you as you rake. Step back and it reels itself in.",
+    "sizes": [
+     "Shallows",
+     "The pans",
+     "The deep"
+    ],
+    "legend": [
+     "rake",
+     "keep raking",
+     "tap ahead",
+     "rest"
+    ],
+    "legendKeys": [
+     "arrows",
+     "hold",
+     "swipe",
+     "p"
+    ],
+    "drumOff": "Drum off",
+    "drumOn": "Drum on",
+    "rest": "Rest",
+    "goOn": "Go on",
+    "auto": "Rake for me",
+    "newMaze": "New pans",
+    "statThread": "Rope out",
+    "statClock": "Tide-clock",
+    "statMaze": "Salt pans",
+    "statMsg": "Wet slip, still soft",
+    "unitCubits": "fathoms",
+    "asleep": "asleep",
+    "hint": "ARROWS OR SWIPE TO RAKE · REACH THE BRINE · COME HOME ON YOUR OWN ROPE",
+    "msgWet": "Wet slip, still soft",
+    "msgIn": "The pans lie open — he sleeps",
+    "msgOn": "Rake on",
+    "msgWakes": "He wakes",
+    "msgOut": "He stirs behind you — keep to the rope",
+    "msgCaught": "The rope falls slack.",
+    "msgWon": "Open shore",
+    "restTitle": "A rest",
+    "restBody": "The painted raker waits on the clay.",
+    "labyrinth": "Pan depth"
+   }
+  }
+ }
+};
+const LANGQ = (new URLSearchParams(location.search).get('lang') || 'en')
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS['zh-CN'] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+if (BRIEF.lang) document.documentElement.lang = BRIEF.lang
+const copy = (BRIEF && BRIEF.copy && (BRIEF.copy[LANGQ] || BRIEF.copy['zh-CN'] || BRIEF.copy.en || Object.values(BRIEF.copy)[0])) || {};
+const T = k => copy[k] || '';
+document.title = T('docTitle') || "The Thread Maze";
+const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* maze.js — mechanism for thread-maze.
+ * A circular labyrinth grown on a ring/spoke grid: rings double their
+ * sector count as they widen so each cell stays roughly square, then a
+ * seeded spanning-tree carve joins every cell to the gate and a few
+ * extra links open loops. The "body" is that graph — N nodes with
+ * open-adjacency lists; the seam is `wps(u,v)` which turns a graph edge
+ * into a polar path (an arc on one ring, a radial on one spoke, a
+ * centre tie), and the **stack thread**: the walker pushes each new
+ * cell and the thread sample-list grows; backtracking pops the stack
+ * and the thread is literally reeled back in — Ariadne's contract made
+ * literal.
+ * A pursuer runs BFS toward the walker once woken; `gap` is the true
+ * graph distance between them — the mechanism measures its own danger.
+ *
+ * Time is injected: step(dt) advances walkers along their current edge
+ * paths and eases thread slack; deterministic given the same moves. */
+
+const TAU = Math.PI * 2, HP = Math.PI / 2
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+const dA = (a, b) => { const d = (b - a) % TAU; return d > Math.PI ? d - TAU : d < -Math.PI ? d + TAU : d }
+
+/* seeded RNG: two-word Weyl state with a split-mix output stage,
+ * returns a () => [0,1) stream. Own constants, own structure. */
+function rng(seed) {
+  let s = seed >>> 0
+  const pull = () => {
+    s = (s + 0x9E3779B9) >>> 0
+    let z = s
+    z = Math.imul(z ^ (z >>> 16), 0x21F0AAAD)
+    z = Math.imul(z ^ (z >>> 15), 0x735A2D97)
+    return ((z ^ (z >>> 15)) >>> 0) / 4294967296
+  }
+  pull.int = n => Math.floor(pull() * n)
+  return pull
+}
+
+const NAMES = ['Brinewater', 'Saltmarsh', 'Tidegate', 'The Pans', 'Lowwater', 'Shingle', 'Mudflat', 'Driftwood', 'Samphire', 'Curlew', 'Heronry', 'Oysterbed']
+const ROM = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII']
+
+/* ---- ring lattice ----
+ * ringGeom(R, r0): sector counts and node-index bases per ring. Sector
+ * count doubles when the arc pitch would exceed ~2.1 cells. */
+function ringGeom(R, r0) {
+  const rings = [null]
+  let sectors = 8, base = 0
+  for (let i = 1; i <= R; i++) {
+    const rm = r0 + i - .5
+    if (i > 1 && TAU * rm / sectors > 2.1) sectors *= 2
+    rings.push({ n: sectors, start: base, r: rm })
+    base += sectors
+  }
+  return rings
+}
+const cellAt = (rings, i, k) => {
+  const m = rings[i].n
+  return rings[i].start + ((k % m) + m) % m
+}
+/* neighbours of lattice position (ring i, sector k): the two rim-mates,
+ * the inward parent, and the outward child or twin children. */
+function ringNeighbours(rings, R, i, k) {
+  const out = [cellAt(rings, i, k + 1), cellAt(rings, i, k - 1)]
+  if (i > 1) {
+    const same = rings[i].n === rings[i - 1].n
+    out.push(cellAt(rings, i - 1, same ? k : k >> 1))
+  }
+  if (i < R) {
+    if (rings[i + 1].n === rings[i].n) out.push(cellAt(rings, i + 1, k))
+    else out.push(cellAt(rings, i + 1, k * 2), cellAt(rings, i + 1, k * 2 + 1))
+  }
+  return out
+}
+
+/* carve: iterative deepening walk. Instead of a recursive DFS we keep
+ * an explicit frontier list; each iteration extends the deepest tip
+ * into an unseen neighbour, else retreats one tip. A spanning tree is
+ * guaranteed because a tip is only abandoned when surrounded. */
+function carveTree(rings, R, gate, N, rnd) {
+  const linked = new Set([gate])
+  const tips = [gate]
+  const join = (u, v) => { N[u].open.push(v); N[v].open.push(u) }
+  while (tips.length) {
+    const u = tips[tips.length - 1]
+    const cand = ringNeighbours(rings, R, N[u].ring, N[u].k).filter(v => !linked.has(v))
+    if (!cand.length) { tips.pop(); continue }
+    const v = cand[rnd.int(cand.length)]
+    linked.add(v); join(u, v); tips.push(v)
+  }
+  /* loops: reopen some sealed seams */
+  const extra = Math.floor(N.length / 9)
+  for (let i = 0; i < extra; i++) {
+    const u = rnd.int(N.length), c = N[u]
+    const cand = ringNeighbours(rings, R, c.ring, c.k).filter(v => !N[u].open.includes(v))
+    if (cand.length) join(u, cand[rnd.int(cand.length)])
+  }
+}
+
+/* walls: every lattice seam that is NOT an open edge becomes one
+ * drawable wall segment — arcs on the ring boundaries, radials on the
+ * spoke boundaries, plus the outer boundary except at the gate. */
+function wallList(rings, R, r0, off, N, gate, CEN, OUT) {
+  const walls = []
+  const sealed = (a, b) => b >= 0 && !N[a].open.includes(b)
+  for (let i = 1; i <= R; i++) {
+    const m = rings[i].n, da = TAU / m
+    for (let k = 0; k < m; k++) {
+      const c = cellAt(rings, i, k), a0 = k * da + off, a1 = a0 + da
+      const rim = cellAt(rings, i, k + 1)
+      const inner = i === 1 ? CEN : cellAt(rings, i - 1, rings[i].n === rings[i - 1].n ? k : k >> 1)
+      if (sealed(c, rim)) walls.push({ t: 0, r: r0 + i, a0, a1, c1: c, c2: rim, ring: i })
+      if (sealed(c, inner)) walls.push({ t: 1, r0: i === 1 ? .8 : r0 + i - 1, r1: r0 + i, a: a0, c1: c, c2: inner, ring: i })
+      if (i === R && c !== gate) walls.push({ t: 0, r: r0 + R, a0, a1, c1: OUT, c2: -1, ring: R + .5 })
+    }
+  }
+  return walls
+}
+
+/* build(R rings, seed) → the maze graph.
+ * rings[i] = {n: sector count, start: first node index, r}; N = node
+ * list {ring, k, r, a, open[], seen, vis}; walls = drawable wall
+ * segments {t:0 arc | 1 radial}; CEN/OUT/gate/door special nodes. */
+function build(R, seed) {
+  const rnd = rng(seed)
+  const r0 = R <= 4 ? 1.75 : 1.9
+  const rings = ringGeom(R, r0)
+  const N = []
+  for (let i = 1; i <= R; i++)
+    for (let k = 0; k < rings[i].n; k++)
+      N.push({ ring: i, k, r: rings[i].r, a: 0, open: [], seen: 0, vis: false })
+  const off = rnd() * TAU
+  for (const c of N) c.a = (c.k + .5) * TAU / rings[c.ring].n + off
+
+  const nR = rings[R].n, gate = cellAt(rings, R, nR >> 2)
+  carveTree(rings, R, gate, N, rnd)
+
+  const door = cellAt(rings, 1, rnd.int(rings[1].n))
+  const CEN = N.length
+  N.push({ ring: 0, k: 0, r: .8, a: N[door].a, open: [door], seen: 0, vis: false })
+  N[door].open.push(CEN)
+  const OUT = N.length
+  N.push({ ring: R + 1, k: 0, r: r0 + R + .82, a: HP, open: [gate], seen: 1, vis: true })
+  N[gate].open.push(OUT)
+
+  const walls = wallList(rings, R, r0, off, N, gate, CEN, OUT)
+  const label = NAMES[seed % NAMES.length] + ' · ' + ROM[(seed >> 4) % 12]
+  return { R, r0, rings, N, walls, CEN, OUT, gate, door, off, U: r0 + R + 2.12, seed, name: label }
+}
+
+/* ---- polar path helpers ---- */
+const segLen = (p, q) => {
+  const dr = q[0] - p[0]
+  const chord = (p[0] + q[0]) * .5 * (q[1] - p[1])
+  return Math.hypot(dr, chord)
+}
+const plen = w => w.reduce((L, p, i) => i ? L + segLen(w[i - 1], p) : 0, 0)
+
+/* the seam: graph edge → polar waypoints */
+function wps(G, u, v) {
+  const A = G.N[u], B = G.N[v]
+  if (A.ring === B.ring) {
+    const turn = A.a + dA(A.a, B.a)
+    return [[A.r, A.a], [A.r, turn]]
+  }
+  if (A.ring > B.ring) {
+    const back = wps(G, v, u)
+    back.reverse()
+    return back
+  }
+  if (A.ring === 0) return [[A.r, B.a], [B.r, B.a]]
+  if (B.ring === G.R + 1) return [[A.r, A.a], [B.r, A.a]]
+  const bend = A.a + dA(A.a, B.a)
+  if (Math.abs(bend - A.a) < 1e-6) return [[A.r, A.a], [B.r, bend]]
+  return [[A.r, A.a], [A.r, bend], [B.r, bend]]
+}
+
+/* cumulative arc-length table for a polar waypoint list, plus a
+ * binary-search sampler. pp walks it once; sample emits vertices. */
+function lengthTable(w) {
+  const s = new Float64Array(w.length)
+  for (let i = 1; i < w.length; i++) s[i] = s[i - 1] + segLen(w[i - 1], w[i])
+  return s
+}
+const polarXY = (r, a) => [r * Math.cos(a), r * Math.sin(a)]
+function pointOnPath(w, s, d) {
+  /* index of the segment holding distance d */
+  let lo = 0, hi = w.length - 2
+  while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (s[mid] <= d) lo = mid; else hi = mid - 1 }
+  const span = s[lo + 1] - s[lo]
+  const t = span ? clamp((d - s[lo]) / span) : 0
+  const r = lerp(w[lo][0], w[lo + 1][0], t), a = lerp(w[lo][1], w[lo + 1][1], t)
+  return polarXY(r, a)
+}
+function pp(w, f) {
+  const s = lengthTable(w)
+  return pointOnPath(w, s, f * s[s.length - 1])
+}
+function sample(w, f1, out) {
+  const s = lengthTable(w), end = f1 * s[s.length - 1]
+  if (!out.length) out.push(...pointOnPath(w, s, 0))
+  const step = .26
+  for (let i = 0; i < w.length - 1; i++) {
+    const sl = s[i + 1] - s[i], n = Math.max(1, Math.ceil(sl / step))
+    for (let j = 1; j <= n; j++) {
+      let d = s[i] + sl * j / n
+      if (d >= end - 1e-9) { out.push(...pointOnPath(w, s, end)); return }
+      out.push(...pointOnPath(w, s, d))
+    }
+  }
+}
+const npos = (G, u) => polarXY(G.N[u].r, G.N[u].a)
+/* how an edge reads to the walker: radial hop or rim walk, and which
+ * way around */
+function mtype(G, u, v) {
+  const dr = G.N[v].ring - G.N[u].ring
+  if (dr) return dr > 0 ? 'out' : 'in'
+  return dA(G.N[u].a, G.N[v].a) > 0 ? 'cw' : 'ccw'
+}
+
+/* Chaikin corner-cut for the laid thread: instead of slicing each
+ * vertex we re-pour the polyline — every original edge contributes its
+ * quarter and three-quarter points, ends pinned. */
+function chaikin(p) {
+  const n = p.length / 2
+  if (n < 3) return p
+  const o = new Array(n * 4 - 2)
+  o[0] = p[0]; o[1] = p[1]
+  let w = 2
+  for (let i = 0; i < n - 1; i++) {
+    const ax = p[i * 2], ay = p[i * 2 + 1], bx = p[i * 2 + 2], by = p[i * 2 + 3]
+    o[w++] = ax + (bx - ax) * .25; o[w++] = ay + (by - ay) * .25
+    o[w++] = ax + (bx - ax) * .75; o[w++] = ay + (by - ay) * .75
+  }
+  o[w] = p[n * 2 - 2]; o[w + 1] = p[n * 2 - 1]
+  return o
+}
+/* the laid thread as a wavy ribbon: chaikin-smooth the path, then
+ * wobble sideways by a slack-scaled standing wave fading at the ends */
+function buildThread(tp, slack) {
+  let a = tp.slice()
+  if (a.length < 4) return { pts: a, taut: a }
+  a = chaikin(chaikin(a))
+  const n = a.length / 2
+  /* arclength of the smoothed line */
+  const s = new Float32Array(n)
+  for (let i = 1; i < n; i++) s[i] = s[i - 1] + Math.hypot(a[i * 2] - a[i * 2 - 2], a[i * 2 + 1] - a[i * 2 - 1])
+  const L = s[n - 1], amp = .085 * slack
+  const o = new Array(n * 2)
+  for (let i = 0; i < n; i++) {
+    /* unit normal from the chord through i-1 → i+1 */
+    const lo = Math.max(0, i - 1) * 2, hi = Math.min(n - 1, i + 1) * 2
+    let nx = a[hi + 1] - a[lo + 1], ny = -(a[hi] - a[lo])
+    const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl
+    const env = clamp((L - s[i]) / 1.7) * clamp(s[i] / .7), e = env * env * (3 - 2 * env)
+    const wv = (Math.sin(s[i] * 2.9 + 1.3) * .6 + Math.sin(s[i] * 1.17 + 4) * .4 + Math.sin(s[i] * 6.1) * .12 * (slack - 1)) * amp * e
+    o[i * 2] = a[i * 2] + nx * wv; o[i * 2 + 1] = a[i * 2 + 1] + ny * wv
+  }
+  return { pts: o, taut: a }
+}
+/* split a flat polyline into M evenly-arclength-spaced points.
+ * Piecewise-linear: each output slot maps to one input segment, found
+ * by walking a cursor along the cumulative table. */
+function resample(p, M) {
+  const n = p.length / 2
+  const cum = new Float32Array(n)
+  let total = 0
+  for (let i = 1; i < n; i++) {
+    total += Math.hypot(p[i * 2] - p[i * 2 - 2], p[i * 2 + 1] - p[i * 2 - 1])
+    cum[i] = total
+  }
+  if (!total) total = 1
+  const o = new Float32Array(M * 2)
+  let seg = 0
+  const emit = (i, d) => {
+    while (seg < n - 2 && cum[seg + 1] < d) seg++
+    const span = cum[seg + 1] - cum[seg] || 1
+    const t = clamp((d - cum[seg]) / span)
+    const k = seg * 2
+    o[i * 2] = p[k] + (p[k + 2] - p[k]) * t
+    o[i * 2 + 1] = p[k + 1] + (p[k + 3] - p[k + 1]) * t
+  }
+  for (let i = 0; i < M; i++) emit(i, total * i / (M - 1))
+  return o
+}
+
+/* ---- the game: walker + pursuer on the graph ---- */
+const SPEED = 5.6, MSPEED = 5.05
+const DV = [[1, 0], [0, 1], [-1, 0], [0, -1]]
+
+/* compass score: cos of the angle between the edge chord u→v and the
+ * held direction's unit vector */
+function alignTo(G, u, v, d) {
+  const [x1, y1] = npos(G, u), [x2, y2] = npos(G, v)
+  const dx = x2 - x1, dy = y2 - y1
+  const m = Math.sqrt(dx * dx + dy * dy) || 1
+  const [cx, cy] = DV[d]
+  return dx * cx / m + dy * cy / m
+}
+
+class Game {
+  constructor(R, seed) {
+    this.newMaze(R, seed)
+  }
+  newMaze(R, seed) {
+    const G = this.G = build(R, seed)
+    this.pl = { at: G.OUT, to: -1, w: null, len: 1, p: 0, vel: 0, type: null, prev: -1, pop: false, face: 1, ph: 0, moves: 0 }
+    this.mino = { at: G.CEN, to: -1, w: null, len: 1, p: 0, mode: 'sleep', t: 0, first: true, face: 1, ph: 0 }
+    this.stack = [G.OUT]; this.tp = npos(G, G.OUT); this.tEnd = [2]; this.tLen = 0; this.maxLen = 0
+    this.inbound = null; this.inboundTaut = null; this.slack = 1; this.slackT = 1; this.gap = 99
+    this.state = 'in'; this.held = []; this.swipeDir = -1; this.queue = []; this.clock = 0
+    return G
+  }
+  canGo(u, v) { return this.G.N[u].open.includes(v) && (v !== this.G.OUT || this.state === 'out') }
+  /* direction pick: prefer continuing the current move-type when the
+     held direction is ambiguous — corridors feel "sticky" */
+  choose(d) {
+    const { pl, G } = this
+    const legal = v => v !== pl.prev && this.canGo(pl.at, v)
+    /* corridor-sticky candidate: same move-type as the last hop */
+    let sv = -1, sd = -9
+    if (pl.type) for (const v of G.N[pl.at].open) {
+      if (!legal(v) || mtype(G, pl.at, v) !== pl.type) continue
+      const q = alignTo(G, pl.at, v, d)
+      if (q > sd) { sd = q; sv = v }
+    }
+    /* compass winner among the rest */
+    let bv = -1, bd = .42
+    for (const v of G.N[pl.at].open) {
+      if (!legal(v)) continue
+      const q = alignTo(G, pl.at, v, d)
+      if (q >= bd) { bd = q; bv = v }
+    }
+    if (sv >= 0 && sd > -.25 && (bv < 0 || sd + .3 >= bd)) return sv
+    return bv
+  }
+  startMove(v) {
+    const { pl, G } = this
+    pl.to = v; pl.w = wps(G, pl.at, v); pl.len = plen(pl.w); pl.p = 0; pl.type = mtype(G, pl.at, v)
+    pl.pop = this.stack.length > 1 && this.stack[this.stack.length - 2] === v
+    if (pl.pop) { this.stack.pop(); this.tEnd.pop(); this.tp.length = this.tEnd[this.tEnd.length - 1]; this.tLen -= pl.len }
+  }
+  arrive() {
+    const { pl } = this, v = pl.to, u = pl.at
+    if (!pl.pop) { this.stack.push(v); sample(pl.w, 1, this.tp); this.tEnd.push(this.tp.length); this.tLen += pl.len; this.maxLen = Math.max(this.maxLen, this.tLen) }
+    pl.prev = u; pl.at = v; pl.to = -1; this.G.N[v].vis = true; pl.moves++
+    if (v === this.G.CEN && this.state === 'in') this.wake()
+    else if (v === this.G.OUT && this.state === 'out') this.win()
+  }
+  /* held direction d ∈ 0..3 (E,S,W,N); -1 releases. queue one hop. */
+  hold(d) { this.held = d < 0 ? [] : [d] }
+  queueMove(v) { this.queue.push(v) }
+  /* next hop: queued tap first, else the held compass direction */
+  pick() {
+    if (this.queue.length) {
+      const v = this.queue.shift()
+      if (this.canGo(this.pl.at, v)) return v
+    }
+    if (this.held.length) return this.choose(this.held[this.held.length - 1])
+    return -1
+  }
+  step(dt) {
+    const { pl, G } = this
+    this.clock += dt
+    /* player */
+    if (pl.to < 0) {
+      const v = this.pick()
+      if (v >= 0) this.startMove(v); else { pl.type = null; pl.vel *= .8 }
+    }
+    if (pl.to >= 0) {
+      const going = this.held.length || this.queue.length
+      const target = going ? SPEED : SPEED * clamp((pl.len - pl.p) / .45, .3, 1)
+      pl.vel += (target - pl.vel) * Math.min(1, dt * 16)
+      pl.p += pl.vel * dt; pl.ph += dt * 3.6
+      let guard = 0
+      while (pl.to >= 0 && pl.p >= pl.len && guard++ < 4) {
+        const over = pl.p - pl.len; this.arrive()
+        if (this.state !== 'in' && this.state !== 'out') break
+        const v = this.pick()
+        if (v >= 0) { this.startMove(v); pl.p = over } else { pl.type = null; pl.vel = 0 }
+      }
+    }
+    /* slack eases toward 1 — the thread settles after a yank */
+    this.slack += (this.slackT - this.slack) * Math.min(1, dt * 2)
+    /* the pursuer */
+    const m = this.mino
+    if (m.mode === 'rise') { m.t += dt; if (m.t > 1.9) m.mode = 'hunt' }
+    else if (m.mode === 'sniff') { m.t -= dt; if (m.t <= 0) m.mode = 'hunt' }
+    if (m.mode === 'hunt') {
+      if (m.to < 0) {
+        if (m.first) { m.first = false; m.to = G.CEN; m.w = [[0, G.N[G.CEN].a], [G.N[G.CEN].r, G.N[G.CEN].a]]; m.len = plen(m.w); m.p = 0 }
+        else {
+          let tgt = pl.to >= 0 ? pl.to : pl.at; if (tgt === G.OUT) tgt = G.gate
+          if (tgt !== m.at) { const nx = this.bfs(m.at, tgt); if (nx >= 0) { m.to = nx; m.w = wps(G, m.at, nx); m.len = plen(m.w); m.p = 0 } } else this.gap = 0
+        }
+      }
+      if (m.to >= 0) {
+        m.p += MSPEED * dt; m.ph += dt * 3
+        if (m.p >= m.len) { m.at = m.to; m.to = -1; if (G.N[m.at].open.length >= 3 && m.at !== G.CEN) { m.mode = 'sniff'; m.t = .24 } }
+      }
+      const a = this.mpos(), b = this.ppos()
+      if (Math.hypot(a[0] - b[0], a[1] - b[1]) < .56) this.caught()
+    }
+  }
+  bfs(src, tgt) {
+    const N = this.G.N, dist = new Int16Array(N.length).fill(-1), q = [tgt]; dist[tgt] = 0
+    for (let h = 0; h < q.length; h++) { const u = q[h]; for (const v of N[u].open) { if (v === this.G.OUT || dist[v] >= 0) continue; dist[v] = dist[u] + 1; q.push(v) } }
+    let bv = -1, bd = 1e9
+    for (const v of N[src].open) { if (v !== this.G.OUT && dist[v] >= 0 && dist[v] < bd) { bd = dist[v]; bv = v } }
+    this.gap = dist[src] < 0 ? 99 : dist[src]; return bv
+  }
+  ppos() { const { pl } = this; return pl.to >= 0 ? pp(pl.w, clamp(pl.p / pl.len)) : npos(this.G, pl.at) }
+  mpos() { const m = this.mino; return m.to >= 0 ? pp(m.w, clamp(m.p / m.len)) : (m.first ? [0, 0] : npos(this.G, m.at)) }
+  wake() {
+    this.state = 'out'; this.mino.mode = 'rise'; this.mino.t = 0
+    const s = buildThread(this.tp, this.slack); this.inbound = s.pts; this.inboundTaut = s.taut
+  }
+  caught() { this.state = 'caught'; this.slackT = 3.2; this.held = []; this.queue = [] }
+  win() {
+    this.state = 'won'
+    this.fin = { t: 0, M: 260, src: resample(this.inbound, 260), taut: resample(this.inboundTaut, 260) }
+  }
+  /* the thread as currently laid — path, wavy ribbon, and the
+     in-progress leg while the walker is between cells */
+  thread() {
+    let a = this.tp.slice()
+    const { pl } = this
+    if (pl.to >= 0 && this.state !== 'intro') {
+      const f = clamp(pl.p / pl.len)
+      if (pl.pop) { if (f < 1) sample(wps(this.G, pl.to, pl.at), 1 - f, a) }
+      else if (f > 0) sample(pl.w, f, a)
+    }
+    if (a.length < 4) return { pts: a, taut: a }
+    const t = buildThread(a, this.slack)
+    const P = this.ppos(); t.pts.push(P[0] + this.pl.face * .33, P[1] - .09)
+    return t
+  }
+}
+;
+
+const $ = s => document.querySelector(s)
+const cv = $('#maze'), ctx = cv.getContext('2d')
+const C = { clay: '#C6602B', ink: '#191009', slip: '#EDDCBB', ox: '#743014', brine: '#2C7A69' }
+const eio = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+const eout = t => 1 - Math.pow(1 - t, 3)
+const eback = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) }
+const FONT = '"Lithos Pro","Trajan Pro",Optima,Georgia,serif'
+const fmt = s => Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')
+
+/* ---------- copy ---------- */
+$('#doct').textContent = T('docTitle') || 'The Thread Maze'
+$('#tleft').textContent = T('titleLeft'); $('#tright').textContent = T('titleRight')
+$('#glaze').textContent = T('glaze'); $('#rnote').textContent = T('rightNote')
+$('#llab').textContent = T('labyrinth')
+;(copy.sizes || ['Small','Great',"The Master's"]).forEach((s, i) => { document.querySelector(`[data-size="${i}"]`).textContent = s })
+{
+  const keys = copy.legendKeys || [], rows = copy.legend || []
+  $('#legend').innerHTML = rows.map((r, i) => `<li${i < 3 ? ' class="keysonly"' : ''}><i>${keys[i] || ''}</i>${r}</li>`).join('')
+}
+$('#verse').innerHTML = (copy.verse || []).map(v => `<b>${v}</b>`).join('')
+$('#ldrum').textContent = T('drumOff'); $('#ldrum').parentElement && 0
+$('#brest').querySelector('span').textContent = T('rest')
+$('#bauto').querySelector('span').textContent = T('auto')
+$('#bnew').querySelector('span').textContent = T('newMaze')
+$('#st1l').textContent = T('statThread'); $('#st2l').textContent = T('statClock'); $('#st3l').textContent = T('statMaze')
+$('#hint').textContent = T('hint')
+
+/* ---------- clay grain tile (own generator) ---------- */
+{
+  const g = document.createElement('canvas'); g.width = 192; g.height = 384
+  const x = g.getContext('2d'), im = x.createImageData(192, 384), r = rng(31), d = im.data
+  const fs = [2, 5, 11, 23, 47, 89], ph = fs.map(() => r() * TAU)
+  for (let y = 0; y < 384; y++) {
+    let st = 0; fs.forEach((f, i) => st += Math.sin(TAU * y * f / 384 + ph[i]) / (1 + i * .55))
+    for (let X = 0; X < 192; X++) {
+      const v = (r() - .5) * 1.35 + st * .18 + (r() < .0035 ? -2.2 : 0), i = (y * 192 + X) * 4
+      if (v > 0) { d[i] = 234; d[i + 1] = 217; d[i + 2] = 184; d[i + 3] = Math.min(44, v * 20) }
+      else { d[i] = 23; d[i + 1] = 17; d[i + 2] = 13; d[i + 3] = Math.min(58, -v * 21) }
+    }
+  }
+  x.putImageData(im, 0, 0)
+  document.documentElement.style.setProperty('--grain', 'url(' + g.toDataURL() + ')')
+}
+
+/* ---------- vase lettering: hand-cut irregular capitals ----------
+ * each glyph gets its own <i>, jittered by the seeded stream — the
+ * painter never cut the same letter twice. */
+function irregular(el, seed) {
+  const stream = rng(seed), words = el.textContent.trim().split(' ')
+  el.setAttribute('aria-label', el.textContent.trim())
+  const frag = document.createDocumentFragment()
+  let n = 0
+  for (let i = 0; i < words.length; i++) {
+    if (i) frag.appendChild(document.createTextNode(' '))
+    const ws = document.createElement('span')
+    ws.className = 'w'; ws.setAttribute('aria-hidden', 'true')
+    for (const ch of words[i]) {
+      const s = document.createElement('i')
+      s.textContent = ch; s.dataset.n = n++
+      const dy = ((stream() - .5) * .07).toFixed(3), ro = ((stream() - .5) * 3.2).toFixed(2)
+      s.style.transform = `translateY(${dy}em) rotate(${ro}deg)`
+      ws.appendChild(s)
+    }
+    frag.appendChild(ws)
+  }
+  el.textContent = ''
+  el.appendChild(frag)
+}
+irregular($('#doct'), 5)
+document.querySelectorAll('#verse b').forEach((b, i) => irregular(b, 40 + i))
+
+/* ornament band drift — the key and coil patterns creep in opposite
+ * directions as the pottery breathes */
+const bandPats = [{ el: $('#key'), dir: 1 }, { el: $('#coil'), dir: -1 }]
+let bandOff = 0
+function applyBands() {
+  for (const { el, dir } of bandPats) {
+    const x = (bandOff * dir).toFixed(2)
+    el.setAttribute('patternTransform', `translate(${x} 0)`)
+  }
+}
+
+/* ---------- game state ---------- */
+let D = 600, dpr = 1, W = 1, game, sizeIdx = 1, seedN = 7, auto = false, autoT = 0
+let paused = false, clock = 0, started = false
+const ringsFor = i => (D < 430 ? [3, 5, 7] : [4, 7, 10])[i]
+
+function newGame(i, seed) {
+  sizeIdx = i; seedN = seed
+  game = new Game(ringsFor(i), seed)
+  game.state = 'intro'; game.introT = 0; game.first = seed === 7 && i === 1
+  clock = 0; started = false; paused = false; hidePanel()
+  document.querySelectorAll('[data-size]').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.size === i)))
+  $('#sname').textContent = game.G.name
+  $('#brest').setAttribute('aria-pressed', 'false')
+  msg(T('msgWet'))
+}
+let lastMsg = ''
+function msg(t) { if (t !== lastMsg) { lastMsg = t; $('#smsg').textContent = t } }
+
+/* ---------- input ---------- */
+const KEYS = { ArrowRight: 0, ArrowDown: 1, ArrowLeft: 2, ArrowUp: 3, d: 0, s: 1, a: 2, w: 3, D: 0, S: 1, A: 2, W: 3 }
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return
+  if (e.key === 'p' || e.key === 'P') { e.preventDefault(); if (!e.repeat) togglePause(); return }
+  const d = KEYS[e.key]; if (d === undefined) return
+  e.preventDefault(); if (e.repeat || paused) return
+  game.hold(d); auto = false; $('#bauto').setAttribute('aria-pressed', 'false')
+})
+addEventListener('keyup', e => { const d = KEYS[e.key]; if (d === undefined) return; if (game.held.includes(d)) game.hold(-1) })
+let swipeT = null, sx = 0, sy = 0
+cv.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; swipeT = e.pointerId; cv.setPointerCapture(e.pointerId) })
+cv.addEventListener('pointermove', e => {
+  if (swipeT !== e.pointerId || paused) return
+  const dx = e.clientX - sx, dy = e.clientY - sy
+  if (Math.hypot(dx, dy) > 22) {
+    const r = cv.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2
+    const a = Math.atan2(e.clientY - cy, e.clientX - cx), m = Math.atan2(dy, dx)
+    game.hold(Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? (Math.cos(m) > 0 ? 0 : 2) : (Math.sin(m) > 0 ? 1 : 3))
+    game.swipeDir = game.held[0]
+    sx = e.clientX; sy = e.clientY
+  }
+})
+cv.addEventListener('pointerup', e => { if (swipeT === e.pointerId) { game.hold(-1); swipeT = null } })
+document.querySelectorAll('#pad button').forEach(b => {
+  const d = +b.dataset.d
+  b.addEventListener('pointerdown', e => { e.preventDefault(); if (paused) return; game.hold(d); b.setPointerCapture(e.pointerId) })
+  const up = () => { if (game.held.includes(d)) game.hold(-1) }
+  b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up)
+})
+document.querySelectorAll('[data-size]').forEach(b => b.onclick = () => { hidePanel(); newGame(+b.dataset.size, (seedN * 31 + 13) % 997 + 11) })
+$('#bnew').onclick = () => { hidePanel(); newGame(sizeIdx, (seedN * 31 + 13) % 997 + 11) }
+$('#bauto').onclick = () => { auto = !auto; $('#bauto').setAttribute('aria-pressed', String(auto)); if (auto) autoT = 0 }
+$('#bdrum').onclick = () => { snd = !snd; $('#bdrum').setAttribute('aria-pressed', String(snd)); $('#ldrum').textContent = snd ? T('drumOn') : T('drumOff'); if (snd) beep() }
+$('#brest').onclick = () => togglePause()
+$('#pb1').onclick = () => togglePause()
+
+function togglePause() {
+  if (game.state !== 'in' && game.state !== 'out' && !paused) return
+  paused = !paused; game.held = []
+  $('#brest').setAttribute('aria-pressed', String(paused))
+  if (paused) { $('#pk').textContent = '· · ·'; $('#ph').textContent = T('restTitle'); $('#pp').textContent = T('restBody'); $('#pb1').textContent = T('goOn'); $('#panel').classList.add('on') }
+  else hidePanel()
+}
+function hidePanel() { $('#panel').classList.remove('on') }
+
+/* ---------- auto-walk ---------- */
+function autoStep() {
+  const g = game, G = g.G
+  if (g.state !== 'in' && g.state !== 'out') return
+  const tgt = g.state === 'in' ? G.CEN : G.OUT
+  const dist = new Int16Array(G.N.length).fill(-1), q = [tgt]; dist[tgt] = 0
+  for (let h = 0; h < q.length; h++) { const u = q[h]; for (const v of G.N[u].open) { if (v === G.OUT && g.state !== 'out') continue; if (dist[v] >= 0) continue; dist[v] = dist[u] + 1; q.push(v) } }
+  if (g.pl.to < 0) {
+    const cur = dist[g.pl.at]
+    let best = -1
+    for (const v of G.N[g.pl.at].open) {
+      if (!g.canGo(g.pl.at, v)) continue
+      if (dist[v] >= 0 && dist[v] < (cur < 0 ? 1e9 : cur)) best = v
+    }
+    if (best >= 0) g.queueMove(best)
+  }
+}
+
+/* ---------- drum (quiet, own synthesis) ---------- */
+let ac = null, snd = false, beatT = 0
+function beep(v = .5, f0 = 120, f1 = 48) {
+  if (!snd) return
+  try {
+    if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)()
+    const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain()
+    o.type = 'sine'; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + .16)
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.5 * v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + .34)
+    o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .36)
+  } catch (_) { }
+}
+
+/* ---------- figures ----------
+ * Each figure is built body-part by body-part out of tiny verbs —
+ * rod(x1,y1,x2,y2,w), mass(points), orb(x,y,r), bowl(cx,cy,rx,ry,rot),
+ * hook(mx,my,cx,cy,x2,y2,w). Each verb returns a painter closure;
+ * `pose` runs the whole wardrobe list twice: once fat in clay for the
+ * halo, once as drawn. Incised detail is a second wardrobe list run in
+ * slip. */
+const rod = (x1, y1, x2, y2, w) => () => { ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); return w }
+const mass = (pts, w = 0) => () => { ctx.moveTo(pts[0], pts[1]); for (let k = 2; k < pts.length; k += 2) ctx.lineTo(pts[k], pts[k + 1]); ctx.closePath(); return w }
+const orb = (x, y, r, w = 0) => () => { ctx.arc(x, y, r, 0, TAU); return w }
+const bowl = (x, y, rx, ry, rot, w = 0) => () => { ctx.ellipse(x, y, rx, ry, rot, 0, TAU); return w }
+const hook = (mx, my, cx, cy, x2, y2, w) => () => { ctx.moveTo(mx, my); ctx.quadraticCurveTo(cx, cy, x2, y2); return w }
+const arcOf = (x, y, r, a0, a1, w) => () => { ctx.arc(x, y, r, a0, a1); return w }
+
+/* run a wardrobe list: every entry is a closure that traces itself and
+ * hands back its stroke width (0 = fill). pass 0 is the clay halo. */
+function pose(list, halo) {
+  for (const pass of [halo, 0]) {
+    for (const piece of list) {
+      ctx.beginPath()
+      const w = piece()
+      if (pass) { ctx.strokeStyle = C.clay; ctx.lineWidth = w + pass; ctx.stroke() }
+      else if (w) { ctx.strokeStyle = C.ink; ctx.lineWidth = w; ctx.stroke() }
+      else { ctx.fillStyle = C.ink; ctx.fill() }
+    }
+  }
+}
+/* incised slip scratches over the finished glaze */
+function incised(list) {
+  ctx.strokeStyle = C.slip
+  for (const piece of list) { ctx.beginPath(); ctx.lineWidth = piece(); ctx.stroke() }
+}
+/* walker spec: rods as 5-tuples [x1,y1,x2,y2,w], masses as point
+ * lists, orbs as [x,y,r], bowls as [cx,cy,rx,ry,rot]. `lay` expands a
+ * spec object into painter closures via the verbs above. */
+const lay = (spec) => [
+  ...(spec.rods || []).map(t => rod(t[0], t[1], t[2], t[3], t[4])),
+  ...(spec.masses || []).map(m => mass(m)),
+  ...(spec.orbs || []).map(o => orb(o[0], o[1], o[2])),
+  ...(spec.bowls || []).map(b => bowl(b[0], b[1], b[2], b[3], b[4])),
+  ...(spec.hooks || []).map(h => hook(h[0], h[1], h[2], h[3], h[4], h[5], h[6])),
+]
+const layCut = (spec) => [
+  ...(spec.rods || []).map(t => rod(t[0], t[1], t[2], t[3], t[4])),
+  ...(spec.orbs || []).map(o => orb(o[0], o[1], o[2], o[3] || 0)),
+  ...(spec.arcs || []).map(a => arcOf(a[0], a[1], a[2], a[3], a[4], a[5])),
+  ...(spec.bowls || []).map(b => bowl(b[0], b[1], b[2], b[3], b[4], b[5] || 0)),
+]
+/* stamp a pupil or glaze dot in one colour */
+function dot(x, y, r, colour) {
+  ctx.fillStyle = colour; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill()
+}
+function drawWalker(x, y, face, ph, moving) {
+  /* figure space: unit body standing on y≈0, head near y≈-.9 */
+  const bob = moving ? Math.abs(Math.sin(ph * Math.PI)) * .03 : 0
+  const stride = moving ? (Math.floor(ph) % 2) : 1
+  const st = stride ? .05 : .22
+  const figure = {
+    rods: [
+      [-.02, -.44, -st, 0, .1], [.02, -.44, st + .02, 0, .1],
+      [-st, 0, -st + .08, 0, .06], [st + .02, 0, st + .11, 0, .06],
+      [-.06, -.7, stride ? -.14 : -.24, -.48, .07], [.08, -.7, .3, -.56, .07]
+    ],
+    masses: [[-.12, -.75, .13, -.75, .2, -.35, -.2, -.35], [.12, -.9, .2, -.85, .12, -.8]],
+    orbs: [[.03, -.87, .115], [-.09, -.9, .05]]
+  }
+  ctx.save()
+  ctx.translate(x, y + .45 - bob)
+  ctx.scale(face * .98, .98)
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  pose(lay(figure), .12)
+  incised(layCut({
+    rods: [[-.155, -.56, .165, -.56, .028], [-.185, -.41, .185, -.41, .028], [-.04, -.74, .02, -.6, .022]],
+    arcs: [[.03, -.87, .115, -2.6, -.9, .024]]
+  }))
+  dot(.085, -.885, .02, C.slip)
+  dot(.34, -.55, .095, C.brine)
+  incised(layCut({ orbs: [[.34, -.55, .095, .022]], bowls: [[.34, -.55, .095, .04, .6, .016]] }))
+  ctx.restore()
+}
+function drawBull(x, y, face, ph, moving, lie, breath, sniff) {
+  const ms = 1.22 + lie * .5
+  const stride = moving ? (Math.floor(ph) % 2) : 1
+  const st = stride ? .07 : .24, hb = sniff * .05
+  const figure = {
+    rods: [
+      [-.04, -.42, -st, 0, .14], [.04, -.42, st, 0, .14],
+      [-.06, -.72, stride ? -.2 : -.3, -.46, .1], [.1, -.72, .37, -.5 + hb, .1]
+    ],
+    masses: [[-.2, -.8, .2, -.82, .16, -.38, -.17, -.38], [.02, -.94 + hb, -.1, -1 + hb, .01, -.86 + hb]],
+    orbs: [[-.42, -.17, .045]],
+    bowls: [[-.02, -.78, .25, .15, 0], [.21, -.87 + hb, .19, .125, .42]],
+    hooks: [
+      [-.17, -.46, -.46, -.52, -.42, -.2, .045],
+      [.1, -.96 + hb, -.04, -1.14 + hb, .16, -1.24 + hb, .055],
+      [.24, -.98 + hb, .42, -1.04 + hb, .4, -1.24 + hb, .055]
+    ]
+  }
+  ctx.save()
+  ctx.translate(x, y + .5 * ms)
+  ctx.scale(face * ms, ms)
+  ctx.translate(0, -.5); ctx.rotate(-HP * lie); ctx.scale(1 + breath * .02, 1 + breath * .035); ctx.translate(0, .5 + lie * .38)
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+  pose(lay(figure), .1)
+  incised(layCut({
+    orbs: [[.2, -.9 + hb, .036, .022]],
+    rods: [[.31, -.8 + hb, .35, -.77 + hb, .022], [-.165, -.42, .16, -.42, .03]],
+    arcs: [[-.02, -.6, .2, .5, 2.6, .024], [-.02, -.7, .2, .6, 2.5, .024]]
+  }))
+  if (lie > .5) incised(layCut({ rods: [[.17, -.9 + hb, .24, -.9 + hb, .03]] }))
+  ctx.restore()
+}
+/* curved caption around the tondo rim: each glyph is measured, then
+ * stamped at its arc-midpoint with its tangent rotated to stand up. */
+function arcText(s, r, ac, size, top, alpha) {
+  if (alpha <= .01) return
+  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, dpr * D / 2, dpr * D / 2)
+  const px = Math.max(7, size * W); ctx.font = '600 ' + px + 'px ' + FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+  ctx.fillStyle = C.ink; ctx.globalAlpha = alpha
+  const R = r * W, pitch = px * .24
+  const spans = Array.from(s, ch => ctx.measureText(ch).width + pitch)
+  const total = spans.reduce((a, b) => a + b, 0)
+  let at = ac - total / R * (top ? .5 : -.5)
+  for (let i = 0; i < s.length; i++) {
+    const sw = spans[i] / R, mid = at + (top ? sw : -sw) / 2
+    ctx.save(); ctx.translate(R * Math.cos(mid), R * Math.sin(mid)); ctx.rotate(mid + (top ? HP : -HP)); ctx.fillText(s[i], 0, 0); ctx.restore()
+    at += top ? sw : -sw
+  }
+  ctx.restore()
+}
+/* stroke a flat [x,y,…] list through the first n points, batched into
+ * one Path2D so callers can replay it cheaply */
+function strokePts(c, p, n) {
+  const path = new Path2D()
+  let i = 0
+  while (i < n) {
+    if (i) path.lineTo(p[i * 2], p[i * 2 + 1])
+    else path.moveTo(p[0], p[1])
+    i++
+  }
+  c.stroke(path)
+}
+
+/* ---------- draw the tondo ---------- */
+function draw(dt) {
+  const g = game, G = g.G, k = dpr * W
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height)
+  ctx.setTransform(k, 0, 0, k, dpr * D / 2, dpr * D / 2)
+  const Rm = G.r0 + G.R, rb = Rm + 1.72
+  const introT = g.introT || 0, wallsStart = () => (g.first ? 1.0 : .15), walkStart = () => wallsStart() + G.R * .1 + .75
+  const appear = clamp((introT - wallsStart() + .5) / .9)
+  ctx.fillStyle = 'rgba(237,220,187,.075)'; ctx.beginPath(); ctx.arc(0, 0, rb, 0, TAU); ctx.fill()
+  ctx.lineCap = 'butt'; ctx.strokeStyle = C.ink; ctx.lineWidth = .5
+  ctx.beginPath(); ctx.arc(0, 0, rb, -HP, -HP + TAU * eio(appear)); ctx.stroke()
+  ctx.lineWidth = .045; ctx.beginPath(); ctx.arc(0, 0, rb - .42, -HP, -HP + TAU * eio(appear)); ctx.stroke()
+  ctx.strokeStyle = 'rgba(237,220,187,.16)'; ctx.lineWidth = .06; ctx.beginPath(); ctx.arc(-.02, -.03, rb + .12, -HP - 1.9, -HP + .4); ctx.stroke()
+  const nd = Math.round(rb * TAU / .62); ctx.fillStyle = C.slip
+  for (let i = 0; i < nd * eio(appear); i++) { const a = -HP + i / nd * TAU; ctx.beginPath(); ctx.arc(rb * Math.cos(a), rb * Math.sin(a), i % 2 ? .055 : .095, 0, TAU); ctx.fill() }
+  /* walls: fog of memory in five glazes */
+  const ws = wallsStart()
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = C.ink
+  const lw = Math.max(.23, 2.8 / W)
+  for (let b = 0; b < 5; b++) {
+    ctx.beginPath(); let any = false
+    for (const w of G.walls) {
+      const s = Math.max(G.N[w.c1].seen, w.c2 >= 0 ? G.N[w.c2].seen : 0)
+      if (Math.min(4, Math.floor(s * 4.999)) !== b) continue
+      const f = eout(clamp((introT - ws - w.ring * .1) / .65)); if (f <= 0) continue; any = true
+      if (w.t === 0) { const am = (w.a0 + w.a1) / 2, h = (w.a1 - w.a0) / 2 * f; ctx.moveTo(w.r * Math.cos(am - h), w.r * Math.sin(am - h)); ctx.arc(0, 0, w.r, am - h, am + h) }
+      else { const r1 = lerp(w.r0, w.r1, f); ctx.moveTo(w.r0 * Math.cos(w.a), w.r0 * Math.sin(w.a)); ctx.lineTo(r1 * Math.cos(w.a), r1 * Math.sin(w.a)) }
+    }
+    if (!any) continue
+    ctx.globalAlpha = .48 + .52 * b / 4; ctx.lineWidth = lw * (.72 + .28 * b / 4); ctx.stroke()
+    if (b >= 3) { ctx.save(); ctx.translate(-.022, -.03); ctx.globalAlpha = .16 * (b - 2) / 2; ctx.strokeStyle = C.slip; ctx.lineWidth = lw * .2; ctx.stroke(); ctx.restore(); ctx.strokeStyle = C.ink }
+  }
+  ctx.globalAlpha = 1
+  /* gate jambs */
+  const ga = TAU / G.rings[G.R].n / 2, jf = clamp((introT - ws - G.R * .1 - .3) / .4)
+  if (jf > 0) { ctx.fillStyle = C.ink; for (const s of [-1, 1]) { const a = HP + s * ga; ctx.beginPath(); ctx.arc(Rm * Math.cos(a), Rm * Math.sin(a), .2 * jf, 0, TAU); ctx.fill() } }
+  /* the scored trace of the way in */
+  if (g.inbound && g.inbound.length > 3 && g.state !== 'in') { ctx.strokeStyle = 'rgba(237,220,187,.3)'; ctx.lineWidth = Math.max(.03, .8 / W); strokePts(ctx, g.inbound, g.inbound.length / 2) }
+  const P = g.ppos(), moving = g.pl.to >= 0
+  if (g.pl.to >= 0) { const q = pp(g.pl.w, clamp(g.pl.p / g.pl.len + .05)); if (Math.abs(q[0] - P[0]) > .004) g.pl.face = q[0] > P[0] ? 1 : -1 }
+  if (g.state !== 'won' || (g.fin && g.fin.t < .35)) {
+    const th = g.thread().pts
+    if (th.length >= 4) {
+      const n = th.length / 2, tw = Math.max(.16, 2.4 / W)
+      if (g.state === 'won') ctx.globalAlpha = 1 - g.fin.t / .35
+      ctx.save(); ctx.translate(.035, .06); ctx.strokeStyle = 'rgba(25,16,9,.34)'; ctx.lineWidth = tw * 1.2; strokePts(ctx, th, n); ctx.restore()
+      ctx.strokeStyle = 'rgba(237,220,187,.74)'; ctx.lineWidth = tw + Math.max(.04, 1 / W); strokePts(ctx, th, n)
+      ctx.strokeStyle = C.ox; ctx.lineWidth = tw; strokePts(ctx, th, n)
+      ctx.setLineDash([.07, .11]); ctx.lineCap = 'butt'; ctx.strokeStyle = 'rgba(25,16,9,.2)'; ctx.lineWidth = tw * .4; strokePts(ctx, th, n); ctx.setLineDash([]); ctx.lineCap = 'round'
+      ctx.globalAlpha = 1
+      const o = npos(G, G.OUT); ctx.fillStyle = C.ox; ctx.beginPath(); ctx.arc(o[0], o[1], .1, 0, TAU); ctx.fill()
+      ctx.strokeStyle = C.slip; ctx.lineWidth = .02; ctx.beginPath(); ctx.arc(o[0], o[1], .1, 0, TAU); ctx.stroke()
+    }
+  }
+  /* the bull */
+  const mf = clamp((introT - ws - .25) / .5)
+  if (mf > 0) {
+    ctx.globalAlpha = mf
+    const M = g.mpos(), mm = g.mino.to >= 0
+    if (mm) { const q = pp(g.mino.w, clamp(g.mino.p / g.mino.len + .05)); if (Math.abs(q[0] - M[0]) > .004) g.mino.face = q[0] > M[0] ? 1 : -1 }
+    else if (g.mino.mode !== 'sleep') { g.mino.face = P[0] >= M[0] ? 1 : -1 }
+    let lie = 1; if (g.mino.mode === 'rise') lie = 1 - eback(clamp(g.mino.t / 1.1)); else if (g.mino.mode !== 'sleep') lie = 0
+    const br = g.mino.mode === 'sleep' ? Math.sin(introT * 1.6) : 0
+    let sh = 0; if (g.mino.mode === 'rise' && g.mino.t > 1.1) sh = Math.sin(g.mino.t * 46) * .03 * (1.9 - g.mino.t)
+    drawBull(M[0] + sh, M[1] - (g.mino.first ? .1 : 0), g.mino.face, g.mino.ph, mm, lie, br, g.mino.mode === 'sniff' ? Math.sin(g.mino.t * 26) : 0)
+    ctx.globalAlpha = 1
+    arcText('BRINE BULL', G.r0 - .34, -HP, .28, true, mf * (g.mino.mode === 'sleep' ? .95 : clamp(1 - g.mino.t / 1.2) * (g.mino.mode === 'rise' ? 1 : 0)))
+  }
+  /* the walker */
+  const pf = clamp((introT - walkStart() + .25) / .3)
+  if (pf > 0) {
+    ctx.globalAlpha = pf; drawWalker(P[0], P[1], g.pl.face, g.pl.ph, moving); ctx.globalAlpha = 1
+    arcText('THE RAKER', G.N[G.OUT].r + .02, HP - .2 - 3.2 / G.N[G.OUT].r * .3, .27, false, pf * clamp(1 - (g.pl.moves - 2) / 3) * (g.state === 'won' ? 0 : 1))
+  }
+}
+
+/* clock, ornament drift, messages and the status strip — run by the live
+ * frame() loop and, under ?capture, by the recorder */
+function status(dt) {
+  const g = game
+    if (g.state === 'in' || g.state === 'out') { if (started || g.pl.moves > 0) clock += dt; if (g.pl.moves > 0) started = true }
+    /* the painted floor breathes: ornament bands creep; faster as he closes in */
+    if (!RM) {
+      const pace = g.state === 'out' ? (14 + 60 / (g.gap + 2)) : 3.2
+      bandOff -= dt * pace; applyBands()
+    }
+    if (g.state === 'out' && snd) { beatT -= dt; if (beatT <= 0) { beep(.8); beatT = g.mino.mode === 'rise' ? .8 : clamp(.2 + g.gap * .05, .25, .95) } }
+    if (g.state === 'in') msg(g.mino.mode === 'sleep' ? T('msgIn') : T('msgOn'))
+    else if (g.state === 'out') msg(g.mino.mode === 'rise' ? T('msgWakes') : T('msgOut'))
+    else if (g.state === 'caught') msg(T('msgCaught'))
+    else if (g.state === 'won') msg(T('msgWon'))
+    /* status */
+    const cub = Math.round(g.tLen * 3)
+    $('#scub').textContent = Math.max(0, cub) + ' ' + T('unitCubits')
+    $('#stime').textContent = fmt(Math.floor(clock))
+}
+
+/* ---------- loop ---------- */
+let last = performance.now()
+function frame(now) {
+  const dt = Math.min(.05, Math.max(.001, (now - last) / 1000)); last = now
+  const g = game
+  if (paused) { draw(dt); requestAnimationFrame(frame); return }
+  if (g.state === 'intro') {
+    g.introT += dt
+    if (g.introT > (g.first ? 1.0 : .15) + G_wait() && g.pl.to < 0) autoStep()
+    if (g.introT > 999) g.state = 'in'
+  }
+  if (auto) { autoT += dt; if (autoT > .1) { autoT = 0; autoStep() } }
+  if (g.state === 'intro' && g.introT > 1.2 && g.pl.at !== g.G.OUT) g.state = 'in'
+  if (g.state !== 'won' && g.state !== 'caught' && g.state !== 'intro') g.step(dt)
+  else if (g.state === 'caught' || g.state === 'won') { g.step(dt); if (g.fin) g.fin.t += dt }
+  else g.step(dt)
+  status(dt)
+  draw(dt)
+  rafId = requestAnimationFrame(frame)
+}
+let rafId = 0
+function G_wait() { return game.G.R * .1 + .75 }
+function size() {
+  const r = cv.parentElement.getBoundingClientRect()
+  dpr = Math.min(2, devicePixelRatio || 1); D = r.width
+  cv.width = Math.round(D * dpr); cv.height = Math.round(D * dpr)
+  W = D / 2 / game.G.U
+}
+addEventListener('resize', size)
+document.querySelectorAll('.wipe').forEach(el => el.addEventListener('animationend', () => el.classList.remove('wipe')))
+
+/* ---------- test hook ---------- */
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+window.__scene = {
+  get game() { return game }, build, wps, plen, pp, npos, chaikin, buildThread, resample, nposOf: u => npos(game.G, u), slug: 'thread-maze',
+  newMaze: (i, seed) => newGame(i, seed),
+  step: dt => { game.step(dt); draw(dt) },
+  status: dt => status(dt),
+  run: sec => { for (let i = 0; i < sec * 60; i++) game.step(1 / 60); draw(0) },
+  hold: d => game.hold(d),
+  queueMove: v => game.queueMove(v),
+  auto: on => { auto = on },
+  autoStep,
+  state() {
+    const g = game
+    return { state: g.state, at: g.pl.at, to: g.pl.to, moves: g.pl.moves, stack: g.stack.length, tLen: +g.tLen.toFixed(2), gap: g.gap, mino: g.mino.mode, seed: g.G.seed, name: g.G.name }
+  },
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script(t) { /* let Theseus walk in, then the bull wakes as he turns for home */
+    if (game.state === 'intro' && t > 1) { game.introT = Math.max(game.introT, 1.3); }
+    if (t > 2 && game.pl.to < 0 && (game.state === 'in' || game.state === 'intro')) autoStep()
+    if (t > 6 && game.state === 'in' && game.pl.moves === 0) { for (let k = 0; k < 3; k++) autoStep() }
+  },
+  stepFrames: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) { game.step(dt); draw(dt) } },
+  inspect: () => ({ errors: window.__errs.length }),
+}
+
+newGame(1, 7); size()
+if (!CAPTURING) rafId = requestAnimationFrame(frame)
+</script>
+</body>
+</html>

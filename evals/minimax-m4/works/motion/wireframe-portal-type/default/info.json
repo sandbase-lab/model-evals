@@ -1,0 +1,18 @@
+{
+ "skill": "wireframe-portal-type",
+ "title": "Wireframe Portal Type",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 19.6,
+ "cost_usd": 0.3788,
+ "tokens": {
+  "input": 3729732,
+  "cached_input": 3676328,
+  "output": 49116,
+  "reasoning": 36731
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/wireframe-portal-type"
+}

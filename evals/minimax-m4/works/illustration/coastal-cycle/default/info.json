@@ -1,0 +1,18 @@
+{
+ "skill": "coastal-cycle",
+ "title": "Coastal Cycle: Harbor Pelican",
+ "category": "illustration",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.3,
+ "cost_usd": 0.3105,
+ "tokens": {
+  "input": 2884737,
+  "cached_input": 2825388,
+  "output": 39288,
+  "reasoning": 26969
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/illustration/coastal-cycle"
+}

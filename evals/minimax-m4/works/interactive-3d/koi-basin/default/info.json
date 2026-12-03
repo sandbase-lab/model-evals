@@ -1,0 +1,18 @@
+{
+ "skill": "koi-basin",
+ "title": "Koi Basin",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 8.3,
+ "cost_usd": 0.2584,
+ "tokens": {
+  "input": 1875735,
+  "cached_input": 1812124,
+  "output": 37721,
+  "reasoning": 23054
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/koi-basin"
+}

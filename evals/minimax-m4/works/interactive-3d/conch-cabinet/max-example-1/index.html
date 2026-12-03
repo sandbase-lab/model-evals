@@ -1,0 +1,1112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the swept-ellipse
+mesh, painter-sort renderer and all artwork are authored for this Skill. Runs fully offline.
+
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>__DOCTITLE__</title>
+<style>
+  :root {
+    --sheet:#ebe6d8; --vellum:#f8f3e7; --vellum2:#e9e2cf;
+    --ink:#1e1c19; --umber:#666359; --faint:#a8a496;
+    --brass:#8f989b; --brass-lo:#636b6e; --brass-hi:#e2e6e6;   /* nickel */
+    --cinn:#1f5c45; --rule:rgba(52,56,52,.36);                  /* racing green */
+    --serif:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+    --caps:"Gill Sans","Trebuchet MS",Helvetica,Arial,sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body {
+    background:
+      radial-gradient(1100px 620px at 18% -8%, #fcfbf4 0%, rgba(252,251,244,0) 62%),
+      radial-gradient(900px 700px at 105% 30%, rgba(96,128,112,.14), rgba(96,128,112,0) 70%),
+      var(--sheet);
+    color: var(--ink); font: 15px/1.5 var(--serif); min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 22px 10px }
+
+  /* ---------- masthead ---------- */
+  .mast { position: relative; padding: 16px 0 8px }
+  .kick {
+    display: flex; align-items: center; gap: 12px;
+    font: 10px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--umber);
+  }
+  .kick::after { content: ""; width: 46px; height: 1px; background: var(--umber);
+    transform-origin: 0 50%; animation: ruleIn 1s .15s both }
+  @keyframes ruleIn { from { transform: scaleX(0) } }
+  .mast h1 {
+    margin-top: 8px; font-weight: 400; line-height: 1.04;
+    font-size: clamp(2rem, 4.5vw, 3.6rem); letter-spacing: -.01em;
+  }
+  .mast h1 em { color: var(--cinn) }
+  .mast h1 .ln { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .1em; margin-bottom: -.1em }
+  .mast h1 .ln > span { display: inline-block; animation: rise 1s cubic-bezier(.2,.7,.2,1) both }
+  .mast h1 .ln:nth-child(2) > span { animation-delay: .12s }
+  @keyframes rise { from { transform: translateY(110%) } }
+  .dek { margin-top: 6px; font-size: .95rem; font-style: italic; color: var(--umber); max-width: 44em; animation: fadeIn 1.1s .5s both }
+  @keyframes fadeIn { from { opacity: 0 } }
+  .plate-no {
+    position: absolute; right: 0; top: 22px; text-align: right;
+    font: 9.5px var(--caps); letter-spacing: .3em; text-transform: uppercase; color: var(--umber);
+    animation: fadeIn 1.3s .6s both;
+  }
+  .plate-no b {
+    display: block; margin-top: 4px; font: italic 400 clamp(2.4rem,5vw,4.2rem)/.9 var(--serif);
+    color: transparent; -webkit-text-stroke: 1px var(--cinn); letter-spacing: 0;
+  }
+
+  /* ---------- display grid ---------- */
+  .display { display: grid; grid-template-columns: minmax(0,1.45fr) minmax(300px,1fr); gap: 22px; align-items: start }
+  .left { display: flex; flex-direction: column }
+
+  /* ---------- stage ---------- */
+  .stage {
+    position: relative; height: clamp(370px, 50vh, 490px); user-select: none; -webkit-user-select: none;
+    background: transparent; overflow: hidden;
+  }
+  .stage::before, .stage::after { content: ""; position: absolute; width: 22px; height: 22px; pointer-events: none }
+  .stage::before { left: 0; top: 0; border-left: 1px solid var(--rule); border-top: 1px solid var(--rule) }
+  .stage::after { right: 0; top: 0; border-right: 1px solid var(--rule); border-top: 1px solid var(--rule) }
+  #cv { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y }
+  #cv.drag { cursor: grabbing }
+  .hint {
+    position: absolute; left: 26px; top: 6px; pointer-events: none;
+    font: 9px var(--caps); letter-spacing: .26em; text-transform: uppercase; color: var(--umber);
+    animation: fadeIn 1.4s 2.2s both;
+  }
+  .tools { position: absolute; right: 2px; bottom: 78px; display: flex; flex-direction: column; gap: 7px; z-index: 2 }
+  .key {
+    display: flex; align-items: center; gap: 8px; padding: 6px 11px;
+    border: 1px solid var(--brass-lo); border-radius: 3px;
+    background: linear-gradient(180deg, #fbf8ee, #e6e1d0);
+    box-shadow: 0 1px 0 #fff inset, 0 2px 0 var(--brass), 0 5px 9px -4px rgba(69,50,34,.4);
+    font: 9.5px var(--caps); letter-spacing: .22em; text-transform: uppercase; color: var(--ink);
+    cursor: pointer; transition: transform .2s, box-shadow .2s;
+  }
+  .key:hover { transform: translateY(-1px) }
+  .key:active, .key[aria-pressed="true"] { transform: translateY(2px); box-shadow: 0 1px 3px rgba(69,50,34,.3) inset }
+  .key .dot { width: 6px; height: 6px; border-radius: 50%; background: #cdbfa9; box-shadow: 0 0 0 1px var(--rule) }
+  .key[aria-pressed="true"] .dot { background: var(--cinn) }
+
+  /* ---------- cabinet strip ---------- */
+  .cabinet {
+    position: relative; display: grid; grid-template-columns: repeat(4,1fr); gap: 6px; padding: 11px 9px 9px;
+    background: linear-gradient(180deg, #2f5a48, #244739);
+    border: 1px solid var(--rule); border-top: 0;
+    box-shadow: 0 18px 26px -20px rgba(69,50,34,.55);
+  }
+  .cabinet::before {
+    content: ""; position: absolute; left: -7px; right: -7px; top: -7px; height: 7px;
+    background: linear-gradient(180deg, #3c6f59, #2a5242); border: 1px solid rgba(20,34,28,.5);
+    box-shadow: 0 3px 4px -2px rgba(69,50,34,.3);
+  }
+  .drawer {
+    position: relative; display: flex; flex-direction: column; justify-content: center;
+    padding: 7px 6px 17px; text-align: center; cursor: pointer; font: inherit; color: inherit;
+    border: 1px solid rgba(20,34,28,.45); border-radius: 2px;
+    background: linear-gradient(180deg, #f1e6d2, #e4d4bc);
+    box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 -8px 11px -9px rgba(69,50,34,.35) inset;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+  }
+  .drawer:hover { transform: translateY(2px) }
+  .drawer.on {
+    transform: translateY(4px);
+    box-shadow: 0 1px 0 rgba(255,255,255,.75) inset, 0 -4px 0 -1px #cbb699, 0 10px 13px -8px rgba(69,50,34,.5);
+  }
+  .drawer .tag {
+    display: block; padding: 4px 3px 4px; min-height: 42px;
+    display: flex; flex-direction: column; justify-content: center;
+    background: var(--vellum); border: 1px solid var(--brass-lo);
+    box-shadow: 0 0 0 2px var(--brass-hi), 0 0 0 3px var(--brass-lo), 0 2px 3px rgba(69,50,34,.2);
+    font-size: 11.5px; line-height: 1.12; font-variant: small-caps; letter-spacing: .04em;
+  }
+  .drawer .num { display: block; font: 8px var(--caps); letter-spacing: .28em; color: var(--umber); margin-bottom: 2px }
+  .drawer .la { display: block; font: italic 9.5px var(--serif); font-variant: normal; letter-spacing: 0; color: var(--umber); margin-top: 1px }
+  .drawer.on .num { color: var(--cinn) }
+  .drawer .nm { display: block }
+  .drawer::after {
+    content: ""; position: absolute; left: 50%; bottom: 5px; width: 10px; height: 10px; margin-left: -5px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0c8, var(--brass) 48%, var(--brass-lo) 82%);
+    box-shadow: 0 2px 2px rgba(69,50,34,.45);
+  }
+
+  /* ---------- museum label ---------- */
+  .card {
+    position: relative; padding: 15px 18px 13px;
+    background: linear-gradient(180deg, #faf6ea, #ece5d2);
+    border: 1px solid rgba(112,84,58,.32);
+    box-shadow: 0 1px 0 #fff inset, 0 16px 26px -20px rgba(69,50,34,.55), 0 2px 4px rgba(69,50,34,.08);
+  }
+  .card::before, .card::after {
+    content: ""; position: absolute; top: 8px; width: 7px; height: 7px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #fff0c8, var(--brass) 52%, var(--brass-lo));
+    box-shadow: 0 1px 1px rgba(69,50,34,.4);
+  }
+  .card::before { left: 8px } .card::after { right: 8px }
+  .acc {
+    display: flex; justify-content: space-between; gap: 10px; padding: 0 12px; margin-bottom: 7px;
+    font: 9px var(--caps); letter-spacing: .28em; text-transform: uppercase; color: var(--umber);
+  }
+  .card h2 { font-weight: 400; font-size: clamp(1.35rem,1.9vw,1.8rem); line-height: 1.1 }
+  .latin { margin: 2px 0 10px; font-style: italic; color: var(--cinn); font-size: 1rem }
+  .data {
+    margin: 0; padding: 8px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+    display: grid; grid-template-columns: repeat(5,auto); justify-content: space-between; gap: 4px 8px;
+  }
+  .data dt { font: 8px var(--caps); letter-spacing: .18em; text-transform: uppercase; color: var(--umber); white-space: nowrap }
+  .data dt i { font: italic 13px var(--serif); letter-spacing: 0; text-transform: none; color: var(--cinn); margin-right: 3px }
+  .data dd { margin: 0; font-size: 1.05rem; font-variant-numeric: tabular-nums; white-space: nowrap }
+  .data2 { margin: 7px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 1px 12px; font-size: .9rem }
+  .data2 dt { font: 8.5px var(--caps); letter-spacing: .22em; text-transform: uppercase; color: var(--umber); padding-top: 4px }
+  .data2 dd { margin: 0; font-variant: small-caps; letter-spacing: .03em }
+  .note-txt { margin: 8px 0 0; font-size: .88rem; line-height: 1.4; min-height: 4em }
+
+  /* ---------- instrument ---------- */
+  .instrument {
+    margin-top: 12px; padding: 12px 16px; border: 1px solid var(--rule);
+    background: linear-gradient(180deg, #ebe7da, #dedac9);
+    box-shadow: 0 1px 0 rgba(255,255,255,.7) inset, 0 16px 26px -20px rgba(69,50,34,.5);
+  }
+  .instrument h3 {
+    margin: 0 0 6px; font: 9.5px var(--caps); letter-spacing: .3em; text-transform: uppercase;
+    color: var(--umber); display: flex; align-items: center; gap: 10px;
+  }
+  .instrument h3::after { content: ""; flex: 1; height: 1px; background: var(--rule) }
+  .prow { display: grid; grid-template-columns: 20px 1fr 52px; align-items: center; column-gap: 10px; padding: 2px 0 }
+  .prow .sym { grid-row: 1/3; font: italic 1.2rem var(--serif); color: var(--ink) }
+  .prow .leg { grid-column: 2; font: 8px var(--caps); letter-spacing: .24em; text-transform: uppercase; color: var(--umber); margin-bottom: -1px }
+  .prow .track {
+    grid-column: 2; height: 7px; border-radius: 4px; border: 1px solid var(--brass-lo); position: relative;
+    background: linear-gradient(180deg, rgba(69,50,34,.3), rgba(69,50,34,0) 48%), linear-gradient(90deg, var(--brass-hi), var(--brass) var(--pc,50%), #6e5237 var(--pc,50%), #82644a);
+    box-shadow: 0 1px 0 rgba(255,255,255,.7);
+  }
+  .prow .track i {
+    position: absolute; top: -5px; left: var(--pc,50%); width: 9px; height: 15px; margin-left: -4px;
+    border-radius: 2px; border: 1px solid var(--brass-lo);
+    background: linear-gradient(90deg, transparent 0 3px, var(--cinn) 3px 4px, transparent 4px), linear-gradient(180deg, #fffaf0, #eadbbc 72%, #d6c3a2);
+    box-shadow: 0 0 0 1px rgba(255,255,255,.6) inset, 0 2px 4px rgba(69,50,34,.4);
+  }
+  .prow output { grid-row: 1/3; grid-column: 3; text-align: right; font-variant-numeric: tabular-nums; font-size: .98rem; white-space: nowrap }
+
+  footer {
+    margin-top: 14px; padding: 8px 0 4px; border-top: 1px solid var(--rule);
+    display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+    font-size: .85rem; font-style: italic; color: var(--umber);
+  }
+  footer .please { font: 9px var(--caps); letter-spacing: .28em; text-transform: uppercase; font-style: normal; align-self: center }
+
+  @media (max-width: 940px) {
+    .display { grid-template-columns: 1fr }
+    .stage { height: clamp(360px, 52vh, 480px) }
+    .plate-no { position: static; text-align: left; display: none }
+  }
+  @media (max-width: 520px) {
+    .cabinet { grid-template-columns: repeat(2,1fr) }
+    .tools { flex-direction: row; right: auto; left: 10px; bottom: 56px }
+    .key { padding: 5px 8px; letter-spacing: .14em }
+    .data { grid-template-columns: repeat(3,auto); row-gap: 7px }
+    .acc span:last-child { display: none }
+    .hint { font-size: 8px; letter-spacing: .18em }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mast h1 .ln > span, .kick::after, .dek, .plate-no, .hint { animation: none }
+    .drawer, .key { transition: none }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="mast">
+  <p class="kick" id="kick">Case 8 · modelled specimens</p>
+  <h1><span class="ln"><span id="docA"></span></span> <span class="ln"><span id="docB"></span></span></h1>
+  <p class="dek" id="dek"></p>
+  <div class="plate-no" aria-hidden="true"><span id="plateTag">Cabinet</span><b id="plateNo">8</b></div>
+</header>
+
+<main>
+<section class="display">
+  <div class="left">
+    <div class="stage" id="stage">
+      <canvas id="cv" role="img"></canvas>
+      <p class="hint" id="hint"></p>
+      <div class="tools">
+        <button class="key" id="kSpin" type="button" aria-pressed="true">Truing stand<span class="dot"></span></button>
+        <button class="key" id="kDay" type="button" aria-pressed="true">Daylight<span class="dot"></span></button>
+      </div>
+    </div>
+    <div class="cabinet" id="drawers" role="group"></div>
+  </div>
+
+  <aside>
+    <article class="card" id="label">
+      <p class="acc"><span id="acc"></span><span id="acc2"></span></p>
+      <h2 id="lbName"></h2>
+      <p class="latin" id="lbLatin"></p>
+      <dl class="data">
+        <div><dt><i>W</i><span data-t="exp">expansion</span></dt><dd id="lbW"></dd></div>
+        <div><dt><i>D</i><span data-t="dist">distance</span></dt><dd id="lbD"></dd></div>
+        <div><dt><i>T</i><span data-t="trans">translation</span></dt><dd id="lbT"></dd></div>
+        <div><dt><i>S</i><span data-t="ap">aperture</span></dt><dd id="lbS"></dd></div>
+        <div><dt><i>n</i><span data-t="wh">whorls</span></dt><dd id="lbN"></dd></div>
+      </dl>
+      <dl class="data2">
+        <dt id="dProvince"></dt><dd id="lbProvince"></dd>
+        <dt id="dCoiling"></dt><dd id="lbCoil"></dd>
+        <dt id="dSurface"></dt><dd id="lbSurf"></dd>
+      </dl>
+      <p class="note-txt" id="noteTxt"></p>
+    </article>
+
+    <div class="instrument">
+      <h3 id="instTitle"></h3>
+      <div id="params"></div>
+    </div>
+  </aside>
+</section>
+</main>
+
+<footer>
+  <span id="colophon">one swept ellipse on a logarithmic spiral</span>
+  <span class="please" id="please"></span>
+</footer>
+</div>
+
+<script type="module">
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "copy": {
+   "en": {
+    "docTitle": "The Bicycle Cabinet",
+    "accent": "Bicycle",
+    "kicker": "Case 8 · the bicycle, 1817 to the e-bike",
+    "note": "Eight drawers of the bicycle, 1817 to the e-bike: one swept ellipse on a logarithmic spiral, wound eight ways — the same sweep that draws a wheel, and a record of the machine that carried it.",
+    "hint": "drag to turn · release to let it spin · open a drawer",
+    "plateTag": "Years",
+    "plateNo": "209",
+    "accLeft": "Cabinet 8",
+    "accRight": "drawn, not ridden",
+    "drawerWord": "Drawer",
+    "instrument": "The bench gauge",
+    "turntable": "Truing stand",
+    "colophon": "one swept ellipse on a logarithmic spiral — the same sweep that draws a wheel",
+    "please": "handling encouraged — they are only numbers",
+    "data": {
+     "exp": "growth",
+     "dist": "stand-off",
+     "trans": "climb",
+     "ap": "section",
+     "wh": "turns",
+     "province": "Place",
+     "coiling": "Wound as",
+     "surface": "Surface"
+    },
+    "legs": {
+     "legW": "growth per turn",
+     "legD": "stand-off from axis",
+     "legT": "climb per turn",
+     "legS": "section outline",
+     "legN": "turns laid down",
+     "legK": "section tilt"
+    },
+    "drawers": {
+     "I": {
+      "province": "Mannheim, 1817",
+      "coiling": "turns touching",
+      "surface": "red-oxide grain, brushed lengthways",
+      "note": "Two wooden wheels, a tiller and no pedals: the rider pushes the machine down a forest road and lifts their feet to coast. Drawn as the spiral it is, each circuit comes out 3.2 times the last — the hoop outgrowing everything bolted to it.",
+      "name": "Running machine",
+      "latin": "the wooden wheel"
+     },
+     "II": {
+      "province": "Paris, 1860s",
+      "coiling": "turns touching",
+      "surface": "grooved iron tyre, enamelled bands",
+      "note": "Pedals arrive on the front hub, and the boneshaker with them: wooden wheels shod in forged iron, ridden hard over cobbles. The grooves along this coil are the tyre's grip; the bands are the enamel that kept the wood from splitting.",
+      "name": "Velocipede",
+      "latin": "the iron-shod wheel"
+     },
+     "III": {
+      "province": "Coventry, 1870s",
+      "coiling": "turns touching, climbing fast",
+      "surface": "cross-ribs — the spoke crossings",
+      "note": "The high wheel makes height its argument: an enormous front wheel, a tiny rear one, and a saddle level with the hedges. Wound as a coil it is a tall stack — climbing 4.2 units a turn while widening only 1.18 — with a ring for every crossing of its wire spokes.",
+      "name": "High wheel",
+      "latin": "the tall wheel"
+     },
+     "IV": {
+      "province": "Coventry, 1885",
+      "coiling": "each turn wraps deep over the last",
+      "surface": "rollers on the lip, plates in rows",
+      "note": "The safety bicycle lowers the rider between two equal wheels and drives the rear one with a chain. A chain is a strip of plates that wraps a sprocket, so each turn here wraps deep over the one before; the knobs on the outer lip are its rollers.",
+      "name": "Safety bicycle",
+      "latin": "the roller chain"
+     },
+     "V": {
+      "province": "Belfast, 1888",
+      "coiling": "turns stacked square on the axis",
+      "surface": "cross-ribs, a spiral of dots",
+      "note": "A tyre is a tube of air, and a tube is what this drawer holds: turns stacked square on the axis make a tidy cone on a flat base — rubber coiled on the bench, waiting for its rim. The ribs are the moulded rings; the dots are the valve and its ferrules.",
+      "name": "Pneumatic tyre",
+      "latin": "the coil of tube"
+     },
+     "VI": {
+      "province": "Coventry, 1930s",
+      "coiling": "under a single circuit",
+      "surface": "spoke rings, plain enamel",
+      "note": "The roadster is the machine that barely changed for sixty years: a chain case, a three-speed hub, a sprung saddle and wheels dished so they hold the road. With expansion in the thousands the sweep cannot finish even one circuit — it opens into the shallow bowl of a dished wheel.",
+      "name": "Roadster",
+      "latin": "the dished wheel"
+     },
+     "VII": {
+      "province": "California, 1990s",
+      "coiling": "open: turns stand apart",
+      "surface": "plain drawn wire",
+      "note": "Suspension arrives on the trail: a coil spring in each fork leg, tuned to swallow roots and washboard. The turns stand apart, so nothing braces anything else — every coil carries its own load, which is exactly what a spring is for.",
+      "name": "Mountain bike",
+      "latin": "the conical spring"
+     },
+     "VIII": {
+      "province": "the street, 2020s",
+      "coiling": "open: turns stand apart",
+      "surface": "magnets on the lip, copper wound lengthways",
+      "note": "The e-bike carries its engine in the wheel: a hub motor is a ring of copper windings, each turn standing apart from the last, with magnets on the lip. The pedals stay, the chain stays, and a battery and a little current are added to a shape that has not changed since 1885.",
+      "name": "E-bike",
+      "latin": "the hub motor"
+     }
+    },
+    "daylight": "Daylight"
+   }
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "copy": {
+   "zh-CN": {
+    "docTitle": "自行车标本柜",
+    "accent": "自行车",
+    "kicker": "第八柜 · 从 1817 到电助力",
+    "note": "八只抽屉装着自行车的一百多年：同一个生成椭圆沿对数螺线扫掠，以八种方式盘绕——画车轮用的正是这一扫，也记下了载着它的机器。",
+    "hint": "拖动转动 · 松手惯性旋转 · 打开一只抽屉",
+    "plateTag": "年数",
+    "plateNo": "209",
+    "accLeft": "第八柜",
+    "accRight": "画出来的，没骑过",
+    "drawerWord": "抽屉",
+    "instrument": "工作台量规",
+    "turntable": "校正架",
+    "colophon": "一条生成椭圆，沿对数螺线扫掠成形——画车轮用的正是这一扫",
+    "please": "欢迎上手把玩——反正只是数字",
+    "data": {
+     "exp": "增长率",
+     "dist": "离轴距",
+     "trans": "攀升",
+     "ap": "截面",
+     "wh": "圈数",
+     "province": "地点",
+     "coiling": "盘绕方式",
+     "surface": "表面"
+    },
+    "legs": {
+     "legW": "每圈增长",
+     "legD": "离轴距离",
+     "legT": "每圈攀升",
+     "legS": "截面轮廓",
+     "legN": "已盘圈数",
+     "legK": "截面倾角"
+    },
+    "drawers": {
+     "I": {
+      "province": "曼海姆，1817",
+      "coiling": "圈体相触",
+      "surface": "红丹木纹，顺纹刷涂",
+      "note": "两只木轮、一根转向杆，没有脚踏：骑行者在林间土路上蹬地推行，抬起双脚便滑行。把它画成螺线，每一圈都是上一圈的 3.2 倍——轮箍比装在它上面的任何东西都长得快。",
+      "name": "奔跑机",
+      "latin": "木轮"
+     },
+     "II": {
+      "province": "巴黎，1860 年代",
+      "coiling": "圈体相触",
+      "surface": "带槽铁胎，搪瓷环带",
+      "note": "脚踏装上了前轮轴，“震骨车”随之而来：木轮包着锻铁胎，在石子路上颠簸骑行。这条盘管上的纵槽是轮胎的抓地纹，环带是防止木头开裂的搪瓷。",
+      "name": "脚踏车",
+      "latin": "铁胎木轮"
+     },
+     "III": {
+      "province": "考文垂，1870 年代",
+      "coiling": "圈体相触，攀升极快",
+      "surface": "横肋——辐条的交点",
+      "note": "高轮车把“高度”当作论据：一只巨大的前轮，一只极小的后轮，车座与树篱齐平。盘成线圈后它是一座高塔——每圈攀升 4.2 个单位，却只加宽 1.18 倍——每一道环都是钢丝辐条的一次交叉。",
+      "name": "高轮车",
+      "latin": "高塔之轮"
+     },
+     "IV": {
+      "province": "考文垂，1885",
+      "coiling": "每一圈都深裹上一圈",
+      "surface": "唇缘滚子，成排链板",
+      "note": "安全型自行车把骑行者降到两只等大的车轮之间，用链条驱动后轮。链条是一条裹着链轮的链板带，所以这里每一圈都深裹上一圈；外唇上的凸起便是它的滚子。",
+      "name": "安全型自行车",
+      "latin": "滚子链条"
+     },
+     "V": {
+      "province": "贝尔法斯特，1888",
+      "coiling": "圈体沿轴端方叠起",
+      "surface": "横肋，螺旋排列的圆点",
+      "note": "轮胎是一只装着空气的管子，这只抽屉里放的正是管子：圈体沿轴端方叠起，在平底上收成一只整齐的圆锥——盘好放在工作台上、等着轮辋的橡胶。横肋是模压的环纹，圆点是气门嘴和它的箍。",
+      "name": "充气轮胎",
+      "latin": "盘好的内胎"
+     },
+     "VI": {
+      "province": "考文垂，1930 年代",
+      "coiling": "不足一圈",
+      "surface": "辐条环，素色搪瓷",
+      "note": "旅行车是六十年里几乎没变的机器：链罩、三速花鼓、弹簧车座，还有为了稳住路面而做成碟形的车轮。扩张率上千时，扫掠连一圈都走不完——于是摊开成一只碟形车轮的浅碗。",
+      "name": "旅行车",
+      "latin": "碟形车轮"
+     },
+     "VII": {
+      "province": "加利福尼亚，1990 年代",
+      "coiling": "开放：圈体彼此分开",
+      "surface": "拉制钢丝，素面",
+      "note": "避震器上了林道：前叉每条腿里都有一根螺旋弹簧，专门吞掉树根与搓板路。圈与圈彼此分开，谁也撑不住谁——每一圈都自己扛下载荷，这正是弹簧该做的事。",
+      "name": "山地车",
+      "latin": "锥形弹簧"
+     },
+     "VIII": {
+      "province": "街头，2020 年代",
+      "coiling": "开放：圈体彼此分开",
+      "surface": "唇缘磁钢，顺向绕制的铜线",
+      "note": "电助力自行车把发动机装进车轮：轮毂电机是一圈铜绕组，每一匝都和上一匝分开，唇缘上是磁钢。脚踏还在，链条还在，只是在一个自 1885 年以来没变过的造型上，加了电池和一点电流。",
+      "name": "电助力自行车",
+      "latin": "轮毂电机"
+     }
+    },
+    "daylight": "天光"
+   }
+  }
+ }
+};
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+const LANG=BRIEF.lang||LANGQ
+document.documentElement.lang=LANG
+const copy = (BRIEF && BRIEF.copy && (BRIEF.copy[LANG] || BRIEF.copy.en || BRIEF.copy['zh-CN'] || Object.values(BRIEF.copy)[0])) || {};
+document.title = copy.docTitle || 'The Bicycle Cabinet';
+
+/* masthead: split the doc title at "Conchology" so the second half can take the
+ * accent colour — the brief copy stays whole, we only split for display. */
+(function mast() {
+  const t = copy.docTitle || 'The Bicycle Cabinet';
+  const em = copy.accent || 'Bicycle';
+  const i = t.indexOf(em);
+  const a = document.getElementById('docA'), b = document.getElementById('docB');
+  if (i > 0) { a.textContent = t.slice(0, i).trim(); b.innerHTML = '<em>' + em + '</em>' + t.slice(i + em.length) }
+  else { a.textContent = t; b.textContent = '' }
+  document.getElementById('kick').textContent = copy.kicker || '';
+  document.getElementById('dek').textContent = copy.note || '';
+  document.getElementById('hint').textContent = copy.hint || '';
+  document.getElementById('colophon').textContent = copy.colophon || '';
+  document.getElementById('please').textContent = copy.please || '';
+  document.getElementById('plateTag').textContent = copy.plateTag || '';
+  document.getElementById('plateNo').textContent = copy.plateNo || '';
+  document.getElementById('acc2').textContent = copy.accRight || '';
+  document.getElementById('instTitle').textContent = copy.instrument || '';
+  const d = copy.data || {};
+  for (const [k, id] of [['exp','exp'],['dist','dist'],['trans','trans'],['ap','ap'],['wh','wh']])
+    if (d[k]) document.querySelector('[data-t="' + k + '"]').textContent = d[k];
+  if (d.province) document.getElementById('dProvince').textContent = d.province;
+  if (d.coiling) document.getElementById('dCoiling').textContent = d.coiling;
+  if (d.surface) document.getElementById('dSurface').textContent = d.surface;
+  document.getElementById('kSpin').firstChild.textContent = copy.turntable || 'Truing stand';
+  document.getElementById('kDay').firstChild.textContent = copy.daylight || 'Daylight';
+})();
+
+/* shell.js — mechanism for conch-cabinet.
+ * Raup's shell: a swept ellipse riding a logarithmic spiral.
+ * Parameters — W (growth per circuit), D (how far the tube stands off
+ * the axis), T (down-axis creep), S (mouth outline), N (turns), K (mouth
+ * tilt), plus ornament (ribs / cords / knobs) and a colour pattern in
+ * (θ,φ) surface space (flames / bands / dots).
+ *
+ * The "body" is the swept vertex grid; the seam is the parameter
+ * equation (r = s·(rc + cc·cosK − ee·sinK), y = −s·(T·rc + cc·sinK +
+ * ee·cosK)) + the painter's-algorithm quad sort. Swap the parameter
+ * vector for any Raup point and the same builder sweeps it.
+ *
+ * Time is injected: step(dt) eases parameters + the camera tween;
+ * geometry is deterministic given the parameter vector. */
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+/* Hermite ramp: 0 below lo, 1 above hi, cubic S between. */
+const hermite = t => t * t * (3 - 2 * t)
+const ramp = (lo, hi, x) => hermite(clamp((x - lo) / (hi - lo), 0, 1))
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+/* Pigment is painted in layers over a cream ground. Each layer reads the
+ * surface coordinates (whorl angle th, wrapped mouth angle wrapped, raw ph,
+ * distance from the aperture) and returns how strongly its ink covers this
+ * point; the ink is then mixed in, layer by layer, in INK order. */
+const GROUND = [246, 240, 226], AGED = [224, 200, 156]
+const BAND_RING = [[-1.28, .13], [-.62, .2], [.12, .1], [.72, .19], [1.3, .11]]
+const lineFlames = (th, wrapped, ph, fromAp) => {
+  const zig = Math.abs(2 * ((ph * 3 / TAU) % 1) - 1)
+  const wave = Math.sin(th * 10 + 2.1 * zig + .7 * Math.sin(th * 3.1))
+  return ramp(-.22, .62, wave) * ramp(-.85, -.3, Math.cos(wrapped)) * (.22 + .78 * ramp(.5, 2.6, fromAp))
+}
+const ringBands = (th, wrapped) => {
+  let peak = 0
+  for (const [centre, width] of BAND_RING) peak = Math.max(peak, 1 - ramp(width * .6, width, Math.abs(wrapped - centre)))
+  return peak * (.82 + .18 * Math.sin(th * 41 + wrapped * 3))
+}
+const spotGrid = (th, wrapped) => {
+  const lane = wrapped * 11 / TAU, laneN = Math.round(lane)
+  const across = th * 13 / TAU + laneN * .5
+  const du = 2 * (across - Math.round(across)), dv = 2 * (lane - laneN)
+  return (1 - ramp(.16, .5, du * du + dv * dv)) * ramp(-.7, -.1, Math.cos(wrapped))
+}
+/* tent-mark mosaic: a cell hash picks a light wash and, for low hashes, a dark tile */
+const tentCell = (th, ph) => {
+  const row = (th * 26 / TAU) | 0, cell = ((ph * 40 / TAU) | 0) % 40
+  return ((row * 7 + cell * 13) % 97) / 97
+}
+const INK = [
+  { slot: 0, rgb: [172, 62, 38], cover: lineFlames },   /* red-oxide / copper */
+  { slot: 1, rgb: [28, 86, 62], cover: ringBands },     /* workshop green enamel */
+  { slot: 2, rgb: [70, 88, 104], cover: spotGrid },     /* nickel */
+  { slot: 3, rgb: [228, 180, 98], cover: (th, w, ph) => { const h = tentCell(th, ph); return .5 * (h < .5 ? .1 + .8 * h : .5 + .4 * (1 - h)) } },
+  { slot: 3, rgb: [34, 30, 28], cover: (th, w, ph) => tentCell(th, ph) < .24 ? .9 : 0 },  /* lampblack plates */
+]
+const tint = (c, rgb, k) => { c[0] += (rgb[0] - c[0]) * k; c[1] += (rgb[1] - c[1]) * k; c[2] += (rgb[2] - c[2]) * k }
+/* shellColour(out, th, ph, row, age, fromAp, pat, growth) → [r,g,b] in out */
+function shellColour(out, th, ph, row, age, fromAp, pat, growth) {
+  out[0] = GROUND[0]; out[1] = GROUND[1]; out[2] = GROUND[2]
+  tint(out, AGED, .6 * age * age)
+  const wrapped = ph > Math.PI ? ph - TAU : ph
+  for (const layer of INK) {
+    const weight = pat[layer.slot]
+    if (weight > .004) tint(out, layer.rgb, weight * layer.cover(th, wrapped, ph, fromAp))
+  }
+  const odd = row & 1
+  const shade = 1 - .012 * odd - growth * (.085 * odd + .07 * ramp(.9, 1, Math.cos(th * 5)))
+  out[0] *= shade; out[1] *= shade; out[2] *= shade
+}
+
+/* the cabinet's eight drawers — Raup parameter vectors. */
+const SHELLS = [
+  { num: 'I', year: '1817', name: 'Running machine', latin: 'the wooden wheel', W: 3.2, D: .06, T: 0, S: 1.25, N: 4, orn: 0, pat: 1, view: [.32, 1.18], note: 'Two wooden wheels, a tiller and no pedals: the rider pushes. Each circuit comes out 3.2 times the last.' },
+  { num: 'II', year: '1860s', name: 'Velocipede', latin: 'the iron-shod wheel', W: 1.85, D: .03, T: .8, S: 1.05, N: 5, orn: 1, pat: 2, view: [-.5, .16], note: 'Pedals on the front hub, forged iron on wooden wheels: the boneshaker.' },
+  { num: 'III', year: '1870s', name: 'High wheel', latin: 'the tall wheel', W: 1.18, D: .04, T: 4.2, S: 1, N: 6, orn: 2, pat: 0, view: [-.42, .32], note: 'Height is the argument: a tall stack that climbs 4.2 units a turn and widens only 1.18.' },
+  { num: 'IV', year: '1885', name: 'Safety bicycle', latin: 'the roller chain', W: 1.5, D: .1, T: .7, S: 2.9, K: .3, N: 7, orn: 3, pat: 4, view: [-.55, .14], note: 'A chain is a strip of plates that wraps a sprocket: each turn wraps deep over the one before.' },
+  { num: 'V', year: '1888', name: 'Pneumatic tyre', latin: 'the coil of tube', W: 1.4, D: 0, T: 1.1, S: .72, N: 8, orn: 2, pat: 3, view: [-.45, .2], note: 'Turns stacked square on the axis: a coil of tube stood on the bench, waiting for its rim.' },
+  { num: 'VI', year: '1930s', name: 'Roadster', latin: 'the dished wheel', W: 9000, D: 0, T: .15, S: 1.45, N: 2, orn: 2, pat: 0, view: [3, 1.2], note: 'Expansion in the thousands: the sweep cannot finish one circuit and opens into a shallow bowl.' },
+  { num: 'VII', year: '1990s', name: 'Mountain bike', latin: 'the conical spring', W: 2.3, D: .5, T: 1.1, S: 1, N: 3, orn: 0, pat: 0, view: [.3, .35], note: 'An open coil: turns stand apart, so every coil carries its own load.' },
+  { num: 'VIII', year: '2020s', name: 'E-bike', latin: 'the hub motor', W: 1.42, D: .68, T: 2.4, S: 1, N: 4.5, orn: 3, pat: 1, view: [-.4, .5], note: 'A hub motor is a ring of copper windings, each turn standing apart from the last.' },
+]
+for (const p of SHELLS) { p.lw = Math.log(p.W) / Math.LN10; p.K = p.K || 0 }
+
+/* ornament → a weight vector [growth-lines, cords, ribs, knobs]. */
+const vec = i => { const v = [0, 0, 0, 0]; if (i > 0) v[i - 1] = 1; return v }
+const patv = i => { const v = [0, 0, 0, 0]; if (i > 0) v[i - 1] = 1; return v }
+
+class Shell {
+  /* nu = verts around the aperture; maxV caps the angle-sample count. */
+  constructor(nu = 44, maxV = 200) {
+    this.nu = nu; this.maxV = maxV
+    this.cph = new Float32Array(nu); this.sph = new Float32Array(nu)
+    this.cord = new Float32Array(nu); this.ribm = new Float32Array(nu); this.knob = new Float32Array(nu)
+    const nc = Math.round(nu / 5)
+    for (let u = 0; u < nu; u++) {
+      const ph = TAU * u / nu
+      this.cph[u] = Math.cos(ph); this.sph[u] = Math.sin(ph)
+      this.cord[u] = Math.cos(nc * ph)
+      this.ribm[u] = .5 + .5 * Math.cos(ph)
+      this.knob[u] = Math.pow(Math.max(0, Math.cos(ph - 5.5)), 6)
+    }
+    /* params ease toward targets */
+    this.P = { lw: 0, D: 0, T: 0, S: 0, N: 0, K: 0, orn: [0, 0, 0, 0], pat: [0, 0, 0, 0] }
+    this.Tg = null                     /* morph target */
+    this.morphT = 0
+    this.mesh = null                   /* built vertex+quad buffers */
+    this.yaw = 0; this.pitch = .3; this.yawT = 0; this.pitchT = .3
+    this.events = []
+    this._c = [0, 0, 0]
+  }
+  /* aim at a preset (parameters ease in; the mesh rebuilds each step). */
+  loadPreset(p, instant = false) {
+    this.Tg = { lw: p.lw, D: p.D, T: p.T, S: p.S, N: p.N, K: p.K, orn: vec(p.orn), pat: patv(p.pat) }
+    this.yawT = p.view[0]; this.pitchT = p.view[1]
+    if (instant) {
+      this.P = JSON.parse(JSON.stringify(this.Tg)); this.yaw = this.yawT; this.pitch = this.pitchT
+      this.Tg = null; this.build()
+    }
+    this.events.push(p.name + ' — ' + p.latin)
+  }
+  /* sweep the generating ellipse along the spiral → verts + quads. */
+  build() {
+    const P = this.P, nu = this.nu, maxV = this.maxV
+    const W = Math.pow(10, P.lw), lnW = Math.log(W), N = P.N, D = P.D, T = P.T * 2, S = P.S
+    const ck = Math.cos(P.K || 0), sk = Math.sin(P.K || 0)
+    const turns = Math.min(N, Math.log(350) / lnW), rc = (1 + D) / 2, a = (1 - D) / 2, angStart = -turns * TAU
+    const nSeg = Math.max(1, Math.ceil(turns * 2 - 1e-6))
+    const segW = new Float32Array(24); let sumw = 0
+    for (let m = 0; m < nSeg; m++) { const fr = m < nSeg - 1 ? 1 : (turns * 2 - (nSeg - 1)); segW[m] = fr * Math.max(.18, Math.exp(-lnW * .3 * m)); sumw += segW[m] }
+    const rAng = [], rSeg = [], rF = []
+    for (let m = nSeg - 1; m >= 0; m--) {
+      const n = Math.max(3, Math.min(110, Math.round(maxV * segW[m] / sumw)))
+      const a0 = m === nSeg - 1 ? angStart : -(m + 1) * Math.PI, a1 = -m * Math.PI
+      for (let k = 0; k < n; k++) { rAng.push(a0 + (a1 - a0) * k / n); rSeg.push(m); rF.push(k / n) }
+    }
+    rAng.push(0); rSeg.push(0); rF.push(1)
+    const nR = rAng.length
+    const tl = Math.min(.6, turns * .3) * TAU
+    const oG = P.orn[0], oC = P.orn[1], oR = P.orn[2], oK = P.orn[3]
+    /* mouth opening along the sweep: 0 at the apex, eased up to full over tl */
+    const taperAt = g => ramp(angStart, angStart + tl, g) ** .6
+    /* normalised radius² of (r,y) inside the tube section laid down at angle gPrev
+     * (< 1 means inside), or null when that section is still a closed point */
+    const sectionNorm = (r, y, gPrev) => {
+      const open = taperAt(gPrev)
+      if (open < .03) return null
+      const grow = Math.exp(lnW * gPrev / TAU)
+      const out = r / grow - rc, down = -y / grow - T * rc
+      const along = out * ck + down * sk, across = (down * ck - out * sk) / S
+      return (along * along + across * across) / ((a * open) ** 2)
+    }
+    /* a vertex is buried when one of the two previous whorls already encloses it;
+     * only whorls that exist (k·τ within the N-turn sweep) are tested */
+    const BACK = [TAU, 2 * TAU]
+    const buried = (r, y, g) => {
+      const reach = Math.min(2, Math.floor((g + N * TAU) / TAU))
+      return BACK.slice(0, Math.max(0, reach)).some(off => { const n = sectionNorm(r, y, g - off); return n !== null && n < .95 }) ? 1 : 0
+    }
+    const vx = new Float32Array(nR * nu * 3)
+    const bur = new Uint8Array(nR * nu)
+    let j = 0, vi = 0, rmax = 0, xmin = 1e9, xmax = -1e9, ymin = 1e9, ymax = -1e9, zmin = 1e9, zmax = -1e9
+    for (let i = 0; i < nR; i++) {
+      const ang = rAng[i], s = Math.exp(lnW * ang / TAU), ca = Math.cos(ang), sa = Math.sin(ang)
+      const tp = taperAt(ang), th = N * TAU + ang
+      const ribA = oR ? Math.cos(th * 9) : 0, kn = oK ? Math.pow(Math.max(0, Math.cos(th * 8)), 2) : 0
+      for (let u = 0; u < nu; u++) {
+        const disp = 1 + oC * .05 * this.cord[u] + oR * .075 * ribA * this.ribm[u] + oK * .2 * kn * this.knob[u]
+        const rad = a * tp * disp
+        const cc = rad * this.cph[u], ee = S * rad * this.sph[u]
+        let r = s * (rc + cc * ck - ee * sk); if (r < 0) r = 0
+        const y = -s * (T * rc + cc * sk + ee * ck)
+        const X = r * ca, Z = r * sa
+        vx[j] = X; vx[j + 1] = y; vx[j + 2] = Z; j += 3
+        bur[vi++] = buried(r, y, ang)
+        if (r > rmax) rmax = r
+        if (X < xmin) xmin = X; if (X > xmax) xmax = X
+        if (Z < zmin) zmin = Z; if (Z > zmax) zmax = Z
+        if (y < ymin) ymin = y; if (y > ymax) ymax = y
+      }
+    }
+    const xc = (xmin + xmax) / 2, yc = (ymin + ymax) / 2, zc = (zmin + zmax) / 2
+    let r2 = 0
+    for (let i = 0; i < j; i += 3) { const dd = (vx[i] - xc) ** 2 + (vx[i + 1] - yc) ** 2 + (vx[i + 2] - zc) ** 2; if (dd > r2) r2 = dd }
+    const rad = Math.sqrt(r2)
+    /* quads with normals + centres + pigment */
+    const qi = [], qn = [], qc = [], qa = []
+    const pat = P.pat, anyPat = pat[0] + pat[1] + pat[2] + pat[3] > .004
+    const dph = TAU / nu
+    for (let i = 0; i < nR - 1; i++) {
+      const angM = (rAng[i] + rAng[i + 1]) * .5, sM = Math.exp(lnW * angM / TAU)
+      const ccx = sM * rc * Math.cos(angM), ccy = -sM * T * rc, ccz = sM * rc * Math.sin(angM)
+      const th = N * TAU + angM, age = angM / angStart
+      for (let u = 0; u < nu; u++) {
+        const u1 = u + 1 === nu ? 0 : u + 1
+        const A = i * nu + u, Bq = i * nu + u1, Cq = (i + 1) * nu + u1, Dq = (i + 1) * nu + u
+        if (bur[A] && bur[Bq] && bur[Cq] && bur[Dq]) continue
+        /* normal + centre */
+        const a3 = A * 3, b3 = Bq * 3, c3 = Cq * 3, d3 = Dq * 3
+        const d1x = vx[c3] - vx[a3], d1y = vx[c3 + 1] - vx[a3 + 1], d1z = vx[c3 + 2] - vx[a3 + 2]
+        const d2x = vx[d3] - vx[b3], d2y = vx[d3 + 1] - vx[b3 + 1], d2z = vx[d3 + 2] - vx[b3 + 2]
+        let nx = d1y * d2z - d1z * d2y, ny = d1z * d2x - d1x * d2z, nz = d1x * d2y - d1y * d2x
+        let len = Math.sqrt(nx * nx + ny * ny + nz * nz); if (len < 1e-14) continue
+        const cx = (vx[a3] + vx[b3] + vx[c3] + vx[d3]) * .25, cy = (vx[a3 + 1] + vx[b3 + 1] + vx[c3 + 1] + vx[d3 + 1]) * .25, cz = (vx[a3 + 2] + vx[b3 + 2] + vx[c3 + 2] + vx[d3 + 2]) * .25
+        if (nx * (cx - ccx) + ny * (cy - ccy) + nz * (cz - ccz) < 0) len = -len
+        qi.push(A, Bq, Cq, Dq)
+        qn.push(nx / len, ny / len, nz / len)
+        qc.push(cx, cy, cz)
+        if (anyPat) {
+          const dth = (rAng[i + 1] - rAng[i]) * .25
+          let c0 = 0, c1 = 0, c2 = 0
+          shellColour(this._c, th - dth, (u + .25) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th + dth, (u + .25) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th - dth, (u + .75) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          shellColour(this._c, th + dth, (u + .75) * dph, i, age, -angM, pat, oG); c0 += this._c[0]; c1 += this._c[1]; c2 += this._c[2]
+          qa.push(c0 * .25, c1 * .25, c2 * .25)
+        } else {
+          shellColour(this._c, th, (u + .5) * dph, i, age, -angM, pat, oG)
+          qa.push(this._c[0], this._c[1], this._c[2])
+        }
+      }
+    }
+    this.mesh = { vx, bur, qi: new Uint32Array(qi), qn: new Float32Array(qn), qc: new Float32Array(qc), qa: new Float32Array(qa), nV: nR * nu, nQ: qi.length / 4, nR, rAng: Float32Array.from(rAng), xc, yc, zc, rad }
+    return this.mesh
+  }
+  /* ease the params toward Tg, rebuild, ease the camera. */
+  step(dt) {
+    let moved = false
+    if (this.Tg) {
+      this.morphT += dt
+      const k = 1 - Math.exp(-dt * 4)
+      const P = this.P, T = this.Tg
+      for (const key of ['lw', 'D', 'T', 'S', 'N', 'K']) P[key] += (T[key] - P[key]) * k
+      for (let i = 0; i < 4; i++) { P.orn[i] += (T.orn[i] - P.orn[i]) * k; P.pat[i] += (T.pat[i] - P.pat[i]) * k }
+      let done = true
+      for (const key of ['lw', 'D', 'T', 'S', 'N', 'K']) if (Math.abs(P[key] - T[key]) > .001) done = false
+      if (done) { this.P = JSON.parse(JSON.stringify(this.Tg)); this.Tg = null }
+      this.build(); moved = true
+    }
+    this.yaw += (this.yawT - this.yaw) * (1 - Math.exp(-dt * 3))
+    this.pitch += (this.pitchT - this.pitch) * (1 - Math.exp(-dt * 3))
+    return moved
+  }
+}
+;
+
+const stage = document.getElementById('stage'), cv = document.getElementById('cv'), g = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+const sh = new Shell(44, 200);
+
+/* plinth pre-render: a linen-topped drum, rebuilt on resize */
+const plinth = document.createElement('canvas');
+const geo = { cx: 0, cy: 0, scale: 1, py: 0, rx: 0, ry: 0 };
+function resize() {
+  const r = stage.getBoundingClientRect();
+  dpr = Math.min(2, devicePixelRatio || 1);
+  W = Math.max(200, r.width); H = Math.max(200, r.height);
+  cv.width = plinth.width = Math.round(W * dpr);
+  cv.height = plinth.height = Math.round(H * dpr);
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  geo.scale = Math.min(W * .46, H * .44);
+  geo.cx = W * .5; geo.cy = H * .43;
+  geo.py = H * .895; geo.rx = Math.min(W * .4, geo.scale * 1.15); geo.ry = geo.rx * .15;
+  const p = plinth.getContext('2d');
+  p.setTransform(dpr, 0, 0, dpr, 0, 0); p.clearRect(0, 0, W, H);
+  const px = geo.cx, py = geo.py, rx = geo.rx, ry = geo.ry;
+  /* woven speckle tile */
+  const t = document.createElement('canvas'); t.width = t.height = 4;
+  const tg = t.getContext('2d');
+  tg.fillStyle = 'rgba(110,84,54,.13)'; tg.fillRect(0, 0, 4, 1);
+  tg.fillStyle = 'rgba(110,84,54,.07)'; tg.fillRect(0, 2, 4, 1);
+  tg.fillStyle = 'rgba(255,255,255,.3)'; tg.fillRect(1, 3, 1, 1);
+  const weave = p.createPattern(t, 'repeat');
+  /* drum side */
+  const gr = p.createLinearGradient(px - rx, 0, px + rx, 0);
+  gr.addColorStop(0, '#b3966c'); gr.addColorStop(.16, '#d6bd94'); gr.addColorStop(.44, '#e9d7b4');
+  gr.addColorStop(.8, '#cfb68c'); gr.addColorStop(1, '#a88a62');
+  p.beginPath(); p.moveTo(px - rx, py); p.lineTo(px - rx, H); p.lineTo(px + rx, H); p.lineTo(px + rx, py);
+  p.ellipse(px, py, rx, ry, 0, 0, Math.PI, false); p.closePath();
+  p.fillStyle = gr; p.fill(); p.fillStyle = weave; p.fill();
+  /* drum top */
+  p.beginPath(); p.ellipse(px, py, rx, ry, 0, 0, TAU);
+  const tg2 = p.createLinearGradient(px - rx, py - ry, px + rx, py + ry);
+  tg2.addColorStop(0, '#f8f0de'); tg2.addColorStop(1, '#e7d8b9');
+  p.fillStyle = tg2; p.fill();
+  p.save(); p.clip(); p.translate(px, py); p.scale(1, .32); p.rotate(.5);
+  p.fillStyle = weave; p.fillRect(-rx * 2, -rx * 2, rx * 4, rx * 4); p.restore();
+  p.strokeStyle = 'rgba(96,72,44,.4)'; p.lineWidth = 1;
+  p.beginPath(); p.ellipse(px, py, rx, ry, 0, 0, Math.PI, false); p.stroke();
+  p.strokeStyle = 'rgba(255,255,255,.8)';
+  p.beginPath(); p.ellipse(px, py, rx - 1, ry - 1, 0, Math.PI, TAU, false); p.stroke();
+  /* faint drafting grid over the wall — the bench drawing the specimen stands on */
+  const step = 46, gx0 = (W % step) / 2
+  p.fillStyle = 'rgba(40,48,44,.05)'
+  for (let x = gx0; x < W; x += step) p.fillRect(x, 0, 1, H * .92)
+  for (let y = 18; y < H * .92; y += step) p.fillRect(0, y, W, 1)
+  p.fillStyle = 'rgba(40,48,44,.08)'
+  for (let x = gx0; x < W; x += step * 4) p.fillRect(x, 0, 1, H * .92)
+  /* the bench drawing the specimen stands in front of: a spoked wheel, to scale */
+  const wx = geo.cx, wy = geo.cy, wr = Math.min(geo.scale * 1.1, geo.py - geo.cy - 6)
+  p.save()
+  p.strokeStyle = 'rgba(31,92,69,.22)'; p.lineWidth = 1
+  p.beginPath(); p.arc(wx, wy, wr, 0, TAU); p.stroke()
+  p.beginPath(); p.arc(wx, wy, wr * .93, 0, TAU); p.stroke()
+  p.strokeStyle = 'rgba(31,92,69,.16)'
+  p.beginPath(); p.arc(wx, wy, wr * .13, 0, TAU); p.stroke()
+  p.beginPath(); p.arc(wx, wy, wr * .05, 0, TAU); p.stroke()
+  const SPOKES = 28
+  for (let i = 0; i < SPOKES; i++) {
+    const a0 = TAU * i / SPOKES, a1 = a0 + TAU / SPOKES * .5
+    p.beginPath()
+    p.moveTo(wx + Math.cos(a0) * wr * .13, wy + Math.sin(a0) * wr * .13)
+    p.lineTo(wx + Math.cos(a1) * wr * .93, wy + Math.sin(a1) * wr * .93)
+    p.stroke()
+  }
+  /* valve stem, and a dashed construction circle like a drawing sheet */
+  const va = -1.15
+  p.beginPath(); p.moveTo(wx + Math.cos(va) * wr * .93, wy + Math.sin(va) * wr * .93)
+  p.lineTo(wx + Math.cos(va) * wr * .84, wy + Math.sin(va) * wr * .84); p.stroke()
+  p.setLineDash([5, 7]); p.strokeStyle = 'rgba(31,92,69,.14)'
+  p.beginPath(); p.arc(wx, wy, wr * 1.07, 0, TAU); p.stroke()
+  p.setLineDash([]); p.restore()
+  let s = 41;
+  const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  p.fillStyle = 'rgba(40,48,44,.05)'
+  for (let i = 0; i < 140; i++) {
+    const x = rnd() * W, y = rnd() * H * .92, w = .6 + rnd() * 1.6;
+    p.fillRect(x, y, w, .7);
+  }
+}
+
+/* daylight through a tall window, sliding slowly across the wall */
+function windowLight(t) {
+  const cx = W * (.3 + .025 * Math.sin(t * .00003)), cw = Math.min(W * .62, 720);
+  g.save();
+  g.translate(cx, H * .28); g.transform(1, 0, -.3, 1, 0, 0);
+  const lg = g.createLinearGradient(0, -H * .55, 0, H * .5);
+  lg.addColorStop(0, 'rgba(255,252,244,.5)'); lg.addColorStop(.55, 'rgba(255,252,244,.22)'); lg.addColorStop(1, 'rgba(255,252,244,0)');
+  g.fillStyle = lg;
+  g.fillRect(-cw / 2, -H, cw * .3, H * 1.6);
+  g.fillRect(-cw * .02, -H, cw * .3, H * 1.6);
+  /* the pale bars of the mullions */
+  g.fillStyle = 'rgba(244,236,221,.4)';
+  g.fillRect(-cw * .18, -H, cw * .026, H * 1.6);
+  g.fillRect(cw * .32 - cw * .026, -H, cw * .026, H * 1.6);
+  g.restore();
+}
+addEventListener('resize', resize); resize();
+sh.loadPreset(SHELLS[0], true);
+
+/* ---------- camera drag + inertia + truing stand + daylight ---------- */
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let drag = null, holdN = 0, velY = 0, velP = 0, lastTouch = -1e9;
+let dayX = 0, dayY = 0, dayTX = 0, dayTY = 0;
+let turntable = true, dayOn = true;
+cv.addEventListener('pointerdown', e => {
+  drag = { x: e.clientX, y: e.clientY, moved: 0 };
+  velY = velP = 0;
+  cv.setPointerCapture(e.pointerId); cv.classList.add('drag');
+  lastTouch = performance.now();
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  drag.x = e.clientX; drag.y = e.clientY; drag.moved += Math.abs(dx) + Math.abs(dy);
+  sh.yawT += dx * .011;
+  sh.pitchT = clamp(sh.pitchT + dy * .011, -.2, 1.5);
+  velY = velY * .5 + dx * .011 * .5; velP = velP * .5 + dy * .011 * .5;
+  lastTouch = performance.now();
+});
+function endDrag() { drag = null; cv.classList.remove('drag'); lastTouch = performance.now() }
+cv.addEventListener('pointerup', endDrag);
+cv.addEventListener('pointercancel', endDrag);
+/* pointer steers the daylight falling across the specimen */
+addEventListener('pointermove', e => {
+  if (e.pointerType === 'touch') return;
+  const r = stage.getBoundingClientRect();
+  dayTX = clamp((e.clientX - (r.left + r.width / 2)) / (innerWidth * .5), -1, 1);
+  dayTY = clamp((e.clientY - (r.top + r.height / 2)) / (innerHeight * .6), -1, 1);
+}, { passive: true });
+document.getElementById('kSpin').addEventListener('click', function () {
+  turntable = !turntable; this.setAttribute('aria-pressed', turntable ? 'true' : 'false');
+});
+document.getElementById('kDay').addEventListener('click', function () {
+  dayOn = !dayOn; this.setAttribute('aria-pressed', dayOn ? 'true' : 'false');
+  if (!dayOn) dayTX = dayTY = 0;
+});
+
+/* ---------- drawers + params ---------- */
+const dBox = document.getElementById('drawers'), pBox = document.getElementById('params'),
+  noteEl = document.getElementById('noteTxt'),
+  lbN = document.getElementById('lbName'), lbL = document.getElementById('lbLatin'),
+  lbAcc = document.getElementById('acc');
+const meta = copy.drawers || {};
+const label = p => ({ name: (meta[p.num] || {}).name || p.name, latin: (meta[p.num] || {}).latin || p.latin });
+SHELLS.forEach((p, i) => {
+  const b = document.createElement('button'), tag = label(p);
+  b.type = 'button'; b.className = 'drawer'; b.dataset.i = i;
+  b.innerHTML = '<span class="tag"><span class="num">' + (p.year || p.num) + '</span><span class="nm">' + tag.name + '</span><span class="la">' + tag.latin + '</span></span>';
+  b.onclick = () => { sh.loadPreset(SHELLS[i]); active = i; syncUI() };
+  dBox.appendChild(b);
+});
+let active = 0;
+const lb = { W: document.getElementById('lbW'), D: document.getElementById('lbD'), T: document.getElementById('lbT'), S: document.getElementById('lbS'), N: document.getElementById('lbN'), P: document.getElementById('lbProvince'), C: document.getElementById('lbCoil'), U: document.getElementById('lbSurf') };
+function fmtW(lw) { const v = Math.pow(10, lw); return v < 10 ? v.toFixed(2) : v < 1000 ? String(Math.round(v)) : v.toExponential(1).replace('e+', '×10^') }
+function syncUI() {
+  for (const b of dBox.children) b.classList.toggle('on', +b.dataset.i === active);
+  const p = SHELLS[active], m = meta[p.num] || {};
+  const tag = label(p); lbN.textContent = tag.name; lbL.textContent = tag.latin;
+  lbAcc.textContent = (copy.accLeft || 'Case 8') + ' · ' + (copy.drawerWord || 'Section') + ' ' + p.num;
+  lb.P.textContent = m.province || ''; lb.C.textContent = m.coiling || ''; lb.U.textContent = m.surface || '';
+  noteEl.textContent = m.note || p.note;
+}
+syncUI();
+
+const P_LABELS = [
+  ['lw', 'W', 'legW', v => fmtW(v), [0, 4]],
+  ['D', 'D', 'legD', v => v.toFixed(2), [0, 1]],
+  ['T', 'T', 'legT', v => (v / 2).toFixed(2), [0, 1]],
+  ['S', 'S', 'legS', v => v.toFixed(2), [0, 3.5]],
+  ['N', 'n', 'legN', v => v.toFixed(1), [0, 10]],
+  ['K', 'K', 'legK', v => v.toFixed(2), [0, 1]],
+];
+const legs = copy.legs || {};
+function params() {
+  const P = sh.P;
+  lb.W.textContent = fmtW(P.lw); lb.D.textContent = P.D.toFixed(2);
+  lb.T.textContent = (P.T / 2).toFixed(2); lb.S.textContent = P.S.toFixed(2);
+  lb.N.textContent = P.N.toFixed(1).replace('.0', '');
+  if (!pBox.children.length) {
+    pBox.innerHTML = P_LABELS.map(([k, sym, lk]) =>
+      '<div class="prow"><span class="sym">' + sym + '</span><span class="leg">' + (legs[lk] || k) + '</span><div class="track"><i></i></div><output></output></div>'
+    ).join('');
+  }
+  P_LABELS.forEach(([k, , , f, rng], i) => {
+    const row = pBox.children[i], v = P[k];
+    const pc = clamp((v - rng[0]) / (rng[1] - rng[0]), 0, 1) * 100;
+    row.querySelector('.track').style.setProperty('--pc', pc.toFixed(1) + '%');
+    row.querySelector('output').textContent = f(v);
+  });
+}
+params();
+
+/* ---------- render ---------- */
+const DIST = 4.6;
+function draw() {
+  const M = sh.mesh; if (!M) return;
+  g.clearRect(0, 0, W, H);
+  windowLight(performance.now());
+  g.drawImage(plinth, 0, 0, W, H);
+  /* soft ground shadow on the bench block, leaning away from the daylight */
+  g.save();
+  g.translate(geo.cx - dayX * 18 + 8, geo.py + 2);
+  g.scale(1, geo.ry / geo.rx * 1.05);
+  const sw = geo.scale * 1.05;
+  const shad = g.createRadialGradient(0, 0, sw * .06, 0, 0, sw);
+  shad.addColorStop(0, 'rgba(28,26,22,' + (.34 + holdN * .1).toFixed(3) + ')');
+  shad.addColorStop(.55, 'rgba(28,26,22,.12)'); shad.addColorStop(1, 'rgba(28,26,22,0)');
+  g.fillStyle = shad; g.beginPath(); g.arc(0, 0, sw, 0, TAU); g.fill();
+  g.restore();
+  /* camera basis from yaw/pitch */
+  const cy = Math.cos(sh.yaw), syv = Math.sin(sh.yaw), cp = Math.cos(sh.pitch), sp = Math.sin(sh.pitch);
+  const r00 = cy, r01 = syv * sp, r02 = syv * cp;
+  const r10 = 0, r11 = cp, r12 = -sp;
+  const r20 = -syv, r21 = cy * sp, r22 = cy * cp;
+  const { vx, qi, qn, qc, qa, nV, nQ, xc, yc, zc, rad } = M;
+  const ir = 1 / rad, sc = geo.scale;
+  const cx0 = geo.cx, cy0 = geo.cy;
+  const sx = draw._sx || (draw._sx = new Float32Array(nV * 2));
+  for (let i = 0, j = 0, k = 0; i < nV; i++, j += 3, k += 2) {
+    const x = (vx[j] - xc) * ir, y = (vx[j + 1] - yc) * ir, z = (vx[j + 2] - zc) * ir;
+    const pz = r20 * x + r21 * y + r22 * z, pk = sc * DIST / (DIST - pz);
+    sx[k] = cx0 + (r00 * x + r01 * y + r02 * z) * pk;
+    sx[k + 1] = cy0 - (r10 * x + r11 * y + r12 * z) * pk;
+  }
+  /* light follows the daylight, upper-left-front by default; hold lifts it a touch */
+  const lx = -.5 + dayX * .4, ly = .62 - dayY * .34 + holdN * .06, lz = .66;
+  const ll = Math.hypot(lx, ly, lz);
+  const L = [lx / ll, ly / ll, lz / ll];
+  const hl = Math.hypot(L[0], L[1], L[2] + 1);
+  const hx = L[0] / hl, hy = L[1] / hl, hz = (L[2] + 1) / hl;
+  const Lx = r00 * L[0] + r10 * L[1] + r20 * L[2], Ly = r01 * L[0] + r11 * L[1] + r21 * L[2], Lz = r02 * L[0] + r12 * L[1] + r22 * L[2];
+  const Hx = r00 * hx + r10 * hy + r20 * hz, Hy = r01 * hx + r11 * hy + r21 * hz, Hz = r02 * hx + r12 * hy + r22 * hz;
+  const camx = r20 * DIST * rad + xc, camy = r21 * DIST * rad + yc, camz = r22 * DIST * rad + zc;
+  const NB = 1024, cnt = new Int32Array(NB + 2), key = new Int32Array(nQ), order = new Uint32Array(nQ);
+  for (let q = 0, q3 = 0; q < nQ; q++, q3 += 3) {
+    const face = qn[q3] * (camx - qc[q3]) + qn[q3 + 1] * (camy - qc[q3 + 1]) + qn[q3 + 2] * (camz - qc[q3 + 2]);
+    const d = ((qc[q3] - xc) * r20 + (qc[q3 + 1] - yc) * r21 + (qc[q3 + 2] - zc) * r22) * ir;
+    let b = ((d + 1.05) * 487) | 0; if (b < 0) b = 0; if (b >= NB) b = NB - 1;
+    key[q] = face > 0 ? b + 1 : -(b + 2); cnt[b + 1]++;
+  }
+  for (let i = 0; i < NB; i++) cnt[i + 1] += cnt[i];
+  const total = cnt[NB];
+  for (let q = 0; q < nQ; q++) { const k = key[q]; const b = k > 0 ? k - 1 : -k - 2; order[cnt[b]++] = q }
+  for (let i = 0; i < total; i++) {
+    const q = order[i], q3 = q * 3, front = key[q] > 0;
+    let ndl = qn[q3] * Lx + qn[q3 + 1] * Ly + qn[q3 + 2] * Lz;
+    let ndh = qn[q3] * Hx + qn[q3 + 1] * Hy + qn[q3 + 2] * Hz;
+    if (!front) { ndl = -ndl; ndh = -ndh }
+    let dif = ndl * .5 + .5; dif *= dif; if (ndh < 0) ndh = 0;
+    let p = ndh * ndh; p *= p; p *= p;
+    const spec = (p * p * p * p * p * .42 + p * .06) / (1 + p * p * p * .5);
+    const r = qa[q3] * (.5 + .56 * dif) + 255 * spec;
+    const gg = qa[q3 + 1] * (.42 + .62 * dif) + 250 * spec;
+    const b = qa[q3 + 2] * (.4 + .63 * dif) + 240 * spec;
+    const col = 'rgb(' + (r > 255 ? 255 : r | 0) + ',' + (gg > 255 ? 255 : gg | 0) + ',' + (b > 255 ? 255 : b | 0) + ')';
+    g.fillStyle = col; g.strokeStyle = col;
+    g.beginPath();
+    let k = qi[q * 4] * 2; g.moveTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 1] * 2; g.lineTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 2] * 2; g.lineTo(sx[k], sx[k + 1]);
+    k = qi[q * 4 + 3] * 2; g.lineTo(sx[k], sx[k + 1]);
+    g.closePath(); g.fill(); g.stroke();
+  }
+}
+
+/* ---------- main loop ---------- */
+const CAPTURING=new URLSearchParams(location.search).has('capture')
+let frames = 0;
+const t0 = performance.now();
+function frame(now) {
+  sh.step(1 / 60);
+  /* hold response: pointer resting on the specimen brings the daylight up a touch */
+  holdN += (((drag && drag.moved < 6) ? 1 : 0) - holdN) * .06;
+  /* release inertia */
+  if (!drag && (Math.abs(velY) > .0004 || Math.abs(velP) > .0004)) {
+    sh.yawT += velY; sh.pitchT = clamp(sh.pitchT + velP, -.2, 1.5);
+    velY *= .94; velP *= .94;
+  }
+  /* turntable: a choreographed entrance turn in the first 1.4 s that eases into a
+   * continuous slow drift; a drag pauses it, then it resumes on its own. */
+  if (turntable && !RM) {
+    const t = (now - t0) / 1000;
+    /* entrance: strong initial turn decelerating to the drift speed */
+    const enter = t < 1.4 ? .0045 * (1 - t / 1.4) : 0;
+    const pause = clamp((now - lastTouch - 1100) / 1600, 0, 1);
+    sh.yawT += (enter + .0016) * pause * (drag ? 0 : 1);
+  }
+  /* daylight easing */
+  if (dayOn) { dayX += (dayTX - dayX) * .07; dayY += (dayTY - dayY) * .07 }
+  else { dayX += (0 - dayX) * .07; dayY += (0 - dayY) * .07 }
+  draw();
+  if ((frames++ & 7) === 0) params();
+  requestAnimationFrame(frame);
+}
+if(!CAPTURING)requestAnimationFrame(frame);
+
+/* ---------- test hook ---------- */
+window.__errs=window.__errs||[];addEventListener('error',e=>window.__errs.push(String(e.message)))
+window.__scene = {
+  sh, SHELLS,
+  slug:'conch-cabinet',
+  step(n = 1, dt = 1 / 60) { for(let i=0;i<n;i++){sh.step(dt);draw()} },
+  load(i, instant = false) { active = i; sh.loadPreset(SHELLS[i], instant); syncUI() },
+  state() {
+    const M = sh.mesh;
+    return {
+      nV: M ? M.nV : 0, nQ: M ? M.nQ : 0, rad: M ? +M.rad.toFixed(3) : 0,
+      morphing: !!sh.Tg, preset: active,
+      yaw: +sh.yaw.toFixed(2), pitch: +sh.pitch.toFixed(2),
+      W: +Math.pow(10, sh.P.lw).toFixed(2), N: +sh.P.N.toFixed(1),
+    };
+  },
+  // deterministic capture contract used by the Lab cover recorder
+  ready:true,
+  cover:{fps:24,frames:288,posterAt:6},
+  script:(t)=>{const i=Math.min(SHELLS.length-1,Math.floor(t/(288/24/SHELLS.length)));if(i!==active)__scene.load(i,true);sh.yaw=t*.55;sh.pitch=.34;draw()},
+  inspect:()=>({errors:window.__errs?.length??0}),
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+{
+ "skill": "popup-book-fold",
+ "title": "Pop-up Book Fold",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 37.4,
+ "cost_usd": 0.5883,
+ "tokens": {
+  "input": 6908707,
+  "cached_input": 6828740,
+  "output": 58988,
+  "reasoning": 40330
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/popup-book-fold"
+}

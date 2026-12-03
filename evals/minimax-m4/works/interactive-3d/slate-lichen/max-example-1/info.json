@@ -1,0 +1,19 @@
+{
+ "skill": "slate-lichen",
+ "title": "Slate Lichen",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a hackathon’s final demo hour",
+ "entry": "index.html",
+ "minutes": 24.2,
+ "cost_usd": 0.6213,
+ "tokens": {
+  "input": 6490787,
+  "cached_input": 6427624,
+  "output": 80446,
+  "reasoning": 55178
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/slate-lichen"
+}

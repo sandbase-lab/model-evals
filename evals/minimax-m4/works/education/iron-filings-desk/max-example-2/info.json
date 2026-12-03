@@ -1,0 +1,19 @@
+{
+ "skill": "iron-filings-desk",
+ "title": "Iron Filings Desk",
+ "category": "education",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Lunar New Year dumpling-making family table",
+ "entry": "index.html",
+ "minutes": 36.0,
+ "cost_usd": 0.9113,
+ "tokens": {
+  "input": 9555897,
+  "cached_input": 9492864,
+  "output": 124590,
+  "reasoning": 88576
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/iron-filings-desk"
+}

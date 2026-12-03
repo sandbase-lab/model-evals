@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the murmuration
+flocking model, reed-bed backdrop and all artwork are authored in code for this example.
+Runs fully offline.
+-->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Heronwater — the last-light roost</title>
+<style>
+  * { box-sizing: border-box; margin: 0 }
+  html, body { height: 100% }
+  body { background: #141019; color: #efe0cd; overflow: hidden;
+         font-family: Georgia, 'Times New Roman', serif }
+  #scene { position: fixed; inset: 0 }
+  #scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block }
+  #bg, #reedsCv { pointer-events: none }
+  /* ---- light overlay chrome, floating over the dusk ---- */
+  .plate { position: absolute; left: 26px; bottom: 22px; pointer-events: none; z-index: 4 }
+  .plate h1 { font: italic 400 21px Georgia; letter-spacing: .02em;
+              text-shadow: 0 1px 10px rgba(0,0,0,.55) }
+  .plate p { margin-top: 4px; font: 10.5px "Courier New", monospace; letter-spacing: .06em;
+             color: rgba(240,222,196,.82); text-shadow: 0 1px 8px rgba(0,0,0,.6) }
+  .plate p em { font-style: normal; opacity: .5; padding: 0 5px }
+  .hint { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%);
+          font: 10px "Courier New", monospace; letter-spacing: .14em; white-space: nowrap;
+          color: rgba(242,224,198,.66); text-shadow: 0 1px 8px rgba(0,0,0,.6); z-index: 4;
+          pointer-events: none }
+  .ctl { position: absolute; right: 22px; bottom: 20px; display: flex; gap: 8px; z-index: 5 }
+  .act { appearance: none; border: 1px solid rgba(242,216,186,.34); background: rgba(22,14,15,.42);
+         color: #f2ddc0; font: 10px "Courier New", monospace; letter-spacing: .09em;
+         padding: 8px 13px; border-radius: 4px; cursor: pointer; backdrop-filter: blur(4px) }
+  .act:hover { background: rgba(70,44,36,.6); border-color: rgba(242,216,186,.66) }
+  #read { position: absolute; top: 14px; left: 26px; font: 10px "Courier New", monospace;
+          color: rgba(240,222,196,.75); pointer-events: none; z-index: 4;
+          text-shadow: 0 1px 7px rgba(0,0,0,.65) }
+  #read b { font-weight: 400; color: #fff2dd }
+  @media (max-width: 700px) {
+    .plate { left: 16px; bottom: 74px }
+    .hint { display: none }
+    .ctl { right: 12px; left: 12px; bottom: 14px; justify-content: flex-end }
+    .act { padding: 8px 10px; font-size: 9.5px }
+  }
+</style>
+</head>
+<body>
+<div id="scene">
+  <canvas id="bg"></canvas>
+  <canvas id="sky"></canvas>
+  <canvas id="reedsCv"></canvas>
+</div>
+<div id="read"><b id="ra">—</b> <span id="rdA"></span> · <b id="rl">0</b> <span id="rdL"></span> · <b id="rp"></b> · <b id="re"></b></div>
+<div class="plate">
+  <h1 id="doctitle"></h1>
+  <p id="count">—</p>
+</div>
+<div class="hint" id="hint"></div>
+<div class="ctl">
+  <button class="act" id="call"></button>
+  <button class="act" id="stoop"></button>
+  <button class="act" id="reset"></button>
+</div>
+<script type="module">
+/* flock.js — a murmuration: ~1500 starlings on a uniform-grid
+ * neighbourhood, two attractor lobes, a falcon that stoops, an
+ * agitation wave that travels through the flock, and a pour-into-the-
+ * reeds landing.
+ *
+ * Mechanism (grid-flock murmuration):
+ *   Typed arrays: px/py/vx/vy per bird; st[i] = 0 aloft / 1 pouring /
+ *     2 landed. A uniform grid gives O(1) neighbourhoods: each cell
+ *     holds Σpos/Σvel; a bird reads the 9 cells around itself plus up
+ *     to 7 near-samples for separation.
+ *   Three boid terms inside the cell radius: alignment (mean velocity),
+ *     cohesion toward the local centre of mass (with a crowd term that
+ *     turns repulsive when the neighbourhood gets too dense — the fabric
+ *     thins itself out), and separation within `sepD`.
+ *   Two attractor lobes A1/A2 orbit a slowly-drifting centre; each bird
+ *     homes to its nearer lobe once outside `R0`, with a tangential
+ *     swirl — the two-lobe pull is what folds the flock into ribbons.
+ *   Agitation wave: `wt[i]` counts a scare's age, `ws[i]` its strength;
+ *     a scared bird's bump `ws·sin(π·wt/16)` lifts its turn, and any
+ *     neighbour whose `exc` exceeds .16 catches a weaker scare — the
+ *     wave travels, not teleports.
+ *   Falcon: a stooping predator pushes birds radially with a 1/d falloff
+ *     plus a perpendicular term that splits the flock left/right of the
+ *     dive line, and seeds `wt` scares where it passes.
+ *   Landing: `callDown` lerps the lobes to the roost `rx/hoverY`; inside
+ *     the radius birds switch to `st=1`, pour down a neck that fans into
+ *     per-bird `landY`, then `st=2` asleep.
+ */
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let a = seed | 0
+  return () => {
+    a |= 0; a = a + 0x6D2B79F5 | 0
+    let t = Math.imul(a ^ a >>> 15, 1 | a)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+const gauss = R => (R() + R() + R() + R() - 2) * 1.8
+const OX = [0, -1, 1, 0, 0, -1, 1, -1, 1], OY = [0, 0, 0, -1, 1, -1, -1, 1, 1]
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t) }
+
+class Flock {
+  constructor(W, H, R, opts = {}) {
+    this.W = W; this.H = H; this.R = R
+    this.S = opts.S || Math.min(W, H) / 480
+    this.N = opts.n || 3000
+    const N = this.N
+    this.px = new Float32Array(N); this.py = new Float32Array(N)
+    this.vx = new Float32Array(N); this.vy = new Float32Array(N)
+    this.st = new Uint8Array(N)          /* 0 aloft, 1 pouring, 2 landed */
+    this.wt = new Float32Array(N)        /* scare age */
+    this.ws = new Float32Array(N)        /* scare strength */
+    this.zo = new Float32Array(N); this.zz = new Float32Array(N)
+    this.ph = new Float32Array(N); this.ag = new Float32Array(N)
+    this.off = new Float32Array(N); this.landY = new Float32Array(N)
+    this.cellOf = new Int32Array(N)
+    /* grid */
+    this.cell = Math.max(24 * this.S, 18)
+    this.cols = Math.ceil(W / this.cell) + 2
+    this.rows = Math.ceil(H / this.cell) + 2
+    const nc = this.cols * this.rows
+    this.cnt = new Int32Array(nc); this.start = new Int32Array(nc); this.cursor = new Int32Array(nc)
+    this.cSx = new Float32Array(nc); this.cSy = new Float32Array(nc)
+    this.cSu = new Float32Array(nc); this.cSv = new Float32Array(nc)
+    this.dens = new Float32Array(nc)
+    this.sorted = new Int32Array(N)
+    /* attractors + roost: the waterline sits low on the frame; the
+     * reed band begins just under it and the fringe climbs up over it */
+    this.horizon = H * .76; this.reedTop = this.horizon + 18 * this.S
+    this.rx = W * .55; this.hoverY = this.horizon * .55
+    this.A1x = W * .5; this.A1y = this.horizon * .5
+    this.A2x = W * .5; this.A2y = this.horizon * .5
+    this.phase = 'fly'; this.phT = 0; this.T = 0
+    this.frame = 0
+    /* falcon + pointer: the pointer is a hunting bird that glides toward
+     * the cursor and unsettles the fabric it crosses; stoop() dives through */
+    this.falcon = { x: -999, y: -999, vx: 0, vy: 0, stoop: 0, cool: 0 }
+    this.ptr = { x: 0, y: 0, on: false }
+    this.pf = { x: -999, y: -999 }
+    this.events = []; this.aloft = 0; this.onScreen = 0; this.landed = 0
+    this.nextSeed = 4
+    for (let i = 0; i < N; i++) this.initBird(i)
+    this.streamIn()
+  }
+  initBird(i) {
+    const R = this.R
+    this.zo[i] = R(); this.ph[i] = R() * TAU
+    this.ag[i] = 0; this.wt[i] = 0; this.ws[i] = 0
+    this.off[i] = gauss(R) * 150 * this.S
+    this.landY[i] = this.reedTop + 6 * this.S + R() * 20 * this.S
+  }
+  streamIn() {
+    const R = this.R, W = this.W, H = this.H, S = this.S
+    const vm = 3.6 * S
+    for (let i = 0; i < this.N; i++) {
+      const f = i / this.N
+      const wob = Math.sin(f * 8.2) * H * .06 + Math.sin(f * 21) * H * .018
+      this.px[i] = W + 30 + f * Math.max(W * .95, 700 * S) + R() * 60
+      this.py[i] = H * .3 + wob + gauss(R) * (10 + 26 * Math.sin(f * PI)) * S
+      this.vx[i] = -vm * (1.2 + R() * .3); this.vy[i] = (R() - .5) * .6
+      this.st[i] = 0; this.initBird(i)
+    }
+  }
+  callDown() { if (this.phase !== 'fly') return; this.phase = 'down'; this.phT = 0; this.ev('call') }
+  flush() {
+    this.phase = 'fly'; this.phT = 0
+    const R = this.R, S = this.S
+    for (let i = 0; i < this.N; i++) {
+      if (this.st[i] === 2) {
+        const late = Math.pow(R(), 1.25)
+        this.px[i] = this.rx + this.off[i] * (.3 + .5 * late) + gauss(R) * 10 * S
+        this.py[i] = this.reedTop + 12 + late * 640 * S
+        this.vx[i] = this.off[i] * .011 + gauss(R) * .9 * S; this.vy[i] = -4.6 * S
+        this.wt[i] = 1; this.ws[i] = 1
+      }
+      this.st[i] = 0
+    }
+    this.ev('flush')
+  }
+  stoop() {
+    const f = this.falcon, R = this.R
+    f.x = this.W * (0.2 + R() * .6); f.y = -40
+    const tx = this.W * (0.3 + R() * .4), ty = this.horizon * (0.5 + R() * .3)
+    const d = Math.hypot(tx - f.x, ty - f.y) || 1
+    f.vx = (tx - f.x) / d * 9 * this.S; f.vy = (ty - f.y) / d * 9 * this.S
+    f.stoop = 1; f.cool = 0
+    this.ev('stoop', { x: f.x })
+  }
+  ev(t, x) { this.events.push({ t, ...x }) }
+  updateAttractors(k) {
+    const t = this.T, W = this.W, S = this.S
+    /* the centre drifts across most of the sky so the flock sweeps
+     * left and right through the frame, not a fixed corner */
+    let ax = W * .5 + W * .3 * Math.sin(t * .118 + .4) + W * .08 * Math.sin(t * .31)
+    let ay = this.horizon * .54 + this.horizon * .13 * Math.sin(t * .171 + 1.1) + this.horizon * .04 * Math.sin(t * .43)
+    const th = t * .083 + .6, s = Math.sin(t * .127 - 1.0)
+    let sep = s > 0 ? s * s * Math.min(W * .24, 330 * S) : 0
+    if (this.phase !== 'fly') {
+      const e = smooth(0, 3.2, this.phT)
+      ax = lerp(ax, this.rx, e); ay = lerp(ay, this.hoverY, e); sep *= 1 - e
+    }
+    this.A1x = ax + Math.cos(th) * sep; this.A1y = ay + Math.sin(th) * sep * .45
+    this.A2x = ax - Math.cos(th) * sep; this.A2y = ay - Math.sin(th) * sep * .45
+  }
+  step(k) {
+    const N = this.N, W = this.W, S = this.S, cell = this.cell
+    const r2 = cell * cell, sepD = 11 * S, sep2 = sepD * sepD
+    const VMAX = 3.6 * S, VMIN = 2.1 * S, floorY = this.horizon - 26 * S
+    const f = this.falcon, stooping = f.stoop > 0
+    const FR = (stooping ? 165 : 112) * S, FR2 = FR * FR
+    const FLEE = (stooping ? 2.6 : 1.25) * S
+    const fsp = Math.hypot(f.vx, f.vy) || 1, fhx = f.vx / fsp, fhy = f.vy / fsp
+    const down = this.phase === 'down'
+    const relP = down ? (0.007 + this.phT * 0.0065) * k : 0
+    const relAll = down && this.phT > 13 ? 0.04 * k : 0
+    const R0 = (down ? 26 : 44) * S, swirl = 0.016 * S * Math.sin(this.T * 0.21)
+    const f1 = 0.0043 / S, f2 = 0.0051 / S, f3 = 0.0027 / S
+    const tcap = 0.15 * S, ceilY = this.horizon * 0.2
+    const hn0 = Math.max(10, N * 9 * cell * cell / (0.17 * W * this.horizon)) * (down ? 2.2 : 1)
+    const cols = this.cols, rows = this.rows
+    const { cnt, start, cursor, cSx, cSy, cSu, cSv, dens, cellOf, sorted } = this
+    const { px, py, vx, vy, st, wt, ws, zo, zz, ph, ag, off, landY } = this
+    cnt.fill(0); cSx.fill(0); cSy.fill(0); cSu.fill(0); cSv.fill(0)
+    for (let i = 0; i < N; i++) {
+      if (st[i] === 2) { cellOf[i] = -1; continue }
+      const cx = Math.floor(px[i] / cell) + 1, cy = Math.floor(py[i] / cell) + 1
+      if (cx < 0 || cy < 0 || cx >= cols || cy >= rows) { cellOf[i] = -1; continue }
+      const c = cy * cols + cx; cellOf[i] = c; cnt[c]++
+      cSx[c] += px[i]; cSy[c] += py[i]; cSu[c] += vx[i]; cSv[c] += vy[i]
+    }
+    let acc = 0
+    for (let c = 0; c < cnt.length; c++) { start[c] = acc; cursor[c] = acc; acc += cnt[c]; dens[c] += (cnt[c] - dens[c]) * .3 }
+    for (let i = 0; i < N; i++) { const c = cellOf[i]; if (c >= 0) sorted[cursor[c]++] = i }
+    let sAl = 0, sOn = 0, sLand = 0, sFear = 0
+    for (let i = 0; i < N; i++) {
+      const state = st[i]
+      if (state === 2) { sLand++; continue }
+      const x = px[i], y = py[i]; let u = vx[i], v = vy[i]
+      const sp0 = Math.hypot(u, v) || 1
+      let ax = 0, ay = 0, cn = 0, sx = 0, sy = 0, avx = 0, avy = 0, apx = 0, apy = 0, exc = 0, hn = 0, hx = 0, hy = 0, hu = 0, hv = 0, gx = 0, gy = 0
+      const c = cellOf[i], cx = c % cols, cy = (c / cols) | 0
+      if (c >= 0) for (let o = 0; o < 9; o++) {
+        const nx = cx + OX[o], ny = cy + OY[o]
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= rows) continue
+        const cc = ny * cols + nx, m = cnt[cc]; if (!m) continue
+        hn += m; hx += cSx[cc]; hy += cSy[cc]; hu += cSu[cc]; hv += cSv[cc]; gx += m * OX[o]; gy += m * OY[o]
+        const s0 = start[cc], take = m < (o ? 3 : 7) ? m : (o ? 3 : 7)
+        let q = (i * 7 + this.frame * 3 + o) % m
+        for (let a = 0; a < take; a++) {
+          const j = sorted[s0 + q]; q++; if (q === m) q = 0
+          if (j === i) continue
+          const dx = px[j] - x, dy = py[j] - y, d2 = dx * dx + dy * dy
+          if (d2 > r2) continue
+          if (cn < 7) { avx += vx[j]; avy += vy[j]; apx += dx; apy += dy; cn++ }
+          if (d2 < sep2 && d2 > 0.0001) { const d = Math.sqrt(d2), ff = (sepD - d) / (sepD * d); sx -= dx * ff; sy -= dy * ff }
+          const w = wt[j]; if (w >= 4 && w < 8.5 && ws[j] > exc) exc = ws[j]
+        }
+      }
+      /* the travelling wave of agitation */
+      let bump = 0
+      if (wt[i] > 0) { wt[i] += k; if (wt[i] > 52) wt[i] = 0; else if (wt[i] < 16) bump = ws[i] * Math.sin(PI * wt[i] / 16) }
+      else if (exc > 0.16) { wt[i] = 1; ws[i] = exc * 0.955 }
+      if (cn) {
+        const inv = 1 / cn, co = 0.0022 * (1 + 4 * bump)
+        ax += (avx * inv - u) * 0.055; ay += (avy * inv - v) * 0.055
+        ax += apx * inv * co; ay += apy * inv * co
+      }
+      if (hn > 1) {
+        const inv = 1 / hn
+        ax += (hu * inv - u) * 0.03; ay += (hv * inv - v) * 0.03
+        /* neighbourhood cohesion: strong pull when sparse, eases as the
+         * fabric packs, and only past ~2.9× the reference density does the
+         * crowd term turn repulsive — the body stays sculpted, never dusty */
+        const crowd = hn / hn0, co = 0.0019 * (crowd < 0.5 ? 1 : crowd > 2.9 ? -0.6 : 1.35 - crowd * 0.5)
+        ax += (hx * inv - x) * co; ay += (hy * inv - y) * co
+        if (crowd > 1) { const p = (crowd > 3 ? 2 : crowd - 1) * 0.3 * S * inv; ax -= gx * p; ay -= gy * p }
+      }
+      ax += sx * 0.52; ay += sy * 0.52
+      const an = TAU * (Math.sin(x * f1 + this.T * 0.31) * Math.cos(y * f2 - this.T * 0.27) + 0.5 * Math.sin((x + y) * f3 + this.T * 0.53))
+      ax += Math.cos(an) * 0.05 * S; ay += Math.sin(an) * 0.05 * S
+      let vmax = VMAX
+      if (state === 0) {
+        let dx = this.A1x - x, dy = this.A1y - y, d = dx * dx + dy * dy
+        const dx2 = this.A2x - x, dy2 = this.A2y - y, dB = dx2 * dx2 + dy2 * dy2
+        if (dB < d) { dx = dx2; dy = dy2; d = dB }
+        d = Math.sqrt(d) || 1
+        if (d > R0) { let ff = 0.00062 * (d - R0); if (ff > tcap) ff = tcap; ax += dx / d * ff; ay += dy / d * ff * 1.3 }
+        ax += -dy / d * swirl; ay += dx / d * swirl
+        if (d > W * 0.4) vmax *= 1 + Math.min(1.1, (d - W * 0.4) / (W * 0.5))
+        if (x < 50) ax += (50 - x) * 0.004; else if (x > W - 50 && d < W * 0.6) ax -= (x - W + 50) * 0.004
+        if (y < ceilY) ay += (ceilY - y) * 0.0035
+        if (y > floorY) { ay -= (y - floorY) * 0.012; if (y > this.reedTop) { ay -= 0.5 * S; vmax *= 1.5 } }
+        if (relP && ((y > this.hoverY - 8 * S && Math.abs(x - this.rx) < 130 * S && Math.random() < relP) || (relAll && Math.random() < relAll))) st[i] = 1
+      } else {
+        const fan = smooth(this.hoverY, this.reedTop, y), tx = this.rx + off[i] * (0.08 + 0.92 * fan)
+        ax += (tx - x) * 0.011 - u * 0.05; ay += 0.21 * S - (v > 3.4 * S ? 0.1 : 0)
+        vmax *= 1.45
+        if (y > landY[i]) { st[i] = 2; continue }
+      }
+      const dfx = x - f.x, dfy = y - f.y, df2 = dfx * dfx + dfy * dfy
+      if (df2 < FR2) {
+        const d = Math.sqrt(df2) || 1, q = 1 - d / FR, ff = FLEE * q * q / d
+        ax += dfx * ff; ay += dfy * ff
+        const side = fhx * dfy - fhy * dfx > 0 ? 1 : -1
+        ax += -fhy * side * q * 0.55 * S; ay += fhx * side * q * 0.55 * S
+        if (wt[i] === 0 && q > 0.2) { wt[i] = 1; ws[i] = 1 }
+        vmax *= 1 + q * 0.9; sFear += q
+      }
+      u += ax * k; v += ay * k
+      let sp = Math.hypot(u, v) || 1
+      vmax *= 1 + 0.35 * bump
+      if (sp > vmax) { const ff = lerp(1, vmax / sp, Math.min(1, 0.35 * k)); u *= ff; v *= ff; sp *= ff }
+      else if (sp < VMIN) { const ff = VMIN / sp; u *= ff; v *= ff; sp = VMIN }
+      const turn = Math.abs(vx[i] * v - vy[i] * u) / (sp0 * sp)
+      ag[i] += (Math.min(1, turn * 8) - ag[i]) * 0.16
+      vx[i] = u; vy[i] = v; px[i] = x + u * k; py[i] = y + v * k
+      ph[i] += (0.42 + ag[i] * 0.4 + zo[i] * 0.12) * k
+      const zf = 0.5 + 0.5 * Math.sin(x * 0.0062 / S + this.T * 0.42 + 2.2 * Math.sin(y * 0.0047 / S - this.T * 0.3))
+      zz[i] = 0.34 * zo[i] + 0.66 * zf
+      sAl++; sOn++
+    }
+    this.aloft = sAl; this.onScreen = sOn; this.landed = sLand
+    this.frame++
+    this.T += k / 60
+    this.updateAttractors(k)
+    if (this.phase === 'down') this.phT += k / 60
+    /* falcon ballistic */
+    if (f.stoop > 0) {
+      f.x += f.vx * k; f.y += f.vy * k
+      if (f.y > this.H + 60 || f.x < -80 || f.x > this.W + 80) { f.stoop = 0; f.x = -999 }
+    }
+    /* the pointer-hunting bird: glides toward the cursor, and wherever it
+     * is — pointer or stoop — it unsettles the fabric it crosses */
+    const pf = this.pf
+    if (this.ptr.on) {
+      if (pf.x < -500) { pf.x = this.ptr.x; pf.y = this.ptr.y }
+      pf.x += (this.ptr.x - pf.x) * Math.min(1, .09 * k)
+      pf.y += (this.ptr.y - pf.y) * Math.min(1, .09 * k)
+    } else pf.x = -999
+    const hx = f.stoop > 0 ? f.x : pf.x, hy = f.stoop > 0 ? f.y : pf.y
+    if (hx > -500) {
+      const HR = (f.stoop > 0 ? 46 : 34) * S, HR2 = HR * HR
+      for (let i = 0; i < N; i++) {
+        if (st[i] !== 0) continue
+        const dx = px[i] - hx, dy = py[i] - hy
+        if (dx * dx + dy * dy < HR2 && wt[i] === 0) { wt[i] = 1; ws[i] = f.stoop > 0 ? 1 : .7 }
+      }
+    }
+    /* an unseen spook seeds one edge */
+    if (this.phase === 'fly' && this.T > this.nextSeed && this.onScreen > 200) {
+      this.nextSeed = this.T + 3.5 + this.R() * 6
+      const j = (this.R() * N) | 0
+      if (this.st[j] === 0) { this.wt[j] = 1; this.ws[j] = 1; this.ev('seed', { i: j }) }
+    }
+  }
+  state() {
+    return { n: this.N, aloft: this.aloft, landed: this.landed,
+      phase: this.phase, phT: this.phT, stoop: this.falcon.stoop,
+      A1: [this.A1x, this.A1y], A2: [this.A2x, this.A2y] }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "Heronwater — the last-light roost",
+  "caption": "Three thousand starlings fold and unfold over the Heronwater reeds. Call them down to roost, lift them back up, or loose the falcon and watch the flock tear around the stoop.",
+  "hint": "move to hunt · press to stoop",
+  "notes": "Every bird reads a uniform grid: each cell sums the positions and velocities inside it, so a bird finds its neighbours in constant time. Three pulls shape the fabric — alignment with the local heading, cohesion toward the local centre of mass (which flips into a push once a patch grows too dense), and short-range separation — while two attractor lobes circle a slowly drifting centre and fold the ribbon over itself. Panic travels rather than teleports: a scared bird ages its scare, and any neighbour stirred past a threshold catches a weaker one, so a wave runs through the flock. The pointer flies a hunting falcon that unsettles whatever it crosses; the button looses a ballistic stoop that splits the birds either side of its dive line. callDown slides both lobes to the roost and pours the flock through a narrowing neck into the reeds, each bird to its own perch; flush throws them all back on the wing.",
+  "colophon": "last light · Heronwater · 3,000 starlings",
+  "callDown": "call them down",
+  "sendUp": "lift them up",
+  "stoopBtn": "loose the falcon",
+  "resetBtn": "another evening",
+  "countRoost": "{n} asleep in the reeds",
+  "countAir": "{n} on the wing",
+  "hunter": "a falcon on the hunt",
+  "readout": {
+   "aloft": "on the wing",
+   "landed": "roosting",
+   "phases": {
+    "fly": "in flight",
+    "down": "coming down"
+   },
+   "events": {
+    "call": "called down",
+    "flush": "lifted up",
+    "seed": "spooked",
+    "stoop": "stoop"
+   }
+  }
+ }
+}
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+if (BRIEF.lang) document.documentElement.lang = BRIEF.lang
+const $ = s => document.querySelector(s)
+document.title = BRIEF.title; $('#doctitle').textContent = BRIEF.title
+$('#hint').textContent = BRIEF.hint
+$('#call').textContent = BRIEF.callDown
+/* readout, buttons and the count line: words from the brief, engine ids mapped through it */
+const RD = BRIEF.readout || {}
+$('#rdA').textContent = RD.aloft || 'aloft'; $('#rdL').textContent = RD.landed || 'landed'
+$('#stoop').textContent = BRIEF.stoopBtn || 'release the falcon'
+$('#reset').textContent = BRIEF.resetBtn || 'new evening'
+const idWord = (map, id) => (map && map[id]) || id
+
+const scene = $('#scene')
+const bgCv = $('#bg'), skyCv = $('#sky'), reedCv = $('#reedsCv')
+const bgG = bgCv.getContext('2d'), g = skyCv.getContext('2d'), rg = reedCv.getContext('2d')
+
+let W, H, fl, reedsBack = [], reedsFront = [], massF = [], massB = [], seedBase = 7
+const STIR_N = 48, stir = new Float32Array(STIR_N)
+const INK = '15,12,17'
+/* density haze: one pixel per grid cell, upscaled — overlaps read as a body */
+let hazeCv, hazeG, hazeImg
+let dusk = 0            /* the light going, 0 → .5 */
+let rings = []          /* press ripples */
+let reedY0 = 0          /* top of the reed band inside its canvas */
+
+/* ---------------- scene dressing (rebuilt per evening) ---------------- */
+
+function buildBackdrop(R) {
+  const horizon = fl.horizon, S = fl.S
+  bgG.setTransform(1, 0, 0, 1, 0, 0); bgG.clearRect(0, 0, W, H)
+
+  /* sky: night-blue down to pale butter, banded with painterly washes */
+  let gr = bgG.createLinearGradient(0, 0, 0, horizon)
+  gr.addColorStop(0, '#272f55'); gr.addColorStop(.36, '#4f5488')
+  gr.addColorStop(.7, '#c77f86'); gr.addColorStop(1, '#f7dca6')
+  bgG.fillStyle = gr; bgG.fillRect(0, 0, W, horizon + 1)
+  const washes = [[250, 226, 180], [201, 132, 140], [96, 104, 158], [30, 36, 62], [255, 238, 208]]
+  for (let i = 0; i < 46; i++) {
+    const y = R() * horizon, h = (4 + R() * 20) * S, w = W * (.12 + R() * .5)
+    const x0 = R() * W - w * .5, c = washes[(R() * washes.length) | 0]
+    const lg = bgG.createLinearGradient(x0, 0, x0 + w, 0)
+    lg.addColorStop(0, `rgba(${c},0)`); lg.addColorStop(.5, `rgba(${c},${.05 + R() * .1})`); lg.addColorStop(1, `rgba(${c},0)`)
+    bgG.fillStyle = lg; bgG.fillRect(x0, y, w, h)
+  }
+  /* first stars, up where the light has already gone */
+  for (let i = 0; i < 70; i++) {
+    const y = Math.pow(R(), 1.9) * horizon * .52, x = R() * W
+    bgG.fillStyle = `rgba(255,246,226,${.14 + R() * .42 * (1 - y / (horizon * .52))})`
+    bgG.beginPath(); bgG.arc(x, y, (.35 + R() * .65) * S, 0, TAU); bgG.fill()
+  }
+
+  /* the sun: a low disc all but gone, its lower edge the waterline cuts,
+   * plus a wide warm bloom over the banded sky */
+  const sunR = clamp(46 * S, 30, 62) * (1 + R() * .2)
+  const sunX = W * (.3 + R() * .14), sunY = horizon - sunR * .16
+  gr = bgG.createRadialGradient(sunX, sunY, 0, sunX, sunY, H * .62)
+  gr.addColorStop(0, 'rgba(255,226,178,.46)'); gr.addColorStop(.36, 'rgba(214,150,150,.16)'); gr.addColorStop(1, 'rgba(214,150,150,0)')
+  bgG.fillStyle = gr; bgG.fillRect(0, 0, W, horizon)
+  gr = bgG.createRadialGradient(sunX, sunY, sunR * .15, sunX, sunY, sunR)
+  gr.addColorStop(0, 'rgba(255,246,222,1)'); gr.addColorStop(.72, 'rgba(255,214,160,.92)'); gr.addColorStop(1, 'rgba(255,190,140,.12)')
+  bgG.fillStyle = gr; bgG.beginPath(); bgG.arc(sunX, sunY, sunR, 0, TAU); bgG.fill()
+  fl.sunX = sunX; fl.sunY = sunY; fl.sunR = sunR
+
+  /* marsh water: the sky sent back up, darker — a live band of it
+   * stays visible below the reed line */
+  const waterBottom = fl.reedTop + 30 * S
+  gr = bgG.createLinearGradient(0, horizon, 0, H)
+  gr.addColorStop(0, '#b98f8f'); gr.addColorStop(.28, '#584a68'); gr.addColorStop(.62, '#241d30'); gr.addColorStop(1, '#100c14')
+  bgG.fillStyle = gr; bgG.fillRect(0, horizon, W, H - horizon)
+  /* lift the visible water band back toward the sky's apricot */
+  gr = bgG.createLinearGradient(0, horizon, 0, waterBottom)
+  gr.addColorStop(0, 'rgba(248,214,168,.5)'); gr.addColorStop(1, 'rgba(248,214,168,.05)')
+  bgG.fillStyle = gr; bgG.fillRect(0, horizon, W, waterBottom - horizon)
+  /* the sun's reflection: a broken column of light that pours under the reeds */
+  const wh = waterBottom - horizon
+  for (let i = 0; i < 30; i++) {
+    const f = i / 30, y = horizon + 3 + f * wh
+    const w = sunR * (1.6 - f * .5) * (.55 + R() * .7), xo = (R() - .5) * sunR * .5
+    bgG.fillStyle = `rgba(254,236,214,${.6 - f * .34})`
+    bgG.beginPath(); bgG.ellipse(sunX + xo, y, w, .9 + f * 1.6, 0, 0, TAU); bgG.fill()
+  }
+  /* water shimmer lines across the whole open band */
+  for (let i = 0; i < 76; i++) {
+    const y = horizon + 4 + R() * (waterBottom - horizon - 6 * S)
+    bgG.fillStyle = R() < .5 ? `rgba(250,220,196,${.05 + R() * .13})` : `rgba(${INK},${.05 + R() * .09})`
+    bgG.fillRect(R() * W, y, 30 * S + R() * 100 * S, .8 * S)
+  }
+
+  /* far bank: a ragged ink line with pollarded willows, a derelict hull
+   * left on the mud and a row of mooring posts */
+  bgG.fillStyle = `rgba(${INK},.93)`
+  bgG.beginPath(); bgG.moveTo(0, horizon + 2.5)
+  for (let x = 0; x <= W; x += 14 * S) bgG.lineTo(x, horizon + 1 + Math.sin(x * .021) * 2.2 * S - R() * 1.6 * S)
+  bgG.lineTo(W, horizon + 8 * S); bgG.lineTo(0, horizon + 8 * S); bgG.closePath(); bgG.fill()
+  /* pollarded willows: a short trunk, the knuckle, and a fan of shoots */
+  bgG.strokeStyle = `rgba(${INK},.93)`
+  const willow = (x, h, w) => {
+    bgG.beginPath()
+    bgG.moveTo(x - w * .2, horizon + 1); bgG.lineTo(x - w * .12, horizon - h * .46)
+    bgG.lineTo(x + w * .12, horizon - h * .46); bgG.lineTo(x + w * .2, horizon + 1); bgG.closePath(); bgG.fill()
+    bgG.beginPath(); bgG.ellipse(x, horizon - h * .5, w * .3, h * .1, 0, 0, TAU); bgG.fill()
+    bgG.lineWidth = Math.max(.6, 1.1 * S)
+    bgG.beginPath()
+    for (let k = 0; k < 11; k++) {
+      const a = -Math.PI * (.1 + .8 * k / 10) + (R() - .5) * .12, r = h * (.5 + R() * .32)
+      bgG.moveTo(x + Math.cos(a) * w * .22, horizon - h * .5)
+      bgG.quadraticCurveTo(x + Math.cos(a) * w * .5, horizon - h * .5 + Math.sin(a) * r * .6,
+                           x + Math.cos(a) * w * .74, horizon - h * .5 + Math.sin(a) * r)
+    }
+    bgG.stroke()
+  }
+  for (let i = 0; i < 5; i++) willow(W * (.05 + i * .2 + R() * .09), (13 + R() * 12) * S, (9 + R() * 7) * S)
+  /* the hull, canted on the mud, with its painter still made fast */
+  const bx = W * .14, by = horizon + 3 * S
+  bgG.beginPath()
+  bgG.moveTo(bx - 46 * S, by - 9 * S)
+  bgG.quadraticCurveTo(bx - 6 * S, by + 9 * S, bx + 52 * S, by - 13 * S)
+  bgG.lineTo(bx + 44 * S, by - 2 * S)
+  bgG.quadraticCurveTo(bx - 4 * S, by + 13 * S, bx - 40 * S, by + 2 * S)
+  bgG.closePath(); bgG.fill()
+  bgG.strokeStyle = `rgba(${INK},.93)`; bgG.lineWidth = 1.5 * S
+  bgG.beginPath(); bgG.moveTo(bx - 34 * S, by - 6 * S); bgG.lineTo(bx - 54 * S, by - 26 * S); bgG.stroke()
+  for (let i = 0; i < 6; i++) {
+    const mx = W * (.47 + i * .045 + R() * .012), mh = (10 + R() * 16) * S
+    bgG.fillRect(mx, horizon - mh, 2.6 * S, mh + 3 * S)
+  }
+
+  /* grain */
+  const tile = document.createElement('canvas'); tile.width = tile.height = 96
+  const tg = tile.getContext('2d'), td = tg.createImageData(96, 96)
+  for (let i = 0; i < td.data.length; i += 4) { const v = (R() * 255) | 0; td.data[i] = td.data[i + 1] = td.data[i + 2] = v; td.data[i + 3] = 14 }
+  tg.putImageData(td, 0, 0)
+  bgG.globalAlpha = .5; bgG.fillStyle = bgG.createPattern(tile, 'repeat'); bgG.fillRect(0, 0, W, H); bgG.globalAlpha = 1
+}
+
+function buildReeds(R) {
+  const S = fl.S, reedTop = fl.reedTop
+  reedsBack = []; reedsFront = []; massF = []; massB = []
+  /* the reed band tops well above the waterline — a tall foreground fringe */
+  const mk = (n, back) => {
+    const arr = []
+    for (let i = 0; i < n; i++) {
+      const x = R() * W, tall = R()
+      const top = back ? reedTop - (10 + tall * tall * 30) * S
+                       : reedTop - (4 + tall * 42 + (R() < .07 ? 20 : 0)) * S
+      arr.push({ x, top, lean: (R() - .5) * 12 * S, head: R() < .34, len: (6 + R() * 8) * S,
+                 leaf: R() < .45, side: R() < .5 ? -1 : 1, lf: .35 + R() * .45, ph: R() * TAU })
+    }
+    return arr
+  }
+  reedsBack = mk(clamp(Math.round(W / (9.5 * S)), 60, 300), true)
+  reedsFront = mk(clamp(Math.round(W / (6.8 * S)), 78, 400), false)
+  const q1 = R() * 9, q2 = R() * 9
+  for (let x = 0; x <= W; x += 6 * S) {
+    massF.push(reedTop + (Math.sin(x * .013 / S + q1) * 2 + Math.abs(Math.sin(x * .31 / S + q2)) * 3 + Math.sin(x * .0041 / S + q2) * 2) * S)
+    massB.push(reedTop - (6 + Math.sin(x * .009 / S + q2) * 5 + Math.abs(Math.sin(x * .4 / S + q1)) * 8) * S)
+  }
+}
+
+function drawReedLayer(arr, mass, color, t) {
+  const S = fl.S, reedTop = fl.reedTop
+  rg.fillStyle = color; rg.strokeStyle = color
+  /* irregular dark mass first — stops above the frame bottom so a
+   * strip of water stays visible between the reeds and the edge */
+  const floor = Math.min(H, reedTop + 30 * S)
+  rg.beginPath(); rg.moveTo(-6, floor + 2)
+  for (let i = 0; i < mass.length; i++) rg.lineTo(i * 6 * S, mass[i])
+  rg.lineTo(W + 6, floor + 2); rg.closePath(); rg.fill()
+  /* individual stems with seed heads */
+  const heads = new Path2D()
+  rg.lineWidth = 1.1 * S
+  rg.beginPath()
+  for (const r of arr) {
+    const sway = Math.sin(t * 1.2 + r.ph) * 7 * S + Math.sin(t * 3.7 + r.ph * 2) * 2 * S
+    const bi = clamp(((r.x / W) * STIR_N) | 0, 0, STIR_N - 1)
+    const push = stir[bi] * 14 * S
+    const by = Math.min(H + 4, reedTop + 26 * S), tx = r.x + r.lean + sway + push, ty = r.top + Math.abs(sway) * .12
+    rg.moveTo(r.x, by)
+    rg.quadraticCurveTo(r.x + r.lean * .3 + sway * .5, (by + ty) / 2, tx, ty)
+    if (r.leaf) {
+      const lx = r.x - r.side * (16 + r.lf * 20) * S + sway * .7, ly = lerp(by, r.top, r.lf)
+      rg.moveTo(r.x + r.lean * .1, lerp(by, r.top, .25))
+      rg.quadraticCurveTo(r.x - r.side * 4 * S + sway * .3, ly - 18 * S, lx, ly + 3 * S)
+    }
+    if (r.head) {
+      const dx = tx - r.x, dy = ty - by, dd = Math.hypot(dx, dy) || 1, o = 7 * S
+      heads.moveTo(tx - dx / dd * o, ty - dy / dd * o)
+      heads.lineTo(tx - dx / dd * (o + r.len), ty - dy / dd * (o + r.len))
+    }
+  }
+  rg.stroke()
+  rg.lineWidth = 3.2 * S; rg.stroke(heads)
+}
+
+function drawFence() {
+  const S = fl.S, reedTop = fl.reedTop
+  rg.fillStyle = '#0d0a10'; rg.strokeStyle = '#0d0a10'
+  const post = (x, top, w, tilt) => {
+    rg.beginPath()
+    rg.moveTo(x - w * .5 - tilt, reedTop + 26 * S); rg.lineTo(x - w * .5 + tilt, top + 4 * S)
+    rg.lineTo(x + w * .5 + tilt, top); rg.lineTo(x + w * .5 - tilt, reedTop + 26 * S)
+    rg.closePath(); rg.fill()
+  }
+  const x1 = W * .865, x2 = W * .865 + 150 * S
+  post(x1, reedTop - 58 * S, 9 * S, 3 * S); post(x2, reedTop - 34 * S, 7 * S, -2 * S)
+  rg.lineWidth = 1.2 * S; rg.beginPath()
+  rg.moveTo(x1, reedTop - 52 * S); rg.quadraticCurveTo((x1 + x2) / 2, reedTop - 34 * S, x2, reedTop - 30 * S)
+  rg.moveTo(x1, reedTop - 40 * S); rg.quadraticCurveTo((x1 + x2) / 2, reedTop - 24 * S, x2, reedTop - 22 * S)
+  rg.stroke()
+}
+
+/* ---------------- bird rendering ----------------
+ * A chevron per bird: two strokes that fold with the wingbeat phase,
+ * batched by depth band so one path paints a whole band. Agitated birds
+ * draw as *stronger ink* — a darker, thicker overprint — so a scare reads
+ * as a wave of pressure moving through the fabric, not a colour change.
+ * Under the birds, a one-pixel-per-cell density haze upscaled over the
+ * flock makes the overlaps read as a single sculpted body. */
+const BAND_LW = [.8, 1.05, 1.45, 1.9], BAND_AL = [.55, .7, .86, 1]
+function drawHaze() {
+  const d = hazeImg.data
+  for (let c = 0, L = fl.cnt.length; c < L; c++)
+    d[c * 4 + 3] = (1 - Math.exp(-fl.dens[c] * .05)) * 88
+  hazeG.putImageData(hazeImg, 0, 0)
+  g.imageSmoothingEnabled = true
+  g.drawImage(hazeCv, -fl.cell, -fl.cell, fl.cols * fl.cell, fl.rows * fl.cell)
+}
+function drawFlock() {
+  const S = fl.S, N = fl.N
+  g.lineCap = 'butt'; g.lineJoin = 'bevel'
+  for (let b = 0; b < 8; b++) {
+    const deep = b & 3, hot = b > 3
+    g.lineWidth = Math.max(.6, BAND_LW[deep] * S * (hot ? 1.6 : 1))
+    g.strokeStyle = `rgba(${INK},${Math.min(1, BAND_AL[deep] + (hot ? .22 : 0))})`
+    g.beginPath()
+    for (let i = 0; i < N; i++) {
+      if (fl.st[i] === 2) continue
+      const z = fl.zz[i], zb = z < .3 ? 0 : z < .55 ? 1 : z < .78 ? 2 : 3
+      if (zb !== deep || (fl.ag[i] > .42) !== hot) continue
+      const x = fl.px[i], y = fl.py[i], u = fl.vx[i], v = fl.vy[i]
+      const sp = Math.hypot(u, v) || 1, ux = u / sp, uy = v / sp
+      const size = (1.7 + z * 2.5) * S * (1 + fl.ag[i] * .4)
+      const flap = Math.sin(fl.ph[i])
+      const l1 = size * (.74 + .26 * flap), l2 = size * (.74 - .26 * flap), bk = size * .42
+      const bx = x - ux * bk, by = y - uy * bk
+      g.moveTo(bx - uy * l1, by + ux * l1); g.lineTo(x, y); g.lineTo(bx + uy * l2, by - ux * l2)
+    }
+    g.stroke()
+  }
+}
+
+function drawHunter() {
+  /* the pointer's bird: a small swift silhouette + a faint halo; the
+   * button stoop keeps its own bigger pass */
+  const S = fl.S
+  const pf = fl.pf
+  if (pf.x > -500) {
+    const sp = Math.hypot(fl.ptr.x - pf.x, fl.ptr.y - pf.y)
+    const hx = sp > 1 ? (fl.ptr.x - pf.x) / sp : 1, hy = sp > 1 ? (fl.ptr.y - pf.y) / sp : 0
+    g.save(); g.translate(pf.x, pf.y); g.rotate(Math.atan2(hy, hx))
+    g.fillStyle = `rgba(${INK},.9)`
+    const w = 13 * S
+    g.beginPath()
+    g.moveTo(5 * S, 0)
+    g.quadraticCurveTo(-w * .4, -w * .5, -w, -w * .32)
+    g.quadraticCurveTo(-w * .4, -w * .05, -w * .95, w * .28)
+    g.quadraticCurveTo(-w * .35, w * .18, 5 * S, 0)
+    g.fill()
+    g.restore()
+    g.strokeStyle = `rgba(246,231,211,${clamp(sp / 260, .1, .34)})`; g.lineWidth = 1 * S * .5
+    g.beginPath(); g.arc(fl.ptr.x, fl.ptr.y, 11 * S, 0, TAU)
+    g.moveTo(fl.ptr.x + 2.4 * S, fl.ptr.y); g.arc(fl.ptr.x, fl.ptr.y, 2.4 * S, 0, TAU); g.stroke()
+  }
+  const f = fl.falcon
+  if (f.stoop <= 0 && f.cool <= 0 && f.x < -100) return
+  const sp2 = Math.hypot(f.vx, f.vy) || 1, hx = f.vx / sp2, hy = f.vy / sp2
+  const stooping = f.stoop > 0
+  const w = (stooping ? 30 : 22) * S, tail = (stooping ? 14 : 10) * S
+  g.save(); g.translate(f.x, f.y); g.rotate(Math.atan2(hy, hx))
+  g.fillStyle = `rgba(${INK},.96)`
+  g.beginPath()
+  /* swept-back silhouette: beak → wing tip → tail */
+  g.moveTo(6 * S, 0)
+  g.quadraticCurveTo(-w * .4, -w * .55, -w, -w * .28)
+  g.quadraticCurveTo(-w * .45, 0, -tail, tail * .5)
+  g.quadraticCurveTo(-w * .3, tail * .35, 0, tail * .3)
+  g.quadraticCurveTo(-w * .45, w * .12, -w, w * .3)
+  g.quadraticCurveTo(-w * .4, w * .6, 6 * S, 0)
+  g.fill()
+  g.restore()
+}
+
+function drawRings() {
+  let i = rings.length
+  while (i--) {
+    const r = rings[i], e = 1 - Math.pow(1 - r.t, 3)
+    g.strokeStyle = `rgba(252,234,209,${.28 * (1 - r.t) * (1 - r.t)})`
+    g.lineWidth = Math.max(.5, (.9 * (1 - r.t) + .2) * fl.S)
+    g.beginPath(); g.arc(r.x, r.y, (6 + 90 * e) * fl.S, 0, TAU); g.stroke()
+    r.t += .028
+    if (r.t >= 1) rings.splice(i, 1)
+  }
+}
+
+/* ---------------- boot & loop ---------------- */
+
+function build() {
+  const R = mulberry(seedBase * 977 + 13)
+  seedBase += 11
+  /* full-bleed: the canvas is the viewport at 2× */
+  W = innerWidth * 2; H = innerHeight * 2
+  for (const c of [bgCv, skyCv, reedCv]) { c.width = W; c.height = H }
+  fl = new Flock(W, H, R, { n: 3000 })
+  hazeCv = document.createElement('canvas'); hazeCv.width = fl.cols; hazeCv.height = fl.rows
+  hazeG = hazeCv.getContext('2d'); hazeImg = hazeG.createImageData(fl.cols, fl.rows)
+  for (let i = 0; i < fl.cols * fl.rows; i++) { hazeImg.data[i * 4] = 15; hazeImg.data[i * 4 + 1] = 12; hazeImg.data[i * 4 + 2] = 17 }
+  buildBackdrop(R); buildReeds(R)
+  dusk = 0
+}
+build()
+
+$('#call').addEventListener('click', () => {
+  if (fl.phase === 'fly') { fl.callDown(); $('#call').textContent = BRIEF.sendUp }
+  else { fl.flush(); $('#call').textContent = BRIEF.callDown }
+})
+$('#stoop').addEventListener('click', () => fl.stoop())
+$('#reset').addEventListener('click', () => { build(); $('#call').textContent = BRIEF.callDown })
+
+const toScene = e => [e.clientX * 2, e.clientY * 2]
+addEventListener('pointermove', e => {
+  const [x, y] = toScene(e)
+  fl.ptr.x = x; fl.ptr.y = y; fl.ptr.on = true
+})
+addEventListener('pointerdown', e => {
+  if (e.target.closest('.ctl')) return
+  const [x, y] = toScene(e)
+  fl.ptr.x = x; fl.ptr.y = y; fl.ptr.on = true
+  rings.push({ x, y, t: 0 })
+})
+addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') fl.ptr.on = false })
+document.addEventListener('pointerleave', () => { fl.ptr.on = false })
+
+let uiT = 0, rafId = 0
+function frame() {
+  frameBody()
+  rafId = requestAnimationFrame(frame)
+}
+function frameBody() {
+  fl.step(1.5)
+  dusk = Math.min(.5, fl.T * .005)
+  /* landed birds stir the reeds where they drop in */
+  for (let i = 0; i < fl.N; i++) {
+    if (fl.st[i] === 1 && fl.py[i] > fl.landY[i] - 4) {
+      const b = clamp((fl.px[i] / W * STIR_N) | 0, 0, STIR_N - 1)
+      stir[b] = Math.min(1.4, stir[b] + .05)
+    }
+  }
+  for (let b = 0; b < STIR_N; b++) stir[b] *= .975
+
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, W, H)
+  drawHaze()
+  drawFlock(); drawHunter(); drawRings()
+  if (dusk > .01) { g.fillStyle = `rgba(12,9,14,${dusk})`; g.fillRect(0, 0, W, H) }
+  rg.setTransform(1, 0, 0, 1, 0, 0); rg.clearRect(0, 0, W, H)
+  drawReedLayer(reedsBack, massB, 'rgba(30,20,24,.92)', fl.T)
+  drawFence()
+  drawReedLayer(reedsFront, massF, 'rgba(14,9,10,.97)', fl.T + 2)
+
+  const st = fl.state()
+  uiT += 1.5 / 60
+  if (uiT > .4) {
+    uiT = 0
+    $('#ra').textContent = st.aloft; $('#rl').textContent = st.landed
+    $('#rp').textContent = idWord(RD.phases, st.phase)
+    const last = fl.events[fl.events.length - 1]
+    $('#re').textContent = last ? idWord(RD.events, last.t) : ''
+    $('#count').innerHTML = st.landed > 0 && st.aloft === 0
+      ? `${(BRIEF.countRoost || '{n} roosting in the reeds').replace('{n}', st.landed.toLocaleString('en-US'))}<em>·</em>${BRIEF.hunter || 'one hungry hunter'}`
+      : `${(BRIEF.countAir || '{n} in the air').replace('{n}', st.aloft.toLocaleString('en-US'))}<em>·</em>${BRIEF.hunter || 'one hungry hunter'}`
+  }
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (!CAPTURING) rafId = requestAnimationFrame(frame)
+
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+window.__scene = {
+  flock: () => fl, mulberry, gauss, TAU, slug: 'starling-marsh',
+  step: k => fl.step(k), call: () => fl.callDown(), flush: () => fl.flush(),
+  stoop: () => fl.stoop(), state: () => fl.state(), events: () => fl.events,
+  cellStats: () => { let occ = 0, maxN = 0; for (let c = 0; c < fl.cnt.length; c++) { if (fl.cnt[c]) { occ++; maxN = Math.max(maxN, fl.cnt[c]) } } return { occ, maxN } },
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script: t => { /* drift the pointer across the sky so the flock keeps sculpting */
+    fl.ptr.x = W * (.2 + .6 * (.5 + .5 * Math.sin(t * .52)))
+    fl.ptr.y = fl.horizon * (.35 + .3 * Math.sin(t * .8))
+    fl.ptr.on = true
+    if (t > 6 && fl.phase === 'fly') fl.callDown()
+  },
+  stepFrames: (n = 1, k = 1.5) => { for (let i = 0; i < n; i++) frameBody() },
+  inspect: () => ({ errors: window.__errs.length }),
+}
+</script>
+</body>
+</html>

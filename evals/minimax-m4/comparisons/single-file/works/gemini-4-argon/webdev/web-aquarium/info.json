@@ -1,0 +1,14 @@
+{
+ "task": "web-aquarium",
+ "model": "gemini-4-argon",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 3.0,
+ "cost_usd": 0.2913,
+ "tokens": {
+  "input": 88,
+  "cached_input": null,
+  "output": 14547,
+  "reasoning": 0
+ }
+}

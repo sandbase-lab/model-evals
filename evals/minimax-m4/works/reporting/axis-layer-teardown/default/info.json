@@ -1,0 +1,18 @@
+{
+ "skill": "axis-layer-teardown",
+ "title": "Axis Layer Teardown",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 51.0,
+ "cost_usd": 0.7538,
+ "tokens": {
+  "input": 8136844,
+  "cached_input": 8058872,
+  "output": 93062,
+  "reasoning": 70399
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/axis-layer-teardown"
+}

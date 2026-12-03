@@ -1,0 +1,14 @@
+{
+ "task": "web-landing",
+ "model": "gemini-4-argon",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 2.5,
+ "cost_usd": 0.2457,
+ "tokens": {
+  "input": 96,
+  "cached_input": null,
+  "output": 12268,
+  "reasoning": 0
+ }
+}

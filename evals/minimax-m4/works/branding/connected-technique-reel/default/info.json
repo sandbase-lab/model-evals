@@ -1,0 +1,17 @@
+{
+ "skill": "connected-technique-reel",
+ "title": "Connected Technique Reel",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 22.0,
+ "cost_usd": 0.4468,
+ "tokens": {
+  "input": 3354060,
+  "cached_input": 3314716,
+  "output": 80521,
+  "reasoning": 59841
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/branding/connected-technique-reel"
+}

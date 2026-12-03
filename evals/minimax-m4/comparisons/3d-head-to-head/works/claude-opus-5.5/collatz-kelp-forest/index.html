@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the Collatz tree, anchorweed,
+sand, fish, bubbles, gauges and charts are drawn by code authored for this Skill.
+Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anchorweed · Tank Nine</title>
+<style>
+:root{
+  --deep:#0f3a40; --frond:#1d6b66; --kelpLight:#7cc29c; --amber:#ef9330; --amberDeep:#b8661a;
+  --paper:#fbf5e6; --paperEdge:#e6dac0; --ink:#13323a; --mute:#4f6f72; --brass:#bf9548; --brassDark:#7d5b22;
+  --glass:rgba(250,252,247,.72);
+  --f-serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --f-sans:"Avenir Next","Segoe UI","Helvetica Neue",system-ui,sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#d6ece6;color:var(--ink);font-family:var(--f-sans);overflow:hidden;-webkit-font-smoothing:antialiased}
+#tank{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#tank.stir{cursor:grabbing}
+.overlay{position:fixed;z-index:4}
+.tag-eyebrow{display:flex;align-items:center;gap:8px;white-space:nowrap;font:700 10px/1 var(--f-sans);letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.tag-eyebrow::before{content:"";width:22px;height:1.5px;background:var(--amber)}
+
+/* placard */
+.placard{left:28px;top:24px;width:318px;padding:18px 20px 16px;background:var(--glass);border:1px solid rgba(19,50,58,.14);
+  border-radius:10px;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);box-shadow:0 10px 30px -18px rgba(15,58,64,.55);
+  animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.placard h1{margin:10px 0 10px;font:600 35px/1 var(--f-serif);color:var(--deep);letter-spacing:-.015em}
+.placard h1 small{display:block;margin-top:5px;font:italic 400 17px/1.2 var(--f-serif);color:var(--frond);letter-spacing:0}
+.placard .lede{margin:0 0 7px;font:400 13px/1.5 var(--f-serif);color:var(--ink)}
+.placard .lede.q{font-style:italic;color:var(--frond)}
+.placard .formula{display:inline-block;margin:4px 0 10px;padding:5px 10px;border-radius:999px;background:var(--deep);color:#e9f6ef;
+  font:600 11px/1.3 var(--f-mono);white-space:pre}
+.hint{display:flex;gap:9px;align-items:flex-start;margin:0;padding-top:10px;border-top:1px dashed rgba(19,50,58,.2);
+  font:600 10.5px/1.45 var(--f-sans);letter-spacing:.06em;text-transform:uppercase;color:var(--mute);transition:opacity 1.2s}
+.hint::before{content:"";flex:0 0 14px;height:14px;margin-top:1px;border-radius:50%;border:1.5px solid var(--amber);
+  background:radial-gradient(circle,var(--amber) 0 2.5px,transparent 3px);animation:pulse 2.4s ease-in-out infinite}
+.hint.dim{opacity:.55}
+
+/* specimen slide */
+.slide{right:28px;top:24px;width:310px;padding:14px 16px 12px;background:var(--paper);border-radius:6px;
+  box-shadow:0 0 0 1px var(--paperEdge),0 0 0 5px rgba(251,245,230,.55),0 18px 34px -20px rgba(15,58,64,.7);
+  opacity:0;transform:translateY(-10px);transition:opacity .5s,transform .6s cubic-bezier(.2,.8,.2,1)}
+.slide.on{opacity:1;transform:none}
+.slide .num{display:flex;align-items:center;gap:10px;margin:8px 0 4px;font:700 30px/1 var(--f-serif);color:var(--deep);font-variant-numeric:lining-nums}
+.slide .num::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 4px rgba(239,147,48,.22)}
+.slide .say{margin:0 0 9px;font:400 12.5px/1.45 var(--f-serif);color:var(--ink);min-height:36px}
+.slide canvas{display:block;width:100%;height:84px;border-radius:4px;background:linear-gradient(#fffaf0,#f5ecd6)}
+.slide .axis{display:flex;justify-content:space-between;margin-top:5px;font:700 9px/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.slide .keys{display:flex;align-items:center;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid var(--paperEdge);
+  font:600 10px/1 var(--f-sans);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.slide .keys button{width:22px;height:20px;padding:0;border:1px solid rgba(19,50,58,.3);border-radius:4px;background:#fff;color:var(--deep);
+  font:700 11px/1 var(--f-sans);cursor:pointer}
+.slide .keys button:hover{background:var(--deep);color:#fff}
+
+/* sowing panel */
+.sower{left:28px;width:318px;padding:14px 16px 14px;background:var(--paper);border-radius:8px;
+  box-shadow:0 0 0 1px var(--paperEdge),0 22px 40px -24px rgba(15,58,64,.8);animation:rise 1s .25s cubic-bezier(.2,.8,.2,1) both}
+.sower .row{display:flex;gap:8px;margin-top:10px}
+.field{flex:1;min-width:0;display:flex;align-items:center;border-bottom:2px solid var(--deep);background:transparent}
+.field input{flex:1;min-width:0;width:100%;padding:7px 2px 6px;border:0;outline:0;background:transparent;font:500 15px/1 var(--f-serif);color:var(--ink)}
+.field input::placeholder{color:#8a9b98;font-style:italic}
+.sower.bad .field{border-color:#c4432b;animation:shake .35s}
+.sow-btn{display:flex;align-items:center;gap:6px;padding:0 15px;height:34px;border:0;border-radius:6px;background:var(--deep);color:#f3faf6;
+  font:700 11px/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;cursor:pointer;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+.sow-btn::before{content:"";width:9px;height:12px;border-radius:50% 50% 50% 0;background:var(--kelpLight);transform:rotate(-30deg)}
+.sow-btn:hover{background:var(--frond)}
+.msg{height:0;overflow:hidden;font:italic 400 11.5px/1.4 var(--f-serif);color:#b33a24;transition:height .25s}
+.msg.on{height:18px;margin-top:5px}
+.seeds{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.seeds button{padding:5px 10px;border:1px solid rgba(19,50,58,.28);border-radius:5px;background:#fffdf7;color:var(--deep);
+  font:600 11.5px/1 var(--f-serif);font-variant-numeric:lining-nums;cursor:pointer;transition:background .2s,color .2s}
+.seeds button:hover,.seeds button.on{background:var(--amber);border-color:var(--amberDeep);color:#fff}
+.instruments{display:flex;align-items:flex-end;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid var(--paperEdge)}
+.gauge{display:flex;flex-direction:column;align-items:center;gap:4px;outline:0}
+.gauge canvas{width:70px;height:70px;cursor:grab;touch-action:none;border-radius:50%}
+.gauge:focus-visible canvas{box-shadow:0 0 0 3px rgba(239,147,48,.6)}
+.gauge span{font:700 9px/1 var(--f-sans);letter-spacing:.14em;text-transform:uppercase;color:var(--mute);white-space:nowrap}
+.tint{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;padding-bottom:2px}
+.switch{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;cursor:pointer;font:700 9.5px/1 var(--f-sans);
+  letter-spacing:.12em;text-transform:uppercase;color:var(--deep);text-align:left}
+.switch i{position:relative;flex:0 0 32px;height:18px;border-radius:9px;background:#d6cfbd;box-shadow:inset 0 1px 3px rgba(0,0,0,.25);transition:background .25s}
+.switch i::after{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#fff3d6,var(--brass) 70%,var(--brassDark));transition:transform .25s}
+.switch[aria-checked="true"] i{background:var(--amber)}
+.switch[aria-checked="true"] i::after{transform:translateX(14px)}
+.ramp{height:6px;border-radius:3px;background:linear-gradient(90deg,#0f3a40,#247a6e,#7cc29c)}
+.ramp.peak{background:linear-gradient(90deg,#cfe9df,#2a8a7a,#0b2a30)}
+.ramp-ends{display:flex;justify-content:space-between;font:700 8.5px/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.ramp-note{font:italic 400 11px/1.3 var(--f-serif);color:var(--mute)}
+
+/* ledger on the sand */
+.ledger{left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;padding:0 28px 14px;pointer-events:none}
+.ledger div{border-top:1px solid rgba(19,50,58,.32);padding-top:7px}
+.ledger dt{font:700 9.5px/1 var(--f-sans);letter-spacing:.16em;text-transform:uppercase;color:#6a5a3b}
+.ledger dd{margin:6px 0 0;font:700 19px/1 var(--f-serif);color:var(--ink);font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
+.ledger dd small{margin-left:6px;font:700 9px/1 var(--f-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--amberDeep)}
+.ledger dl{margin:0}
+.live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pulse{50%{box-shadow:0 0 0 5px rgba(239,147,48,0)}0%,100%{box-shadow:0 0 0 0 rgba(239,147,48,.45)}}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+
+@media (max-width:760px){
+  .placard{left:12px;right:12px;top:10px;width:auto;padding:11px 14px 10px}
+  .placard h1{margin:6px 0 6px;font-size:25px}
+  .placard h1 small{display:inline;margin-left:8px;font-size:13px}
+  .placard .lede{font-size:11.5px;margin-bottom:4px}
+  .placard .lede.more{display:none}
+  .placard .formula{margin:2px 0 6px;font-size:9.5px;white-space:pre-wrap;max-width:100%}
+  .hint{padding-top:6px;font-size:9px}
+  .slide{right:12px;left:auto;width:200px;padding:8px 10px 8px}
+  .slide .tag-eyebrow{display:none}
+  .slide .num{font-size:19px;margin:0 0 2px}
+  .slide .say{font-size:10.5px;min-height:0;margin-bottom:5px}
+  .slide canvas{height:34px}
+  .slide .axis,.slide .keys{display:none}
+  .sower{left:12px;right:12px;width:auto;padding:10px 12px}
+  .sower .row{margin-top:7px}
+  .seeds{margin-top:7px;flex-wrap:nowrap;overflow:hidden}
+  .seeds button{padding:5px 7px;font-size:10.5px}
+  .instruments{margin-top:8px;padding-top:8px;gap:8px}
+  .gauge canvas{width:50px;height:50px}
+  .ramp-note{display:none}
+  .ledger{gap:8px;padding:0 12px 8px}
+  .ledger div{display:flex;flex-direction:column}
+  .ledger dl{display:flex;flex-direction:column;justify-content:space-between;flex:1}
+  .ledger dt{font-size:7.5px;letter-spacing:.08em;line-height:1.25}
+  .ledger dd{font-size:13px;margin-top:4px}
+  .ledger dd small{display:none}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="tank"></canvas>
+<header class="overlay placard" id="placard">
+  <div class="tag-eyebrow" id="eyebrow"></div>
+  <h1><span id="ttl"></span><small id="ttlSub"></small></h1>
+  <div id="lede"></div>
+  <div class="formula" id="formula"></div>
+  <p class="hint" id="hint"></p>
+</header>
+<aside class="overlay slide" id="slide" aria-live="polite">
+  <div class="tag-eyebrow" id="specEyebrow"></div>
+  <div class="num" id="specN"></div>
+  <p class="say" id="specSay"></p>
+  <canvas id="chart"></canvas>
+  <div class="axis"><span id="axA"></span><span id="axB"></span><span id="axC"></span></div>
+  <div class="keys"><button id="prevN" type="button">←</button><button id="nextN" type="button">→</button><span id="keysTxt"></span></div>
+</aside>
+<section class="overlay sower" id="sower">
+  <div class="tag-eyebrow" id="sowEyebrow"></div>
+  <div class="row" id="sowRow">
+    <label class="field"><input id="numIn" inputmode="numeric" maxlength="13" autocomplete="off"></label>
+    <button class="sow-btn" id="sowBtn" type="button"></button>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="seeds" id="seeds"></div>
+  <div class="instruments">
+    <div class="gauge" id="gEven" tabindex="0" role="slider"><canvas></canvas><span></span></div>
+    <div class="gauge" id="gOdd" tabindex="0" role="slider"><canvas></canvas><span></span></div>
+    <div class="tint">
+      <button class="switch" id="tintSw" type="button" role="switch" aria-checked="false"><i></i><span id="tintTxt"></span></button>
+      <div class="ramp" id="ramp"></div>
+      <div class="ramp-ends"><span id="rampA"></span><span id="rampB"></span></div>
+      <div class="ramp-note" id="rampNote"></div>
+    </div>
+  </div>
+</section>
+<footer class="overlay ledger" id="ledger">
+  <div><dl><dt id="lCountT"></dt><dd id="lCount"></dd></dl></div>
+  <div><dl><dt id="lLongT"></dt><dd id="lLong"></dd></dl></div>
+  <div><dl><dt id="lPeakT"></dt><dd id="lPeak"></dd></dl></div>
+  <div><dl><dt id="lZeroT"></dt><dd>0</dd></dl></div>
+</footer>
+<div class="live" id="live" aria-live="polite"></div>
+<script type="module">
+/* kelp.js — mechanism for collatz-kelp-forest.
+ * Procedural sway tree: the Collatz reverse tree grown as kelp. Each
+ * integer's parent is its next Collatz step; every edge bends one way
+ * for an even child (+ea) and the other for an odd child (−oa), so the
+ * merged tree curls like seaweed. A traveling sine sways every node by
+ * a depth-scaled amplitude, and a damped bend-field is the pointer's
+ * current.
+ *
+ * The "body" is a grown tree in typed arrays; the seam is the angle law
+ * (±ea/oa per edge, LEN[d] shrink, GS[d] growth) + the sway field.
+ * A planted integer (BigInt, up to 1e12) is walked with the same law.
+ *
+ * Time is injected: step(dt) advances T + swayAmp + the bend field;
+ * positions() reads T. Deterministic given the seed and the angle dials. */
+
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const TAU = Math.PI * 2
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+/* depth profile tables (rest length, sway amplitude, bend gain, growth spring) */
+const TD = 2048
+const LEN = new Float32Array(TD), AMP = new Float32Array(TD), BD = new Float32Array(TD), GS = new Float32Array(TD).fill(1)
+function spring(u) { return u <= 0 ? 0 : 1 - Math.exp(-3.4 * u) * Math.cos(5.2 * u) }
+
+class Kelp {
+  /* N = integers 1..N in the base tree. */
+  constructor(N = 3200, seed = 1) {
+    this.N = N
+    this.rand = mulberry(seed)
+    /* build the Collatz reverse tree: node arrays (not value-indexed).
+       For each n=2..N walk down until a built value, then link the stack
+       back — odd steps may pass through values >N as their own nodes. */
+    const val = [1], par = [0], dep = [0], map = new Map([[1, 0]]), stack = []
+    for (let n = 2; n <= N; n++) {
+      let v = n; stack.length = 0
+      while (!map.has(v)) { stack.push(v); v = (v % 2 === 0) ? v / 2 : 3 * v + 1 }
+      let p = map.get(v)
+      for (let j = stack.length - 1; j >= 0; j--) {
+        const idx = val.length
+        val.push(stack[j]); par.push(p); dep.push(dep[p] + 1); map.set(stack[j], idx); p = idx
+      }
+    }
+    const NN = this.NN = val.length
+    this.VAL = new Float64Array(val)
+    this.PAR = new Int32Array(par)
+    this.DEP = new Uint16Array(dep)
+    this.CNT = new Float64Array(NN)
+    this.PKP = new Float64Array(NN)      /* peak value on the path through i */
+    this.HP = new Float64Array(NN)       /* tallest value on any path that runs through i */
+    this.A = new Float32Array(NN)
+    this.UX = new Float32Array(NN)
+    this.UY = new Float32Array(NN)
+    this.X = new Float32Array(NN)
+    this.Y = new Float32Array(NN)
+    this.evenDeg = 8.7; this.oddDeg = 17.5
+    this.ea = 0; this.oa = 0; this.baseA = 0
+    this.bb = { minX: 0, maxX: 1, maxY: 1 }
+    this.maxD = 0
+    /* sway + bend */
+    this.T = 0; this.swayAmp = 0; this.grown = 0
+    this.GC = 64; this.gcw = 1; this.gch = 1
+    this.bend = new Float32Array(1); this.bendV = new Float32Array(1); this.bendLive = false
+    /* planted paths */
+    this.planted = []
+    this.byHeight = false
+    this.best = { len: 0, lenN: '1', peak: 1, peakN: '1' }
+    this.events = []
+    this._tables()
+    this._counts()
+    this.shape()
+  }
+  /* ---------- per-depth profile + subtree counts ---------- */
+  _tables() {
+    const { NN, DEP } = this
+    for (let i = 1; i < NN; i++) if (DEP[i] > this.maxD) this.maxD = DEP[i]
+    for (let d = 0; d < TD; d++) {
+      LEN[d] = 0.32 + 0.68 * Math.exp(-d / 60) + 0.95 * Math.exp(-d / 3.2)
+      AMP[d] = 0.012 + 0.19 * Math.pow(Math.min(1, d / Math.max(1, this.maxD)), 1.25)
+      BD[d] = Math.min(1, 0.08 + d / 55)
+    }
+  }
+  _counts() {
+    const { NN, VAL, PAR, DEP, CNT, PKP, HP, N } = this
+    PKP[0] = 1
+    for (let i = 1; i < NN; i++) PKP[i] = Math.max(VAL[i], PKP[PAR[i]])
+    for (let i = NN - 1; i > 0; i--) {
+      if (VAL[i] <= N) { CNT[i] += 1; if (PKP[i] > HP[i]) HP[i] = PKP[i] }
+      CNT[PAR[i]] += CNT[i]; if (HP[i] > HP[PAR[i]]) HP[PAR[i]] = HP[i]
+    }
+    for (let i = 0; i < NN; i++) {
+      if (VAL[i] <= N) {
+        if (DEP[i] > this.best.len) { this.best.len = DEP[i]; this.best.lenN = String(VAL[i]) }
+        if (PKP[i] > this.best.peak) { this.best.peak = PKP[i]; this.best.peakN = String(VAL[i]) }
+      }
+    }
+  }
+  /* ---------- rest shape: angle law → unit positions → upright ---------- */
+  shape() {
+    const { NN, VAL, PAR, DEP, A, UX, UY } = this
+    this.ea = this.evenDeg * Math.PI / 180; this.oa = this.oddDeg * Math.PI / 180
+    let cx = 0, cy = 0
+    A[0] = 0; UX[0] = 0; UY[0] = 0
+    for (let i = 1; i < NN; i++) {
+      const p = PAR[i]
+      A[i] = A[p] + ((VAL[i] % 2 === 0) ? this.ea : -this.oa)
+      const l = LEN[DEP[i]]
+      UX[i] = UX[p] + Math.sin(A[i]) * l
+      UY[i] = UY[p] + Math.cos(A[i]) * l
+      cx += UX[i]; cy += UY[i]
+    }
+    let phi = Math.atan2(cx, cy)
+    phi = clamp(phi, -1.25, 1.25)
+    this.baseA = -phi
+    let mnx = 0, mxx = 0, mxy = 0
+    A[0] = this.baseA
+    for (let i = 1; i < NN; i++) {
+      const p = PAR[i]
+      A[i] -= phi
+      const l = LEN[DEP[i]]
+      UX[i] = UX[p] + Math.sin(A[i]) * l
+      UY[i] = UY[p] + Math.cos(A[i]) * l
+      if (UX[i] < mnx) mnx = UX[i]; if (UX[i] > mxx) mxx = UX[i]; if (UY[i] > mxy) mxy = UY[i]
+    }
+    this.bb = { minX: mnx - 1.5, maxX: mxx + 1.5, maxY: mxy + 1 }
+  }
+  /* a planted path's unit bounding box */
+  pathBox(P) {
+    let a = this.baseA, x = 0, y = 0, mnx = 0, mxx = 0, mxy = 0
+    for (let j = 1; j <= P.K; j++) {
+      a += P.par[j] ? this.ea : -this.oa
+      const l = LEN[j < TD ? j : TD - 1]
+      x += Math.sin(a) * l; y += Math.cos(a) * l
+      if (x < mnx) mnx = x; if (x > mxx) mxx = x; if (y > mxy) mxy = y
+    }
+    P.bb = { minX: mnx, maxX: mxx, maxY: mxy }
+  }
+
+  /* ---------- bend field (drag current) ---------- */
+  layout(w, h) {
+    this.gcw = Math.ceil(w / this.GC) + 2
+    this.gch = Math.ceil(h / this.GC) + 2
+    this.bend = new Float32Array(this.gcw * this.gch)
+    this.bendV = new Float32Array(this.gcw * this.gch)
+    this.bendLive = false
+  }
+  bendAt(x, y) {
+    let fx = x / this.GC, fy = y / this.GC
+    fx = clamp(fx, 0, this.gcw - 1.001); fy = clamp(fy, 0, this.gch - 1.001)
+    const ix = fx | 0, iy = fy | 0, tx = fx - ix, ty = fy - iy, k = iy * this.gcw + ix, b = this.bend
+    return (b[k] * (1 - tx) + b[k + 1] * tx) * (1 - ty) + (b[k + this.gcw] * (1 - tx) + b[k + this.gcw + 1] * tx) * ty
+  }
+  pushCurrent(x, y, dx) {
+    for (let j = 0; j < this.gch; j++) for (let i = 0; i < this.gcw; i++) {
+      const ex = i * this.GC - x, ey = j * this.GC - y
+      const f = Math.exp(-(ex * ex + ey * ey) / 42000)
+      if (f > 0.01) this.bendV[j * this.gcw + i] += dx * 0.05 * f
+    }
+    this.bendLive = true
+  }
+  _stepBend(dt) {
+    let e = 0
+    for (let k = 0; k < this.bend.length; k++) {
+      this.bendV[k] += (-15 * this.bend[k] - 2.4 * this.bendV[k]) * dt
+      this.bend[k] += this.bendV[k] * dt
+      this.bend[k] = clamp(this.bend[k], -0.85, 0.85)
+      e += Math.abs(this.bend[k]) + Math.abs(this.bendV[k])
+    }
+    if (e < 0.002) { this.bendLive = false; this.bend.fill(0); this.bendV.fill(0) }
+  }
+
+  /* ---------- planted path (any integer, BigInt) ---------- */
+  makePath(n) {
+    let seq = [n], v = n, peak = n
+    while (v !== 1n) { v = (v & 1n) ? 3n * v + 1n : v >> 1n; if (v > peak) peak = v; seq.push(v) }
+    const K = seq.length - 1
+    const P = {
+      n, str: n.toString(), K, peak, par: new Uint8Array(K + 1),
+      logs: new Float32Array(K + 1), X: new Float32Array(K + 1), Y: new Float32Array(K + 1),
+      prog: 0, mode: 'grow', dur: 1, t0: 0, done: false
+    }
+    for (let j = 0; j <= K; j++) { P.par[j] = (seq[K - j] & 1n) ? 0 : 1; P.logs[j] = Math.log10(Number(seq[j])) }
+    P.inTree = n <= BigInt(this.N)
+    this.pathBox(P)
+    return P
+  }
+  plant(n) {
+    if (n < 1n) n = 1n
+    const P = this.makePath(n)
+    P.mode = 'grow'; P.t0 = this.T
+    P.dur = Math.max(0.9, Math.min(3.2, P.K * 0.012))
+    this.planted.push(P)
+    if (this.planted.length > 9) this.planted.shift()
+    if (!P.inTree) {
+      if (P.K > this.best.len) { this.best.len = P.K; this.best.lenN = P.str }
+      if (P.peak > BigInt(this.best.peak)) { this.best.peak = Number(P.peak); this.best.peakN = P.str }
+      this.events.push(`${P.str} takes ${P.K} steps`)
+    }
+    return P
+  }
+  /* walk a planted path with the same angle law → X/Y (view space). */
+  walk(P, scale, rootX, floorY) {
+    const s = scale, sa = this.swayAmp, ph1 = this.T * 0.82, ph2 = this.T * 1.31 + 1.3
+    const bl = this.bendLive, fl = floorY + 2
+    let x = rootX, y = floorY, a = this.baseA
+    P.X[0] = x; P.Y[0] = y
+    for (let j = 1; j <= P.K; j++) {
+      a += P.par[j] ? this.ea : -this.oa
+      const d = j < TD ? j : TD - 1
+      let aa = a
+      if (sa > 0) aa += sa * AMP[d] * (Math.sin(ph1 - x * 6.2832 / 560 - y * 6.2832 / 980) + 0.45 * Math.sin(ph2 - x * 6.2832 / 560 * 2.3 + y * 6.2832 / 980 * 1.7))
+      if (bl) aa += this.bendAt(x, y) * BD[d]
+      const l = LEN[d] * s * GS[d]
+      x += Math.sin(aa) * l; y -= Math.cos(aa) * l; if (y > fl) y = fl
+      P.X[j] = x; P.Y[j] = y
+    }
+  }
+
+  /* ---------- positions: rest angle + sway + bend → view X/Y ---------- */
+  positions(scale, rootX, floorY) {
+    const { NN, PAR, DEP, A, X, Y } = this
+    const s = scale, sa = this.swayAmp, ph1 = this.T * 0.82, ph2 = this.T * 1.31 + 1.3
+    const bl = this.bendLive, fl = floorY + 2
+    X[0] = rootX; Y[0] = floorY
+    for (let i = 1; i < NN; i++) {
+      const p = PAR[i], d = DEP[i]
+      const px = X[p], py = Y[p]
+      let a = A[i]
+      if (sa > 0) a += sa * AMP[d] * (Math.sin(ph1 - px * 6.2832 / 560 - py * 6.2832 / 980) + 0.45 * Math.sin(ph2 - px * 6.2832 / 560 * 2.3 + py * 6.2832 / 980 * 1.7))
+      if (bl) a += this.bendAt(px, py) * BD[d]
+      const l = LEN[d] * s * GS[d]
+      X[i] = px + Math.sin(a) * l
+      const y = py - Math.cos(a) * l
+      Y[i] = y > fl ? fl : y
+    }
+  }
+
+  /* ---------- step: advance clock, growth spring, sway ramp, bend ---------- */
+  step(dt) {
+    this.T += dt
+    if (this.grown < this.maxD + 1) {
+      this.grown += (this.maxD + 1) * dt / 2.5
+      const f = Math.min(this.maxD + 1, this.grown)
+      for (let d = 0; d <= this.maxD; d++) GS[d] = spring((f - d) / 6)
+      if (this.grown >= this.maxD + 1) this.events.push('the forest is grown')
+    } else for (let d = 0; d <= this.maxD; d++) GS[d] = 1
+    /* sway ramps in once grown */
+    const target = this.grown >= this.maxD + 1 ? 1 : 0
+    this.swayAmp += (target - this.swayAmp) * Math.min(1, dt * .8)
+    if (this.bendLive) this._stepBend(dt)
+    /* advance planted-path growth */
+    for (const P of this.planted) {
+      if (P.done) continue
+      P.prog = Math.min(P.K, (this.T - P.t0) / P.dur * P.K)
+      if (P.prog >= P.K) { P.done = true; this.events.push(`${P.str} joins the forest`) }
+    }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Anchorweed · Tank Nine",
+  "eyebrow": "Tank Nine · keeper's log, entry 3n + 1",
+  "title": "Anchorweed",
+  "titleSub": "one blade per number, every one of them rooted at 1",
+  "lede": [
+   "The rule this weed grows by: an even number folds in half, an odd number n stretches to 3n + 1.",
+   "Read any blade from its tip downward and you are reading that number's descent to the holdfast. Every number ever fed to this tank has made it down.",
+   "Nobody has shown that every number must. That is why Tank Nine is still here."
+  ],
+  "rule": "even n → n ÷ 2   ·   odd n → 3n + 1",
+  "hint": "Point at a blade tip to read its descent · drag across the glass to raise a current · press and hold to let the air up",
+  "aria": "A holding tank of anchorweed. Each blade traces one whole number's descent to 1, and all of them root in a single holdfast on the sand.",
+  "spec": {
+   "eyebrow": "Specimen tray",
+   "line": "{n} settles at 1 in {k} moves, cresting at {p}.",
+   "home": "1 is already at the holdfast.",
+   "max": "crest {p}",
+   "axStart": "tip",
+   "axMid": "log height",
+   "axEnd": "holdfast",
+   "keys": "step to the neighbouring number",
+   "chartAria": "Height of every value along the descent, on a log scale"
+  },
+  "sow": {
+   "eyebrow": "Feed the tank",
+   "placeholder": "any whole number",
+   "inputAria": "Number to feed the tank",
+   "button": "Feed",
+   "chipsAria": "Numbers known for long descents",
+   "even": "even bend",
+   "odd": "odd bend",
+   "evenAria": "Bend applied at an even step, in degrees",
+   "oddAria": "Bend applied at an odd step, in degrees",
+   "tint": "tint by crest",
+   "base": "holdfast",
+   "crown": "tip",
+   "byDepth": "Shade = moves from the holdfast.",
+   "byPeak": "Shade = highest value on the way down.",
+   "bad": "Whole numbers from 1 to 10¹², please."
+  },
+  "ledger": {
+   "count": "blades in the tank",
+   "longest": "longest descent",
+   "longestSub": "{k} moves",
+   "peak": "highest crest",
+   "peakSub": "set by {n}",
+   "zero": "counterexamples logged"
+  },
+  "root": [
+   "16 → 8 → 4 → 2 → 1",
+   "the last drop every long blade shares"
+  ],
+  "say": {
+   "sown": "{n} takes root at the holdfast.",
+   "joined": "{n} has reached the holdfast."
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "docTitle": "锚草 · 九号缸",
+  "eyebrow": "九号缸 · 饲养日志，条目 3n + 1",
+  "title": "锚草",
+  "titleSub": "一个数一片叶，全都扎在 1 上",
+  "lede": [
+   "这丛草照着一条规矩长：偶数对折减半，奇数 n 拉长成 3n + 1。",
+   "从任意一片叶梢往下读，读到的就是那个数回到固着器的下坡路。投进这口缸的每一个数，至今都走到了底。",
+   "可没人证明过每个数都必须走到底。九号缸因此一直留着。"
+  ],
+  "rule": "n 为偶数 → n ÷ 2   ·   n 为奇数 → 3n + 1",
+  "hint": "指向叶梢读它的下坡路 · 在玻璃上拖动掀起水流 · 按住不放放气泡上来",
+  "aria": "一口养着锚草的暂养缸。每片叶都是一个正整数回到 1 的下坡路，全都扎在沙底同一个固着器上。",
+  "spec": {
+   "eyebrow": "标本盘",
+   "line": "{n} 走 {k} 步落回 1，途中最高涌到 {p}。",
+   "home": "1 本来就在固着器上。",
+   "max": "浪峰 {p}",
+   "axStart": "叶梢",
+   "axMid": "对数高度",
+   "axEnd": "固着器",
+   "keys": "挪到相邻的数",
+   "chartAria": "下坡路上每个值的高度，对数刻度"
+  },
+  "sow": {
+   "eyebrow": "投一个数",
+   "placeholder": "任意正整数",
+   "inputAria": "要投进缸里的数",
+   "button": "投喂",
+   "chipsAria": "以下坡路长著称的数",
+   "even": "偶数弯折",
+   "odd": "奇数弯折",
+   "evenAria": "偶数步的弯折角度，单位度",
+   "oddAria": "奇数步的弯折角度，单位度",
+   "tint": "按浪峰着色",
+   "base": "固着器",
+   "crown": "叶梢",
+   "byDepth": "颜色深浅 = 离固着器的步数。",
+   "byPeak": "颜色深浅 = 下坡途中到过的最大值。",
+   "bad": "请投 1 到 10¹² 之间的整数。"
+  },
+  "ledger": {
+   "count": "缸里的叶片",
+   "longest": "最长下坡",
+   "longestSub": "{k} 步",
+   "peak": "最高浪峰",
+   "peakSub": "由 {n} 创下",
+   "zero": "记录在册的反例"
+  },
+  "root": [
+   "16 → 8 → 4 → 2 → 1",
+   "每片长叶共用的最后一跌"
+  ],
+  "say": {
+   "sown": "{n} 在固着器上扎下根。",
+   "joined": "{n} 已经落回固着器。"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const B = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = B.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (s) => document.querySelector(s)
+const fill = (tpl, v) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '')
+const group = (n) => { const s = String(n); let out = ''; for (let i = 0; i < s.length; i++) { if (i && (s.length - i) % 3 === 0) out += ','; out += s[i] } return out }
+const S = B.spec || {}, W8 = B.sow || {}, L = B.ledger || {}
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = B.docTitle || B.title || ''
+$('#eyebrow').textContent = B.eyebrow || ''
+$('#ttl').textContent = B.title || ''
+$('#ttlSub').textContent = B.titleSub || ''
+;(B.lede || []).forEach((t, i, all) => {
+  const p = document.createElement('p'); p.className = 'lede' + (i === all.length - 1 && all.length > 1 ? ' q' : '') + (i > 0 ? ' more' : ''); p.textContent = t; $('#lede').appendChild(p)
+})
+$('#formula').textContent = B.rule || ''
+$('#hint').textContent = B.hint || ''
+$('#specEyebrow').textContent = S.eyebrow || ''
+$('#axA').textContent = S.axStart || ''; $('#axB').textContent = S.axMid || ''; $('#axC').textContent = S.axEnd || ''
+$('#keysTxt').textContent = S.keys || ''
+$('#chart').setAttribute('aria-label', S.chartAria || '')
+$('#sowEyebrow').textContent = W8.eyebrow || ''
+$('#numIn').placeholder = W8.placeholder || ''
+$('#numIn').setAttribute('aria-label', W8.inputAria || '')
+$('#sowBtn').textContent = W8.button || ''
+$('#seeds').setAttribute('aria-label', W8.chipsAria || '')
+$('#gEven span').textContent = W8.even || ''; $('#gEven').setAttribute('aria-label', W8.evenAria || '')
+$('#gOdd span').textContent = W8.odd || ''; $('#gOdd').setAttribute('aria-label', W8.oddAria || '')
+$('#tintTxt').textContent = W8.tint || ''
+$('#rampA').textContent = W8.base || ''; $('#rampB').textContent = W8.crown || ''
+$('#rampNote').textContent = W8.byDepth || ''
+$('#lCountT').textContent = L.count || ''; $('#lLongT').textContent = L.longest || ''
+$('#lPeakT').textContent = L.peak || ''; $('#lZeroT').textContent = L.zero || ''
+const tank = $('#tank'), g = tank.getContext('2d')
+const SERIF = getComputedStyle(document.documentElement).getPropertyValue('--f-serif').trim() || 'serif'
+tank.setAttribute('aria-label', B.aria || '')
+const say = (k, v) => { const t = B.say && B.say[k]; if (t) $('#live').textContent = fill(t, v) }
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- the forest ---------- */
+const PHONE = innerWidth < 760
+const kelp = new Kelp(PHONE ? 2400 : 6000, 11)
+const R = mulberry(CAPTURING ? 20250 : 4127)
+const rr = (a, b) => a + (b - a) * R()
+
+/* palette: our own holdfast teal → sunlit frond green, and a pale → abyss ramp for peaks */
+const DEPTH_RAMP = [[15, 58, 64], [22, 86, 86], [30, 110, 100], [52, 140, 112], [92, 172, 132], [138, 200, 160]]
+const PEAK_RAMP = [[196, 228, 214], [112, 182, 160], [42, 128, 118], [24, 88, 92], [14, 56, 64], [9, 36, 44]]
+const rgb = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+const WIDTHS = 12, SHADES = DEPTH_RAMP.length
+let lists = []
+function sortEdges() {
+  const lnN = Math.log(kelp.N), lo = Math.log(2), hi = Math.log(Math.max(3, kelp.best.peak))
+  const tmp = Array.from({ length: WIDTHS * SHADES }, () => [])
+  for (let i = 1; i < kelp.NN; i++) {
+    const w = Math.min(WIDTHS - 1, Math.round(Math.log(kelp.CNT[i] || 1) / lnN * (WIDTHS - 1)))
+    const u = kelp.byHeight ? ((Math.log(kelp.HP[i] || kelp.VAL[i]) - lo) / (hi - lo)) ** 1.8 : (kelp.DEP[i] / kelp.maxD) ** .7
+    tmp[w * SHADES + clamp(u * SHADES | 0, 0, SHADES - 1)].push(i)
+  }
+  lists = tmp.map((a) => Int32Array.from(a))
+}
+sortEdges()
+const tipPool = []
+for (let i = 1; i < kelp.NN; i++) if (kelp.VAL[i] <= kelp.N && kelp.DEP[i] > kelp.maxD * .3 && kelp.CNT[i] <= 1) tipPool.push(i)
+
+/* ---------- layout ---------- */
+let W = 0, H = 0, dpr = 1, scale = 10, rootX = 0, floorY = 0, top = 0, left = 0, right = 0
+let bgLayer = null, ghostLayer = null, sandLayer = null
+const sheet = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, Math.ceil(w)), height: Math.max(1, Math.ceil(h)) })
+function measure() {
+  /* offsets ignore the entrance transforms, so panels are placed by their resting layout */
+  const box = (el) => ({ top: el.offsetTop, bottom: el.offsetTop + el.offsetHeight, right: el.offsetLeft + el.offsetWidth, h: el.offsetHeight })
+  const led = box($('#ledger')), sow = $('#sower'), sl = $('#slide'), plc = box($('#placard'))
+  if (PHONE) {
+    sow.style.bottom = (led.h + 10) + 'px'
+    sl.style.top = (plc.bottom + 8) + 'px'
+    floorY = H - led.h - sow.offsetHeight - 28
+    top = plc.bottom + 8 + sl.offsetHeight + 26; left = 10; right = W - 10
+  } else {
+    floorY = H - Math.max(84, led.h + 22)
+    sow.style.bottom = (H - floorY + 14) + 'px'
+    top = 34; left = Math.min(W * .3, plc.right + 6); right = W - 26
+  }
+}
+function resize() {
+  W = innerWidth; H = innerHeight; dpr = Math.min(PHONE ? 2 : 1.5, devicePixelRatio || 1)
+  tank.width = W * dpr | 0; tank.height = H * dpr | 0
+  measure()
+  kelp.layout(W, H)
+  fit(true)
+  bakeWater(); bakeSand()
+}
+function fit(snap) {
+  const b = kelp.bb, want = Math.min((right - left) / (b.maxX - b.minX), (floorY - top) / b.maxY)
+  scale = snap ? want : scale + (want - scale) * .08
+  rootX = left + ((right - left) - (b.maxX - b.minX) * scale) / 2 - b.minX * scale
+}
+
+/* ---------- baked layers: water, far fronds, sand ---------- */
+function bakeWater() {
+  bgLayer = sheet(W, H); const c = bgLayer.getContext('2d')
+  const v = c.createLinearGradient(0, 0, 0, H)
+  v.addColorStop(0, '#eef8f3'); v.addColorStop(.35, '#d9eee7'); v.addColorStop(.75, '#c3e2d9'); v.addColorStop(1, '#b4d8cd')
+  c.fillStyle = v; c.fillRect(0, 0, W, H)
+  const glow = c.createRadialGradient(W * .55, -H * .1, 0, W * .55, -H * .1, H * 1.1)
+  glow.addColorStop(0, 'rgba(255,255,244,.55)'); glow.addColorStop(1, 'rgba(255,255,244,0)')
+  c.fillStyle = glow; c.fillRect(0, 0, W, H)
+  const edge = c.createLinearGradient(0, 0, W, 0)
+  edge.addColorStop(0, 'rgba(60,120,120,.16)'); edge.addColorStop(.18, 'rgba(60,120,120,0)'); edge.addColorStop(.82, 'rgba(60,120,120,0)'); edge.addColorStop(1, 'rgba(60,120,120,.18)')
+  c.fillStyle = edge; c.fillRect(0, 0, W, H)
+  // far fronds: soft blurred ribbons behind the main forest
+  ghostLayer = sheet(W + 40, H); const q = ghostLayer.getContext('2d')
+  const rg = mulberry(77)
+  q.filter = 'blur(3px)'; q.lineCap = 'round'
+  for (let s = 0; s < 22; s++) {
+    const x0 = 20 + rg() * W, hgt = H * (.25 + rg() * .45), lean = (rg() - .5) * 120, wv = 10 + rg() * 26
+    q.strokeStyle = `rgba(${70 + rg() * 30 | 0},${140 + rg() * 30 | 0},${128 + rg() * 20 | 0},${.12 + rg() * .14})`
+    q.lineWidth = 1.5 + rg() * 4
+    q.beginPath(); q.moveTo(x0, floorY + 4)
+    for (let k = 1; k <= 24; k++) { const u = k / 24; q.lineTo(x0 + lean * u * u + Math.sin(u * 7 + s) * wv * u, floorY + 4 - hgt * u) }
+    q.stroke()
+  }
+  q.filter = 'none'
+}
+const sandTop = (x) => floorY + 2.8 * Math.sin(x / 83 + .6) + 1.4 * Math.sin(x / 29 + 2.2) + .8 * Math.sin(x / 11)
+function bakeSand() {
+  const h = H - floorY + 12; sandLayer = sheet(W, h); const c = sandLayer.getContext('2d'), o = floorY - 8
+  const rg = mulberry(311)
+  c.beginPath(); c.moveTo(0, h)
+  for (let x = 0; x <= W; x += 6) c.lineTo(x, sandTop(x) - o)
+  c.lineTo(W, h); c.closePath()
+  const v = c.createLinearGradient(0, 0, 0, h)
+  v.addColorStop(0, '#efe2c2'); v.addColorStop(.25, '#e3d1a7'); v.addColorStop(1, '#cdb381')
+  c.fillStyle = v; c.fill()
+  c.save(); c.clip()
+  // rim shading where water meets sand
+  c.strokeStyle = 'rgba(120,96,52,.35)'; c.lineWidth = 1.2; c.beginPath()
+  for (let x = 0; x <= W; x += 6) x ? c.lineTo(x, sandTop(x) - o + .5) : c.moveTo(x, sandTop(x) - o + .5)
+  c.stroke()
+  // ripples
+  for (let k = 0; k < Math.round(W / 60); k++) {
+    const x = rg() * W, y = 10 + rg() * (h - 16), len = 30 + rg() * 70
+    c.strokeStyle = `rgba(150,118,66,${.12 + rg() * .14})`; c.lineWidth = 1
+    c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + len / 2, y - 3 - rg() * 3, x + len, y + rg() * 2); c.stroke()
+  }
+  // grain
+  for (let k = 0; k < W * h / 34; k++) {
+    const light = rg() < .45
+    c.fillStyle = light ? `rgba(255,250,232,${.25 + rg() * .4})` : `rgba(${110 + rg() * 40 | 0},${84 + rg() * 30 | 0},${48 + rg() * 20 | 0},${.12 + rg() * .25})`
+    c.fillRect(rg() * W, rg() * h, rg() < .9 ? 1 : 2, 1)
+  }
+  // pebbles
+  for (let k = 0; k < Math.round(W / 40); k++) {
+    const x = rg() * W, y = 8 + rg() * (h - 12), r = 1.5 + rg() * 4.5, tone = 150 + rg() * 70
+    c.fillStyle = `rgba(${tone * .85 | 0},${tone * .8 | 0},${tone * .7 | 0},.9)`
+    c.beginPath(); c.ellipse(x, y, r * 1.35, r, rg() * 3, 0, TAU); c.fill()
+    c.fillStyle = 'rgba(255,252,238,.55)'; c.beginPath(); c.ellipse(x - r * .35, y - r * .35, r * .45, r * .3, 0, 0, TAU); c.fill()
+  }
+  // a few shells
+  for (let k = 0; k < 6; k++) {
+    const x = rg() * W, y = 14 + rg() * (h - 22), r = 4 + rg() * 4, rot = (rg() - .5) * 1.2
+    c.save(); c.translate(x, y); c.rotate(rot)
+    c.fillStyle = 'rgba(247,226,206,.95)'; c.strokeStyle = 'rgba(160,110,80,.55)'; c.lineWidth = .8
+    c.beginPath(); c.moveTo(0, r * .5); c.arc(0, r * .5, r, Math.PI * 1.08, Math.PI * 1.92); c.closePath(); c.fill(); c.stroke()
+    for (let f = -2; f <= 2; f++) { c.beginPath(); c.moveTo(0, r * .5); c.lineTo(Math.sin(f * .32) * r, r * .5 - Math.cos(f * .32) * r); c.stroke() }
+    c.restore()
+  }
+  c.restore()
+}
+
+/* ---------- life: fish, bubbles, drifting specks, light ---------- */
+const fish = [], bubbles = [], specks = [], beams = []
+function seedLife() {
+  fish.length = 0; bubbles.length = 0; specks.length = 0; beams.length = 0
+  const goldN = PHONE ? 5 : 8
+  for (let k = 0; k < goldN; k++) fish.push({ kind: 'gold', x: k < 3 ? -40 - k * 70 : rr(0, W), y: rr(H * .18, floorY - 60), vx: 0, vy: 0, dir: 1, size: rr(.8, 1.25), ph: rr(0, TAU), tx: rr(0, W), ty: rr(H * .2, floorY - 70), turn: rr(2, 6), fear: 0 })
+  const darkN = PHONE ? 6 : 11
+  for (let k = 0; k < darkN; k++) fish.push({ kind: 'dart', x: rr(0, W), y: rr(H * .12, floorY - 40), vx: 0, vy: 0, dir: R() < .5 ? -1 : 1, size: rr(.7, 1.1), ph: rr(0, TAU), tx: rr(0, W), ty: rr(H * .12, floorY - 50), turn: rr(1, 4), fear: 0 })
+  for (let k = 0; k < (PHONE ? 50 : 110); k++) specks.push({ x: rr(0, W), y: rr(0, floorY), r: rr(.4, 1.5), v: rr(3, 10), ph: rr(0, TAU) })
+  for (let k = 0; k < 6; k++) beams.push({ x: W * (k / 5) * 1.1 - W * .05, w: rr(50, 150), a: rr(.05, .11), sp: rr(.07, .16), ph: rr(0, TAU) })
+}
+function bubbleAt(x, y, r, kind) {
+  if (bubbles.length > 260) bubbles.shift()
+  bubbles.push({ x, y, r, vy: 22 + r * 9 + rr(0, 10), ph: rr(0, TAU), wob: rr(.4, 1.4), kind })
+}
+let holdfastPuff = 0, ventPuff = 1.2, holdSent = 0
+function stepLife(dt) {
+  holdfastPuff -= dt
+  if (holdfastPuff <= 0) { holdfastPuff = rr(.9, 2.2); const n = 2 + (R() * 3 | 0); for (let k = 0; k < n; k++) bubbleAt(rootX + rr(-14, 14), floorY - 6 - k * 9, rr(1.2, 3.2), 'root') }
+  ventPuff -= dt
+  if (ventPuff <= 0) { ventPuff = rr(.5, 1.4); bubbleAt(rr(W * .05, W * .95), sandTop(0) + 2, rr(1, 2.4), 'vent') }
+  for (let k = bubbles.length - 1; k >= 0; k--) {
+    const b = bubbles[k]; b.ph += dt * 3; b.y -= b.vy * dt; b.x += Math.sin(b.ph) * b.wob * dt * 20 + kelp.bendAt(b.x, b.y) * 40 * dt
+    if (b.y < -10) bubbles.splice(k, 1)
+  }
+  for (const s of specks) { s.ph += dt * .6; s.y += s.v * dt * .3; s.x += Math.sin(s.ph) * dt * 4 + kelp.bendAt(s.x, s.y) * 60 * dt; if (s.y > floorY) { s.y = 0; s.x = rr(0, W) } if (s.x < 0) s.x += W; if (s.x > W) s.x -= W }
+  for (const f of fish) {
+    f.turn -= dt
+    if (f.turn <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 30) { f.turn = rr(2.5, 7); f.tx = rr(W * .05, W * .95); f.ty = rr(H * (f.kind === 'gold' ? .18 : .1), floorY - (f.kind === 'gold' ? 60 : 40)) }
+    let ax = (f.tx - f.x), ay = (f.ty - f.y), m = Math.hypot(ax, ay) || 1
+    const cruise = f.kind === 'gold' ? 38 : 64
+    ax = ax / m * cruise; ay = ay / m * cruise * .5
+    if (ptr.active) {
+      const dx = f.x - ptr.x, dy = f.y - ptr.y, d = Math.hypot(dx, dy)
+      const reach = ptr.holding ? 190 : ptr.stirring ? 150 : 0
+      if (d < reach) { const push = (1 - d / reach) * 420; ax += dx / (d || 1) * push; ay += dy / (d || 1) * push; f.fear = 1 }
+    }
+    f.fear = Math.max(0, f.fear - dt * .7)
+    const k = Math.min(1, dt * (1.2 + f.fear * 3))
+    f.vx += (ax - f.vx) * k; f.vy += (ay - f.vy) * k
+    const lim = cruise * (1 + f.fear * 2.5), sp = Math.hypot(f.vx, f.vy)
+    if (sp > lim) { f.vx *= lim / sp; f.vy *= lim / sp }
+    f.x += f.vx * dt; f.y += f.vy * dt
+    f.y = clamp(f.y, 20, floorY - 18)
+    if (Math.abs(f.vx) > 4) f.dir += ((f.vx > 0 ? 1 : -1) - f.dir) * Math.min(1, dt * 5)
+    f.ph += dt * (6 + sp * .12)
+  }
+}
+function drawGold(f) {
+  const s = f.size * (PHONE ? 7 : 9), wag = Math.sin(f.ph) * .35
+  g.save(); g.translate(f.x, f.y); g.scale(f.dir >= 0 ? Math.max(.2, f.dir) : Math.min(-.2, f.dir), 1); g.rotate(clamp(f.vy / 140, -.4, .4))
+  // tail fan
+  g.save(); g.translate(-s * 1.1, 0); g.rotate(wag)
+  g.fillStyle = 'rgba(244,160,70,.85)'
+  g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-s * .6, -s * .9, -s * 1.4, -s * .9, -s * 1.25, -s * .2); g.quadraticCurveTo(-s * .9, 0, -s * 1.25, s * .25); g.bezierCurveTo(-s * 1.4, s * .9, -s * .6, s * .85, 0, 0); g.fill()
+  g.restore()
+  // body
+  const body = g.createLinearGradient(0, -s * .7, 0, s * .7)
+  body.addColorStop(0, '#e2701e'); body.addColorStop(.55, '#f59a38'); body.addColorStop(1, '#fbd69b')
+  g.fillStyle = body
+  g.beginPath(); g.moveTo(s * 1.15, 0); g.bezierCurveTo(s * .9, -s * .8, -s * .7, -s * .8, -s * 1.15, 0); g.bezierCurveTo(-s * .7, s * .72, s * .9, s * .72, s * 1.15, 0); g.fill()
+  // dorsal + pectoral fins
+  g.fillStyle = 'rgba(232,124,44,.8)'
+  g.beginPath(); g.moveTo(s * .3, -s * .55); g.quadraticCurveTo(-s * .1, -s * 1.15 - wag * s * .2, -s * .55, -s * .45); g.fill()
+  g.beginPath(); g.moveTo(s * .2, s * .3); g.quadraticCurveTo(-s * .1, s * .8 + wag * s * .3, -s * .3, s * .35); g.fill()
+  g.fillStyle = '#18303a'; g.beginPath(); g.arc(s * .68, -s * .14, s * .12, 0, TAU); g.fill()
+  g.fillStyle = 'rgba(255,255,255,.8)'; g.beginPath(); g.arc(s * .71, -s * .18, s * .04, 0, TAU); g.fill()
+  g.restore()
+}
+function drawDart(f) {
+  const s = f.size * (PHONE ? 5.5 : 7.5), wag = Math.sin(f.ph) * .45
+  g.save(); g.translate(f.x, f.y); g.scale(f.dir >= 0 ? Math.max(.25, f.dir) : Math.min(-.25, f.dir), 1)
+  g.fillStyle = 'rgba(28,62,72,.78)'
+  g.beginPath(); g.moveTo(s * 1.4, 0); g.quadraticCurveTo(0, -s * .55, -s * 1.1, 0); g.quadraticCurveTo(0, s * .5, s * 1.4, 0); g.fill()
+  g.beginPath(); g.moveTo(-s * 1, 0); g.lineTo(-s * 1.75, -s * .55 + wag * s * .4); g.lineTo(-s * 1.6, s * .55 + wag * s * .4); g.closePath(); g.fill()
+  g.fillStyle = 'rgba(190,226,222,.55)'; g.fillRect(-s * .6, -s * .06, s * 1.5, s * .12)
+  g.restore()
+}
+function drawBeams(t) {
+  g.save(); g.globalCompositeOperation = 'lighter'
+  for (const b of beams) {
+    const x = b.x + Math.sin(t * b.sp + b.ph) * 60, a = b.a * (.65 + .35 * Math.sin(t * b.sp * 2.3 + b.ph))
+    if (!b.grad) { b.grad = g.createLinearGradient(0, 0, 0, floorY); b.grad.addColorStop(0, 'rgba(255,255,236,1)'); b.grad.addColorStop(1, 'rgba(255,255,236,0)') }
+    g.globalAlpha = a; g.fillStyle = b.grad
+    g.beginPath(); g.moveTo(x, 0); g.lineTo(x + b.w, 0); g.lineTo(x + b.w * 2.1 + 180, floorY); g.lineTo(x + 140, floorY); g.closePath(); g.fill()
+  }
+  g.restore()
+  // surface shimmer
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.2
+  for (let r = 0; r < 3; r++) {
+    g.beginPath()
+    for (let x = 0; x <= W; x += 16) { const y = 6 + r * 9 + Math.sin(x / 47 + t * (.8 + r * .3) + r) * 2.5 + Math.sin(x / 13 - t * 1.7) * 1; x ? g.lineTo(x, y) : g.moveTo(x, y) }
+    g.globalAlpha = .5 - r * .14; g.stroke()
+  }
+  g.globalAlpha = 1
+}
+function drawBubbles() {
+  g.lineWidth = 1
+  for (const b of bubbles) {
+    g.strokeStyle = 'rgba(255,255,255,.85)'; g.fillStyle = 'rgba(255,255,255,.14)'
+    g.beginPath(); g.arc(b.x, b.y, b.r, 0, TAU); g.fill(); g.stroke()
+    if (b.r > 1.8) { g.fillStyle = 'rgba(255,255,255,.9)'; g.beginPath(); g.arc(b.x - b.r * .35, b.y - b.r * .35, b.r * .28, 0, TAU); g.fill() }
+  }
+}
+
+/* ---------- specimen ---------- */
+let act = null, clock = 0, idle = 0, specN = '', chartReveal = 1
+const chart = $('#chart'), cg = chart.getContext('2d')
+function showNumber(n, mode) {
+  const P = mode === 'grow' && n instanceof Object ? n : kelp.makePath(BigInt(n))
+  act = { P, mode, t0: clock, dur: mode === 'trace' ? clamp(P.K * .02, .9, 2.2) : .3 }
+  idle = 0
+  if (specN !== P.str) {
+    specN = P.str; chartReveal = 0
+    $('#slide').classList.add('on')
+    $('#specN').textContent = group(P.str)
+    $('#specSay').textContent = P.K ? fill(S.line, { n: group(P.str), k: P.K, p: group(P.peak) }) : (S.home || '')
+    document.querySelectorAll('#seeds button').forEach((b) => b.classList.toggle('on', b.dataset.n === P.str))
+  }
+}
+function drawChart() {
+  const P = act && act.P; if (!P) return
+  const cw = chart.clientWidth, ch = chart.clientHeight; if (!cw) return
+  const d = Math.min(2, devicePixelRatio || 1)
+  if (chart.width !== Math.round(cw * d)) { chart.width = Math.round(cw * d); chart.height = Math.round(ch * d) }
+  cg.setTransform(d, 0, 0, d, 0, 0); cg.clearRect(0, 0, cw, ch)
+  const padL = 6, padR = 8, padT = PHONE ? 6 : 16, padB = 6, gw = cw - padL - padR, gh = ch - padT - padB
+  cg.strokeStyle = 'rgba(19,50,58,.1)'; cg.lineWidth = 1
+  for (let r = 0; r <= 3; r++) { const y = padT + gh * r / 3 + .5; cg.beginPath(); cg.moveTo(padL, y); cg.lineTo(cw - padR, y); cg.stroke() }
+  if (!P.K) return
+  let top = 0, at = 0
+  for (let j = 0; j <= P.K; j++) if (P.logs[j] > top) { top = P.logs[j]; at = j }
+  top = Math.max(top, .5)
+  const shown = Math.max(1, Math.round(P.K * chartReveal))
+  const px = (j) => padL + gw * j / P.K, py = (j) => padT + gh * (1 - P.logs[j] / top)
+  cg.beginPath(); cg.moveTo(px(0), padT + gh)
+  for (let j = 0; j <= shown; j++) cg.lineTo(px(j), py(j))
+  cg.lineTo(px(shown), padT + gh); cg.closePath()
+  const area = cg.createLinearGradient(0, padT, 0, padT + gh); area.addColorStop(0, 'rgba(239,147,48,.42)'); area.addColorStop(1, 'rgba(239,147,48,.05)')
+  cg.fillStyle = area; cg.fill()
+  cg.strokeStyle = '#d97a1d'; cg.lineWidth = 1.4; cg.lineJoin = 'round'; cg.beginPath()
+  for (let j = 0; j <= shown; j++) j ? cg.lineTo(px(j), py(j)) : cg.moveTo(px(j), py(j))
+  cg.stroke()
+  if (shown >= at) {
+    cg.fillStyle = '#13323a'; cg.beginPath(); cg.arc(px(at), py(at), 2.6, 0, TAU); cg.fill()
+    if (!PHONE) {
+      const label = fill(S.max, { p: group(P.peak) }); cg.font = '700 9.5px ' + getComputedStyle(document.body).fontFamily
+      const tw = cg.measureText(label).width, lx = clamp(px(at) - tw / 2, 2, cw - tw - 2)
+      cg.fillStyle = '#13323a'; cg.fillText(label, lx, Math.max(10, py(at) - 5))
+    }
+  }
+  if (shown >= P.K) { cg.fillStyle = '#ef9330'; cg.beginPath(); cg.arc(px(P.K), py(P.K), 2.6, 0, TAU); cg.fill() }
+}
+let lastLedger = ''
+function ledger() {
+  const sown = kelp.N + kelp.planted.filter((p) => !p.inTree).length
+  const key = sown + '|' + kelp.best.lenN + '|' + kelp.best.peakN
+  if (key === lastLedger) return; lastLedger = key
+  $('#lCount').textContent = group(sown)
+  $('#lLong').innerHTML = ''; $('#lLong').append(group(kelp.best.lenN)); const s1 = document.createElement('small'); s1.textContent = fill(L.longestSub, { k: kelp.best.len }); $('#lLong').append(s1)
+  $('#lPeak').innerHTML = ''; $('#lPeak').append(group(BigInt(Math.round(kelp.best.peak)))); const s2 = document.createElement('small'); s2.textContent = fill(L.peakSub, { n: group(kelp.best.peakN) }); $('#lPeak').append(s2)
+}
+
+/* ---------- the forest on screen ---------- */
+function drawHoldfast() {
+  const x = rootX, y = floorY
+  const sh = g.createRadialGradient(x, y + 4, 2, x, y + 4, 60)
+  sh.addColorStop(0, 'rgba(60,44,20,.32)'); sh.addColorStop(1, 'rgba(60,44,20,0)')
+  g.fillStyle = sh; g.beginPath(); g.ellipse(x, y + 4, 60, 13, 0, 0, TAU); g.fill()
+  g.strokeStyle = '#123238'; g.lineCap = 'round'
+  for (let k = 0; k < 11; k++) {
+    const a = -1.25 + k * .25, len = 13 + (k * 37 % 9)
+    g.lineWidth = 2.2 - (k % 3) * .4
+    g.beginPath(); g.moveTo(x, y - 2); g.quadraticCurveTo(x + Math.sin(a) * len * .6, y + 2, x + Math.sin(a) * len, y + 5 + (k % 2) * 2); g.stroke()
+  }
+  g.fillStyle = '#123238'; g.beginPath(); g.arc(x, y - 3, 8.5, 0, TAU); g.fill()
+  g.fillStyle = '#f5efe0'; g.font = '700 10px ' + SERIF; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.fillText('1', x, y - 2.5); g.textBaseline = 'alphabetic'
+}
+function drawForest() {
+  const ramp = kelp.byHeight ? PEAK_RAMP : DEPTH_RAMP
+  g.lineCap = 'round'
+  const shown = kelp.grown
+  for (let w = 0; w < WIDTHS; w++) {
+    g.lineWidth = .55 + w * w * .085 + w * .25
+    for (let s = 0; s < SHADES; s++) {
+      const list = lists[w * SHADES + s]; if (!list.length) continue
+      g.strokeStyle = rgb(ramp[s], w > 6 ? .92 : .7)
+      g.beginPath()
+      for (let k = 0; k < list.length; k++) {
+        const i = list[k]; if (kelp.DEP[i] > shown) continue
+        const p = kelp.PAR[i]; g.moveTo(kelp.X[p], kelp.Y[p]); g.lineTo(kelp.X[i], kelp.Y[i])
+      }
+      g.stroke()
+    }
+  }
+}
+function haloText(t, x, y, color) {
+  g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = 'rgba(238,248,243,.92)'; g.strokeText(t, x, y)
+  g.fillStyle = color; g.fillText(t, x, y)
+}
+function strokeSpan(P, a, b, halo) {
+  if (b <= a) return
+  g.beginPath(); g.moveTo(P.X[a], P.Y[a]); for (let j = a + 1; j <= b; j++) g.lineTo(P.X[j], P.Y[j])
+  if (halo) { g.strokeStyle = 'rgba(251,245,230,.85)'; g.lineWidth = 6.5; g.stroke() }
+  g.strokeStyle = '#ef9330'; g.lineWidth = halo ? 2.6 : 1.8; g.stroke()
+}
+function drawSown() {
+  g.lineCap = 'round'; g.lineJoin = 'round'
+  for (const P of kelp.planted) {
+    if (act && act.P === P) continue
+    kelp.walk(P, scale, rootX, floorY)
+    const upto = P.done ? P.K : Math.floor(P.prog)
+    g.globalAlpha = .75; strokeSpan(P, 0, upto, false); g.globalAlpha = 1
+    if (!P.done && upto > 0) { g.fillStyle = '#ef9330'; g.beginPath(); g.arc(P.X[upto], P.Y[upto], 3.5, 0, TAU); g.fill() }
+  }
+}
+function drawSpecimen() {
+  if (!act) return
+  const P = act.P; kelp.walk(P, scale, rootX, floorY)
+  let from = 0, to = P.K, head = P.K
+  if (act.mode === 'grow') { to = head = P.done ? P.K : Math.floor(P.prog) }
+  else if (act.mode === 'trace') { const u = clamp((clock - act.t0) / act.dur, 0, 1); from = Math.floor(P.K * (1 - u)) }
+  g.lineCap = 'round'; g.lineJoin = 'round'
+  strokeSpan(P, from, to, true)
+  const fnt = getComputedStyle(document.body).fontFamily
+  // the shared trunk: beads on 16, 8, 4, 2, 1 once the trace reaches them
+  if (from <= 4 && P.K >= 4) {
+    for (let j = 0; j <= 4; j++) {
+      g.fillStyle = '#fbf5e6'; g.strokeStyle = '#13323a'; g.lineWidth = 1.3
+      g.beginPath(); g.arc(P.X[j], P.Y[j], j === 4 ? 4 : 2.8, 0, TAU); g.fill(); g.stroke()
+    }
+    g.font = '700 10px ' + fnt; g.textAlign = 'left'
+    haloText('16', P.X[4] + 8, P.Y[4] + 3, '#13323a')
+    if (!PHONE && B.root) {
+      const lx = P.X[4] - 26, ly = P.Y[4] - 16
+      g.strokeStyle = 'rgba(19,50,58,.55)'; g.lineWidth = 1; g.beginPath(); g.moveTo(P.X[4] - 5, P.Y[4] - 3); g.lineTo(lx + 4, ly + 4); g.lineTo(lx - 6, ly + 4); g.stroke()
+      g.textAlign = 'right'; g.font = '700 10.5px ' + fnt; haloText(B.root[0], lx - 10, ly, '#13323a')
+      g.font = 'italic 400 11px ' + SERIF; haloText(B.root[1] || '', lx - 10, ly + 14, '#1d6b66')
+    }
+  }
+  // tag at the tip (or at the growing head)
+  if (head > 0) {
+    const hx = P.X[head], hy = P.Y[head]
+    g.fillStyle = '#fbf5e6'; g.strokeStyle = '#ef9330'; g.lineWidth = 2
+    g.beginPath(); g.arc(hx, hy, 4.5, 0, TAU); g.fill(); g.stroke()
+    if (from < P.K || act.mode !== 'trace') {
+      const txt = group(P.str); g.font = '700 11px ' + fnt
+      const tw = g.measureText(txt).width + 14, side = hx > W * .55 ? -1 : 1
+      let bx = hx + side * 14 - (side < 0 ? tw : 0), by = hy - 26
+      bx = clamp(bx, 6, W - tw - 6); by = clamp(by, 6, H - 30)
+      g.strokeStyle = 'rgba(19,50,58,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(hx, hy); g.lineTo(side > 0 ? bx : bx + tw, by + 10); g.stroke()
+      g.fillStyle = '#fbf5e6'; g.strokeStyle = '#13323a'; g.lineWidth = 1.2
+      g.beginPath(); g.roundRect ? g.roundRect(bx, by, tw, 20, 4) : g.rect(bx, by, tw, 20); g.fill(); g.stroke()
+      g.fillStyle = '#13323a'; g.textAlign = 'left'; g.fillText(txt, bx + 7, by + 14)
+    }
+  }
+}
+function drawPointer() {
+  if (!ptr.active || !ptr.down) return
+  const r = ptr.holding ? 22 + Math.sin(clock * 8) * 4 : 16
+  g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.5
+  g.beginPath(); g.arc(ptr.x, ptr.y, r, 0, TAU); g.stroke()
+  g.strokeStyle = 'rgba(239,147,48,.7)'; g.beginPath(); g.arc(ptr.x, ptr.y, r + 6, clock * 3, clock * 3 + 1.6); g.stroke()
+}
+
+/* ---------- frame ---------- */
+function render() {
+  if (!calm || kelp.grown < kelp.maxD + 1) kelp.positions(scale, rootX, floorY)
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  g.drawImage(bgLayer, 0, 0, W, H)
+  if (!calm) drawBeams(clock)
+  g.drawImage(ghostLayer, -20 + Math.sin(clock * .35) * 6, 0, W + 40, H)
+  g.fillStyle = 'rgba(255,255,255,.55)'
+  for (const s of specks) g.fillRect(s.x, s.y, s.r, s.r)
+  for (const f of fish) if (f.kind === 'dart') drawDart(f)
+  g.drawImage(sandLayer, 0, floorY - 8, W, H - floorY + 12)
+  drawHoldfast()
+  drawForest()
+  drawSown()
+  drawSpecimen()
+  for (const f of fish) if (f.kind === 'gold') drawGold(f)
+  drawBubbles()
+  drawPointer()
+  if (chartReveal < 1 || chart.dataset.n !== specN) { drawChart(); chart.dataset.n = specN }
+  ledger()
+}
+const TOUR = ['27', '97', '871', '703', '6171', '231', '2463', '327']
+let tourAt = 0, grownSaid = false
+function tick(dt) {
+  clock += dt
+  kelp.step(dt)
+  stepLife(calm ? dt * .4 : dt)
+  if (chartReveal < 1) chartReveal = Math.min(1, chartReveal + dt * 1.6)
+  if (ptr.active && ptr.down && !ptr.stirring && clock - ptr.t0 > .25) {
+    ptr.holding = true
+    ptr.acc += dt * 22
+    while (ptr.acc >= 1) { ptr.acc--; bubbleAt(ptr.x + rr(-8, 8), ptr.y + rr(-6, 6), rr(1.4, 4.2), 'hold'); holdSent++ }
+  }
+  if (!grownSaid && kelp.grown >= kelp.maxD + 1) { grownSaid = true; if (!act) showNumber('27', 'trace') }
+  if (grownSaid && !ptr.down) {
+    idle += dt
+    if (idle > 7) {
+      tourAt = (tourAt + 1) % (TOUR.length + 1)
+      const pick = tourAt < TOUR.length ? TOUR[tourAt] : String(kelp.VAL[tipPool[R() * tipPool.length | 0]])
+      showNumber(pick, 'trace')
+    }
+  }
+  fit(false)
+}
+let last = 0
+function frame(now) {
+  const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now
+  tick(dt); render()
+  requestAnimationFrame(frame)
+}
+
+/* ---------- pointer on the water ---------- */
+const ptr = { active: false, down: false, x: 0, y: 0, x0: 0, y0: 0, lx: 0, t0: 0, stirring: false, holding: false, acc: 0, stirs: 0 }
+function nearest(x, y, r) {
+  let best = -1, bd = r * r
+  for (let i = 0; i < kelp.NN; i++) {
+    if (kelp.DEP[i] > kelp.grown) continue
+    const dx = kelp.X[i] - x; if (dx > r || dx < -r) continue
+    const dy = kelp.Y[i] - y, d = dx * dx + dy * dy
+    if (d < bd) { bd = d; best = i }
+  }
+  return best
+}
+function touched() { $('#hint').classList.add('dim') }
+tank.addEventListener('pointerdown', (e) => {
+  Object.assign(ptr, { active: true, down: true, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, lx: e.clientX, t0: clock, stirring: false, holding: false, acc: 0 })
+  try { tank.setPointerCapture(e.pointerId) } catch {}
+  touched()
+})
+tank.addEventListener('pointermove', (e) => {
+  ptr.active = true; ptr.x = e.clientX; ptr.y = e.clientY
+  if (ptr.down) {
+    if (!ptr.stirring && Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) > 8 && !ptr.holding) { ptr.stirring = true; ptr.stirs++; tank.classList.add('stir') }
+    if (ptr.stirring) {
+      const dx = e.clientX - ptr.lx; kelp.pushCurrent(e.clientX, e.clientY, dx); ptr.lx = e.clientX
+      if (R() < .35) bubbleAt(e.clientX, e.clientY, rr(1, 2.6), 'wake')
+    }
+    return
+  }
+  const i = nearest(e.clientX, e.clientY, e.pointerType === 'mouse' ? 26 : 44)
+  if (i >= 0) showNumber(String(kelp.VAL[i]), 'thread')
+})
+function lift(e) {
+  if (!ptr.down) return
+  if (!ptr.stirring && !ptr.holding) { const i = nearest(ptr.x, ptr.y, 46); if (i >= 0) showNumber(String(kelp.VAL[i]), 'trace') }
+  ptr.down = false; ptr.stirring = false; ptr.holding = false; tank.classList.remove('stir')
+  if (e && e.pointerType !== 'mouse') ptr.active = false
+}
+tank.addEventListener('pointerup', lift)
+tank.addEventListener('pointercancel', lift)
+tank.addEventListener('pointerleave', () => { if (!ptr.down) ptr.active = false })
+
+/* ---------- sowing, seeds, gauges, tint ---------- */
+function sow(n) {
+  const s = String(n).trim()
+  if (!/^\d{1,13}$/.test(s) || BigInt(s) < 1n || BigInt(s) > 1000000000000n) {
+    $('#msg').textContent = W8.bad || ''; $('#msg').classList.add('on'); $('#sower').classList.remove('bad'); void $('#sower').offsetWidth; $('#sower').classList.add('bad')
+    return null
+  }
+  $('#msg').classList.remove('on')
+  const P = kelp.plant(BigInt(s))
+  showNumber(P, 'grow')
+  say('sown', { n: group(s) })
+  return P
+}
+$('#sowBtn').addEventListener('click', () => { sow($('#numIn').value); touched() })
+$('#numIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sow($('#numIn').value); touched() } })
+for (const n of ['27', '97', '871', '6171', '837799']) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.n = n; b.textContent = group(n)
+  b.addEventListener('click', () => { $('#numIn').value = n; sow(n); touched() })
+  $('#seeds').appendChild(b)
+}
+const step1 = (d) => { const n = BigInt(specN || '27') + BigInt(d); if (n >= 1n) showNumber(String(n), 'thread') }
+$('#prevN').addEventListener('click', () => step1(-1))
+$('#nextN').addEventListener('click', () => step1(1))
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input,.gauge')) return
+  if (e.key === 'ArrowLeft') step1(-1); else if (e.key === 'ArrowRight') step1(1)
+})
+
+const SWEEP0 = Math.PI * .75, SWEEP = Math.PI * 1.5
+function gauge(id, key, lo, hi) {
+  const el = $(id), cv = el.querySelector('canvas'), c = cv.getContext('2d')
+  const draw = () => {
+    const sz = cv.clientWidth || 70, d = Math.min(2, devicePixelRatio || 1)
+    if (cv.width !== Math.round(sz * d)) { cv.width = cv.height = Math.round(sz * d) }
+    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, sz, sz)
+    const m = sz / 2, r = m - 1.5, v = kelp[key], u = (v - lo) / (hi - lo)
+    const bez = c.createLinearGradient(0, 0, sz, sz); bez.addColorStop(0, '#f2d892'); bez.addColorStop(.5, '#bf9548'); bez.addColorStop(1, '#6d4c18')
+    c.fillStyle = bez; c.beginPath(); c.arc(m, m, r, 0, TAU); c.fill()
+    const face = c.createRadialGradient(m * .8, m * .7, 2, m, m, r * .86); face.addColorStop(0, '#fffaf0'); face.addColorStop(1, '#eadfc4')
+    c.fillStyle = face; c.beginPath(); c.arc(m, m, r * .84, 0, TAU); c.fill()
+    c.strokeStyle = 'rgba(239,147,48,.85)'; c.lineWidth = r * .1; c.beginPath(); c.arc(m, m, r * .66, SWEEP0, SWEEP0 + SWEEP * u); c.stroke()
+    c.strokeStyle = '#13323a'
+    for (let k = 0; k <= 12; k++) {
+      const a = SWEEP0 + SWEEP * k / 12, big = k % 3 === 0, r0 = r * (big ? .58 : .64), r1 = r * .76
+      c.lineWidth = big ? 1.3 : .7; c.beginPath(); c.moveTo(m + Math.cos(a) * r0, m + Math.sin(a) * r0); c.lineTo(m + Math.cos(a) * r1, m + Math.sin(a) * r1); c.stroke()
+    }
+    const a = SWEEP0 + SWEEP * u
+    c.strokeStyle = '#c4432b'; c.lineWidth = 1.8; c.lineCap = 'round'
+    c.beginPath(); c.moveTo(m - Math.cos(a) * r * .14, m - Math.sin(a) * r * .14); c.lineTo(m + Math.cos(a) * r * .7, m + Math.sin(a) * r * .7); c.stroke()
+    c.fillStyle = '#13323a'; c.beginPath(); c.arc(m, m, r * .1, 0, TAU); c.fill()
+    c.font = `700 ${Math.max(8, sz * .14) | 0}px ui-monospace,Menlo,monospace`; c.textAlign = 'center'; c.fillStyle = '#13323a'
+    c.fillText(v.toFixed(1) + '°', m, m + r * .5)
+    el.setAttribute('aria-valuenow', v.toFixed(1)); el.setAttribute('aria-valuemin', lo); el.setAttribute('aria-valuemax', hi)
+  }
+  const set = (v) => { kelp[key] = Math.round(clamp(v, lo, hi) * 10) / 10; kelp.shape(); sortEdges(); draw(); touched() }
+  const fromPointer = (e) => {
+    const b = cv.getBoundingClientRect(); let a = Math.atan2(e.clientY - b.top - b.height / 2, e.clientX - b.left - b.width / 2)
+    let rel = a - SWEEP0; while (rel < 0) rel += TAU; while (rel > TAU) rel -= TAU
+    if (rel > SWEEP) rel = rel - SWEEP < (TAU - SWEEP) / 2 ? SWEEP : 0
+    set(lo + (hi - lo) * rel / SWEEP)
+  }
+  let held = false
+  cv.addEventListener('pointerdown', (e) => { held = true; try { cv.setPointerCapture(e.pointerId) } catch {} fromPointer(e); e.preventDefault() })
+  cv.addEventListener('pointermove', (e) => { if (held) fromPointer(e) })
+  cv.addEventListener('pointerup', () => { held = false }); cv.addEventListener('pointercancel', () => { held = false })
+  el.addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? .5 : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -.5 : 0
+    if (d) { e.preventDefault(); set(kelp[key] + d) }
+  })
+  draw()
+  return { draw, set }
+}
+const gEven = gauge('#gEven', 'evenDeg', 2, 16), gOdd = gauge('#gOdd', 'oddDeg', 6, 30)
+$('#tintSw').addEventListener('click', () => {
+  kelp.byHeight = !kelp.byHeight
+  $('#tintSw').setAttribute('aria-checked', String(kelp.byHeight))
+  $('#ramp').classList.toggle('peak', kelp.byHeight)
+  $('#rampNote').textContent = kelp.byHeight ? (W8.byPeak || '') : (W8.byDepth || '')
+  sortEdges(); touched()
+})
+let resizeT = 0
+addEventListener('resize', () => { if (CAPTURING) return; clearTimeout(resizeT); resizeT = setTimeout(() => { resize(); gEven.draw(); gOdd.draw(); render() }, 120) })
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+window.__scene = {
+  slug: 'collatz-kelp-forest',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 10 },
+  kelp,
+  /* step(n, dt): advance n whole frames and draw. step(dt) with one fractional argument advances by dt. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { tick(a); render(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render()
+  },
+  script(t) {
+    once('trace27', t >= 2.9, () => showNumber('27', 'trace'))
+    if (t >= 5.2 && t <= 7.4) {
+      const u = (t - 5.2) / 2.2, x = W * (.42 + .4 * u), y = H * (.42 + .08 * Math.sin(u * Math.PI))
+      Object.assign(ptr, { active: true, down: true, stirring: true, x, y })
+      kelp.pushCurrent(x, y, W * .4 / 2.2 / 24); if (R() < .5) bubbleAt(x, y, rr(1, 2.6), 'wake')
+    }
+    once('stirEnd', t > 7.4, () => Object.assign(ptr, { down: false, stirring: false, active: false }))
+    once('sow', t >= 8.2, () => sow('6171'))
+    once('hold', t >= 11.8, () => Object.assign(ptr, { active: true, down: true, stirring: false, holding: false, x: W * .62, y: H * .5, t0: clock }))
+    once('let', t >= 13.6, () => Object.assign(ptr, { down: false, holding: false, active: false }))
+    once('trace97', t >= 14, () => showNumber('97', 'trace'))
+  },
+  lay: () => kelp.positions(scale, rootX, floorY),
+  walk: (P) => kelp.walk(P, scale, rootX, floorY),
+  plant: (n) => sow(n),
+  show: (n) => showNumber(String(n), 'thread'),
+  tipAt(minDepth = .5) {
+    let best = -1
+    for (const i of tipPool) {
+      const x = kelp.X[i], y = kelp.Y[i]
+      if (kelp.DEP[i] < kelp.maxD * minDepth || x < left + 40 || x > W - 340 || y < 140 || y > floorY - 140) continue
+      best = i; break
+    }
+    return best < 0 ? null : { x: kelp.X[best], y: kelp.Y[best], n: String(kelp.VAL[best]) }
+  },
+  state: () => ({
+    NN: kelp.NN, maxD: kelp.maxD, grown: +kelp.grown.toFixed(1),
+    swayAmp: +kelp.swayAmp.toFixed(3), planted: kelp.planted.length,
+    best: { len: kelp.best.len, lenN: kelp.best.lenN, peak: Number(kelp.best.peak) },
+    events: kelp.events.slice(), specimen: specN, mode: act && act.mode,
+    bendLive: kelp.bendLive, evenDeg: kelp.evenDeg, oddDeg: kelp.oddDeg, byHeight: kelp.byHeight, maxY: kelp.bb.maxY,
+    bubbles: bubbles.length, holdBubbles: holdSent, stirs: ptr.stirs,
+    scared: fish.filter((f) => f.fear > .3).length, fish: fish.length,
+  }),
+  inspect: () => ({ errors: errs.length }),
+}
+
+resize()
+seedLife()
+/* panels can settle after first layout (text wrap): re-place the forest when one changes size */
+if (window.ResizeObserver) {
+  let sig = ['placard', 'slide', 'sower', 'ledger'].map((id) => document.getElementById(id).offsetHeight).join()
+  const ro = new ResizeObserver(() => {
+    const now = ['placard', 'slide', 'sower', 'ledger'].map((id) => document.getElementById(id).offsetHeight).join()
+    if (now === sig) return; sig = now
+    measure(); fit(true); bakeWater(); bakeSand(); if (CAPTURING) render()
+  })
+  for (const id of ['placard', 'slide', 'sower', 'ledger']) ro.observe(document.getElementById(id))
+}
+if (CAPTURING) { tick(1 / 60); render() } else { render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

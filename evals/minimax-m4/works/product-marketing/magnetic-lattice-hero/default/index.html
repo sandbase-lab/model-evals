@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="description" content="Twillwake is a daily weaving puzzle: one torn lattice each morning, mended in about five minutes." />
+<title>Twillwake — a daily weaving puzzle</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { font-family: "Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
+
+  .mlh-stage {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 480px;
+    overflow: hidden;
+    /* Backdrop lives on the element too, so there is never a white flash
+       before the first canvas frame. */
+    background: #0e1016;
+  }
+  .mlh-stage[data-theme="mono"] { background: #050505; }
+
+  .mlh-stage canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  /* Content sits above the canvas; the canvas never intercepts input because
+     listeners are attached to the stage itself. */
+  .mlh-content {
+    position: relative;
+    z-index: 1;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 0 24px;
+    color: #f3f4f8;
+  }
+
+  /* Inline SVG icons (Lucide grammar) inherit currentColor. */
+  .mlh-ic { display: inline-block; flex: none; }
+
+  .mlh-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 14px;
+    margin-bottom: 22px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgba(243, 244, 248, 0.72);
+    backdrop-filter: blur(2px);
+  }
+
+  .mlh-content h1 {
+    max-width: 15ch;
+    text-wrap: balance;
+    font-size: clamp(2.1rem, 5.4vw, 4rem);
+    font-weight: 650;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+
+  .mlh-content p {
+    max-width: 44ch;
+    margin-top: 18px;
+    font-size: clamp(0.95rem, 1.4vw, 1.1rem);
+    line-height: 1.55;
+    color: rgba(243, 244, 248, 0.55);
+  }
+
+  .mlh-actions { margin-top: 30px; display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .mlh-actions a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 22px;
+    border-radius: 10px;
+    font-size: 0.92rem;
+    font-weight: 550;
+    text-decoration: none;
+    transition: transform 120ms ease, opacity 120ms ease;
+  }
+  .mlh-actions a:hover { transform: translateY(-1px); }
+  .mlh-cta-primary { background: #f3f4f8; color: #101014; }
+  .mlh-cta-ghost { color: rgba(243, 244, 248, 0.8); border: 1px solid rgba(255, 255, 255, 0.22); }
+
+  /* Optional icon-led capability hints under the calls to action. */
+  .mlh-hints {
+    margin-top: 26px;
+    display: flex;
+    gap: 22px;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 12.5px;
+    color: rgba(243, 244, 248, 0.5);
+  }
+  .mlh-hints span { display: inline-flex; align-items: center; gap: 7px; }
+
+  /* Chrome that should not spawn shockwaves gets the .mlh-ui class. */
+  .mlh-ui {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    z-index: 2;
+  }
+  .mlh-ui button {
+    padding: 7px 14px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.05);
+    color: rgba(243, 244, 248, 0.75);
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+  }
+  .mlh-ui button:hover { background: rgba(255, 255, 255, 0.12); }
+</style>
+</head>
+<body>
+
+<main>
+<section class="mlh-stage" id="hero" data-theme="midnight" aria-label="Twillwake: a daily weaving puzzle">
+  <canvas aria-hidden="true"></canvas>
+
+  <div class="mlh-ui">
+    <button type="button" id="theme-toggle" aria-pressed="false">Mono theme</button>
+  </div>
+
+  <div class="mlh-content">
+    <span class="mlh-badge"><svg class="mlh-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Twillwake · daily puzzle</span>
+    <h1>Untangle a torn lattice in five minutes.</h1>
+    <p>Each morning a single loom arrives with a few threads out of place. Pull a thread, watch the weave answer, leave it whole.</p>
+    <div class="mlh-actions">
+      <a class="mlh-cta-primary" href="https://example.com/play">Play today’s loom<svg class="mlh-ic" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></a>
+      <a class="mlh-cta-ghost" href="https://example.com/how-it-works">How it works</a>
+    </div>
+    <div class="mlh-hints" aria-hidden="true">
+      <span><svg class="mlh-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></svg>Pull a thread to test it</span>
+      <span><svg class="mlh-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15.914 4a1.5 1.5 0 0 0-2.474-1.561l-9 9A1.5 1.5 0 0 0 5.5 14h4.002a.5.5 0 0 1 .471.666L8.086 20a1.5 1.5 0 0 0 2.475 1.56l9-9A1.5 1.5 0 0 0 18.5 10h-3.997a.5.5 0 0 1-.472-.667z"/></svg>One puzzle, five minutes</span>
+      <span><svg class="mlh-ic" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Nothing to sign up for</span>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ── Tunables ─────────────────────────────────────────────────────────
+     Every number that shapes the feel of the field lives here. */
+  var SETTINGS = {
+    cell: 64,            // target spacing between lattice strands (px)
+    pullRadius: 240,     // how far the pointer's influence reaches (px)
+    pullStrength: 20,    // max distance a junction travels toward the pointer (px)
+    deadZone: 48,        // ramp-in near the pointer so junctions never snap onto it
+    easing: 0.1,         // per-frame pointer smoothing (0..1, higher = snappier)
+    anchorCells: 1.75,   // rows/cols within this many cells of an edge stay put
+    waveSpeed: 360,      // shockwave expansion speed (px/s)
+    waveFade: 0.9,       // shockwave life lost per second
+    waveBand: 48,        // half-width of the moving displacement band (px)
+    waveKick: 16,        // max displacement a shockwave applies (px)
+    tickSpacing: 96,     // spacing of the faint background plus-marks (px)
+    junctionRest: 1.6,   // junction disc radius at rest (px)
+    junctionPeak: 3.6    // junction disc radius under the pointer (px)
+  };
+
+  var THEMES = {
+    midnight: {
+      backdrop: "#0e1016",
+      strand: [148, 163, 184],  // slate rest color
+      strandRestAlpha: 0.14,
+      accent: [167, 139, 250],  // violet
+      ring: [186, 164, 252]
+    },
+    mono: {
+      backdrop: "#050505",
+      strand: [255, 255, 255],
+      strandRestAlpha: 0.12,
+      accent: [255, 255, 255],
+      ring: [255, 255, 255]
+    }
+  };
+
+  /* ── Small math helpers ──────────────────────────────────────────────── */
+  function mix(a, b, t) { return a + (b - a) * t; }
+  function smoothstep(edge0, edge1, x) {
+    var t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)));
+    return t * t * (3 - 2 * t);
+  }
+  function rgba(rgb, a) {
+    return "rgba(" + rgb[0] + "," + rgb[1] + "," + rgb[2] + "," + a.toFixed(3) + ")";
+  }
+
+  function createLatticeField(stage) {
+    var canvas = stage.querySelector("canvas");
+    var ctx = canvas.getContext("2d");
+
+    var width = 0, height = 0, dpr = 1;
+    var FAR = { x: -1e4, y: -1e4 };
+    var pointer = { x: FAR.x, y: FAR.y };   // eased position actually used
+    var pointerGoal = { x: FAR.x, y: FAR.y };
+    var waves = [];                          // { x, y, radius, life }
+    var rafId = 0;
+    var lastTime = 0;
+    var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function theme() {
+      return THEMES[stage.dataset.theme] || THEMES.midnight;
+    }
+
+    /* ── Sizing ── */
+    function resize() {
+      var rect = stage.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = Math.max(1, Math.round(rect.width));
+      height = Math.max(1, Math.round(rect.height));
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (reduceMotion.matches) renderFrame(0);
+    }
+
+    /* ── Displacement model ──────────────────────────────────────────────
+       For a junction whose rest position is (rx, ry) at grid (col, row),
+       return its displaced position plus a 0..1 "charge" used for glow. */
+    function displace(rx, ry, col, row, cols, rows) {
+      // Edge anchoring: junctions fade to immobile within anchorCells of
+      // any boundary, so the frame of the field never tears.
+      var anchor =
+        smoothstep(0, SETTINGS.anchorCells, Math.min(col, cols - 1 - col)) *
+        smoothstep(0, SETTINGS.anchorCells, Math.min(row, rows - 1 - row));
+
+      var x = rx, y = ry, charge = 0;
+
+      if (anchor > 0) {
+        // Pointer pull with a cosine falloff and a dead-zone ramp so
+        // junctions drift toward the cursor but never collapse onto it.
+        var dx = pointer.x - rx;
+        var dy = pointer.y - ry;
+        var dist = Math.hypot(dx, dy);
+        if (dist < SETTINGS.pullRadius && dist > 0.0001) {
+          var falloff = 0.5 * (1 + Math.cos(Math.PI * dist / SETTINGS.pullRadius));
+          var ramp = smoothstep(0, SETTINGS.deadZone, dist);
+          var travel = SETTINGS.pullStrength * falloff * ramp * anchor;
+          x += (dx / dist) * travel;
+          y += (dy / dist) * travel;
+          charge = falloff * anchor;
+        }
+
+        // Shockwaves: a band around each expanding ring squeezes junctions —
+        // inside the ring they are shoved outward, ahead of it pulled back.
+        for (var i = 0; i < waves.length; i++) {
+          var w = waves[i];
+          var wx = rx - w.x;
+          var wy = ry - w.y;
+          var wd = Math.hypot(wx, wy);
+          if (wd < 0.0001) continue;
+          var band = wd - w.radius;
+          if (Math.abs(band) < SETTINGS.waveBand) {
+            var kick = (1 - Math.abs(band) / SETTINGS.waveBand) *
+                       w.life * SETTINGS.waveKick * anchor;
+            var dir = band < 0 ? 1 : -1;
+            x += (wx / wd) * kick * dir;
+            y += (wy / wd) * kick * dir;
+          }
+        }
+      }
+
+      return { x: x, y: y, charge: charge };
+    }
+
+    /* ── Rendering ── */
+    function renderFrame(dt) {
+      var th = theme();
+
+      // Backdrop
+      ctx.fillStyle = th.backdrop;
+      ctx.fillRect(0, 0, width, height);
+
+      // Faint plus-mark texture behind the lattice
+      ctx.strokeStyle = "rgba(255,255,255,0.045)";
+      ctx.lineWidth = 1;
+      var s = SETTINGS.tickSpacing;
+      var arm = 3;
+      ctx.beginPath();
+      for (var tx = s / 2; tx < width; tx += s) {
+        for (var ty = s / 2; ty < height; ty += s) {
+          ctx.moveTo(tx - arm, ty); ctx.lineTo(tx + arm, ty);
+          ctx.moveTo(tx, ty - arm); ctx.lineTo(tx, ty + arm);
+        }
+      }
+      ctx.stroke();
+
+      // Advance shockwaves
+      for (var i = waves.length - 1; i >= 0; i--) {
+        var w = waves[i];
+        w.radius += SETTINGS.waveSpeed * dt;
+        w.life -= SETTINGS.waveFade * dt;
+        if (w.life <= 0) waves.splice(i, 1);
+      }
+
+      // Build the displaced lattice
+      var cols = Math.max(3, Math.round(width / SETTINGS.cell)) + 1;
+      var rows = Math.max(3, Math.round(height / SETTINGS.cell)) + 1;
+      var stepX = width / (cols - 1);
+      var stepY = height / (rows - 1);
+
+      var grid = new Array(rows);
+      for (var r = 0; r < rows; r++) {
+        grid[r] = new Array(cols);
+        for (var c = 0; c < cols; c++) {
+          grid[r][c] = displace(c * stepX, r * stepY, c, r, cols, rows);
+        }
+      }
+
+      // Strands: each segment blends rest color -> accent by the average
+      // charge of its two endpoints, shaped with smoothstep.
+      function strand(a, b) {
+        var t = smoothstep(0, 1, (a.charge + b.charge) / 2);
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = rgba(
+          [
+            Math.round(mix(th.strand[0], th.accent[0], t)),
+            Math.round(mix(th.strand[1], th.accent[1], t)),
+            Math.round(mix(th.strand[2], th.accent[2], t))
+          ],
+          mix(th.strandRestAlpha, 0.85, t)
+        );
+        ctx.lineWidth = mix(0.75, 1.6, t);
+        ctx.stroke();
+      }
+
+      for (var r2 = 0; r2 < rows; r2++)
+        for (var c2 = 0; c2 < cols - 1; c2++)
+          strand(grid[r2][c2], grid[r2][c2 + 1]);
+      for (var c3 = 0; c3 < cols; c3++)
+        for (var r3 = 0; r3 < rows - 1; r3++)
+          strand(grid[r3][c3], grid[r3 + 1][c3]);
+
+      // Junction discs with a soft halo once charged enough
+      for (var r4 = 0; r4 < rows; r4++) {
+        for (var c4 = 0; c4 < cols; c4++) {
+          var j = grid[r4][c4];
+          var jt = smoothstep(0, 1, j.charge);
+          var radius = mix(SETTINGS.junctionRest, SETTINGS.junctionPeak, jt);
+
+          if (jt > 0.35) {
+            var haloR = radius + mix(0, 7, (jt - 0.35) / 0.65);
+            var grad = ctx.createRadialGradient(j.x, j.y, radius * 0.4, j.x, j.y, haloR);
+            grad.addColorStop(0, rgba(th.accent, jt * 0.32));
+            grad.addColorStop(1, rgba(th.accent, 0));
+            ctx.beginPath();
+            ctx.arc(j.x, j.y, haloR, 0, Math.PI * 2);
+            ctx.fillStyle = grad;
+            ctx.fill();
+          }
+
+          ctx.beginPath();
+          ctx.arc(j.x, j.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = rgba(
+            [
+              Math.round(mix(th.strand[0], th.accent[0], jt)),
+              Math.round(mix(th.strand[1], th.accent[1], jt)),
+              Math.round(mix(th.strand[2], th.accent[2], jt))
+            ],
+            mix(0.22, 1, jt)
+          );
+          ctx.fill();
+        }
+      }
+
+      // Visible shockwave rings
+      for (var k = 0; k < waves.length; k++) {
+        var wr = waves[k];
+        ctx.beginPath();
+        ctx.arc(wr.x, wr.y, Math.max(0, wr.radius), 0, Math.PI * 2);
+        ctx.strokeStyle = rgba(th.ring, wr.life * 0.3);
+        ctx.lineWidth = 1.4;
+        ctx.stroke();
+      }
+    }
+
+    /* ── Animation loop ── */
+    function tick(now) {
+      var dt = lastTime ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
+      lastTime = now;
+
+      pointer.x = mix(pointer.x, pointerGoal.x, SETTINGS.easing);
+      pointer.y = mix(pointer.y, pointerGoal.y, SETTINGS.easing);
+
+      renderFrame(dt);
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    function start() {
+      if (rafId || reduceMotion.matches) return;
+      lastTime = 0;
+      rafId = window.requestAnimationFrame(tick);
+    }
+    function stop() {
+      if (rafId) { window.cancelAnimationFrame(rafId); rafId = 0; }
+    }
+
+    /* ── Input: coordinates are stage-local, so the field works inside
+       iframes, split layouts, and scrolled pages. ── */
+    function localPoint(event) {
+      var rect = stage.getBoundingClientRect();
+      return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    }
+
+    stage.addEventListener("pointermove", function (event) {
+      pointerGoal = localPoint(event);
+    });
+    stage.addEventListener("pointerleave", function () {
+      pointerGoal = { x: FAR.x, y: FAR.y };
+    });
+    stage.addEventListener("pointerdown", function (event) {
+      if (event.target.closest(".mlh-ui")) return; // chrome, not canvas play
+      var p = localPoint(event);
+      waves.push({ x: p.x, y: p.y, radius: 0, life: 1 });
+      if (reduceMotion.matches) renderFrame(0); // still show a ring once
+    });
+
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    if (typeof ResizeObserver !== "undefined") {
+      new ResizeObserver(resize).observe(stage);
+    } else {
+      window.addEventListener("resize", resize);
+    }
+
+    resize();
+    if (reduceMotion.matches) renderFrame(0);
+    else start();
+
+    return {
+      setTheme: function (name) {
+        stage.dataset.theme = name;
+        if (reduceMotion.matches) renderFrame(0);
+      }
+    };
+  }
+
+  /* ── Boot the demo ── */
+  var stage = document.getElementById("hero");
+  var field = createLatticeField(stage);
+
+  var toggle = document.getElementById("theme-toggle");
+  toggle.addEventListener("click", function () {
+    var mono = stage.dataset.theme !== "mono";
+    field.setTheme(mono ? "mono" : "midnight");
+    toggle.textContent = mono ? "Midnight theme" : "Mono theme";
+    toggle.setAttribute("aria-pressed", String(mono));
+  });
+})();
+</script>
+
+</body>
+</html>

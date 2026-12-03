@@ -1,0 +1,18 @@
+{
+ "skill": "ice-shatter-orbit",
+ "title": "Ice Shatter Orbit",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 175.8,
+ "cost_usd": 0.196,
+ "tokens": {
+  "input": 1872406,
+  "cached_input": 1819508,
+  "output": 20223,
+  "reasoning": 13006
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/ice-shatter-orbit"
+}

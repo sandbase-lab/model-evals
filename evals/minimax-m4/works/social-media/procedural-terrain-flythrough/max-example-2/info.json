@@ -1,0 +1,19 @@
+{
+ "skill": "procedural-terrain-flythrough",
+ "title": "Procedural Terrain Flythrough",
+ "category": "social-media",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a robotics club building a line-following robot for a school contest",
+ "entry": "index.html",
+ "minutes": 40.1,
+ "cost_usd": 0.8021,
+ "tokens": {
+  "input": 8223424,
+  "cached_input": 8167204,
+  "output": 112490,
+  "reasoning": 94078
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/procedural-terrain-flythrough"
+}

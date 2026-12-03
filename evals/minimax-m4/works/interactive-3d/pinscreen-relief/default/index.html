@@ -1,0 +1,798 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Pinhaven · Imprint Bench</title>
+<style>
+  :root {
+    --room: #0c0b0a; --case0: #141311; --case1: #22201c; --case2: #37332d; --case3: #4b463e;
+    --brass0: #5f4a2a; --brass1: #a8844d; --brass2: #dcc28c; --brass3: #f3e6c4;
+    --amber: #ffae3d; --amber-lo: #4a2f0e; --ink: #e9e2d2; --mute: #918a7d; --bed: #090807;
+    --cap0: #2e2b26; --cap1: #1a1815; --face: "DIN Alternate", "Bahnschrift", "Arial Narrow", "Helvetica Neue", system-ui, sans-serif;
+    --mono: "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html, body { height: 100% }
+  body {
+    background: radial-gradient(110% 70% at 50% -12%, #2a2621 0%, transparent 62%), radial-gradient(80% 50% at 50% 112%, #1c1915, transparent 70%), var(--room);
+    color: var(--ink); font: 12px/1.35 var(--face); overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+    padding: 14px clamp(10px, 2.4vw, 34px) 10px; -webkit-font-smoothing: antialiased;
+  }
+  .unit { width: 100%; max-width: 1380px; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; animation: lift-in .9s cubic-bezier(.22, .8, .3, 1) both }
+  @keyframes lift-in { from { opacity: 0; transform: translateY(16px) scale(.985) } to { opacity: 1; transform: none } }
+
+  /* ---------- housing ---------- */
+  .case {
+    position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 10px;
+    padding: 12px 22px 16px; border-radius: 20px 20px 8px 8px;
+    background:
+      repeating-linear-gradient(90deg, rgba(255,255,255,.016) 0 1px, transparent 1px 3px, rgba(0,0,0,.03) 3px 4px),
+      linear-gradient(176deg, var(--case2) 0%, var(--case1) 14%, var(--case0) 70%, #0f0e0c 100%);
+    box-shadow: inset 0 1px 0 rgba(255,240,210,.16), inset 0 -2px 0 rgba(0,0,0,.6), inset 2px 0 0 rgba(255,255,255,.03),
+      0 0 0 1px #050504, 0 30px 60px -22px rgba(0,0,0,.95), 0 6px 14px rgba(0,0,0,.55);
+  }
+  .bolt {
+    position: absolute; width: 11px; height: 11px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, var(--brass3), var(--brass1) 45%, var(--brass0) 78%, #2a2013);
+    box-shadow: 0 1px 1px rgba(0,0,0,.8), 0 0 0 2px rgba(0,0,0,.35);
+  }
+  .bolt::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: #2a2013; opacity: .8 }
+  .bolt.a { left: 7px; top: 7px } .bolt.b { right: 7px; top: 7px } .bolt.c { left: 7px; bottom: 7px } .bolt.d { right: 7px; bottom: 7px }
+
+  .crown { display: flex; align-items: center; gap: 14px; min-height: 34px }
+  .badge {
+    display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 10px; border-radius: 4px 14px 14px 4px;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 1px, transparent 1px 2px), linear-gradient(180deg, var(--brass3) 0%, var(--brass2) 22%, var(--brass1) 70%, var(--brass0) 100%);
+    color: #2b200f; box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 1px 0 rgba(0,0,0,.9), 0 3px 8px rgba(0,0,0,.55);
+    white-space: nowrap; min-width: 0;
+  }
+  .badge .mark { width: 18px; height: 18px; flex: none }
+  .badge b { font-size: 12.5px; letter-spacing: .2em; text-transform: uppercase; font-weight: 700 }
+  .badge em { font-style: normal; font-size: 10.5px; letter-spacing: .14em; text-transform: uppercase; opacity: .78; border-left: 1px solid rgba(43,32,15,.35); padding-left: 10px }
+  .spec { color: var(--mute); font-size: 10.5px; letter-spacing: .18em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1 1 auto; text-shadow: 0 1px 0 #000 }
+  .gauge { display: flex; align-items: center; gap: 8px; flex: none }
+  .gauge small { color: var(--mute); font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase }
+  .bars { display: grid; grid-template-columns: repeat(10, 5px); gap: 2px; height: 14px }
+  .bars i { display: block; border-radius: 1px; background: var(--amber-lo); box-shadow: inset 0 0 0 1px rgba(0,0,0,.4) }
+  .bars i.on { background: var(--amber); box-shadow: 0 0 6px rgba(255,174,61,.65) }
+  .tally {
+    flex: none; display: flex; align-items: baseline; gap: 8px; padding: 4px 10px; border-radius: 5px;
+    background: linear-gradient(180deg, #070605, #120f0b); box-shadow: inset 0 1px 3px rgba(0,0,0,.9), 0 1px 0 rgba(255,240,210,.08);
+  }
+  .tally output { font: 600 15px/1 var(--mono); color: var(--amber); letter-spacing: .08em; text-shadow: 0 0 8px rgba(255,174,61,.55); min-width: 6.4ch; text-align: right }
+  .tally small { color: #8a6a3e; font-size: 9.5px; letter-spacing: .2em; text-transform: uppercase }
+
+  .bed {
+    position: relative; flex: 1 1 auto; min-height: 0; border-radius: 9px; overflow: hidden; background: var(--bed);
+    box-shadow: 0 0 0 1px #000, 0 1px 0 1px rgba(255,236,200,.1), inset 0 0 0 1px rgba(0,0,0,.8);
+  }
+  .bed::after { content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 22px 4px rgba(0,0,0,.8), inset 0 3px 6px rgba(0,0,0,.9) }
+  #field { display: block; width: 100%; height: 100%; cursor: none; touch-action: none; outline: none }
+  #probe { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none; opacity: 0; border: 1px solid rgba(255,214,150,.5); box-shadow: 0 0 18px rgba(255,190,110,.25); transition: opacity .25s, transform .25s }
+  #probe.on { opacity: 1 } #probe.down { transform: scale(.7); border-color: rgba(255,190,110,.9) }
+
+  /* ---------- control deck ---------- */
+  .deck {
+    position: relative; margin: 0 clamp(10px, 4vw, 70px); padding: 10px 16px 12px; border-radius: 0 0 22px 22px;
+    display: flex; align-items: stretch; justify-content: center; gap: 14px;
+    background: repeating-linear-gradient(90deg, rgba(255,255,255,.014) 0 1px, transparent 1px 3px), linear-gradient(180deg, #0c0b09 0%, var(--case1) 26%, #171512 100%);
+    box-shadow: 0 0 0 1px #050504, inset 0 2px 5px rgba(0,0,0,.7), 0 18px 30px -16px rgba(0,0,0,.9);
+    animation: lift-in 1s .18s cubic-bezier(.22, .8, .3, 1) both;
+  }
+  .group { display: flex; flex-direction: column; gap: 6px; min-width: 0 }
+  .group > small { color: #6f685c; font-size: 9px; letter-spacing: .26em; text-transform: uppercase; text-align: center; text-shadow: 0 1px 0 #000 }
+  .keys { display: flex; gap: 8px }
+  .rule { width: 1px; align-self: stretch; background: linear-gradient(180deg, transparent, rgba(0,0,0,.9) 20%, rgba(0,0,0,.9) 80%, transparent); box-shadow: 1px 0 0 rgba(255,240,210,.07) }
+  .key {
+    position: relative; width: 84px; height: 56px; padding: 7px 4px 6px; border: 0; border-radius: 9px 9px 12px 12px; cursor: pointer;
+    font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: space-between;
+    background: linear-gradient(180deg, var(--cap0), var(--cap1));
+    box-shadow: inset 0 1px 0 rgba(255,240,210,.12), inset 0 -2px 0 rgba(0,0,0,.35), 0 3px 0 #080706, 0 5px 8px rgba(0,0,0,.6);
+    transition: transform .12s, box-shadow .12s, color .2s; -webkit-tap-highlight-color: transparent;
+  }
+  .key svg { width: 26px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .85 }
+  .key span { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; white-space: nowrap }
+  .key::before { content: ""; position: absolute; top: 6px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: #2c2010; box-shadow: inset 0 0 0 1px rgba(0,0,0,.5) }
+  .key:hover { color: #fff3d8 }
+  .key:active, .key.on { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255,240,210,.08), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 0 #080706, 0 2px 4px rgba(0,0,0,.6) }
+  .key.on { color: #ffe1ae }
+  .key.on::before { background: var(--amber); box-shadow: 0 0 7px rgba(255,174,61,.9) }
+  .key.lever { background: linear-gradient(180deg, #3a3329, #221d16) }
+  .key:focus-visible { outline: 1px solid var(--brass2); outline-offset: 2px }
+
+  .hint { flex: none; max-width: 980px; text-align: center; color: var(--mute); font-size: 11px; letter-spacing: .06em; padding: 0 8px; animation: lift-in 1s .4s both }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap }
+
+  @media (max-width: 760px) {
+    body { padding: 10px 8px 8px; gap: 8px }
+    .case { padding: 10px 12px 12px; border-radius: 16px 16px 6px 6px; gap: 8px }
+    .crown { flex-wrap: wrap; gap: 8px 10px; min-height: 0 }
+    .spec { order: 3; flex-basis: 100%; font-size: 9.5px }
+    .badge em { display: none }
+    .gauge { margin-left: auto }
+    .gauge small { display: none }
+    .deck { margin: 0 6px; padding: 8px 8px 10px; gap: 8px; flex-wrap: wrap }
+    .rule { display: none }
+    .group { flex: 1 1 100%; align-items: center }
+    .group > small { display: none }
+    .keys { gap: 5px }
+    .key { width: 52px; height: 50px; padding: 6px 2px 5px }
+    .key svg { width: 22px; height: 18px }
+    .key span { font-size: 8.5px; letter-spacing: .06em }
+    .hint { font-size: 10.5px }
+  }
+  @media (prefers-reduced-motion: reduce) { .unit, .deck, .hint { animation: none } }
+</style>
+</head>
+<body>
+<div class="unit">
+  <section class="case">
+    <i class="bolt a"></i><i class="bolt b"></i><i class="bolt c"></i><i class="bolt d"></i>
+    <div class="crown">
+      <div class="badge">
+        <svg class="mark" viewBox="0 0 20 20" aria-hidden="true"><g fill="#2b200f"><circle cx="5" cy="5" r="1.8"/><circle cx="10" cy="5" r="1.8"/><circle cx="15" cy="5" r="1.8"/><circle cx="7.5" cy="10" r="2.4"/><circle cx="12.5" cy="10" r="2.4"/><circle cx="5" cy="15" r="1.8"/><circle cx="10" cy="15" r="2.6"/><circle cx="15" cy="15" r="1.8"/></g></svg>
+        <b id="brand"></b><em id="model"></em>
+      </div>
+      <span class="spec" id="spec"></span>
+      <div class="gauge"><small id="meterLbl"></small><div class="bars" id="bars"></div></div>
+      <div class="tally"><output id="count">000000</output><small id="countLbl"></small></div>
+    </div>
+    <div class="bed" id="bed">
+      <canvas id="field" role="img" tabindex="0"></canvas>
+      <div id="probe"></div>
+    </div>
+  </section>
+  <nav class="deck" id="deck">
+    <div class="group"><small id="formsLbl"></small><div class="keys" id="forms"></div></div>
+    <div class="rule"></div>
+    <div class="group"><small id="boardLbl"></small><div class="keys" id="board"></div></div>
+  </nav>
+</div>
+<p class="hint" id="hint"></p>
+<div class="sr" id="live" role="status"></div>
+
+<script type="module">
+/* pins.js — engine for pinscreen-relief.
+ * A hex-packed field of pins. Every pin keeps a scalar height that springs toward a target
+ * (with overshoot and a settle band) and, once the pressing form lifts, sinks back at its own
+ * slow rate. Targets come from form tables (domes and rods with a height profile), from the
+ * pointer's hand, or from a travelling ring pattern. A flip throws every pin to the top in a
+ * row-ordered wave and lets it drop back onto whatever is still pressed.
+ *
+ * Time is injected: step(dt) advances press easing, the flip wave and every pin.
+ * Deterministic for a given seed. */
+
+const TAU = Math.PI * 2
+const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v)
+function mulberry(seed) {
+  let a = seed >>> 0
+  return function next() {
+    a = (a + 0x6d2b79f5) >>> 0
+    let z = a
+    z = Math.imul(z ^ (z >>> 15), z | 1)
+    z ^= z + Math.imul(z ^ (z >>> 7), z | 61)
+    return ((z ^ (z >>> 14)) >>> 0) / 4294967296
+  }
+}
+const STIFF = 540, DAMP = 21, DAMP_CALM = 46.5, GRAV = 15
+
+/* ---------- forms: tables of primitives, evaluated by one routine ----------
+ * dome: [kind, cx, cy, rx, ry, weight, mode]      rod: [kind, ax, ay, bx, by, radius, weight, mode]
+ * mode 'top' takes the maximum (the silhouette), mode 'add' carves or builds detail on it.
+ * profile 'round' = quarter circle, 'soft' = cubic shoulder. */
+function segmentGap(u, v, ax, ay, bx, by) {
+  const sx = bx - ax, sy = by - ay, L2 = sx * sx + sy * sy || 1e-9
+  const along = clamp(((u - ax) * sx + (v - ay) * sy) / L2, 0, 1)
+  return Math.hypot(u - (ax + sx * along), v - (ay + sy * along))
+}
+function profile(q, kind) {
+  if (q >= 1) return 0
+  const inner = 1 - q * q
+  return kind === 'soft' ? inner * Math.sqrt(inner) : Math.sqrt(inner)
+}
+function evalForm(table, u, v, mirror) {
+  let top = 0, detail = 0
+  for (const p of table) {
+    const x = mirror && p[0] !== 'rod' && p[0] !== 'rodS' ? Math.abs(u) : u
+    let q, w, mode, kind
+    if (p[0] === 'rod' || p[0] === 'rodS') {
+      q = segmentGap(x, v, p[1], p[2], p[3], p[4]) / p[5]; w = p[6]; mode = p[7]; kind = p[0] === 'rodS' ? 'soft' : 'round'
+    } else {
+      const ex = (x - p[1]) / p[3], ey = (v - p[2]) / p[4]
+      q = Math.sqrt(ex * ex + ey * ey); w = p[5]; mode = p[6]; kind = p[0] === 'moundS' ? 'soft' : 'round'
+    }
+    const val = w * profile(q, kind)
+    if (mode === 'top') { if (val > top) top = val } else if (top > 0) detail += val
+  }
+  const out = top + detail
+  return out <= 0 ? 0 : out >= 1 ? 1 : out
+}
+const HAND = [
+  ['mound', 0, .28, .47, .45, 1, 'top'],
+  ['rodS', .02, .5, .04, 1.3, .31, .9, 'top'],
+  ['rod', -.21, -.02, -.31, -.8, .1, .8, 'top'],
+  ['rod', 0, -.05, -.02, -.92, .106, .83, 'top'],
+  ['rod', .21, -.02, .28, -.82, .1, .8, 'top'],
+  ['rod', .39, .1, .54, -.52, .086, .72, 'top'],
+  ['rod', -.37, .44, -.8, -.02, .118, .82, 'top'],
+]
+const FACE = [
+  ['moundS', 0, .02, .6, .82, .62, 'top'],
+  ['moundS', .29, -.29, .2, .1, .16, 'add'],
+  ['moundS', .27, -.13, .19, .12, -.28, 'add'],
+  ['mound', .27, -.12, .12, .06, .26, 'add'],
+  ['rod', 0, -.2, 0, .16, .085, .36, 'add'],
+  ['mound', 0, .2, .13, .1, .2, 'add'],
+  ['moundS', .36, .14, .22, .2, .18, 'add'],
+  ['mound', 0, .42, .22, .055, .22, 'add'],
+  ['mound', 0, .52, .18, .065, .28, 'add'],
+  ['moundS', 0, .78, .24, .16, .24, 'add'],
+]
+const hand = (u, v) => (u * u + v * v > 1.3 ? 0 : evalForm(HAND, u, v, false))
+const face = (u, v) => evalForm(FACE, u, v, true)
+const sphere = (u, v) => profile(Math.hypot(u, v) / .7, 'round')
+/* a fallen leaf: an oval blade drawn out into a tip, a petiole, a raised midrib and veins */
+const LEAF = [
+  ['moundS', 0, .1, .5, .56, .62, 'top'],
+  ['rodS', 0, .02, 0, -.32, .32, .62, 'top'],
+  ['rodS', 0, -.3, 0, -.5, .2, .6, 'top'],
+  ['rodS', 0, -.48, 0, -.64, .11, .56, 'top'],
+  ['rod', 0, -.62, 0, -.8, .045, .5, 'top'],
+  ['rod', 0, .58, .04, .92, .05, .45, 'top'],
+  ['rod', 0, .64, 0, -.66, .075, .3, 'add'],
+  ['rod', .05, .44, -.4, .24, .05, .24, 'add'], ['rod', -.05, .44, .4, .24, .05, .24, 'add'],
+  ['rod', .05, .24, -.4, .02, .05, .24, 'add'], ['rod', -.05, .24, .4, .02, .05, .24, 'add'],
+  ['rod', .05, .04, -.33, -.18, .048, .22, 'add'], ['rod', -.05, .04, .33, -.18, .048, .22, 'add'],
+  ['rod', .05, -.14, -.24, -.34, .044, .2, 'add'], ['rod', -.05, -.14, .24, -.34, .044, .2, 'add'],
+  ['rod', .04, -.3, -.14, -.48, .04, .18, 'add'], ['rod', -.04, -.3, .14, -.48, .04, .18, 'add'],
+]
+/* the leaf lies along the lamp axis, so both halves of the blade catch the light */
+const LEAF_TILT = -Math.PI / 4
+const leaf = (u, v) => {
+  const c = Math.cos(LEAF_TILT), sn = Math.sin(LEAF_TILT)
+  return evalForm(LEAF, u * c + v * sn, -u * sn + v * c, false)
+}
+function rippleMaker(T) {
+  return (u, v) => Math.max(0, .5 + .5 * Math.cos(Math.hypot(u, v) * 9 - T * 4.4))
+}
+
+class Pins {
+  /* W,H = field size in css px; pitch = centre spacing. */
+  constructor(W = 1100, H = 700, seed = 1, pitch = 9.4) {
+    this.W = W; this.H = H
+    this.rand = mulberry(seed)
+    this.pitch = pitch; this.rowH = pitch * Math.sqrt(3) / 2
+    const pad = pitch * 1.7
+    const cols = this.cols = Math.max(4, Math.floor((W - 2 * pad) / pitch))
+    const rows = this.rows = Math.max(4, Math.floor((H - 2 * pad) / this.rowH))
+    const count = this.N = cols * rows
+    const F = (n) => new Float32Array(n)
+    Object.assign(this, {
+      PX: F(count), PY: F(count), HT: F(count), VEL: F(count), TGT: F(count), PREV: F(count),
+      MAP: F(count), AUX: F(count), RND: F(count), FALL: F(count), FDLY: F(count), SETL: new Uint8Array(count),
+    })
+    this.ox = (W - (cols - .5) * pitch) / 2 + pitch * .25
+    this.oy = (H - (rows - 1) * this.rowH) / 2
+    for (let n = 0; n < count; n++) {
+      const row = (n / cols) | 0, col = n - row * cols
+      this.PX[n] = this.ox + (col + (row % 2) * .5) * pitch
+      this.PY[n] = this.oy + row * this.rowH
+      this.RND[n] = this.rand()
+      this.FALL[n] = .4 + this.rand() * .09
+      this.FDLY[n] = (row / rows) * .92 + this.rand() * .15
+    }
+    this.press = 0; this.goal = 0; this.rippleT = 0
+    this.preset = null; this.shown = null
+    this.pointer = { on: false, x: 0, y: 0, depth: 0 }
+    this.flip = { on: false, t: 0, gap: 1.45, end: 3.3 }
+    this.energy = 0; this.moving = 0
+    this.events = []
+    this.RM = false
+    this.handR = clamp(Math.min(W, H) * .2, 46, 120)
+  }
+  /* rasterise a form into MAP: fn over unit coords, s = px per unit, (cx, cy) = centre px */
+  shapeMap(fn, s, cx, cy) {
+    const inv = 1 / s
+    for (let n = 0; n < this.N; n++) this.MAP[n] = clamp(fn((this.PX[n] - cx) * inv, (this.PY[n] - cy) * inv), 0, 1)
+  }
+  buildMap(name) {
+    const { W, H } = this
+    switch (name) {
+      case 'hand': { const s = Math.min(H * .5, W * .56); this.shapeMap(hand, s, W / 2 + s * .06, H / 2 + s * .04); break }
+      case 'face': { const s = Math.min(H * .5, W * .7); this.shapeMap(face, s, W / 2, H / 2 - s * .06); break }
+      case 'sphere': { const s = Math.min(W, H) * .42; this.shapeMap(sphere, s, W / 2, H / 2); break }
+      case 'leaf': { const s = Math.min(H * .46, W * .52); this.shapeMap(leaf, s, W / 2, H / 2); break }
+      case 'ripple': {
+        const wave = TAU / (this.pitch * 8.5), fade = 1 / (this.pitch * 3)
+        this.PX.forEach((x, n) => {
+          const y = this.PY[n]
+          this.AUX[n] = Math.hypot(x - W / 2, y - H / 2) * wave
+          this.MAP[n] = clamp(Math.min(x, W - x, y, H - y) * fade, 0, 1)
+        })
+        break
+      }
+    }
+  }
+  pressMap(name) {
+    this.preset = name; this.shown = name
+    this.buildMap(name)
+    this.press = 0; this.goal = 1; this.rippleT = 0
+    this.events.push('press:' + name)
+  }
+  release() { this.goal = 0; this.shown = null; this.events.push('release') }
+  setPointer(on, x, y, depth) { Object.assign(this.pointer, { on, x, y, depth }) }
+  startFlip() { this.flip.on = true; this.flip.t = 0; this.events.push('flip') }
+
+  /* one pin during the flip wave: rise under negative gravity to the top, hold, then fall back */
+  flipPin(n, dt, local) {
+    let h = this.HT[n], v = this.VEL[n]
+    const rising = local < this.flip.gap
+    const still = rising ? (h >= 1 && v === 0) : (h <= 0 && v === 0)
+    if (still) return 0
+    v += (rising ? GRAV : -GRAV) * dt; h += v * dt
+    if (rising && h >= 1) { h = 1; v = v > 1.3 ? v * -.3 : 0 }
+    if (!rising && h <= 0) { h = 0; v = v < -1.3 ? v * -.3 : 0 }
+    this.HT[n] = h; this.VEL[n] = v
+    return v < 0 ? -v : v || 1e-6
+  }
+
+  /* Long frames are split: the calm (reduced-motion) damping sits at critical damping for
+   * 60 Hz, so one 50 ms step would overshoot the spring and ring. Nothing changes at 60 Hz. */
+  step(dt) {
+    const parts = dt > 1 / 45 ? Math.ceil(dt * 45) : 1
+    let moving = 0
+    for (let k = 0; k < parts; k++) moving = this.advance(dt / parts)
+    return moving
+  }
+  advance(dt) {
+    const easeRate = this.goal > this.press ? 5.2 : 9
+    this.press += (this.goal - this.press) * (1 - Math.exp(-dt * easeRate))
+    if (Math.abs(this.goal - this.press) < .0015) this.press = this.goal
+    if (this.goal === 0 && this.press === 0) this.preset = null
+    const amount = this.preset ? this.press : 0
+    const rings = this.preset === 'ripple'
+    const follow = rings && this.goal === 1 && !this.RM
+    if (rings && !this.RM) this.rippleT += dt
+    const phase = this.rippleT * 4.4
+    const damp = this.RM ? DAMP_CALM : DAMP
+    const P = this.pointer, live = P.depth > .012, R = this.handR, reach = R * 1.12, invR = 1 / R
+    const flipping = this.flip.on, ft = this.flip.t
+    const { HT, VEL, TGT, PREV, MAP, AUX, FALL, FDLY, SETL, PX, PY } = this
+    let moving = 0, energy = 0
+    for (let n = 0; n < this.N; n++) {
+      if (flipping && ft > FDLY[n]) {
+        const e = this.flipPin(n, dt, ft - FDLY[n])
+        if (e) { moving++; energy += e }
+        continue
+      }
+      let goal = amount > 0 ? MAP[n] * amount * (rings ? .5 + .5 * Math.cos(AUX[n] - phase) : 1) : 0
+      if (live) {
+        const dx = PX[n] - P.x, dy = PY[n] - P.y
+        if (Math.abs(dx) < reach && Math.abs(dy) < reach) {
+          const q = hand(dx * invR, dy * invR) * P.depth
+          if (q > goal) goal = q
+        }
+      }
+      if (flipping) goal = 0
+      const before = PREV[n]; PREV[n] = goal; TGT[n] = goal
+      let h = HT[n], v = VEL[n]
+      if (h === goal && v === 0) continue
+      /* the form moved off: a pin still rising stops where it is, then sinks at its own pace */
+      if (goal < before - 1e-4) { SETL[n] = 0; if (v > 0 && goal < h && !follow) v = 0 }
+      if (goal > h) SETL[n] = 1
+      if (follow || goal > h || v > 0 || SETL[n]) {
+        v += (STIFF * (goal - h) - damp * v) * dt; h += v * dt
+        if (h > 1.12) { h = 1.12; v = 0 } else if (h < 0) { h = 0; v = 0 }
+        const err = goal - h
+        if (Math.abs(v) < .012 && Math.abs(err) < .0015) { h = goal; v = 0; SETL[n] = 0 } else { moving++; energy += Math.abs(v) }
+      } else {
+        const sink = -FALL[n] * (.07 + .95 * (h - goal))
+        v += (sink - v) * Math.min(1, dt * 5); h += v * dt
+        if (h <= goal) { h = goal; v = 0 } else { moving++; energy -= v * .25 }
+      }
+      HT[n] = h; VEL[n] = v
+    }
+    this.energy = energy / this.N; this.moving = moving
+    if (flipping) { this.flip.t += dt; if (this.flip.t > this.flip.end) { this.flip.on = false; this.events.push('settled') } }
+    return moving
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Pinhaven · Imprint Bench",
+  "brand": "Pinhaven",
+  "model": "Imprint bench IB-5",
+  "spec": "{n} sprung nickel pins · hex pack · brass frame",
+  "meter": "Depth",
+  "counter": "Raised",
+  "formsLabel": "Forms",
+  "boardLabel": "Board",
+  "keys": {
+   "hand": {
+    "label": "Palm",
+    "aria": "Press a palm into the pins"
+   },
+   "face": {
+    "label": "Mask",
+    "aria": "Press a cast mask into the pins"
+   },
+   "sphere": {
+    "label": "Pebble",
+    "aria": "Press a round pebble into the pins"
+   },
+   "ripple": {
+    "label": "Rings",
+    "aria": "Send rings out across the pins"
+   },
+   "leaf": {
+    "label": "Leaf",
+    "aria": "Press a fallen leaf into the pins"
+   },
+   "release": {
+    "label": "Lift",
+    "aria": "Lift the form and let the pins sink"
+   },
+   "flip": {
+    "label": "Turn",
+    "aria": "Turn the board so every pin slides"
+   }
+  },
+  "hint": "Hold anywhere on the bed to sink your hand deeper. Drag to plough a trail. Keys 1 to 5 swap the form, F turns the board, R lifts the form.",
+  "aria": "A brass-trimmed bench of sprung nickel pins; whatever is pressed into it stands up from the bed as lit relief.",
+  "deckAria": "Form and board controls",
+  "say": {
+   "hand": "A palm sinks into the bed.",
+   "face": "The mask comes up through the pins.",
+   "sphere": "A pebble rounds out the middle.",
+   "ripple": "Rings roll out to the rim.",
+   "leaf": "A fallen leaf lifts out of the pins, vein by vein.",
+   "release": "The form lifts; the pins drift down.",
+   "flip": "The board turns over."
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+
+const $ = (s) => document.querySelector(s)
+const K = BRIEF.keys || {}
+const say = (k) => { const line = BRIEF.say && BRIEF.say[k]; if (line) $('#live').textContent = line }
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = BRIEF.docTitle || ''
+$('#brand').textContent = BRIEF.brand || ''
+$('#model').textContent = BRIEF.model || ''
+$('#meterLbl').textContent = BRIEF.meter || ''
+$('#countLbl').textContent = BRIEF.counter || ''
+$('#formsLbl').textContent = BRIEF.formsLabel || ''
+$('#boardLbl').textContent = BRIEF.boardLabel || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#field').setAttribute('aria-label', BRIEF.aria || '')
+$('#deck').setAttribute('aria-label', BRIEF.deckAria || '')
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches; if (pins) pins.RM = calm })
+
+/* ---------- keys with our own pictograms ---------- */
+const ICON = {
+  hand: '<path d="M8 20c-2.5-2-4-4.5-4-7.5V9.2c0-.9 1.6-.9 1.6 0V12M7.2 12V4.6c0-1 1.6-1 1.6 0V11M10.4 11V3.4c0-1 1.6-1 1.6 0V11M13.6 11V4.8c0-1 1.6-1 1.6 0v7.4c0 4-1.8 6.6-4.4 7.8"/>',
+  face: '<path d="M13 3c-4.4 0-7 3.2-7 7.6 0 4.6 3 8.4 7 8.4s7-3.8 7-8.4C20 6.2 17.4 3 13 3z"/><path d="M9.6 9.6h1.8M14.6 9.6h1.8M13 10.6v3.2M10.8 15.6c1.4.9 3 .9 4.4 0"/>',
+  sphere: '<ellipse cx="13" cy="12" rx="8" ry="7.2"/><path d="M8.4 9.2c1-1.6 2.6-2.4 4.4-2.6"/>',
+  ripple: '<circle cx="13" cy="11" r="2"/><circle cx="13" cy="11" r="5.4" stroke-dasharray="2.4 2"/><circle cx="13" cy="11" r="9" stroke-opacity=".6"/>',
+  leaf: '<path d="M20.5 3.5C11 3.5 5.5 8.6 5.5 15.2c0 .9.1 1.7.4 2.4 6.6.3 14.6-3.6 14.6-14.1z"/><path d="M5.9 17.6 15.6 8.2M4 20.5l2.2-2.6"/>',
+  release: '<path d="M6 16h14M13 13V4M9.6 7.4 13 4l3.4 3.4"/><path d="M6 19.5h14" stroke-opacity=".5"/>',
+  flip: '<path d="M5 10a8 8 0 0 1 14.4-3.6M21 12a8 8 0 0 1-14.4 3.6"/><path d="M19.6 3.4v3.4h-3.4M6.4 18.6v-3.4h3.4"/>',
+}
+function makeKey(id, box, extra) {
+  const b = document.createElement('button')
+  b.type = 'button'; b.className = 'key' + (extra ? ' ' + extra : ''); b.dataset.k = id
+  b.innerHTML = `<svg viewBox="0 0 26 22" aria-hidden="true">${ICON[id]}</svg><span></span>`
+  b.lastChild.textContent = (K[id] && K[id].label) || ''
+  b.setAttribute('aria-label', (K[id] && K[id].aria) || '')
+  box.appendChild(b)
+  return b
+}
+const FORMS = ['hand', 'face', 'sphere', 'ripple', 'leaf']
+for (const f of FORMS) makeKey(f, $('#forms')).addEventListener('click', () => { touched(); pressForm(f) })
+makeKey('release', $('#board'), 'lever').addEventListener('click', () => { touched(); releaseForm() })
+makeKey('flip', $('#board'), 'lever').addEventListener('click', () => { touched(); flipBoard() })
+const bars = $('#bars'); for (let k = 0; k < 10; k++) bars.appendChild(document.createElement('i'))
+
+/* ---------- field + renderer ---------- */
+const bed = $('#bed'), cv = $('#field'), g = cv.getContext('2d', { alpha: false })
+let pins = null, W = 0, H = 0, dpr = 1, quality = 1, clock = 0
+let VH, HZ, SWELL, JIT
+const LV = 22
+let spriteSets = new Map(), spriteSize = 0, backdrop = null
+
+function pinTarget(w, h) { return w < 700 ? 4600 : 9600 }
+function build() {
+  const r = bed.getBoundingClientRect()
+  W = Math.max(240, r.width); H = Math.max(200, r.height)
+  sizeCanvas()
+  const pitch = clamp(Math.sqrt(W * H / (pinTarget(W, H) * .866)), 5.2, 11.5)
+  const keep = pins && pins.preset && pins.goal === 1 ? pins.preset : null
+  pins = new Pins(W, H, 7, pitch)
+  pins.RM = calm
+  const N = pins.N
+  VH = new Float32Array(N); HZ = new Float32Array(N); SWELL = new Float32Array(N); JIT = new Float32Array(N)
+  const rnd = mulberry(91)
+  for (let n = 0; n < N; n++) {
+    /* a slow diagonal swell plus a per-pin flutter: the idle sheen of a live surface */
+    SWELL[n] = pins.PX[n] * .013 + pins.PY[n] * .009
+    JIT[n] = rnd() * TAU
+  }
+  spriteSets.clear(); bakeBackdrop()
+  if (keep) pins.pressMap(keep)
+}
+function sizeCanvas() {
+  dpr = Math.min(2, devicePixelRatio || 1) * quality
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr)
+  spriteSets.clear()
+  if (pins) bakeBackdrop()
+}
+
+/* tone ramp of satin nickel under a warm lamp (our own stops) */
+const TONES = [[10, 9, 8], [46, 42, 37], [104, 96, 84], [166, 156, 138], [218, 208, 186], [250, 244, 228], [255, 255, 250]]
+function tone(t) {
+  const x = clamp(t, 0, 1) * (TONES.length - 1), i = Math.min(TONES.length - 2, x | 0), f = x - i, a = TONES[i], b = TONES[i + 1]
+  return `rgb(${(a[0] + (b[0] - a[0]) * f) | 0},${(a[1] + (b[1] - a[1]) * f) | 0},${(a[2] + (b[2] - a[2]) * f) | 0})`
+}
+/* one sprite per brightness level, highlight placed toward the light; cached per light bucket */
+function spritesFor(bucket, ang) {
+  let set = spriteSets.get(bucket)
+  if (set) return set
+  const px = Math.max(4, Math.ceil(pins.pitch * .92 * dpr) + 2)
+  spriteSize = px; set = []
+  const c = px / 2, rad = c - 1, hx = Math.cos(ang) * rad * .42, hy = Math.sin(ang) * rad * .42
+  for (let lv = 0; lv < LV; lv++) {
+    const s = document.createElement('canvas'); s.width = s.height = px
+    const x = s.getContext('2d'), b = lv / (LV - 1)
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.beginPath(); x.arc(c - hx * .35, c - hy * .35, rad * .98, 0, TAU); x.fill()
+    const gr = x.createRadialGradient(c + hx, c + hy, rad * .05, c, c, rad * .92)
+    gr.addColorStop(0, tone(b * .82 + .3)); gr.addColorStop(.5, tone(b * .78)); gr.addColorStop(1, tone(b * .34))
+    x.fillStyle = gr; x.beginPath(); x.arc(c, c, rad * .9, 0, TAU); x.fill()
+    set.push(s)
+  }
+  spriteSets.set(bucket, set)
+  return set
+}
+function bakeBackdrop() {
+  backdrop = document.createElement('canvas'); backdrop.width = cv.width; backdrop.height = cv.height
+  const x = backdrop.getContext('2d')
+  const gr = x.createRadialGradient(backdrop.width * .42, backdrop.height * .32, 0, backdrop.width * .5, backdrop.height * .5, Math.hypot(backdrop.width, backdrop.height) * .62)
+  gr.addColorStop(0, '#171411'); gr.addColorStop(.6, '#0c0a09'); gr.addColorStop(1, '#050404')
+  x.fillStyle = gr; x.fillRect(0, 0, backdrop.width, backdrop.height)
+}
+
+/* ---------- light: a lamp that drifts slowly over the board ---------- */
+const LAMP = { ang: -2.3, pool: { x: .36, y: .3 } }
+function lampAt(t) {
+  const wob = calm ? 0 : 1
+  LAMP.ang = -2.32 + .28 * Math.sin(t * .23) * wob
+  LAMP.pool.x = .4 + .14 * Math.sin(t * .17) * wob
+  LAMP.pool.y = .34 + .1 * Math.cos(t * .13) * wob
+}
+
+let lastRaised = 0
+function render() {
+  const { N, cols, HT, PX, PY, RND, pitch } = pins
+  const t = clock, amp = calm ? 0 : .045, flutter = calm ? 0 : .018
+  /* pass 1: visible height = engine height + idle sheen */
+  for (let n = 0; n < N; n++) VH[n] = HT[n] + amp * Math.sin(SWELL[n] - t * 1.25) * Math.sin(SWELL[n] * .37 + t * .6) + flutter * Math.sin(JIT[n] + t * 2.6)
+  /* pass 2: horizon sweep from the lit corner gives cast shadows in one pass */
+  const drop = .17
+  for (let n = 0; n < N; n++) {
+    const row = (n / cols) | 0, col = n - row * cols
+    let up = -1
+    if (row > 0) { const c2 = (row & 1) ? col : col - 1; if (c2 >= 0) up = n - cols + (c2 - col) }
+    const reach = up >= 0 ? HZ[up] - drop : -9
+    HZ[n] = reach > VH[n] ? reach : VH[n]
+  }
+  const ang = LAMP.ang, lx = Math.cos(ang) * .62, ly = Math.sin(ang) * .62, lz = .78
+  const hx = lx, hy = ly, hz = lz + 1, hl = 1 / Math.hypot(hx, hy, hz)
+  const bucket = Math.round(ang * 20), set = spritesFor(bucket, ang)
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.drawImage(backdrop, 0, 0)
+  g.setTransform(dpr, 0, 0, dpr, 0, 0)
+  const vx = W * .5, vy = H * .62, par = pitch * 1.25 / Math.max(W, H), lift = pitch * .34
+  const poolX = W * LAMP.pool.x, poolY = H * LAMP.pool.y, poolK = 2.4 / (W * W + H * H)
+  const base = spriteSize / dpr, last = N - 1
+  let raised = 0
+  for (let n = 0; n < N; n++) {
+    const h = VH[n]
+    if (HT[n] > .08) raised++
+    const left = n > 0 ? VH[n - 1] : h, right = n < last ? VH[n + 1] : h
+    const above = n >= cols ? VH[n - cols] : h, below = n + cols <= last ? VH[n + cols] : h
+    const sx = (left - right) * 2.3, sy = (above - below) * 2.3
+    const inv = 1 / Math.sqrt(sx * sx + sy * sy + 1)
+    let dif = (sx * lx + sy * ly + lz) * inv; if (dif < 0) dif = 0
+    let sp = (sx * hx + sy * hy + hz) * inv * hl; if (sp < 0) sp = 0
+    const s2 = sp * sp, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8
+    const row = (n / cols) | 0, col = n - row * cols
+    let up = -1
+    if (row > 0) { const c2 = (row & 1) ? col : col - 1; if (c2 >= 0) up = n - cols + (c2 - col) }
+    const occ = up >= 0 ? HZ[up] - drop - h : 0
+    const x = PX[n], y = PY[n]
+    const dx = x - poolX, dy = y - poolY
+    let b = .04 + .58 * dif * dif * dif + 1.1 * s16 * s8 + .2 * h + (RND[n] - .5) * .06
+    b *= (.48 + .78 * Math.exp(-(dx * dx + dy * dy) * poolK))
+    if (occ > 0) b *= 1 - (occ > .45 ? .82 : occ * 1.82)
+    const lv = b <= 0 ? 0 : b >= 1 ? LV - 1 : (b * (LV - 1) + .5) | 0
+    const size = base * (1 + .17 * h), ox = (x - vx) * par * h, oy = (y - vy) * par * h - lift * h
+    g.drawImage(set[lv], x + ox - size / 2, y + oy - size / 2, size, size)
+  }
+  lastRaised = raised
+}
+
+/* ---------- forms, the demo cycle and the pointer ---------- */
+const keyEls = [...document.querySelectorAll('.key')]
+function syncKeys() { for (const k of keyEls) k.classList.toggle('on', FORMS.includes(k.dataset.k) && k.dataset.k === pins.preset && pins.goal === 1) }
+function pressForm(f) { pins.pressMap(f); syncKeys(); say(f) }
+function releaseForm() { pins.release(); syncKeys(); say('release') }
+function flipBoard() { pins.startFlip(); flash('flip'); say('flip') }
+function flash(id) { const k = keyEls.find((e) => e.dataset.k === id); if (!k) return; k.classList.add('on'); setTimeout(() => k.classList.remove('on'), 420) }
+
+const DEMO = [[.15, 'leaf'], [6.5, 'hand'], [12.5, 'face'], [18.5, 'sphere'], [24, 'ripple'], [30.5, 'flip'], [34, 'release'], [36.5, 'leaf']]
+const demo = { t: 0, idx: 0, quietUntil: 0 }
+function touched() { demo.quietUntil = clock + 14 }
+function runDemo(dt) {
+  if (clock < demo.quietUntil) return
+  demo.t += dt
+  const loop = 42
+  while (demo.idx < DEMO.length && demo.t >= DEMO[demo.idx][0]) {
+    const act = DEMO[demo.idx][1]
+    if (act === 'flip') flipBoard(); else if (act === 'release') releaseForm(); else pressForm(act)
+    demo.idx++
+    if (calm) { demo.idx = DEMO.length; break }
+  }
+  if (!calm && demo.t >= loop) { demo.t = 6.4; demo.idx = 1 }
+}
+
+const ptr = { down: false, over: false, x: 0, y: 0, held: 0, moved: 0 }
+const probe = $('#probe')
+function local(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+cv.addEventListener('pointerdown', (e) => {
+  const p = local(e); touched()
+  if (pins.preset && pins.goal === 1) releaseForm()
+  ptr.down = true; ptr.held = 0; ptr.x = p.x; ptr.y = p.y
+  try { cv.setPointerCapture(e.pointerId) } catch {}
+  probe.classList.add('down')
+})
+cv.addEventListener('pointermove', (e) => {
+  const p = local(e); ptr.x = p.x; ptr.y = p.y; ptr.over = true; ptr.moved = clock
+  probe.style.transform = ''; probe.style.left = p.x + 'px'; probe.style.top = p.y + 'px'
+  probe.classList.add('on')
+})
+const lift = () => { ptr.down = false; probe.classList.remove('down') }
+cv.addEventListener('pointerup', lift)
+cv.addEventListener('pointercancel', lift)
+cv.addEventListener('pointerleave', () => { ptr.over = false; probe.classList.remove('on') })
+addEventListener('keydown', (e) => {
+  const map = { 1: 'hand', 2: 'face', 3: 'sphere', 4: 'ripple', 5: 'leaf' }
+  if (map[e.key]) { touched(); pressForm(map[e.key]) }
+  if (e.key === 'f' || e.key === 'F') { touched(); flipBoard() }
+  if (e.key === 'r' || e.key === 'R') { touched(); releaseForm() }
+})
+function feedPointer(dt) {
+  if (ptr.down) {
+    ptr.held += dt
+    /* the longer the hold, the deeper the hand sinks */
+    const depth = Math.min(1, .42 + ptr.held * 1.05)
+    pins.setPointer(true, ptr.x, ptr.y, depth)
+  } else if (ptr.over && clock - ptr.moved < .8) {
+    pins.setPointer(false, ptr.x, ptr.y, .26)
+  } else {
+    pins.pointer.depth = Math.max(0, pins.pointer.depth - dt * 2)
+  }
+}
+
+/* ---------- read-outs ---------- */
+let readoutAt = 0
+function readouts() {
+  $('#count').textContent = String(lastRaised).padStart(6, '0')
+  const lvl = Math.round(clamp(Math.max(pins.pointer.depth, pins.preset ? pins.press : 0), 0, 1) * 10)
+  bars.childNodes.forEach((b, k) => b.classList.toggle('on', k < lvl))
+  const spec = (BRIEF.spec || '').replace('{n}', pins.N.toLocaleString(BRIEF.lang || 'en'))
+  if ($('#spec').textContent !== spec) $('#spec').textContent = spec
+}
+
+function tick(dt) {
+  clock += dt
+  lampAt(clock)
+  if (!CAPTURING) runDemo(dt)
+  feedPointer(dt)
+  pins.step(dt)
+}
+
+/* ---------- loop ---------- */
+let last = 0, slow = 0, seen = 0
+function frame(now) {
+  const raw = last ? (now - last) / 1000 : 1 / 60, dt = Math.min(.05, raw); last = now
+  seen++
+  slow = seen <= 2 ? raw : slow * .8 + raw * .2
+  if (seen >= 8 && slow > 1 / 42 && quality > .55) { quality = Math.max(.55, quality - .15); sizeCanvas(); seen = 0 }
+  tick(dt); render()
+  if (now - readoutAt > 120) { readoutAt = now; readouts() }
+  requestAnimationFrame(frame)
+}
+let resizeT = 0
+addEventListener('resize', () => { if (CAPTURING) return; clearTimeout(resizeT); resizeT = setTimeout(() => { build(); render(); readouts() }, 140) })
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+function pinsNear(cx, cy, r, test) {
+  let n = 0
+  for (let i = 0; i < pins.N; i++) { const dx = pins.PX[i] - cx, dy = pins.PY[i] - cy; if (dx * dx + dy * dy < r * r && test(i)) n++ }
+  return n
+}
+window.__scene = {
+  slug: 'pinscreen-relief',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 6 },
+  get pins() { return pins },
+  hand, face, sphere, leaf,
+  /* step(n, dt): advance n whole frames (demo excluded in capture, pointer, pins) and draw.
+   * step(dt) with a single fractional argument advances only the engine, then draws. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { pins.step(a); render(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render(); readouts()
+  },
+  script(t) {
+    once('hand', t >= .1, () => pressForm('hand'))
+    if (t >= 3.6 && t <= 6.2) {
+      const u = (t - 3.6) / 2.6
+      ptr.down = true; ptr.held = Math.max(ptr.held, .6)
+      ptr.x = W * (.14 + .72 * u); ptr.y = H * (.78 - .08 * Math.sin(u * Math.PI))
+    }
+    once('lift', t > 6.2, () => { ptr.down = false })
+    once('face', t >= 7.4, () => pressForm('face'))
+    once('flip', t >= 11.2, () => flipBoard())
+    once('rings', t >= 14.2, () => pressForm('ripple'))
+  },
+  press(name) { pressForm(name) },
+  release() { releaseForm() },
+  flip() { flipBoard() },
+  tap(x, y, d = 1) { pins.setPointer(true, x, y, d); for (let i = 0; i < 30; i++) pins.step(1 / 60); pins.pointer.depth = 0 },
+  /* height of the pin nearest a viewport point */
+  heightAt(clientX, clientY) {
+    const r = cv.getBoundingClientRect(), x = clientX - r.left, y = clientY - r.top
+    let best = -1, bd = 1e18
+    for (let i = 0; i < pins.N; i++) { const dx = pins.PX[i] - x, dy = pins.PY[i] - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = i } }
+    return best < 0 ? 0 : pins.HT[best]
+  },
+  sheen() { let s = 0; for (let i = 0; i < pins.N; i += 7) s += VH[i] * ((i % 13) - 6); return s },
+  state() {
+    let hi = 0, sum = 0, raised = 0
+    for (let i = 0; i < pins.N; i++) { const h = pins.HT[i]; if (h > hi) hi = h; sum += h; if (h > .02) raised++ }
+    const P = pins.pointer
+    return {
+      N: pins.N, cols: pins.cols, rows: pins.rows,
+      preset: pins.preset, press: +pins.press.toFixed(3), goal: pins.goal,
+      hi: +hi.toFixed(3), sum: +sum.toFixed(1), raised,
+      moving: pins.moving, flip: pins.flip.on, clock: +clock.toFixed(2),
+      pointerDepth: +P.depth.toFixed(2),
+      dent: P.depth > .012 ? pinsNear(P.x, P.y, pins.handR, (i) => pins.HT[i] > .55) : 0,
+    }
+  },
+  inspect: () => ({ errors: errs.length }),
+}
+
+build()
+if (CAPTURING) { render(); readouts() } else { render(); readouts(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6cc3f0"/>
+      <stop offset="1" stop-color="#d2f0fb"/>
+    </linearGradient>
+    <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4fb7e0"/>
+      <stop offset="1" stop-color="#9bdbf0"/>
+    </linearGradient>
+    <linearGradient id="pouch" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd766"/>
+      <stop offset="1" stop-color="#f58a1c"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Sky and sun -->
+  <rect width="800" height="600" fill="url(#sky)"/>
+  <circle cx="110" cy="95" r="62" fill="#fff7c2" opacity="0.5"/>
+  <circle cx="110" cy="95" r="40" fill="#ffe680"/>
+
+  <!-- Clouds -->
+  <g fill="#fff">
+    <g transform="translate(232 96)">
+      <ellipse rx="54" ry="18"/>
+      <circle cx="-24" cy="-12" r="18"/>
+      <circle cx="4" cy="-22" r="25"/>
+      <circle cx="30" cy="-9" r="16"/>
+    </g>
+    <g transform="translate(702 252) scale(0.75)">
+      <ellipse rx="54" ry="18"/>
+      <circle cx="-24" cy="-12" r="18"/>
+      <circle cx="4" cy="-22" r="25"/>
+      <circle cx="30" cy="-9" r="16"/>
+    </g>
+    <g transform="translate(52 305) scale(0.6)">
+      <ellipse rx="54" ry="18"/>
+      <circle cx="-24" cy="-12" r="18"/>
+      <circle cx="4" cy="-22" r="25"/>
+      <circle cx="30" cy="-9" r="16"/>
+    </g>
+  </g>
+
+  <!-- Distant birds -->
+  <g fill="none" stroke="#5d7890" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 610 72 q 9 -9 18 0 q 9 -9 18 0"/>
+    <path d="M 658 48 q 6 -6 12 0 q 6 -6 12 0"/>
+  </g>
+
+  <!-- Sea -->
+  <rect x="0" y="478" width="800" height="80" fill="url(#sea)"/>
+  <g fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.65">
+    <path d="M 30 494 q 9 -5 18 0 t 18 0"/>
+    <path d="M 330 490 q 9 -5 18 0 t 18 0"/>
+    <path d="M 690 496 q 9 -5 18 0 t 18 0"/>
+    <path d="M 120 512 q 9 -5 18 0 t 18 0"/>
+    <path d="M 450 510 q 9 -5 18 0 t 18 0"/>
+    <path d="M 740 514 q 9 -5 18 0 t 18 0"/>
+  </g>
+
+  <!-- Sand -->
+  <path d="M 0 540 Q 400 512 800 540 V 600 H 0 Z" fill="#f6e4b0"/>
+  <path d="M 0 540 Q 400 512 800 540" fill="none" stroke="#e7d294" stroke-width="3"/>
+
+  <!-- Speed lines -->
+  <g stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.85">
+    <line x1="100" y1="205" x2="165" y2="205"/>
+    <line x1="62" y1="232" x2="140" y2="232"/>
+    <line x1="112" y1="259" x2="178" y2="259"/>
+    <line x1="60" y1="402" x2="112" y2="402"/>
+    <line x1="84" y1="428" x2="122" y2="428"/>
+  </g>
+
+  <!-- Ground shadow -->
+  <ellipse cx="400" cy="534" rx="215" ry="8" fill="#6b5a2e" opacity="0.22"/>
+
+  <!-- Far-side crank, leg and pedal -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <line x1="380" y1="440" x2="350" y2="410" stroke="#5c636b" stroke-width="6"/>
+    <path d="M 356 275 L 390 338 L 347 396" fill="none" stroke="#c9741c" stroke-width="10"/>
+    <rect x="334" y="406" width="32" height="7" rx="3" fill="#22252a"/>
+    <path d="M 337 394 L 375 390 Q 386 399 378 406 L 337 406 Z" fill="#c9741c" stroke="#9a5512" stroke-width="2"/>
+  </g>
+
+  <!-- Rear wheel -->
+  <g transform="translate(230 440)">
+    <circle r="86" fill="none" stroke="#2b2f36" stroke-width="10"/>
+    <circle r="79.5" fill="none" stroke="#cfd4da" stroke-width="4"/>
+    <g stroke="#aab2bb" stroke-width="1.6">
+      <line x1="-77" y1="0" x2="77" y2="0"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(36)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(72)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(108)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(144)"/>
+    </g>
+    <circle r="9" fill="#6b727a"/>
+  </g>
+
+  <!-- Front wheel -->
+  <g transform="translate(570 440) rotate(14)">
+    <circle r="86" fill="none" stroke="#2b2f36" stroke-width="10"/>
+    <circle r="79.5" fill="none" stroke="#cfd4da" stroke-width="4"/>
+    <g stroke="#aab2bb" stroke-width="1.6">
+      <line x1="-77" y1="0" x2="77" y2="0"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(36)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(72)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(108)"/>
+      <line x1="-77" y1="0" x2="77" y2="0" transform="rotate(144)"/>
+    </g>
+    <circle r="9" fill="#6b727a"/>
+  </g>
+
+  <!-- Chain and rear cog -->
+  <path d="M 380 420 L 230 431 M 380 460 L 230 449" fill="none" stroke="#3a3f45" stroke-width="2.5"/>
+  <circle cx="230" cy="440" r="9" fill="#aab0b7" stroke="#6b727a" stroke-width="2"/>
+
+  <!-- Frame -->
+  <g fill="none" stroke="#e63946" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 230 440 L 380 440 L 340 320 Z"/>
+    <path d="M 380 440 L 529 315"/>
+    <path d="M 341 322 L 522 294"/>
+    <path d="M 517 280 L 531 322" stroke-width="13"/>
+    <path d="M 531 322 L 549 378 Q 556 408 570 440" stroke-width="8"/>
+  </g>
+
+  <!-- Seat post and saddle -->
+  <line x1="340" y1="320" x2="335" y2="302" stroke="#9aa0a6" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 286 292 Q 296 280 322 286 Q 350 290 368 298 Q 354 307 330 304 Q 300 306 286 292 Z" fill="#4a342a"/>
+
+  <!-- Stem and handlebar -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <line x1="517" y1="280" x2="510" y2="249" stroke="#8d949c" stroke-width="6"/>
+    <path d="M 472 256 Q 504 242 540 250" fill="none" stroke="#8d949c" stroke-width="6"/>
+    <path d="M 472 256 L 488 251" stroke="#22252a" stroke-width="9"/>
+    <line x1="540" y1="251" x2="548" y2="262" stroke="#8d949c" stroke-width="4"/>
+  </g>
+
+  <!-- Fish and basket -->
+  <g stroke="#2f6f96" stroke-width="2" stroke-linejoin="round">
+    <path d="M 578 242 L 560 216 Q 578 228 596 214 Z" fill="#6fb6de"/>
+    <ellipse cx="578" cy="252" rx="11" ry="14" fill="#6fb6de"/>
+  </g>
+  <path d="M 544 258 L 612 258 L 603 306 L 551 306 Z" fill="#dba468" stroke="#8a5a2b" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M 546 274 L 610 274 M 549 290 L 607 290 M 562 258 L 565 306 M 578 258 L 578 306 M 594 258 L 591 306" fill="none" stroke="#8a5a2b" stroke-width="2" opacity="0.6"/>
+  <path d="M 540 258 L 616 258" stroke="#b97d45" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Chainring and near crank -->
+  <circle cx="380" cy="440" r="20" fill="#dfe3e8" stroke="#6b727a" stroke-width="3"/>
+  <circle cx="380" cy="440" r="12" fill="none" stroke="#9aa0a6" stroke-width="2"/>
+  <line x1="380" y1="440" x2="410" y2="470" stroke="#6b727a" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="380" cy="440" r="4" fill="#3a3f45"/>
+
+  <!-- Hub nuts -->
+  <circle cx="230" cy="440" r="3.5" fill="#eef0f3"/>
+  <circle cx="570" cy="440" r="3.5" fill="#eef0f3"/>
+
+  <!-- Near leg and pedal -->
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <path d="M 380 290 L 418 362 L 406 456" fill="none" stroke="#f28c28" stroke-width="10"/>
+    <circle cx="418" cy="362" r="6.5" fill="#f28c28"/>
+    <rect x="394" y="468" width="34" height="8" rx="3" fill="#22252a"/>
+    <path d="M 398 455 L 436 449 Q 448 459 440 468 L 398 468 Z" fill="#f28c28" stroke="#c96a12" stroke-width="2"/>
+    <path d="M 424 456 L 432 467 M 414 458 L 421 467" fill="none" stroke="#c96a12" stroke-width="1.5"/>
+  </g>
+  <ellipse cx="379" cy="283" rx="14" ry="21" transform="rotate(-28 379 283)" fill="#fff" stroke="#7d8a99" stroke-width="3"/>
+
+  <!-- Pelican -->
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <!-- Tail feathers -->
+    <path d="M 258 222 L 222 206 L 242 226 L 214 230 L 242 240 L 224 254 L 260 250 Z" fill="#fff" stroke="#7d8a99" stroke-width="3"/>
+
+    <!-- Neck outline -->
+    <path d="M 396 200 C 378 138, 455 160, 468 102" fill="none" stroke="#7d8a99" stroke-width="40"/>
+
+    <!-- Crest -->
+    <path d="M 456 72 L 432 58 L 448 76 L 428 80 L 452 92 Z" fill="#fff" stroke="#7d8a99" stroke-width="3"/>
+
+    <!-- Head -->
+    <circle cx="476" cy="90" r="30" fill="#fff" stroke="#7d8a99" stroke-width="3"/>
+
+    <!-- Body -->
+    <path d="M 248 232 C 262 185, 325 148, 392 168 C 432 182, 445 232, 420 262 C 398 288, 330 292, 292 272 C 272 262, 252 250, 248 232 Z" fill="#fff"/>
+    <path d="M 424 250 C 420 256, 418 260, 420 262 C 398 288, 330 292, 292 272 C 272 262, 252 250, 248 232 C 262 250, 300 268, 345 270 C 380 272, 408 264, 424 250 Z" fill="#dde6ee"/>
+    <path d="M 248 232 C 262 185, 325 148, 392 168 C 432 182, 445 232, 420 262 C 398 288, 330 292, 292 272 C 272 262, 252 250, 248 232 Z" fill="none" stroke="#7d8a99" stroke-width="3"/>
+
+    <!-- Neck fill -->
+    <path d="M 396 200 C 378 138, 455 160, 468 102" fill="none" stroke="#fff" stroke-width="34"/>
+
+    <!-- Pouch and beak -->
+    <path d="M 496 100 C 506 182, 600 194, 662 126 C 608 112, 548 104, 496 100 Z" fill="url(#pouch)" stroke="#b9651a" stroke-width="2.5"/>
+    <path d="M 512 118 C 524 160, 580 172, 628 134" fill="none" stroke="#d97a16" stroke-width="1.5" opacity="0.6"/>
+    <path d="M 532 116 C 546 144, 586 152, 616 130" fill="none" stroke="#d97a16" stroke-width="1.5" opacity="0.6"/>
+    <path d="M 494 76 C 548 74, 618 94, 668 120 C 670 124, 666 128, 660 127 C 608 112, 548 104, 496 104 Z" fill="#f9b233" stroke="#b9651a" stroke-width="2.5"/>
+    <path d="M 652 113 L 668 120 Q 672 126 664 129 L 653 125 Z" fill="#e8642c"/>
+
+    <!-- Face -->
+    <ellipse cx="474" cy="103" rx="7" ry="4" fill="#ffb0a8" opacity="0.7"/>
+    <circle cx="482" cy="84" r="8" fill="#fff" stroke="#3a3f45" stroke-width="2"/>
+    <circle cx="484" cy="85" r="4.5" fill="#22252a"/>
+    <circle cx="485.5" cy="83" r="1.5" fill="#fff"/>
+
+    <!-- Feather marks -->
+    <g fill="none" stroke="#c3ccd5" stroke-width="2">
+      <path d="M 282 214 q 5 6 10 0"/>
+      <path d="M 300 232 q 5 6 10 0"/>
+      <path d="M 276 236 q 5 6 10 0"/>
+      <path d="M 318 208 q 5 6 10 0"/>
+    </g>
+
+    <!-- Wing holding the handlebar -->
+    <path d="M 350 212 C 345 190, 380 182, 410 192 C 445 204, 475 222, 498 242 C 506 250, 504 260, 494 262 C 470 266, 430 270, 398 262 C 368 255, 354 235, 350 212 Z" fill="#f4f6f8"/>
+    <path d="M 471 222 C 480 229, 490 236, 498 242 C 506 250, 504 260, 494 262 C 486 263.5, 477 264.5, 469 265.3 C 476 252, 476 236, 471 222 Z" fill="#2f343b"/>
+    <path d="M 368 226 C 395 240, 435 248, 472 248 M 378 212 C 408 224, 440 234, 472 238" fill="none" stroke="#aab4be" stroke-width="2"/>
+    <path d="M 350 212 C 345 190, 380 182, 410 192 C 445 204, 475 222, 498 242 C 506 250, 504 260, 494 262 C 470 266, 430 270, 398 262 C 368 255, 354 235, 350 212 Z" fill="none" stroke="#7d8a99" stroke-width="3"/>
+  </g>
+
+  <!-- Beach details -->
+  <g fill="#e3cd8f">
+    <ellipse cx="300" cy="566" rx="6" ry="2"/>
+    <ellipse cx="478" cy="578" rx="8" ry="2.5"/>
+    <ellipse cx="612" cy="562" rx="5" ry="1.8"/>
+    <ellipse cx="236" cy="586" rx="7" ry="2"/>
+    <ellipse cx="566" cy="590" rx="5" ry="1.8"/>
+  </g>
+  <polygon points="0,-13 3.23,-4.45 12.36,-4.02 5.23,1.7 7.64,10.52 0,5.5 -7.64,10.52 -5.23,1.7 -12.36,-4.02 -3.23,-4.45" transform="translate(118 572) rotate(15) scale(1.25)" fill="#f08a5d" stroke="#f08a5d" stroke-width="3" stroke-linejoin="round"/>
+  <g transform="translate(706 574)">
+    <path d="M -13 0 Q -13 -15 0 -17 Q 13 -15 13 0 Z" fill="#fff1e3" stroke="#d9a58a" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M 0 0 L -7 -13 M 0 0 L 0 -16 M 0 0 L 7 -13" fill="none" stroke="#d9a58a" stroke-width="1.5"/>
+  </g>
+</svg>

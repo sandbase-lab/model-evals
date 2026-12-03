@@ -1,0 +1,17 @@
+{
+ "skill": "waver-poster-slides",
+ "title": "Waver Poster Slides",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 21.6,
+ "cost_usd": 0.4414,
+ "tokens": {
+  "input": 5024821,
+  "cached_input": 4952856,
+  "output": 43939,
+  "reasoning": 27246
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/waver-poster-slides"
+}

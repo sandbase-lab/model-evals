@@ -1,0 +1,19 @@
+{
+ "skill": "route-trace-map",
+ "title": "Route Trace Map",
+ "category": "code2video",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Saturday farmers’ market in Vermont",
+ "entry": "index.html",
+ "minutes": 15.5,
+ "cost_usd": 0.3029,
+ "tokens": {
+  "input": 2263403,
+  "cached_input": 2224076,
+  "output": 51687,
+  "reasoning": 39626
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/route-trace-map"
+}

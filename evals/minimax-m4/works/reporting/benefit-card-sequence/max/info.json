@@ -1,0 +1,17 @@
+{
+ "skill": "benefit-card-sequence",
+ "title": "Benefit Card Sequence",
+ "category": "reporting",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "minutes": 25.3,
+ "cost_usd": 0.7569,
+ "tokens": {
+  "input": 8155545,
+  "cached_input": 8061264,
+  "output": 89818,
+  "reasoning": 62459
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/benefit-card-sequence"
+}

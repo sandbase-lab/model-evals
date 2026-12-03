@@ -1,0 +1,17 @@
+{
+ "task": "web-game",
+ "category": "webdev",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Create a single self-contained HTML file: an original small arcade game where you steer a paper boat through a rainy gutter collecting leaves and avoiding drains, with score, increasing difficulty, sound via WebAudio, and keyboard plus touch controls. No external resources. Return only the HTML in one code block.",
+ "entry": "index.html",
+ "minutes": 17.5,
+ "cost_usd": 0.3646,
+ "tokens": {
+  "input": 258,
+  "cached_input": null,
+  "output": 117540,
+  "reasoning": 92627
+ }
+}

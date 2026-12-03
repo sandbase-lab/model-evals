@@ -1,0 +1,18 @@
+{
+ "skill": "publish-everywhere",
+ "title": "Publish Everywhere",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 34.9,
+ "cost_usd": 0.7747,
+ "tokens": {
+  "input": 6521578,
+  "cached_input": 6285424,
+  "output": 87598,
+  "reasoning": 63470
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/publish-everywhere"
+}

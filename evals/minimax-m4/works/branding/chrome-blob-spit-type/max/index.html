@@ -1,0 +1,732 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<title>DRIP CITY</title>
+<style>
+  @font-face{font-family:'CaveatBrush';src:url('fonts/CaveatBrush-Regular.ttf');font-display:block}
+  @font-face{font-family:'InstrumentSerif';src:url('fonts/InstrumentSerif-Regular.ttf');font-display:block}
+  @font-face{font-family:'InstrumentSerif';src:url('fonts/InstrumentSerif-Italic.ttf');font-style:italic;font-display:block}
+  @font-face{font-family:'LXGWWenKai';src:url('fonts/LXGWWenKai-Regular.ttf');font-display:block}
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; background: #FF8A1F; }
+  canvas { display: block; width: 1920px; height: 1080px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="9.6"
+     data-width="1920" data-height="1080" data-fps="30">
+  <canvas id="film" class="clip" data-start="0" data-duration="9.6" data-track-index="0"
+          width="1920" height="1080"></canvas>
+</div>
+<script>window.__SHEET__ = {"id":"drip-city","title":"DRIP CITY","lang":"en","width":1920,"height":1080,"fps":30,"duration":9.6,"seed":42,"tempo":150,"ground":"#FF8A1F","groundEdge":"#F06A00","ground2":"#0A0714","ink":"#0E0D16","cyan":"#00D8FF","magenta":"#FF2BA6","white":"#FCFCF7","purple":"#2A1440","horizon":0.62,"font":"brush","words":["DRIP","CITY"],"wordSize":270,"titleY":450,"letterGap":0.18,"endWord":"START","endSize":380,"props":[{"type":"jelly","color":"cyan","label":"1-1 SEWER"},{"type":"jelly","color":"magenta","label":"1-2 TOWERS"},{"type":"chrome","label":"1-3 CROWN","screen":true}],"hud":{"label":"SCORE"},"clearText":"CLEAR","sticker1":{"text":"INSERT COIN","at":[0.835],"dy":-1.2,"rot":0.07,"size":0.062},"sticker2":{"text":"PLAYER 1","at":[0.72,0.84],"rot":-0.06,"size":0.06},"wipe":true};</script>
+<script src="vendor/gsap.min.js"></script>
+<script>// chrome.js — a liquid-chrome blob is the protagonist: it drops in, squashes,
+// spits the title letter by letter (droplets inflate into chrome glyphs on the
+// beat), hops between material props, gets swept by a chrome pipe and pops back
+// out as the end word. Chrome is a reflected "room" — sky gradient, hard
+// horizon, black line, purple ground, hot edge — never a plain grey gradient.
+//
+// window.CHROME = { init, timeline }
+
+(function () {
+'use strict';
+
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+const sm = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+// damped spring: 1 → settles, overshoot by zeta
+const spring = (u, w, z) => {
+  u = clamp(u, 0, 1.4);
+  if (u >= 1.39) return 1;
+  const wd = w * Math.sqrt(1 - z * z);
+  return 1 - Math.exp(-z * w * u) * (Math.cos(wd * u) + (z * w / wd) * Math.sin(wd * u));
+};
+const EASE = {
+  none: (t) => t,
+  'power2.out': (t) => 1 - (1 - clamp(t, 0, 1)) ** 3,
+  'power3.out': (t) => 1 - (1 - clamp(t, 0, 1)) ** 4,
+  'power2.in': (t) => clamp(t, 0, 1) ** 3,
+  'power2.inOut': (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2),
+  'back.out': (t) => { const c = 1.7; const u = clamp(t, 0, 1) - 1; return 1 + (c + 1) * u * u * u + c * u * u; },
+};
+const ease = (n, t) => (EASE[n] || EASE['power2.out'])(t);
+function hexRgb(c) {
+  if (Array.isArray(c)) return c;
+  const h = String(c).replace('#', '');
+  const v = h.length === 3 ? h.split('').map((x) => x + x).join('') : h;
+  return [parseInt(v.slice(0, 2), 16), parseInt(v.slice(2, 4), 16), parseInt(v.slice(4, 6), 16)];
+}
+const mix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
+const cv = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; };
+const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+
+const FAMILY = { brush: 'CaveatBrush', serif: 'InstrumentSerif', kai: 'LXGWWenKai' };
+const ACC = (S, name) => hexRgb(S[name] ?? { cyan: '#00D2FF', magenta: '#FF2BB0', white: '#FCFCF7', purple: '#2A1440' }[name]);
+
+// The reflected "room" as a vertical gradient over a shape's local [0,1] span.
+// horizon ~0.62 of the span; sway slides the sky band horizontally.
+function chromeGradient(g, x0, y0, x1, y1, P, sway) {
+  const gr = g.createLinearGradient(0, y0, 0, y1);
+  const h = P.horizon ?? 0.62;
+  const s = clamp(sway, -1, 1) * 0.06;
+  gr.addColorStop(0, rgba(P.skyTop, 1));
+  gr.addColorStop(clamp(0.28 + s, 0.05, 0.55), rgba(P.skyMid, 1));
+  gr.addColorStop(clamp(h - 0.08 + s, 0.3, h), rgba(P.skyLow, 1));
+  gr.addColorStop(h - 0.02, rgba(P.silver, 1));
+  gr.addColorStop(h + 0.015, rgba(P.black, 1));
+  gr.addColorStop(h + 0.06, rgba(P.purple, 1));
+  gr.addColorStop(0.965, rgba(P.purple, 1));
+  gr.addColorStop(1, rgba(P.accent, 1));
+  return gr;
+}
+
+function init(canvas, sheet) {
+  const S = { ...sheet };
+  S.seed = sheet.seed ?? 7;
+  const rnd = mulberry32(S.seed);
+  const ctx = canvas.getContext('2d');
+  const W = S.width, H = S.height;
+  const D = S.duration;
+  const INK = hexRgb(S.ink || '#0E0D16');
+  const GROUND = hexRgb(S.ground || '#E4FF1A');
+  const GROUND2 = hexRgb(S.ground2 || '#0B0A12');
+  const EDGE = hexRgb(S.groundEdge || mix(GROUND, [0, 0, 0], 0.16));
+  const PAL = {
+    skyTop: hexRgb('#1838FF'), skyMid: hexRgb('#59C8FF'), skyLow: hexRgb('#E6FAFF'),
+    silver: hexRgb('#C6CCD4'), black: hexRgb('#0D0B16'), purple: ACC(S, 'purple'),
+    accent: ACC(S, 'magenta'), cyan: ACC(S, 'cyan'), horizon: S.horizon ?? 0.62,
+  };
+  const WHITE = ACC(S, 'white');
+  const CYAN = ACC(S, 'cyan'), MAG = ACC(S, 'magenta');
+  const SHELL2 = (() => { const l = (0.2126 * GROUND2[0] + 0.7152 * GROUND2[1] + 0.0722 * GROUND2[2]) / 255; return l < 0.3 ? WHITE : INK; })();
+  const CLEARTXT = S.clearText || 'CLEAR';
+  const BEAT = 60 / (S.tempo ?? 150); // eighth = BEAT/2
+
+  // ---------- studio sway on beats ----------
+  // ±0.15 rad-ish: sway value oscillates after phase 2 begins
+  const swayAt = (t) => Math.sin(t / (BEAT * 2) * Math.PI * 2) * 0.5;
+
+  // ---------- layout ----------
+  const FLOOR = H * 0.865;
+  const props = (S.props || []).map((p, i, arr) => ({
+    ...p,
+    x: W * (arr.length === 1 ? 0.5 : 0.24 + i * (0.52 / (arr.length - 1))),
+    y: FLOOR - H * 0.045, w: W * 0.155, h: H * 0.17,
+    color: p.color === 'magenta' ? MAG : CYAN,
+    chrome: p.type === 'chrome',
+  }));
+  const propTop = (p) => p.y - p.h / 2;
+
+  // title line(s): words joined, centred at titleY
+  const words = S.words && S.words.length ? S.words : [S.title || 'Y2K'];
+  const fam = FAMILY[S.font] || 'InstrumentSerif';
+  const wSize = S.wordSize ?? H * 0.185;
+  const titleY = S.titleY ?? H * 0.30;
+  const mctx = cv(4, 4).getContext('2d');
+  let lines = []; // {text, chars:[{ch,x,y,w}], w, y}
+  function layoutWords() {
+    lines = [];
+    const wsp = wSize * (S.letterGap ?? 0.06);
+    const lh = wSize * 1.32;
+    words.forEach((word, li) => {
+      const ly = titleY + (li - (words.length - 1) / 2) * lh;
+      mctx.font = `700 ${wSize}px ${fam}`;
+      const chars = [...word];
+      const ws = chars.map((c) => mctx.measureText(c).width);
+      const lw = ws.reduce((a, b) => a + b, 0) + wsp * (chars.length - 1);
+      let x = W / 2 - lw / 2;
+      const cs = chars.map((c, i) => { const o = { ch: c, x, w: ws[i] }; x += ws[i] + wsp; return o; });
+      lines.push({ y: ly, w: lw, chars: cs });
+    });
+  }
+  // warm the font before first measure
+  try { const wg = cv(2, 2).getContext('2d'); wg.font = `40px ${fam}`; wg.fillText('w', 0, 0); } catch (e) {}
+  let fontReady = false;
+
+  // letters fly from blob to slots
+  const slots = () => {
+    const out = [];
+    lines.forEach((ln, li) => ln.chars.forEach((c, ci) => out.push({ ch: c.ch, x: c.x, y: ln.y, w: c.w, li, ci })));
+    return out;
+  };
+  let slotArr = [];
+  const spitAt = (i) => B.slam + B.hop + BEAT * 2 * (0.5 + i * 0.5); // every beat
+
+  // ---------- beats ----------
+  const B = {
+    slam: 0,
+    hop: BEAT,            // blob hops down to floor
+    gather: BEAT * 1.5,
+    spitEnd: 0,           // filled below
+    sticker1: 0, tiles0: 0, land0: 0,
+    wave: 0, wipe0: 0, wipe1: 0, endPop: 0, endSticker: 0, glint: 0,
+  };
+
+  const BLOB0 = { x: W / 2, y: H * 0.5, r: Math.min(W, H) * 0.155 };
+  const RSMALL = BLOB0.r * 0.17;
+  const REST = [W * 0.105, FLOOR - RSMALL * 0.4];
+
+  // ---------- sprites ----------
+  const cLetter = cv(W, H), gLetter = cLetter.getContext('2d');
+
+  // draw one chrome glyph at (x, baseline y), size s, scale k, sway
+  // inflate = a thick rounded ink stroke (the die-cut shell), then an
+  // airbrushed face: sky over most of the glyph, silver at the horizon band,
+  // dark below with the hot edge only at the baseline.
+  function chromeGlyph(g, ch, x, y, s, k, sw, shell) {
+    g.save();
+    g.translate(x, y);
+    g.scale(k, k);
+    g.font = `700 ${s}px ${fam}`;
+    g.textBaseline = 'alphabetic';
+    g.lineJoin = 'round';
+    g.miterLimit = 2;
+    // inflated shell — ink on light grounds, die-cut white on dark grounds
+    g.lineWidth = s * 0.13;
+    g.strokeStyle = rgba(shell || INK, 1);
+    g.strokeText(ch, 0, 0);
+    // airbrushed face — gradient spans the glyph body (-0.85s .. +0.1s):
+    // sky over the top ~62%, silver band, black line, dark ground, hot edge
+    const y0 = -s * 0.85, y1 = s * 0.1;
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, rgba(PAL.skyTop, 1));
+    gr.addColorStop(clamp(0.34 + sw * 0.1, 0.15, 0.6), rgba(PAL.skyMid, 1));
+    gr.addColorStop(clamp(0.52 + sw * 0.12, 0.3, 0.74), rgba(PAL.skyLow, 1));
+    gr.addColorStop(0.72, rgba(PAL.silver, 1));
+    gr.addColorStop(0.77, rgba(PAL.black, 1));
+    gr.addColorStop(0.84, rgba(PAL.purple, 1));
+    gr.addColorStop(0.95, rgba(PAL.purple, 1));
+    gr.addColorStop(1, rgba(PAL.accent, 1));
+    g.fillStyle = gr;
+    g.fillText(ch, 0, 0);
+    // fatten the face so thin serif strokes still show chrome, not shell
+    g.lineWidth = s * 0.045;
+    g.strokeStyle = gr;
+    g.strokeText(ch, 0, 0);
+    g.fillText(ch, 0, 0);
+    // keyline
+    g.lineWidth = Math.max(1.5, s * 0.014);
+    g.strokeStyle = rgba(INK, 0.9);
+    g.strokeText(ch, 0, 0);
+    g.restore();
+  }
+
+  // liquid blob: ellipse, squash preserves volume, anchored at bottom
+  function blob(g, x, yBot, r, sq, sw) {
+    // sq>0 squashed (wider), sq<0 stretched; rx=r(1+sq), ry=r/(1+sq)
+    const sx = 1 + sq, sy = 1 / sx;
+    g.save();
+    g.translate(x, yBot);
+    g.scale(1, 1);
+    // draw via clip in squashed space, gradient in chrome local space
+    g.save();
+    g.scale(sx, sy);
+    const y0 = -r * 2, y1 = 0;
+    g.fillStyle = chromeGradient(g, 0, -r * 2 * 1.02, 0, 0, PAL, sw);
+    g.beginPath();
+    g.ellipse(0, -r, r, r, 0, 0, Math.PI * 2);
+    g.fill();
+    g.lineWidth = Math.max(2, r * 0.055);
+    g.strokeStyle = rgba(INK, 0.9);
+    g.stroke();
+    // specular: softbox blob highlight upper-left
+    g.fillStyle = 'rgba(255,255,255,0.75)';
+    g.beginPath();
+    g.ellipse(-r * 0.38, -r * 1.45, r * 0.2, r * 0.12, -0.5, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+    g.restore();
+  }
+
+  function droplet(g, x, y, r, sw) {
+    g.save();
+    g.translate(x, y);
+    g.fillStyle = chromeGradient(g, 0, -r * 2, 0, 0, PAL, sw);
+    g.beginPath();
+    g.ellipse(0, -r, r * 0.85, r, 0, 0, Math.PI * 2);
+    g.fill();
+    g.lineWidth = Math.max(1.5, r * 0.06);
+    g.strokeStyle = rgba(INK, 0.85);
+    g.stroke();
+    g.restore();
+  }
+
+  function jelly(g, x, y, w, h, col, alpha, k, sw, label, screenOn) {
+    if (k <= 0) return;
+    const s = spring(k / 0.22, 22, 0.4);
+    const wq = w * s, hq = h * s;
+    g.save();
+    g.translate(x, y + h / 2);
+    // ink outline behind translucent fill
+    rr(g, -wq / 2 - 3, -hq - 3, wq + 6, hq + 6, w * 0.15);
+    g.fillStyle = rgba(INK, 1);
+    g.fill();
+    rr(g, -wq / 2, -hq, wq, hq, w * 0.14);
+    if (alpha) { g.globalAlpha = alpha; g.fillStyle = rgba(col, 0.9); g.fill(); g.globalAlpha = 1; }
+    else { g.fillStyle = chromeGradient(g, 0, -hq, 0, 0, PAL, sw); g.fill(); }
+    // inner highlight streak + refraction band
+    g.globalAlpha = 0.5;
+    g.fillStyle = 'rgba(255,255,255,0.8)';
+    g.beginPath();
+    g.ellipse(-wq * 0.22, -hq * 0.78, wq * 0.3, hq * 0.09, -0.25, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 0.35;
+    g.fillStyle = rgba(mix(col, [255, 255, 255], 0.4), 1);
+    rr(g, -wq / 2 + w * 0.05, -hq * 0.3, wq - w * 0.1, hq * 0.3, w * 0.08);
+    g.fill();
+    g.globalAlpha = 1;
+    // label under the tile
+    if (label) {
+      g.fillStyle = rgba(INK, 1);
+      g.font = `700 ${w * 0.19}px ${fam}`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText(label, 0, h * 0.28 + 8);
+      g.textAlign = 'start';
+    }
+    // little monitor on the chrome tile
+    if (screenOn) {
+      const mw = wq * 0.42, mh = hq * 0.34;
+      rr(g, -mw / 2, -hq * 0.72 - mh * 0.2, mw, mh, 6);
+      g.fillStyle = rgba(INK, 0.9); g.fill();
+      const gr = g.createLinearGradient(0, -hq * 0.72, 0, -hq * 0.4);
+      gr.addColorStop(0, rgba(PAL.skyMid, 0.9)); gr.addColorStop(1, rgba(PAL.purple, 0.9));
+      rr(g, -mw / 2 + 3, -hq * 0.72 - mh * 0.2 + 3, mw - 6, mh - 6, 4);
+      g.fillStyle = gr; g.fill();
+      droplet(g, 0, -hq * 0.72 - mh * 0.2 + mh * 0.62, mh * 0.22, sw);
+    }
+    g.restore();
+  }
+
+  function sticker(g, text, x, y, rot, size, u, opts = {}) {
+    if (u <= 0) return;
+    const s = spring(u / 0.22, 26, 0.38);
+    g.save();
+    g.translate(x, y);
+    g.rotate(rot);
+    g.scale(s, s);
+    g.font = `700 ${size}px ${fam}`;
+    const tw = g.measureText(text).width;
+    const pad = size * 0.38;
+    // soft shadow + pad
+    g.save();
+    g.translate(6, 8);
+    rr(g, -tw / 2 - pad, -size * 0.62 - pad * 0.6, tw + pad * 2, size * 1.24 + pad * 1.2, size * 0.5);
+    g.fillStyle = 'rgba(14,13,22,0.22)'; g.fill();
+    g.restore();
+    rr(g, -tw / 2 - pad, -size * 0.62 - pad * 0.6, tw + pad * 2, size * 1.24 + pad * 1.2, size * 0.5);
+    g.fillStyle = rgba(WHITE, 1); g.fill();
+    g.lineWidth = size * 0.055; g.strokeStyle = rgba(INK, 0.9); g.stroke();
+    g.fillStyle = rgba(opts.color || INK, 1);
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 0, size * 0.08);
+    g.textAlign = 'start';
+    g.restore();
+  }
+
+  function pill(g, text, x, y, u) {
+    if (u <= 0) return;
+    const s = spring(u / 0.2, 24, 0.4);
+    g.save();
+    g.translate(x, y); g.scale(s, s);
+    g.font = `700 ${H * 0.042}px ${fam}`;
+    const tw = g.measureText(text).width, pad = H * 0.03;
+    rr(g, -tw / 2 - pad, -H * 0.036, tw + pad * 2, H * 0.072, H * 0.036);
+    g.fillStyle = rgba(INK, 1); g.fill();
+    g.fillStyle = rgba(WHITE, 1); g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 0, 2);
+    g.textAlign = 'start';
+    g.restore();
+  }
+
+  function spark(g, x, y, r, u, col) {
+    if (u <= 0 || u >= 1) return;
+    const rr2 = r * (0.3 + u * 1.4);
+    g.save(); g.translate(x, y);
+    g.globalAlpha = 1 - u;
+    g.strokeStyle = rgba(col, 1); g.lineWidth = Math.max(2, r * 0.09);
+    for (let i = 0; i < 6; i++) {
+      const a = i * Math.PI / 3 + 0.4;
+      g.beginPath();
+      g.moveTo(Math.cos(a) * rr2 * 0.55, Math.sin(a) * rr2 * 0.55);
+      g.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2);
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  function ring(g, x, y, r0, r1, u, col) {
+    if (u <= 0 || u >= 1) return;
+    const r = r0 + (r1 - r0) * ease('power2.out', u);
+    g.globalAlpha = (1 - u) * 0.8;
+    g.strokeStyle = rgba(col, 1);
+    g.lineWidth = Math.max(3, H * 0.01 * (1 - u));
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 1;
+  }
+
+  function fallLines(g, x, yTop, len, u, col) {
+    if (u <= 0) return;
+    g.save();
+    g.globalAlpha = u * 0.85;
+    g.strokeStyle = rgba(col, 1);
+    g.lineWidth = 5;
+    for (let i = -1; i <= 1; i++) {
+      g.beginPath();
+      g.moveTo(x + i * BLOB0.r * 0.7, yTop + len * 0.12);
+      g.lineTo(x + i * BLOB0.r * 0.7, yTop + len * u * (1 - Math.abs(i) * 0.25));
+      g.stroke();
+    }
+    g.restore();
+  }
+
+  // chrome pipe for the wipe — a tilted capsule sweeping r→l
+  function pipe(g, cx, u) {
+    const len = H * 1.5, r = H * 0.075, tilt = -0.5;
+    g.save();
+    g.translate(cx, H / 2);
+    g.rotate(tilt);
+    // body
+    const gr = g.createLinearGradient(-r, 0, r, 0);
+    gr.addColorStop(0, rgba(PAL.black, 1));
+    gr.addColorStop(0.18, rgba(PAL.skyTop, 1));
+    gr.addColorStop(0.38, rgba(PAL.skyMid, 1));
+    gr.addColorStop(0.5, rgba(PAL.skyLow, 1));
+    gr.addColorStop(0.62, rgba(PAL.silver, 1));
+    gr.addColorStop(0.8, rgba(PAL.purple, 1));
+    gr.addColorStop(1, rgba(PAL.black, 1));
+    rr(g, -r, -len / 2, r * 2, len, r);
+    g.fillStyle = gr; g.fill();
+    // softbox band sliding along
+    const bx = -r + ((u * 2.4) % 1.2) * r * 2;
+    g.save();
+    rr(g, -r, -len / 2, r * 2, len, r); g.clip();
+    g.fillStyle = 'rgba(255,255,255,0.65)';
+    g.beginPath(); g.ellipse(clamp(bx - r, -r * 0.8, r * 0.8), 0, r * 0.3, len * 0.42, 0, 0, Math.PI * 2); g.fill();
+    // crest glint
+    g.fillStyle = 'rgba(255,255,255,0.9)';
+    g.beginPath(); g.ellipse(-r * 0.55, 0, r * 0.08, len * 0.5, 0, 0, Math.PI * 2); g.fill();
+    g.restore();
+    g.lineWidth = 5; g.strokeStyle = rgba(INK, 0.9);
+    rr(g, -r, -len / 2, r * 2, len, r); g.stroke();
+    g.restore();
+  }
+
+  // ---------- derived timing ----------
+  function computeBeats() {
+    const n = slotArr.length;
+    const lastSpit = B.slam + B.hop + BEAT * 2 * (0.5 + (n - 1) * 0.5);
+    B.spitEnd = lastSpit + BEAT;
+    B.sticker1 = B.spitEnd + BEAT * 0.5;
+    B.tiles0 = B.spitEnd + BEAT * 1.5;
+    B.land0 = B.tiles0 + BEAT * 2;
+    B.wave = B.land0 + props.length * BEAT + BEAT * 0.25;
+    B.wipe0 = B.wave + BEAT;
+    B.wipe1 = B.wipe0 + BEAT * 1.6;
+    B.endPop = B.wipe0 + BEAT * 1.0;
+    B.endSticker = B.wipe1 + BEAT * 0.25;
+    B.glint = B.endSticker + BEAT * 0.5;
+    B.end = Math.max(D - 0.1, B.glint + BEAT * 1.5);
+  }
+
+  // ---------- scene 1 ground ----------
+  function groundFill(g) {
+    g.fillStyle = rgba(GROUND, 1);
+    g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * 0.45, H * 0.2, W / 2, H * 0.45, H * 1.15);
+    gr.addColorStop(0, 'rgba(255,255,255,0.28)');
+    gr.addColorStop(1, rgba(EDGE, 0.9));
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+  }
+  function ground2Fill(g) {
+    g.fillStyle = rgba(GROUND2, 1);
+    g.fillRect(0, 0, W, H);
+    const gr = g.createRadialGradient(W / 2, H * 0.5, H * 0.15, W / 2, H * 0.5, H * 1.1);
+    gr.addColorStop(0, rgba(mix(GROUND2, [255, 255, 255], 0.1), 0.55));
+    gr.addColorStop(1, 'rgba(0,0,0,0.45)');
+    g.fillStyle = gr;
+    g.fillRect(0, 0, W, H);
+  }
+
+  // ---------- blob kinematics ----------
+  // returns {x, yBot, r, squash, droplets:[], lettersDone}
+  function blobAt(t) {
+    const sq = (u, amp, hz) => amp * Math.sin(u * Math.PI * 2 * hz) * Math.exp(-u * 6);
+    const o = { x: BLOB0.x, y: BLOB0.y + BLOB0.r, r: BLOB0.r, sq: 0, drop: null };
+    if (t < B.hop) {
+      // slam: enters squashed, oscillates
+      const u = t / B.hop;
+      o.y = BLOB0.y + BLOB0.r;
+      o.sq = sq(u, 0.5, 4.2) * (1 - u * 0.5);
+      return o;
+    }
+    if (t < B.gather) {
+      // hop down to floor below the title
+      const u = (t - B.hop) / (B.gather - B.hop);
+      const e = ease('power2.inOut', u);
+      o.x = BLOB0.x + (REST[0] * 0 + (W / 2) - BLOB0.x) * e;
+      o.y = (BLOB0.y + BLOB0.r) + (FLOOR - (BLOB0.y + BLOB0.r)) * e;
+      o.y -= Math.sin(u * Math.PI) * H * 0.05;
+      o.sq = -Math.sin(u * Math.PI) * 0.25 + sq(u, 0.4, 3) * (u > 0.7 ? (u - 0.7) / 0.3 : 0);
+      return o;
+    }
+    if (t < B.spitEnd) {
+      // spitting letters: blob shrinks, pulses per spit
+      const i0 = (t - B.gather) / (BEAT); // roughly
+      const shrink = sm((t - B.gather) / (B.spitEnd - B.gather + BEAT * 0.5));
+      o.x = W / 2;
+      o.y = FLOOR;
+      o.r = BLOB0.r + (RSMALL - BLOB0.r) * shrink;
+      o.sq = Math.max(-0.4, Math.sin(i0 * Math.PI * 2) * 0.18 * (1 - shrink));
+      // swell just before a spit
+      const nxt = Math.ceil((t - B.gather - BEAT) / BEAT);
+      const since = (t - B.gather) / BEAT - Math.floor((t - B.gather) / BEAT);
+      o.sq += -Math.sin(clamp(since / 0.5, 0, 1) * Math.PI) * 0.22;
+      return o;
+    }
+    if (t < B.tiles0 + BEAT * 0.5) {
+      // hop to rest spot
+      const u = clamp((t - B.spitEnd) / (B.tiles0 + BEAT * 0.5 - B.spitEnd), 0, 1);
+      const e = ease('power2.inOut', u);
+      o.x = W / 2 + (REST[0] - W / 2) * e;
+      o.y = FLOOR;
+      o.y -= Math.sin(u * Math.PI) * H * 0.1;
+      o.r = RSMALL;
+      o.sq = -Math.sin(u * Math.PI) * 0.3;
+      return o;
+    }
+    // landing hops on tiles
+    if (props.length && t < B.wipe0) {
+      const landT = (i) => B.land0 + i * BEAT;
+      let cur = { x: REST[0], y: FLOOR };
+      for (let i = 0; i < props.length; i++) {
+        const p = props[i];
+        const a = landT(i) - BEAT * 0.6, b = landT(i);
+        if (t >= b) { cur = { x: p.x, y: propTop(p) + RSMALL * 0.6 }; continue; }
+        if (t > a) {
+          const u = (t - a) / (b - a);
+          const e = ease('power2.inOut', u);
+          o.x = cur.x + (p.x - cur.x) * e;
+          o.y = cur.y + (propTop(p) + RSMALL * 0.6 - cur.y) * e - Math.sin(u * Math.PI) * H * 0.09;
+          o.r = RSMALL;
+          o.sq = -Math.sin(u * Math.PI) * 0.35;
+          return o;
+        }
+      }
+      o.x = cur.x; o.y = cur.y; o.r = RSMALL;
+      // bob + land squash right after each land
+      const dt = props.map((_, i) => t - landT(i)).filter((d) => d > 0);
+      const m = dt.length ? Math.min(...dt) : 99;
+      o.sq = m < 0.3 ? sq(m / 0.3, 0.45, 3.4) : Math.sin(t * 4) * 0.04;
+      return o;
+    }
+    // swept: after wipe starts blob is gone (swallowed) until endPop
+    if (t < B.endPop + 0.22) {
+      const u = clamp((t - B.endPop) / 0.22, 0, 1);
+      if (u <= 0) { o.r = 0; return o; }
+      o.x = W / 2;
+      o.y = H * 0.28 + (H * 0.52 - H * 0.28) * ease('power2.out', u);
+      o.r = RSMALL + (BLOB0.r * 0.8 - RSMALL) * sm(u * 1.3);
+      o.sq = -Math.sin(u * Math.PI) * 0.3 + (u > 0.7 ? (u - 0.7) * 1.2 : 0);
+      return o;
+    }
+    o.r = 0; // burst into end word
+    return o;
+  }
+
+  // ---------- end word ----------
+  const endWord = S.endWord;
+  const endSize = S.endSize ?? H * 0.24;
+  const END = { x: W / 2, y: H * 0.52 };
+
+  function endLetters() {
+    if (!endWord) return [];
+    mctx.font = `700 ${endSize}px ${fam}`;
+    const chars = [...endWord];
+    const wsp = endSize * 0.07;
+    const ws = chars.map((c) => mctx.measureText(c).width);
+    const lw = ws.reduce((a, b) => a + b, 0) + wsp * (chars.length - 1);
+    let x = END.x - lw / 2;
+    return chars.map((c, i) => { const o = { ch: c, x, w: ws[i] }; x += ws[i] + wsp; return o; });
+  }
+
+  // ---------- paint ----------
+  function paint(g, t) {
+    if (!fontReady) {
+      fontReady = document.fonts ? document.fonts.status === 'loaded' : true;
+      if (fontReady) { layoutWords(); slotArr = slots(); computeBeats(); }
+    }
+    if (!lines.length) { layoutWords(); slotArr = slots(); computeBeats(); }
+    const sw = swayAt(t);
+    const postWipe = t >= B.wipe1;
+    const wipeU = clamp((t - B.wipe0) / (B.wipe1 - B.wipe0), 0, 1);
+    const wipeX = (W + H * 0.6) * (1 - ease('power2.inOut', wipeU)) - H * 0.3;
+
+    // ---------- ground ----------
+    if (postWipe || wipeU >= 1) ground2Fill(g);
+    else groundFill(g);
+
+    // ---------- scene 1: title, props, hud, stickers ----------
+    if (wipeU < 1) {
+      // title letters — each is a droplet until it lands, then chrome
+      slotArr.forEach((sl, i) => {
+        const landT = spitAt(i);
+        if (t >= landT) {
+          const u = (t - landT) / 0.3;
+          const k = spring(u, 26, 0.38);
+          chromeGlyph(g, sl.ch, sl.x + sl.w / 2, sl.y, wSize, k, sw);
+        } else if (t >= landT - 0.35) {
+          // droplet in flight: arc from blob mouth to slot
+          const u = (t - (landT - 0.35)) / 0.35;
+          const e = ease('power2.out', u);
+          const bx = W / 2, by = FLOOR - BLOB0.r * (1 - i / Math.max(1, slotArr.length) * 0.4);
+          const x = bx + (sl.x + sl.w / 2 - bx) * e;
+          const y = by + (sl.y - by) * e - Math.sin(u * Math.PI) * H * 0.22;
+          droplet(g, x, y, wSize * 0.3 * (0.4 + u * 0.6), sw);
+        }
+      });
+
+      // props pop out of the floor on staggered beats
+      props.forEach((p, i) => {
+        const popT = B.tiles0 + i * BEAT;
+        const u = (t - popT) / 0.22;
+        jelly(g, p.x, p.y, p.w, p.h, p.color, p.chrome ? 0 : 0.55, clamp(u, 0, 1), sw, p.label, p.screen && u >= 1);
+      });
+
+      // hud
+      if (S.hud) {
+        const score = props.filter((_, i) => t >= B.land0 + i * BEAT + 0.1).length * 1000;
+        pill(g, `${S.hud.label ?? 'SCORE'} ${String(score).padStart(5, '0')}`, W * 0.12, H * 0.08, clamp((t - B.hop) / 0.2, 0, 1));
+      }
+      // scene-1 sticker
+      if (S.sticker1) {
+        const u = (t - B.sticker1) / 0.2;
+        sticker(g, S.sticker1.text, W * (S.sticker1.at?.[0] ?? 0.66), titleY + wSize * (S.sticker1.dy ?? 0.9), (S.sticker1.rot ?? -0.06), H * (S.sticker1.size ?? 0.07), clamp(u, 0, 1), { color: MAG });
+      }
+      // CLEAR stickers on landed tiles
+      props.forEach((p, i) => {
+        const lt = B.land0 + i * BEAT;
+        if (t > lt + 0.05) sticker(g, CLEARTXT, p.x + p.w * 0.22, propTop(p) + 6, -0.08, H * 0.045, clamp((t - lt - 0.05) / 0.18, 0, 1), { color: INK });
+      });
+      // landing sparks + rings
+      props.forEach((p, i) => {
+        const lt = B.land0 + i * BEAT;
+        const u = (t - lt) / 0.3;
+        if (u > 0 && u < 1) spark(g, p.x, propTop(p) + 10, H * 0.05, u, i % 2 ? MAG : CYAN);
+      });
+      // hop wave through the title
+      const waveU = (t - B.wave) / (BEAT * 1.2);
+      if (waveU > 0 && waveU < 1) {
+        const wx = W * 0.1 + W * 0.8 * waveU;
+        droplet(g, wx, titleY - Math.sin(waveU * Math.PI) * H * 0.12 + wSize * 0.4, wSize * 0.14, sw);
+      }
+      // fall streaks at slam
+      if (t < B.hop * 0.7) fallLines(g, BLOB0.x, H * 0.06, H * 0.3, 1 - t / (B.hop * 0.7), INK);
+      // slam ring
+      ring(g, BLOB0.x, BLOB0.y + BLOB0.r, BLOB0.r * 0.5, BLOB0.r * 2.1, t / (BEAT * 0.8), WHITE);
+      // spit splashes
+      slotArr.forEach((sl, i) => {
+        const lt = spitAt(i);
+        const u = (t - lt + 0.35) / 0.18;
+        if (u > 0 && u < 1 && t < lt) spark(g, W / 2 + (i % 2 ? 40 : -40), FLOOR - 20, H * 0.03, u, CYAN);
+      });
+    }
+
+    // ---------- blob ----------
+    const bl = blobAt(t);
+    if (bl.r > 0.5 && wipeU < 1) blob(g, bl.x, bl.y, bl.r, bl.sq, sw);
+
+    // ---------- pipe wipe ----------
+    if (wipeU > 0 && wipeU < 1) {
+      // wipe travels right→left; right of wipeX is scene 2
+      g.save();
+      g.beginPath();
+      g.rect(wipeX, 0, W - wipeX, H);
+      g.clip();
+      ground2Fill(g);
+      // end sequence inside clip
+      paintEnd(g, t, sw, true);
+      g.restore();
+      pipe(g, wipeX + H * 0.13, wipeU);
+    } else if (wipeU >= 1) {
+      paintEnd(g, t, sw, false);
+    }
+  }
+
+  function paintEnd(g, t, sw, clipped) {
+    const bl = blobAt(t);
+    if (bl.r > 0.5) blob(g, bl.x, bl.y, bl.r, bl.sq, sw);
+    // burst ring at endPop
+    const pu = (t - (B.endPop + 0.22)) / 0.3;
+    if (pu > 0 && pu < 1) ring(g, END.x, END.y + endSize * 0.3, endSize * 0.5, endSize * 2.2, pu, WHITE);
+    // end word letters pop in
+    endLetters().forEach((sl, i) => {
+      const lt = B.endPop + 0.22 + i * BEAT * 0.25;
+      if (t >= lt) {
+        const u = (t - lt) / 0.28;
+        chromeGlyph(g, sl.ch, sl.x + sl.w / 2, END.y + endSize * 0.42, endSize, spring(u, 26, 0.38), sw, SHELL2);
+      }
+    });
+    if (S.sticker2 && t >= B.endSticker) {
+      sticker(g, S.sticker2.text, W * (S.sticker2.at?.[0] ?? 0.72), H * (S.sticker2.at?.[1] ?? 0.86), S.sticker2.rot ?? 0.05, H * (S.sticker2.size ?? 0.06), (t - B.endSticker) / 0.2, { color: MAG });
+    }
+    // glint sweep
+    const gu = (t - B.glint) / 0.4;
+    if (gu > 0 && gu < 1) {
+      const gx = END.x - endSize * 3 + endSize * 6 * gu;
+      g.save();
+      g.translate(gx, END.y + endSize * 0.15);
+      g.rotate(-0.35);
+      g.globalAlpha = Math.sin(gu * Math.PI) * 0.9;
+      const gr = g.createLinearGradient(-endSize * 0.3, 0, endSize * 0.3, 0);
+      gr.addColorStop(0, 'rgba(255,255,255,0)');
+      gr.addColorStop(0.5, 'rgba(255,255,255,0.85)');
+      gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr;
+      g.fillRect(-endSize * 0.3, -endSize * 0.9, endSize * 0.6, endSize * 1.3);
+      g.restore();
+    }
+  }
+
+  S.paint = paint;
+  S.ctx = ctx;
+  return S;
+}
+
+function timeline(S, tl) {
+  const proxy = { t: 0 };
+  tl.to(proxy, { t: S.duration, duration: S.duration, ease: 'none', onUpdate: () => S.paint(S.ctx, proxy.t) }, 0);
+  S.paint(S.ctx, 0);
+}
+
+window.CHROME = { init, timeline };
+})();
+</script>
+<script>
+(function () {
+  var canvas = document.getElementById('film');
+  var S = window.CHROME.init(canvas, window.__SHEET__);
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+  window.CHROME.timeline(S, tl);
+  var ready = function () {
+    document.documentElement.setAttribute('data-chrome-ready', '1');
+    window.__READY__ = true;
+  };
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(ready).catch(ready);
+  else ready();
+})();
+</script>
+</body>
+</html>

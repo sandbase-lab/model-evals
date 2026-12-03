@@ -1,0 +1,19 @@
+{
+ "skill": "pixel-iso-city",
+ "title": "Pixel Iso City",
+ "category": "social-media",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "an alpine cheese dairy in Switzerland in summer pasture",
+ "entry": "index.html",
+ "minutes": 37.4,
+ "cost_usd": 0.7348,
+ "tokens": {
+  "input": 9249617,
+  "cached_input": 9164376,
+  "output": 67218,
+  "reasoning": 39299
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/pixel-iso-city"
+}

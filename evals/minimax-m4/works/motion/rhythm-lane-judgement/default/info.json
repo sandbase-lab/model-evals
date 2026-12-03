@@ -1,0 +1,18 @@
+{
+ "skill": "rhythm-lane-judgement",
+ "title": "Rhythm Lane Judgement",
+ "category": "motion",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 14.7,
+ "cost_usd": 0.2692,
+ "tokens": {
+  "input": 1974393,
+  "cached_input": 1884436,
+  "output": 33214,
+  "reasoning": 23686
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rhythm-lane-judgement"
+}

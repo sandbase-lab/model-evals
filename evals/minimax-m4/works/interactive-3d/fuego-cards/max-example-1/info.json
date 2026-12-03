@@ -1,0 +1,19 @@
+{
+ "skill": "fuego-cards",
+ "title": "Fuego Cards",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a polar research station’s supply flight in Antarctica",
+ "entry": "index.html",
+ "minutes": 19.6,
+ "cost_usd": 0.6251,
+ "tokens": {
+  "input": 6216223,
+  "cached_input": 6151560,
+  "output": 85751,
+  "reasoning": 56942
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/fuego-cards"
+}

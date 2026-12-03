@@ -1,0 +1,18 @@
+{
+ "skill": "split-flap-board",
+ "title": "Split-Flap Board",
+ "category": "product-marketing",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "split-flap-board/index.html",
+ "minutes": 18.1,
+ "cost_usd": 0.2516,
+ "tokens": {
+  "input": 2303531,
+  "cached_input": 2250240,
+  "output": 31114,
+  "reasoning": 22560
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/split-flap-board"
+}

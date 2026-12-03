@@ -1,0 +1,19 @@
+{
+ "skill": "year-recap-stats",
+ "title": "Year Recap Stats",
+ "category": "reporting",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Mexican street-taco cart’s busiest hour",
+ "entry": "index.html",
+ "minutes": 20.0,
+ "cost_usd": 0.3937,
+ "tokens": {
+  "input": 3288538,
+  "cached_input": 3241376,
+  "output": 62543,
+  "reasoning": 45977
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/year-recap-stats"
+}

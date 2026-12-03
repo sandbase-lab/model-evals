@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the tube, its loose load,
+the mirror fold, the brass collar, the worktable and the controls are drawn by code authored for this Skill.
+Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paper Crane Tumbler</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--brass-hi:#f3dc9a;--brass:#c99a43;--brass-lo:#8a6224;--brass-deep:#3b2710;--ink:#efe6d4;--ink-soft:#a89c88;--glass:rgba(20,16,22,.84)}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#0a090d;color:var(--ink)}
+body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;-webkit-font-smoothing:antialiased}
+#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#view.turning{cursor:grabbing}
+.case{position:absolute;left:clamp(14px,2vw,28px);top:50%;transform:translateY(-50%);width:262px;z-index:3;
+  padding:18px 16px 14px;border-radius:10px;background:linear-gradient(160deg,rgba(40,32,36,.9),var(--glass) 40%,rgba(12,10,14,.92));
+  box-shadow:0 0 0 1px rgba(201,154,67,.42) inset,0 0 0 4px rgba(10,8,10,.6),0 0 0 5px rgba(201,154,67,.22),0 22px 50px rgba(0,0,0,.55);
+  animation:casein .9s .15s cubic-bezier(.2,.8,.25,1) both}
+.case::before,.case::after{content:"";position:absolute;top:8px;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 35% 35%,var(--brass-hi),var(--brass) 45%,var(--brass-deep));box-shadow:0 1px 1px rgba(0,0,0,.6)}
+.case::before{left:8px}.case::after{right:8px}
+@keyframes casein{from{opacity:0;transform:translate(-18px,-50%)}}
+.kick{font:600 9.5px/1.3 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.16em;text-transform:uppercase;color:var(--brass)}
+h1{font-weight:400;font-size:25px;line-height:1.08;margin:6px 0 6px;color:#fbf3e2;letter-spacing:.01em}
+.lede{font-size:12.5px;line-height:1.45;color:var(--ink-soft);font-style:italic;margin-bottom:12px}
+.cellrow{display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;margin-bottom:12px}
+#cellwin{width:92px;height:92px;display:block;border-radius:50%}
+.cellnote{font-size:11px;line-height:1.35;color:var(--ink-soft)}
+.cellnote b{display:block;font:600 9px/1.3 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--brass);margin-bottom:3px}
+.lbl{display:block;font:600 9px/1.2 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.fills{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}
+.sw{all:unset;cursor:pointer;display:block;border-radius:6px;padding:4px 4px 5px;background:rgba(0,0,0,.35);box-shadow:0 0 0 1px rgba(255,240,210,.08) inset;transition:box-shadow .25s,transform .25s}
+.sw canvas{display:block;width:100%;height:34px;border-radius:4px}
+.sw span{display:block;font-size:11px;line-height:1.2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#e9dfcc;text-align:center}
+.sw[aria-checked=true]{box-shadow:0 0 0 1.5px var(--brass),0 0 14px rgba(243,220,154,.18);transform:translateY(-1px)}
+.folds{display:flex;gap:3px;margin-bottom:12px;padding:3px;border-radius:6px;background:rgba(0,0,0,.4)}
+.fd{all:unset;cursor:pointer;flex:1;text-align:center;padding:6px 0 5px;border-radius:4px;font:600 11px/1 "SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink-soft);transition:background .2s,color .2s}
+.fd[aria-checked=true]{background:linear-gradient(var(--brass-hi),var(--brass) 60%,var(--brass-lo));color:#2a1b08;box-shadow:0 1px 2px rgba(0,0,0,.5)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.switch{all:unset;cursor:pointer;display:flex;align-items:center;gap:7px;font-size:12px;color:#e9dfcc}
+.switch .tk{width:30px;height:16px;border-radius:9px;background:#3a3236;position:relative;box-shadow:0 1px 2px rgba(0,0,0,.6) inset;transition:background .3s;flex:none}
+.switch .tk::after{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff6dc,var(--brass) 60%,var(--brass-lo));transition:transform .3s}
+.switch[aria-checked=true] .tk{background:#6b5222}
+.switch[aria-checked=true] .tk::after{transform:translateX(14px)}
+.knock{all:unset;cursor:pointer;display:block;width:100%;text-align:center;padding:8px 0;border-radius:6px;font:600 10px/1 "SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--brass-hi);box-shadow:0 0 0 1px rgba(201,154,67,.55) inset;transition:background .2s,color .2s}
+.knock:hover,.knock:active{background:rgba(201,154,67,.16)}
+.readout{margin-top:10px;font:10.5px/1.3 "SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums;color:var(--ink-soft);letter-spacing:.04em}
+.sw:focus-visible,.fd:focus-visible,.switch:focus-visible,.knock:focus-visible,#view:focus-visible{outline:2px solid var(--brass-hi);outline-offset:2px}
+.hint{position:absolute;z-index:2;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;font-style:italic;font-size:13px;line-height:1.4;color:#efe5d0;padding:5px 14px;border-radius:14px;background:rgba(8,7,10,.62);pointer-events:none;transition:opacity 1.2s}
+.hint.dim{opacity:.55}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (max-width:700px){
+  .case{left:10px;right:10px;top:auto;bottom:10px;transform:none;width:auto;padding:12px 12px 10px;animation:none}
+  .case::before,.case::after{display:none}
+  .kick,.lede,.cellrow,.readout{display:none}
+  h1{font-size:18px;margin:0 0 8px}
+  .fills{grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:8px}
+  .sw{padding:3px 3px 4px}
+  .sw canvas{height:24px}
+  .sw span{font-size:10px}
+  .folds{margin-bottom:8px}
+  .fd{padding:6px 0 5px;font-size:10.5px}
+  .row{margin-bottom:0}
+  .knock{width:auto;padding:7px 10px;font-size:9px}
+  .ctl{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .ctl .row{flex:1;justify-content:flex-start;gap:12px}
+  .hint{font-size:12px}
+}
+@media (max-height:700px) and (min-width:701px){.lede{display:none}.cellrow{grid-template-columns:70px 1fr}#cellwin{width:70px;height:70px}}
+</style>
+</head>
+<body>
+<canvas id="view" role="img" tabindex="0"></canvas>
+<aside class="case" id="case">
+  <div class="kick" id="kick"></div>
+  <h1 id="ttl"></h1>
+  <p class="lede" id="lede"></p>
+  <div class="cellrow"><canvas id="cellwin" width="184" height="184"></canvas><p class="cellnote"><b id="celllab"></b><span id="cellnote"></span></p></div>
+  <span class="lbl" id="filllab"></span>
+  <div class="fills" id="fills" role="radiogroup"></div>
+  <span class="lbl" id="foldlab"></span>
+  <div class="folds" id="folds" role="radiogroup"></div>
+  <div class="ctl">
+    <div class="row">
+      <button class="switch" id="auto" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="autolab"></span></button>
+      <button class="switch" id="sound" type="button" role="switch" aria-checked="false"><span class="tk"></span><span id="soundlab"></span></button>
+    </div>
+    <button class="knock" id="knock" type="button"></button>
+  </div>
+  <div class="readout" id="readout"></div>
+</aside>
+<p class="hint" id="hint"></p>
+<div class="sr" id="live" role="status"></div>
+<script type="module">
+// Mirror tube engine. A loose load of pieces tumbles in a turning round cell (Verlet, world frame,
+// gravity down the screen); two mirrors held still in front of the cell look down into the heap at
+// one wedge of it and fold it into a rose. No DOM here: the page draws the cell and runs the gather tables below.
+//
+// Units: the cell radius is 1, the origin is the cell centre, +y points down the screen.
+// Time is seconds and always passed in (step(dt)); nothing reads the clock.
+// Positive omega turns the tube clockwise on screen.
+
+const TAU = Math.PI * 2
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+
+/** xorshift32 stream in [0,1). */
+function seeded(seed) {
+  let s = (seed >>> 0) || 0x9e3779b9
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 }
+}
+
+/** '#rrggbb' -> [r,g,b] */
+const rgbOf = (h) => { const n = parseInt(String(h).slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255] }
+
+// Piece kinds. glass = drawn with a multiply composite (light passes through, overlaps darken);
+// the others are opaque. reach = drawn size / contact radius.
+const KINDS = {
+  shard: { glass: true, reach: 1.2 },
+  petal: { glass: true, reach: 1.3 },
+  rod: { glass: true, reach: 1.45 },
+  bead: { glass: false, reach: 1.04 },
+  sequin: { glass: false, reach: 1.06 },
+  foil: { glass: false, reach: 1.25 },
+}
+
+const SUB = 3            // sub-steps per step
+const PASSES = 3         // contact passes per sub-step
+const DAMP = 0.996       // per sub-step velocity keep
+const BOUNCE = 0.18      // normal restitution on wall and ribs
+const GRIP = 0.42        // share of tangential slip a moving surface removes per contact
+const PAIR_GRIP = 0.08   // the same between two pieces
+const HIT_SPEED = 1.1    // units/s of approach that counts as a clink
+
+class Tube {
+  /**
+   * o: { seed, gravity (units/s²), ribs (count), ribLen (share of radius), ribAt (tube angle of the
+   *      first rib, rad) }
+   */
+  constructor(o = {}) {
+    this.g = o.gravity ?? 9
+    this.ribs = o.ribs ?? 3
+    this.ribLen = o.ribLen ?? 0.2
+    this.ribHalf = 0.028
+    this.ribAt = o.ribAt ?? 1.05
+    this.rand = seeded(o.seed ?? 11)
+    this.phi = 0          // tube angle, rad
+    this.omega = 0        // tube speed, rad/s
+    this.shakeE = 0       // shake energy (units/s of random kick), decays
+    this.chatter = 0      // a steady kick floor while a finger rests on the glass
+    this.pieces = []
+    this.queue = []       // pieces waiting to pour in from the top
+    this.time = 0
+    this.hits = 0         // clinks during the last step
+    this.hitPeak = 0      // strongest approach speed during the last step
+    this.loads = 0
+    this.grid = null
+  }
+
+  /**
+   * Replace the load. fill: { mix: {kind: weight}, palette: [hex], sizes: [min,max], frac, seed }.
+   * pour=true queues the pieces so they fall in from the top; false places a settled heap.
+   */
+  load(fill, pour = true) {
+    const R = seeded((fill.seed ?? 3) + this.loads * 7919)
+    const kinds = Object.entries(fill.mix ?? { shard: 1 })
+    const wsum = kinds.reduce((s, [, w]) => s + w, 0)
+    const [smin, smax] = fill.sizes ?? [0.05, 0.1]
+    const pal = fill.palette ?? ['#c03a2b']
+    const target = (fill.frac ?? 0.58) * Math.PI
+    const list = []
+    let area = 0, n = 0
+    while (area < target && n < 800) {
+      let u = R() * wsum, kind = kinds[0][0]
+      for (const [k, w] of kinds) { if ((u -= w) <= 0) { kind = k; break } }
+      const K = KINDS[kind] ?? KINDS.shard
+      const size = smin + (smax - smin) * Math.pow(R(), 1.6)
+      const r = size / K.reach
+      const p = { kind, glass: K.glass, r, size, m: r * r, col: n % pal.length, tone: R(), x: 0, y: 0, px: 0, py: 0, a: R() * TAU, w: 0, id: n }
+      if (kind === 'shard' || kind === 'foil') {
+        const sides = kind === 'foil' ? 7 + (R() * 4 | 0) : 3 + (R() * 4 | 0)
+        const cuts = Array.from({ length: sides }, () => R()).sort((a, b) => a - b)
+        p.shape = cuts.map((c, i) => [(c + i) / sides * TAU, kind === 'foil' ? 0.55 + 0.45 * R() : 0.72 + 0.28 * R()])
+      }
+      if (kind === 'rod') p.len = 1.5 + R() * 0.8
+      list.push(p); area += Math.PI * r * r; n++
+    }
+    this.loads++
+    this.pieces = []
+    this.queue = []
+    if (pour) { this.queue = list; return }
+    // settled heap: drop everyone on a loose lattice in the lower cell and let it run
+    let k = 0
+    for (let row = 0; row < 14 && k < list.length; row++) {
+      const y = 0.84 - row * 0.12, half = Math.sqrt(Math.max(0, 0.74 - y * y))
+      for (let x = -half + (row % 2) * 0.06; x <= half && k < list.length; x += 0.13) {
+        const p = list[k++]; p.x = p.px = x; p.y = p.py = y; this.pieces.push(p)
+      }
+    }
+    this.queue = list.slice(k)
+    for (let i = 0; i < 150; i++) this.step(1 / 60)
+  }
+
+  /** a shake: a burst of random kicks that dies away */
+  shake(k = 1) { this.shakeE = Math.max(this.shakeE, 2.6 * k) }
+
+  /** let queued pieces in at the top while there is room */
+  pour() {
+    let tries = 24
+    while (this.queue.length && tries-- > 0) {
+      const p = this.queue[this.queue.length - 1]
+      const x = (this.rand() - 0.5) * 1.0, y = -0.74 + this.rand() * 0.16
+      let clear = true
+      for (const q of this.pieces) { const dx = q.x - x, dy = q.y - y; if (dx * dx + dy * dy < (q.r + p.r) ** 2) { clear = false; break } }
+      if (!clear) continue
+      this.queue.pop()
+      p.x = x; p.y = y; p.px = x - (this.rand() - 0.5) * 0.004; p.py = y - 0.004
+      this.pieces.push(p)
+    }
+  }
+
+  step(dt) {
+    dt = clamp(dt, 0, 1 / 30)
+    if (dt === 0) return
+    this.time += dt
+    this.hits = 0; this.hitPeak = 0
+    if (this.queue.length) this.pour()
+    const h = dt / SUB
+    for (let s = 0; s < SUB; s++) {
+      this.phi += this.omega * h
+      this.integrate(h)
+      for (let k = 0; k < PASSES; k++) this.contacts(h, k === 0)
+    }
+    this.shakeE *= Math.exp(-dt * 3.2)
+    if (this.shakeE < 0.01) this.shakeE = 0
+  }
+
+  integrate(h) {
+    const kick = Math.max(this.shakeE, this.chatter), g = this.g * h * h, R = this.rand
+    for (const p of this.pieces) {
+      let vx = (p.x - p.px) * DAMP, vy = (p.y - p.py) * DAMP
+      if (kick > 0 && R() < 0.3) {
+        const a = R() * TAU, k = kick * h * (0.3 + R())
+        vx += Math.cos(a) * k; vy += Math.sin(a) * k - kick * h * 0.35
+      }
+      p.px = p.x; p.py = p.y
+      p.x += vx; p.y += vy + g
+      p.a += p.w * h; p.w *= 0.985
+    }
+  }
+
+  /** a piece touching a surface whose normal (toward the piece) is n and which moved u this sub-step */
+  surface(p, nx, ny, ux, uy, h, grip) {
+    const vx = p.x - p.px - ux, vy = p.y - p.py - uy
+    const vn = vx * nx + vy * ny
+    if (vn < 0) {
+      p.px += nx * vn * (1 + BOUNCE); p.py += ny * vn * (1 + BOUNCE)
+      const sp = -vn / h
+      if (sp > HIT_SPEED) { this.hits++; if (sp > this.hitPeak) this.hitPeak = sp }
+    }
+    const tx = -ny, ty = nx, vt = vx * tx + vy * ty
+    p.px += tx * vt * grip; p.py += ty * vt * grip
+    p.w += (-vt / (p.r * h) - p.w) * 0.3
+  }
+
+  contacts(h, first) {
+    const P = this.pieces, n = P.length
+    if (!n) return
+    // uniform grid over the cell, cell size = the largest contact diameter
+    let rmax = 0
+    for (const p of P) if (p.r > rmax) rmax = p.r
+    const cs = Math.max(0.05, rmax * 2), gn = Math.ceil(2.2 / cs)
+    if (!this.grid || this.grid.gn !== gn || this.grid.next.length < n) this.grid = { gn, head: new Int32Array(gn * gn), next: new Int32Array(Math.max(n, 64) * 2) }
+    const { head, next } = this.grid
+    head.fill(-1)
+    const cellOf = (v) => clamp(((v + 1.1) / cs) | 0, 0, gn - 1)
+    for (let i = 0; i < n; i++) { const c = cellOf(P[i].y) * gn + cellOf(P[i].x); next[i] = head[c]; head[c] = i }
+    for (let i = 0; i < n; i++) {
+      const a = P[i], ci = cellOf(a.x), cj = cellOf(a.y)
+      for (let dj = -1; dj <= 1; dj++) {
+        const row = cj + dj
+        if (row < 0 || row >= gn) continue
+        for (let di = -1; di <= 1; di++) {
+          const colm = ci + di
+          if (colm < 0 || colm >= gn) continue
+          for (let j = head[row * gn + colm]; j >= 0; j = next[j]) {
+            if (j <= i) continue
+            const b = P[j], dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r, d2 = dx * dx + dy * dy
+            if (d2 >= rr * rr || d2 < 1e-12) continue
+            const d = Math.sqrt(d2), nx = dx / d, ny = dy / d, push = (rr - d) * 0.9
+            const wa = b.m / (a.m + b.m), wb = 1 - wa
+            a.x -= nx * push * wa; a.y -= ny * push * wa
+            b.x += nx * push * wb; b.y += ny * push * wb
+            if (!first) continue
+            const rvx = (b.x - b.px) - (a.x - a.px), rvy = (b.y - b.py) - (a.y - a.py)
+            const vn = rvx * nx + rvy * ny
+            if (-vn / h > HIT_SPEED) { this.hits++; if (-vn / h > this.hitPeak) this.hitPeak = -vn / h }
+            const vt = rvx * -ny + rvy * nx
+            // a little shared drag along the contact, so the heap moves as a heap
+            a.px -= ny * vt * PAIR_GRIP * wa; a.py += nx * vt * PAIR_GRIP * wa
+            b.px += ny * vt * PAIR_GRIP * wb; b.py -= nx * vt * PAIR_GRIP * wb
+          }
+        }
+      }
+    }
+    const turn = this.omega * h
+    for (const p of P) {
+      // cell wall
+      const lim = 1 - p.r, d2 = p.x * p.x + p.y * p.y
+      if (d2 > lim * lim) {
+        const d = Math.sqrt(d2), nx = -p.x / d, ny = -p.y / d
+        p.x = -nx * lim; p.y = -ny * lim
+        this.surface(p, nx, ny, -p.y * turn, p.x * turn, h, GRIP)
+      }
+      // lifter ribs: short glass fins standing in from the wall, fixed to the tube
+      for (let k = 0; k < this.ribs; k++) {
+        const ang = this.phi + this.ribAt + k * TAU / this.ribs, cx = Math.cos(ang), cy = Math.sin(ang)
+        const along = clamp(p.x * cx + p.y * cy, 1 - this.ribLen, 1)
+        const qx = cx * along, qy = cy * along
+        let dx = p.x - qx, dy = p.y - qy
+        const reach = p.r + this.ribHalf, dd = dx * dx + dy * dy
+        if (dd >= reach * reach) continue
+        let d = Math.sqrt(dd)
+        if (d < 1e-6) { dx = -cy; dy = cx; d = 1 }
+        const nx = dx / d, ny = dy / d
+        p.x = qx + nx * reach; p.y = qy + ny * reach
+        this.surface(p, nx, ny, -qy * turn, qx * turn, h, GRIP)
+      }
+    }
+  }
+
+  /** the rib segments in world coordinates, for drawing the cell */
+  ribSegments() {
+    const out = []
+    for (let k = 0; k < this.ribs; k++) {
+      const ang = this.phi + this.ribAt + k * TAU / this.ribs, c = Math.cos(ang), s = Math.sin(ang)
+      out.push([c, s, c * (1 - this.ribLen), s * (1 - this.ribLen)])
+    }
+    return out
+  }
+
+  /** numbers the checks read */
+  stats() {
+    const P = this.pieces
+    let cx = 0, cy = 0, ke = 0, outside = 0, worst = 0, upper = 0, bad = 0
+    for (const p of P) {
+      cx += p.x; cy += p.y
+      const vx = p.x - p.px, vy = p.y - p.py
+      ke += p.m * (vx * vx + vy * vy)
+      if (Math.hypot(p.x, p.y) > 1 - p.r + 0.02) outside++
+      if (p.y < -0.25) upper++
+      if (!Number.isFinite(p.x + p.y)) bad++
+    }
+    for (let i = 0; i < P.length; i++) for (let j = i + 1; j < P.length; j++) {
+      const a = P[i], b = P[j], o = (a.r + b.r) - Math.hypot(a.x - b.x, a.y - b.y)
+      if (o > 0) worst = Math.max(worst, o / Math.min(a.r, b.r))
+    }
+    const n = Math.max(1, P.length)
+    return { pieces: P.length, queued: this.queue.length, cx: cx / n, cy: cy / n, ke: ke / n * 3600 * SUB * SUB, outside, upper, worstOverlap: worst, nonFinite: bad }
+  }
+}
+
+/**
+ * Fold table for a D×D rose with `petals` mirror pairs (2·petals sectors).
+ * Each output pixel gets a polar cell index ri*AN + ai into a wedge of angle π/petals, or -1
+ * outside the disc. Built once per size and petal count.
+ */
+function foldTable(D, petals, RN = 128, AN = 64) {
+  const lut = new Int32Array(D * D), c = D / 2, w = Math.PI / petals
+  for (let y = 0; y < D; y++) for (let x = 0; x < D; x++) {
+    const ox = x + 0.5 - c, oy = y + 0.5 - c, rho = Math.hypot(ox, oy) / c
+    if (rho >= 1) { lut[y * D + x] = -1; continue }
+    // sector position as a triangle wave: 0 on one mirror, 1 on the other, back to 0 a sector later
+    const u = Math.atan2(oy, ox) / w, f = u - 2 * Math.floor(u / 2), tri = 1 - Math.abs(f - 1)
+    lut[y * D + x] = Math.min(RN - 1, rho * RN | 0) * AN + Math.round(tri * (AN - 1))
+  }
+  return { lut, D, petals, RN, AN, w }
+}
+
+/**
+ * Where each polar cell of the wedge lands in the cell image (an S×S picture of the cell whose
+ * wall is the circle of radius rc around its centre). The mirrors meet at `apex` (cell units)
+ * and open from angle a0 through a0 + w; `reach` is the mirror length in cell units.
+ */
+function wedgeTable(fold, a0, S, rc, out, apex = [0, 0], reach = 1) {
+  const { RN, AN, w } = fold, c = S / 2, ax = c + apex[0] * rc, ay = c + apex[1] * rc
+  const tab = out && out.length === RN * AN ? out : new Int32Array(RN * AN)
+  for (let ai = 0; ai < AN; ai++) {
+    const ang = a0 + ai / (AN - 1) * w, ca = Math.cos(ang), sa = Math.sin(ang)
+    for (let ri = 0; ri < RN; ri++) {
+      const rad = (ri + 0.5) / RN * rc * reach
+      const sx = clamp(ax + ca * rad | 0, 0, S - 1), sy = clamp(ay + sa * rad | 0, 0, S - 1)
+      tab[ri * AN + ai] = sy * S + sx
+    }
+  }
+  return tab
+}
+
+/** gather: rose pixels from the cell picture through both tables */
+function gather(fold, tab, src, dst) {
+  const { lut } = fold
+  for (let i = 0; i < lut.length; i++) { const k = lut[i]; dst[i] = k < 0 ? 0 : src[tab[k]] }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Paper Crane Tumbler",
+  "kicker": "Four steps · two mirrors",
+  "title": "Paper Crane Tumbler",
+  "lede": "A paper folder's square becomes a crane in four steps. Each step pours into a turning cell at the end of a brass tube, where two mirrors look at one wedge of the heap and repeat it all the way round. Turn the tube and the paper tumbles over the ribs; no turn gives the same crane twice.",
+  "cellLabel": "The cell, end on",
+  "cellNote": "The bright wedge is all the mirrors see. Three clear ribs on the wall lift the paper as the tube turns.",
+  "fillsLabel": "Fold step",
+  "foldLabel": "Mirror folds",
+  "auto": "Turn by itself",
+  "sound": "Sound",
+  "shake": "Knock the cell",
+  "readout": "{fold} mirror folds · {pieces} pieces · {rpm} rpm",
+  "hint": "Drag around the eyepiece to turn the tube · tap to knock the cell · hold still to make the paper rattle",
+  "aria": "A crane of folded paper, repeated by two mirrors, that changes as the tube turns",
+  "say": {
+   "fold": "{fold} mirror folds",
+   "fill": "Step: {fill}",
+   "shake": "Knocked"
+  },
+  "defaultFold": 8,
+  "foldSteps": [
+   6,
+   8,
+   10,
+   12,
+   16,
+   20
+  ],
+  "light": {
+   "core": "#fbfaf4",
+   "edge": "#e9e4d6"
+  },
+  "room": {
+   "inner": "#1a202b",
+   "outer": "#080a0e",
+   "pool": "#dde6f2"
+  },
+  "brass": [
+   "#f2e6c0",
+   "#c9a85e",
+   "#8a6d3b",
+   "#33281a"
+  ],
+  "fills": [
+   {
+    "id": "square",
+    "name": "Square sheet",
+    "seed": 3,
+    "frac": 0.58,
+    "sizes": [
+     0.04,
+     0.08
+    ],
+    "mix": {
+     "shard": 0.66,
+     "petal": 0.18,
+     "rod": 0.16
+    },
+    "palette": [
+     "#2f4a8c",
+     "#4468b8",
+     "#7c9bd4",
+     "#e2c08e",
+     "#243b73",
+     "#a9bfe6",
+     "#c8a26a",
+     "#5b7fc4"
+    ]
+   },
+   {
+    "id": "base",
+    "name": "Square base",
+    "seed": 9,
+    "frac": 0.58,
+    "sizes": [
+     0.038,
+     0.078
+    ],
+    "mix": {
+     "shard": 0.5,
+     "petal": 0.3,
+     "rod": 0.1,
+     "bead": 0.1
+    },
+    "palette": [
+     "#243b73",
+     "#2f4a8c",
+     "#c94f3d",
+     "#e2c08e",
+     "#4468b8",
+     "#8c2f39",
+     "#d98e4a",
+     "#7c9bd4"
+    ]
+   },
+   {
+    "id": "bird",
+    "name": "Bird base",
+    "seed": 15,
+    "frac": 0.6,
+    "sizes": [
+     0.04,
+     0.08
+    ],
+    "mix": {
+     "petal": 0.62,
+     "shard": 0.2,
+     "rod": 0.08,
+     "bead": 0.1
+    },
+    "palette": [
+     "#d8432e",
+     "#ef8a3c",
+     "#c94f3d",
+     "#f0c27a",
+     "#8c2f39",
+     "#e6c79a",
+     "#b3352e",
+     "#f2a65a"
+    ]
+   },
+   {
+    "id": "crane",
+    "name": "Finished crane",
+    "seed": 23,
+    "frac": 0.58,
+    "sizes": [
+     0.034,
+     0.07
+    ],
+    "mix": {
+     "foil": 0.3,
+     "sequin": 0.24,
+     "petal": 0.24,
+     "bead": 0.12,
+     "shard": 0.1
+    },
+    "palette": [
+     "#d8432e",
+     "#e2b33c",
+     "#f0d27a",
+     "#b8862c",
+     "#e8cfa0",
+     "#8c2f39",
+     "#f5b83d",
+     "#c94f3d"
+    ]
+   }
+  ]
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (s) => document.querySelector(s)
+const fmt = (s, o) => String(s || '').replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m))
+const say = (k, o = {}) => { const t = BRIEF.say && BRIEF.say[k]; if (t) $('#live').textContent = fmt(t, o) }
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = BRIEF.docTitle || ''
+$('#kick').textContent = BRIEF.kicker || ''
+$('#ttl').textContent = BRIEF.title || ''
+$('#lede').textContent = BRIEF.lede || ''
+$('#celllab').textContent = BRIEF.cellLabel || ''
+$('#cellnote').textContent = BRIEF.cellNote || ''
+$('#filllab').textContent = BRIEF.fillsLabel || ''
+$('#foldlab').textContent = BRIEF.foldLabel || ''
+$('#autolab').textContent = BRIEF.auto || ''
+$('#soundlab').textContent = BRIEF.sound || ''
+$('#knock').textContent = BRIEF.shake || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#view').setAttribute('aria-label', BRIEF.aria || '')
+$('#fills').setAttribute('aria-label', BRIEF.fillsLabel || '')
+$('#folds').setAttribute('aria-label', BRIEF.foldLabel || '')
+$('#cellwin').setAttribute('aria-label', BRIEF.cellLabel || '')
+
+const FILLS = BRIEF.fills || []
+const STEPS = BRIEF.foldSteps || [6, 8, 10, 12, 16, 20]
+const LIGHT = BRIEF.light || { core: '#fffaf0', edge: '#e8dcc6' }
+const ROOM = BRIEF.room || { inner: '#1b1620', outer: '#0a090d', pool: '#e9d3a6' }
+const BRASS = BRIEF.brass || ['#f3dc9a', '#c99a43', '#8a6224', '#3b2710']
+const AUTO_SPEED = 0.5      /* rad/s when turning by itself */
+const WEDGE0 = 0            /* collar angle of the index notch */
+/* the mirrors are held still while the cell turns: their wedge opens straight down into the heap */
+const mirrorA0 = () => Math.PI / 2 - Math.PI / petals / 2
+/* where the mirrors meet (cell units, just below the centre, inside the heap) and how far they reach */
+const MIRROR_APEX = [0, 0.26], MIRROR_REACH = 0.72
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- small helpers ---------- */
+const canvasOf = (w, h) => Object.assign(document.createElement('canvas'), { width: Math.max(1, w | 0), height: Math.max(1, h | 0) })
+const ease = (x) => { const t = clamp(x, 0, 1); return 1 - Math.pow(1 - t, 3) }
+const css = ([r, g, b], a = 1) => `rgba(${r | 0},${g | 0},${b | 0},${a})`
+const shade = (rgb, k) => rgb.map((c) => clamp(k >= 0 ? c + (255 - c) * k : c * (1 + k), 0, 255))
+
+/* ---------- the tube ---------- */
+const tube = new Tube({ seed: 29, ribs: 3, ribAt: 1.05 })
+let fillIx = 0, petals = clamp(BRIEF.defaultFold || 8, 3, 24), auto = !calm, sound = false
+let clock = 0, introT = calm ? 9 : 0, frameNo = 0
+
+/* ---------- the cell picture: what the mirrors look at ---------- */
+const S = 640, RC = S / 2 - 4
+const cellCv = canvasOf(S, S), cg = cellCv.getContext('2d', { willReadFrequently: true })
+const lightGrad = (() => { const gr = cg.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, RC); gr.addColorStop(0, LIGHT.core); gr.addColorStop(1, LIGHT.edge); return gr })()
+/* the diffuser behind the cell: a frosted speckle, multiplied in under the pieces */
+const frostCv = (() => {
+  const c = canvasOf(S, S), x = c.getContext('2d'), im = x.createImageData(S, S), R = seeded(404)
+  for (let i = 0; i < S * S; i++) { const v = 255 - (R() * R() * 46 | 0); im.data[i * 4] = v; im.data[i * 4 + 1] = v; im.data[i * 4 + 2] = v - 3; im.data[i * 4 + 3] = 255 }
+  x.putImageData(im, 0, 0); return c
+})()
+
+/* per-piece colour, cached on the piece */
+function styleOf(p, ctx) {
+  if (p._ctx === ctx && p._fill) return p
+  const pal = (FILLS[fillIx] && FILLS[fillIx].palette) || ['#c04030']
+  /* glass a touch deeper than the swatch, so stacked pieces read as saturated colour on the backlight */
+  const base = shade(rgbOf(pal[p.col % pal.length]), p.glass ? -0.06 - p.tone * 0.2 : (p.tone - 0.5) * 0.22)
+  p._rgb = base
+  p._fill = css(base)
+  p._edge = css(shade(base, -0.55), 0.6)
+  if (p.kind === 'bead') {
+    const gr = ctx.createRadialGradient(-0.34, -0.38, 0.04, 0, 0, 1)
+    gr.addColorStop(0, css(shade(base, 0.75))); gr.addColorStop(0.32, css(base)); gr.addColorStop(1, css(shade(base, -0.6)))
+    p._fill = gr
+  } else if (p.kind === 'sequin' || p.kind === 'foil') {
+    const gr = ctx.createLinearGradient(-1, -1, 1, 1)
+    gr.addColorStop(0, css(shade(base, 0.65))); gr.addColorStop(0.45, css(shade(base, -0.25))); gr.addColorStop(0.62, css(shade(base, 0.45))); gr.addColorStop(1, css(shade(base, -0.5)))
+    p._fill = gr
+  }
+  p._ctx = ctx
+  return p
+}
+
+/* one piece in unit coordinates (its own size = 1), on a context already set to its transform */
+function pieceBody(ctx, p, px) {
+  ctx.beginPath()
+  if (p.kind === 'shard' || p.kind === 'foil') {
+    p.shape.forEach(([a, r], i) => { const x = Math.cos(a) * r, y = Math.sin(a) * r; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y) })
+    ctx.closePath()
+  } else if (p.kind === 'petal') {
+    ctx.moveTo(0, -1); ctx.bezierCurveTo(0.78, -0.62, 0.62, 0.62, 0, 1); ctx.bezierCurveTo(-0.62, 0.62, -0.78, -0.62, 0, -1)
+  } else if (p.kind === 'rod') {
+    const L = p.len * 0.5, w = 0.34
+    ctx.moveTo(-L, -w); ctx.lineTo(L, -w); ctx.arc(L, 0, w, -Math.PI / 2, Math.PI / 2); ctx.lineTo(-L, w); ctx.arc(-L, 0, w, Math.PI / 2, Math.PI * 1.5)
+  } else if (p.kind === 'bead') {
+    ctx.arc(0, 0, 1, 0, TAU); ctx.moveTo(0.3, 0); ctx.arc(0, 0, 0.3, 0, TAU, true)
+  } else {
+    ctx.arc(0, 0, 1, 0, TAU); ctx.moveTo(0.42, 0); ctx.arc(0, 0, 0.42, 0, TAU, true)
+  }
+}
+function drawPiece(ctx, p, k, ox, oy) {
+  styleOf(p, ctx)
+  /* glass is drawn a little larger than its contact size, so neighbouring pieces overlap like a real heap */
+  const s = p.size * k * (p.glass ? 1.22 : 1), round = p.kind === 'bead'
+  const ca = round ? 1 : Math.cos(p.a), sa = round ? 0 : Math.sin(p.a)
+  const x = ox + p.x * k, y = oy + p.y * k
+  ctx.setTransform(ca * s, sa * s, -sa * s, ca * s, x, y)
+  const px = 1 / s
+  pieceBody(ctx, p, px)
+  if (p.glass) {
+    ctx.globalCompositeOperation = 'multiply'; ctx.fillStyle = p._fill; ctx.fill()
+    ctx.globalCompositeOperation = 'source-over'; ctx.lineWidth = px * 1.1; ctx.strokeStyle = p._edge; ctx.stroke()
+    if (p.kind === 'petal') { ctx.beginPath(); ctx.moveTo(0, -0.78); ctx.quadraticCurveTo(0.12, 0, 0, 0.8); ctx.strokeStyle = css(shade(p._rgb, -0.4), 0.35); ctx.stroke() }
+    if (p.kind === 'rod') { ctx.beginPath(); ctx.moveTo(-p.len * 0.5, -0.08); ctx.lineTo(p.len * 0.5, -0.08); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = px * 1.2; ctx.stroke() }
+  } else {
+    ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = p._fill; ctx.fill('evenodd')
+    ctx.lineWidth = px; ctx.strokeStyle = css(shade(p._rgb, -0.7), 0.7); ctx.stroke()
+    if (p.kind === 'foil') { ctx.beginPath(); ctx.moveTo(-0.4, -0.3); ctx.lineTo(0.1, 0.05); ctx.lineTo(0.35, -0.2); ctx.moveTo(-0.2, 0.35); ctx.lineTo(0.25, 0.3); ctx.strokeStyle = css(shade(p._rgb, -0.5), 0.5); ctx.stroke() }
+  }
+  /* a glint on the side that faces the lamp (upper left, fixed in the room) */
+  ctx.setTransform(s, 0, 0, s, x, y)
+  ctx.beginPath(); ctx.arc(0, 0, round ? 0.62 : 0.55, -2.55, -1.75)
+  ctx.globalCompositeOperation = 'screen'; ctx.strokeStyle = p.glass ? 'rgba(255,255,255,.55)' : 'rgba(255,250,235,.8)'; ctx.lineWidth = px * (p.glass ? 1.1 : 1.4); ctx.stroke()
+  ctx.globalCompositeOperation = 'source-over'
+}
+
+function paintCell() {
+  cg.setTransform(1, 0, 0, 1, 0, 0)
+  cg.globalCompositeOperation = 'source-over'
+  cg.fillStyle = lightGrad; cg.fillRect(0, 0, S, S)
+  cg.globalCompositeOperation = 'multiply'; cg.globalAlpha = 0.12; cg.drawImage(frostCv, 0, 0); cg.globalAlpha = 1
+  for (const p of tube.pieces) drawPiece(cg, p, RC, S / 2, S / 2)
+  cg.setTransform(1, 0, 0, 1, 0, 0); cg.globalCompositeOperation = 'source-over'
+}
+
+/* ---------- layout and the static layers ---------- */
+const view = $('#view'), g = view.getContext('2d')
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, RV = 100, D = 100
+let fold = null, wtab = null, rose = null, rg = null, roseImg = null, roseBuf = null
+let bg = null, rimCv = null, glareCv = null
+const glowCv = canvasOf(64, 64), glowG = glowCv.getContext('2d')
+const cellWin = $('#cellwin'), cw = cellWin.getContext('2d')
+
+function rebuildFold() {
+  /* one polar cell per rose pixel: radius in pixels, and the wedge's outer arc in pixels */
+  fold = foldTable(D, petals, Math.ceil(D / 2), Math.max(32, Math.ceil(Math.PI / petals * D / 2) + 1))
+  wtab = null
+}
+function layout() {
+  W = innerWidth; H = innerHeight; DPR = Math.min(2, devicePixelRatio || 1)
+  view.width = Math.round(W * DPR); view.height = Math.round(H * DPR)
+  const box = $('#case').getBoundingClientRect(), phone = W <= 700
+  if (phone) {
+    const avail = box.top - 14
+    CX = W / 2; CY = 10 + avail / 2
+    RV = Math.max(60, Math.min(W * 0.36, avail * 0.36))
+  } else {
+    const left = box.right + 12
+    CX = (left + W) / 2; CY = H * 0.47
+    RV = Math.max(80, Math.min((W - left) * 0.34, H * 0.33))
+  }
+  D = Math.min(1200, Math.max(80, Math.round(RV * 2 * DPR)))
+  rose = canvasOf(D, D); rg = rose.getContext('2d')
+  roseImg = rg.createImageData(D, D); roseBuf = new Uint32Array(roseImg.data.buffer)
+  rebuildFold()
+  paintRoom(); paintRim(); paintGlare()
+  const hint = $('#hint')
+  hint.style.left = CX + 'px'
+  hint.style.maxWidth = (phone ? W - 24 : Math.min(560, W - box.right - 40)) + 'px'
+  const below = CY + RV * 1.24 + (phone ? 12 : 18), hh = hint.offsetHeight
+  hint.style.top = (phone ? Math.min(below, box.top - hh - 8) : Math.min(H - hh - 12, below)) + 'px'
+}
+
+/* ---------- the paper studio's worktable: cutting mat, the square sheet, folded cranes ---------- */
+/* a folded paper crane standing on the table; about 2.4 wide and 1.3 tall in its own units, feet at y = 0 */
+function paperCrane(c, x, y, s, rgb, flip = 1) {
+  const sh = (k) => css(shade(rgb, k))
+  const tri = (pts, fill) => { c.beginPath(); pts.forEach(([px, py], i) => (i ? c.lineTo(px, py) : c.moveTo(px, py))); c.closePath(); c.fillStyle = fill; c.fill() }
+  c.save(); c.translate(x, y); c.scale(s * flip, s)
+  c.save(); c.scale(1, 0.2); c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.arc(0.05, 0.16, 0.62, 0, TAU); c.fill(); c.restore()
+  tri([[0.04, -0.4], [0.58, -0.34], [0.46, -1.1]], sh(-0.4))                 /* far wing */
+  tri([[-0.46, -0.3], [-1.1, -0.9], [-0.14, -0.44]], sh(-0.16))             /* tail */
+  tri([[0.46, -0.3], [1.06, -0.94], [0.14, -0.44]], sh(-0.06))              /* neck */
+  tri([[1.06, -0.94], [1.32, -0.76], [0.96, -0.74]], sh(-0.36))             /* head */
+  tri([[-0.46, -0.3], [0, -0.54], [0.46, -0.3], [0, -0.04]], sh(-0.24))     /* body */
+  tri([[-0.42, -0.34], [0.36, -0.38], [-0.16, -1.26]], sh(0.14))            /* near wing */
+  tri([[-0.42, -0.34], [-0.03, -0.36], [-0.16, -1.26]], sh(-0.02))          /* its folded half */
+  c.restore()
+}
+/* a square sheet of paper lying on the table, seen at the table's own angle, one diagonal already creased */
+function paperSheet(c, x, y, s, turn, rgb) {
+  c.save(); c.translate(x, y); c.scale(1, 0.3); c.rotate(turn)
+  c.fillStyle = 'rgba(0,0,0,.38)'; c.fillRect(-s + s * 0.1, -s + s * 0.16, s * 2, s * 2)
+  c.fillStyle = css(shade(rgb, -0.16)); c.fillRect(-s, -s, s * 2, s * 2)
+  c.beginPath(); c.moveTo(-s, -s); c.lineTo(s, -s); c.lineTo(-s, s); c.closePath(); c.fillStyle = css(shade(rgb, 0.1)); c.fill()
+  c.strokeStyle = css(shade(rgb, -0.5), 0.45); c.lineWidth = s * 0.035
+  c.beginPath(); c.moveTo(-s, -s); c.lineTo(s, s); c.stroke()
+  c.restore()
+}
+/* the table itself: a cutting mat in the tube's light, offcuts, the square sheet and the folded cranes */
+function paintTable(c) {
+  const base = CY + RV * 1.45, R = seeded(31)
+  c.save(); c.translate(CX, base); c.scale(1, 0.26)
+  const mw = RV * 1.78, mh = RV * 1.6, rad = RV * 0.1
+  c.beginPath(); c.moveTo(-mw + rad, -mh); c.arcTo(mw, -mh, mw, mh, rad); c.arcTo(mw, mh, -mw, mh, rad)
+  c.arcTo(-mw, mh, -mw, -mh, rad); c.arcTo(-mw, -mh, mw, -mh, rad); c.closePath()
+  const gr = c.createLinearGradient(0, -mh, 0, mh)
+  gr.addColorStop(0, 'rgba(34,42,56,.9)'); gr.addColorStop(1, 'rgba(15,19,27,.9)')
+  c.fillStyle = gr; c.fill()
+  c.lineWidth = 1.5; c.strokeStyle = 'rgba(210,225,245,.13)'; c.stroke()
+  c.save(); c.clip()
+  c.lineWidth = 1.1; c.strokeStyle = 'rgba(200,215,235,.07)'
+  c.beginPath()
+  for (let u = -mw; u <= mw; u += RV * 0.16) { c.moveTo(u, -mh); c.lineTo(u, mh) }
+  for (let v = -mh; v <= mh; v += RV * 0.16) { c.moveTo(-mw, v); c.lineTo(mw, v) }
+  c.stroke(); c.restore(); c.restore()
+  /* offcuts along the front of the mat */
+  for (const u of [-1.9, -0.74, -0.22, 0.34, 0.98, 1.66]) {
+    const k = RV * (0.03 + R() * 0.025), x = CX + u * RV, y = base + RV * (0.085 + R() * 0.05)
+    c.save(); c.translate(x, y); c.scale(1, 0.3); c.rotate(R() * TAU)
+    c.fillStyle = css(rgbOf(['#d8432e', '#2f4a8c', '#e2c08e', '#7c9bd4'][(R() * 4) | 0]), 0.9)
+    c.beginPath(); c.moveTo(-k, k); c.lineTo(k * 1.2, k * 0.6); c.lineTo(0, -k * 1.1); c.closePath(); c.fill(); c.restore()
+  }
+  /* the sheet and the folded cranes stand clear of the hint and the case; a phone keeps only the mat */
+  if (W > 700) {
+    paperSheet(c, CX - RV * 1.2, base + RV * 0.09, RV * 0.15, 0.42, rgbOf('#5b7fc4'))
+    paperSheet(c, CX - RV * 1.55, base - RV * 0.32, RV * 0.12, 1.05, rgbOf('#e2b33c'))
+    paperCrane(c, CX - RV * 1.42, base - RV * 0.02, RV * 0.23, rgbOf('#d8432e'), 1)
+    paperCrane(c, CX + RV * 1.5, base - RV * 0.01, RV * 0.2, rgbOf('#e2c08e'), -1)
+  }
+}
+
+function paintRoom() {
+  bg = canvasOf(W * DPR, H * DPR)
+  const c = bg.getContext('2d'); c.scale(DPR, DPR)
+  const far = Math.hypot(W, H)
+  let gr = c.createRadialGradient(CX, CY, RV * 0.6, CX, CY, far * 0.75)
+  gr.addColorStop(0, ROOM.inner); gr.addColorStop(1, ROOM.outer)
+  c.fillStyle = gr; c.fillRect(0, 0, W, H)
+  /* lamp spill on the table under the tube */
+  c.save(); c.translate(CX, CY + RV * 1.45); c.scale(1, 0.26)
+  gr = c.createRadialGradient(0, 0, 0, 0, 0, RV * 2.2)
+  gr.addColorStop(0, css(rgbOf(ROOM.pool), 0.13)); gr.addColorStop(1, css(rgbOf(ROOM.pool), 0))
+  c.fillStyle = gr; c.beginPath(); c.arc(0, 0, RV * 2.2, 0, TAU); c.fill(); c.restore()
+  paintTable(c)
+  /* the tube's shadow */
+  c.save(); c.translate(CX + RV * 0.08, CY + RV * 1.3); c.scale(1, 0.17)
+  gr = c.createRadialGradient(0, 0, 0, 0, 0, RV * 1.15)
+  gr.addColorStop(0, 'rgba(0,0,0,.62)'); gr.addColorStop(1, 'rgba(0,0,0,0)')
+  c.fillStyle = gr; c.beginPath(); c.arc(0, 0, RV * 1.15, 0, TAU); c.fill(); c.restore()
+  /* film grain */
+  const R = seeded(77), n = Math.round(W * H / 90)
+  for (let i = 0; i < n; i++) { c.fillStyle = R() < 0.5 ? 'rgba(255,240,220,.035)' : 'rgba(0,0,0,.08)'; c.fillRect(R() * W, R() * H, 1, 1) }
+  /* barrel: the black body of the tube, seen end on */
+  const rb = RV * 1.24
+  gr = c.createRadialGradient(CX - rb * 0.3, CY - rb * 0.35, rb * 0.2, CX, CY, rb)
+  gr.addColorStop(0, '#2a2326'); gr.addColorStop(0.7, '#121012'); gr.addColorStop(1, '#050405')
+  c.fillStyle = gr; c.beginPath(); c.arc(CX, CY, rb, 0, TAU); c.fill()
+  /* rim light: brightest toward the lamp (upper left), gone by the lower right */
+  gr = c.createConicGradient(0, CX, CY)
+  gr.addColorStop(0, 'rgba(255,238,214,0)'); gr.addColorStop(0.5, 'rgba(255,238,214,.05)'); gr.addColorStop(0.64, 'rgba(255,238,214,.2)')
+  gr.addColorStop(0.78, 'rgba(255,238,214,.05)'); gr.addColorStop(0.9, 'rgba(255,238,214,0)'); gr.addColorStop(1, 'rgba(255,238,214,0)')
+  c.lineWidth = 1.5; c.strokeStyle = gr; c.beginPath(); c.arc(CX, CY, rb - 1, 0, TAU); c.stroke()
+  /* brass collar: base metal lit from the upper left; its engraving turns (paintRim) */
+  const r0 = RV * 1.0, r1 = RV * 1.14
+  gr = c.createLinearGradient(CX - r1, CY - r1, CX + r1, CY + r1)
+  gr.addColorStop(0, BRASS[0]); gr.addColorStop(0.3, BRASS[1]); gr.addColorStop(0.62, BRASS[2]); gr.addColorStop(0.8, BRASS[1]); gr.addColorStop(1, BRASS[3])
+  c.fillStyle = gr; c.beginPath(); c.arc(CX, CY, r1, 0, TAU); c.arc(CX, CY, r0, 0, TAU, true); c.fill('evenodd')
+  c.lineWidth = 2; c.strokeStyle = 'rgba(255,248,224,.55)'; c.beginPath(); c.arc(CX, CY, r1 - 2.5, -2.75, -1.55); c.stroke()
+  c.lineWidth = 1; c.strokeStyle = 'rgba(30,18,4,.85)'; c.beginPath(); c.arc(CX, CY, r1, 0, TAU); c.stroke()
+  /* the lip where brass meets glass */
+  c.lineWidth = RV * 0.03; c.strokeStyle = '#1a1108'; c.beginPath(); c.arc(CX, CY, r0 + RV * 0.012, 0, TAU); c.stroke()
+}
+
+function paintRim() {
+  const r1 = RV * 1.14, size = Math.ceil(r1 * 2 * DPR) + 4
+  rimCv = canvasOf(size, size)
+  const c = rimCv.getContext('2d'); c.translate(size / 2, size / 2); c.scale(DPR, DPR)
+  /* knurled outer band */
+  const kn = 150
+  for (let i = 0; i < kn; i++) {
+    const a = i / kn * TAU, ca = Math.cos(a), sa = Math.sin(a)
+    c.beginPath(); c.moveTo(ca * RV * 1.095, sa * RV * 1.095); c.lineTo(ca * (r1 - 1), sa * (r1 - 1))
+    c.lineWidth = 1.3; c.strokeStyle = 'rgba(42,26,6,.5)'; c.stroke()
+    const b = a + 0.5 / kn * TAU
+    c.beginPath(); c.moveTo(Math.cos(b) * RV * 1.098, Math.sin(b) * RV * 1.098); c.lineTo(Math.cos(b) * (r1 - 1.5), Math.sin(b) * (r1 - 1.5))
+    c.lineWidth = 0.8; c.strokeStyle = 'rgba(255,240,200,.28)'; c.stroke()
+  }
+  /* engraved ring + bevel highlight */
+  c.lineWidth = 1; c.strokeStyle = 'rgba(48,30,8,.75)'; c.beginPath(); c.arc(0, 0, RV * 1.082, 0, TAU); c.stroke()
+  c.strokeStyle = 'rgba(255,236,190,.3)'; c.beginPath(); c.arc(0, 0, RV * 1.088, 0, TAU); c.stroke()
+  /* graduations */
+  for (let i = 0; i < 72; i++) {
+    const a = i / 72 * TAU, long = i % 6 === 0, rIn = RV * (long ? 1.024 : 1.04)
+    c.beginPath(); c.moveTo(Math.cos(a) * rIn, Math.sin(a) * rIn); c.lineTo(Math.cos(a) * RV * 1.07, Math.sin(a) * RV * 1.07)
+    c.lineWidth = long ? 1.2 : 0.8; c.strokeStyle = 'rgba(46,28,6,.7)'; c.stroke()
+  }
+  /* index notch and two screws */
+  c.save(); c.rotate(WEDGE0)
+  c.fillStyle = '#20140a'; c.beginPath(); c.moveTo(RV * 1.02, 0); c.lineTo(RV * 1.075, -RV * 0.028); c.lineTo(RV * 1.075, RV * 0.028); c.closePath(); c.fill()
+  c.restore()
+  for (const a of [TAU / 3, TAU * 2 / 3]) {
+    const x = Math.cos(a) * RV * 1.055, y = Math.sin(a) * RV * 1.055, r = RV * 0.022
+    const gr = c.createRadialGradient(x - r * 0.4, y - r * 0.4, 0, x, y, r)
+    gr.addColorStop(0, BRASS[0]); gr.addColorStop(1, BRASS[3])
+    c.fillStyle = gr; c.beginPath(); c.arc(x, y, r, 0, TAU); c.fill()
+    c.strokeStyle = 'rgba(30,18,4,.9)'; c.lineWidth = 1; c.beginPath(); c.moveTo(x - Math.cos(a + 0.7) * r * 0.8, y - Math.sin(a + 0.7) * r * 0.8); c.lineTo(x + Math.cos(a + 0.7) * r * 0.8, y + Math.sin(a + 0.7) * r * 0.8); c.stroke()
+  }
+}
+
+function paintGlare() {
+  const size = Math.ceil(RV * 2 * DPR)
+  glareCv = canvasOf(size, size)
+  const c = glareCv.getContext('2d'); c.scale(DPR, DPR)
+  c.filter = `blur(${Math.max(2, RV * 0.025)}px)`
+  c.fillStyle = 'rgba(255,255,255,.2)'
+  c.beginPath(); c.arc(RV, RV, RV * 0.92, 0, TAU); c.fill()
+  c.globalCompositeOperation = 'destination-out'
+  c.beginPath(); c.arc(RV + RV * 0.09, RV + RV * 0.12, RV * 0.93, 0, TAU); c.fill()
+  c.filter = 'none'; c.globalCompositeOperation = 'source-over'
+}
+
+/* ---------- the rose ---------- */
+function paintRose() {
+  paintCell()
+  const src = new Uint32Array(cg.getImageData(0, 0, S, S).data.buffer)
+  if (!wtab) wtab = wedgeTable(fold, mirrorA0(), S, RC * 0.985, null, MIRROR_APEX, MIRROR_REACH)
+  gather(fold, wtab, src, roseBuf)
+  rg.putImageData(roseImg, 0, 0)
+}
+
+function paintIris(open) {
+  if (open >= 1) return
+  const r = RV * 1.02 * open, n = 9, turn = open * 1.4
+  g.save()
+  g.beginPath(); g.arc(CX, CY, RV + 1, 0, TAU); g.clip()
+  g.beginPath(); g.rect(CX - RV - 2, CY - RV - 2, RV * 2 + 4, RV * 2 + 4)
+  for (let i = 0; i <= n; i++) { const a = turn + i / n * TAU, x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r; if (i) g.lineTo(x, y); else g.moveTo(x, y) }
+  g.fillStyle = '#0b0809'; g.fill('evenodd')
+  g.strokeStyle = 'rgba(201,154,67,.35)'; g.lineWidth = 1
+  for (let i = 0; i < n; i++) {
+    const a = turn + i / n * TAU, x = CX + Math.cos(a) * r, y = CY + Math.sin(a) * r
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a + 1.9) * RV * 1.2, y + Math.sin(a + 1.9) * RV * 1.2); g.stroke()
+  }
+  g.restore()
+}
+
+function paintCellWindow() {
+  const s = cellWin.width, c = s / 2
+  cw.setTransform(1, 0, 0, 1, 0, 0); cw.clearRect(0, 0, s, s)
+  cw.save(); cw.beginPath(); cw.arc(c, c, c - 6, 0, TAU); cw.clip()
+  cw.drawImage(cellCv, S / 2 - RC, S / 2 - RC, RC * 2, RC * 2, 6, 6, s - 12, s - 12)
+  const k = c - 6
+  /* ribs */
+  cw.lineCap = 'round'; cw.strokeStyle = 'rgba(230,242,255,.7)'; cw.lineWidth = Math.max(2, k * tube.ribHalf * 2)
+  for (const [x0, y0, x1, y1] of tube.ribSegments()) { cw.beginPath(); cw.moveTo(c + x0 * k, c + y0 * k); cw.lineTo(c + x1 * k, c + y1 * k); cw.stroke() }
+  /* the wedge the mirrors see */
+  const a0 = mirrorA0(), a1 = a0 + Math.PI / petals
+  const ax = c + MIRROR_APEX[0] * k, ay = c + MIRROR_APEX[1] * k
+  cw.beginPath(); cw.moveTo(ax, ay); cw.arc(ax, ay, k * MIRROR_REACH, a0, a1); cw.closePath()
+  cw.fillStyle = 'rgba(255,248,225,.16)'; cw.fill()
+  cw.strokeStyle = BRASS[0]; cw.lineWidth = 2; cw.stroke()
+  cw.restore()
+  cw.lineWidth = 6; cw.strokeStyle = BRASS[1]; cw.beginPath(); cw.arc(c, c, c - 4, 0, TAU); cw.stroke()
+  cw.lineWidth = 1.5; cw.strokeStyle = BRASS[3]; cw.beginPath(); cw.arc(c, c, c - 1, 0, TAU); cw.stroke()
+}
+
+function paint() {
+  frameNo++
+  paintRose()
+  g.setTransform(1, 0, 0, 1, 0, 0)
+  g.drawImage(bg, 0, 0)
+  g.setTransform(DPR, 0, 0, DPR, 0, 0)
+  /* the collar's engraving turns with the tube */
+  g.save(); g.translate(CX, CY); g.rotate(tube.phi); const rr = rimCv.width / 2 / DPR
+  g.drawImage(rimCv, -rr, -rr, rr * 2, rr * 2); g.restore()
+  /* the rose, one rose pixel per screen pixel */
+  g.save(); g.beginPath(); g.arc(CX, CY, RV, 0, TAU); g.clip()
+  g.drawImage(rose, CX - RV, CY - RV, RV * 2, RV * 2)
+  /* faint seams where the mirror images meet */
+  g.strokeStyle = 'rgba(255,255,255,.06)'; g.lineWidth = 1
+  for (let i = 0; i < petals * 2; i++) { const a = i * Math.PI / petals; g.beginPath(); g.moveTo(CX, CY); g.lineTo(CX + Math.cos(a) * RV, CY + Math.sin(a) * RV); g.stroke() }
+  /* glow: a small soft copy of the rose screened over it, so bright glass blooms */
+  glowG.clearRect(0, 0, 64, 64); glowG.drawImage(rose, 0, 0, 64, 64)
+  g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.16
+  g.drawImage(glowCv, CX - RV, CY - RV, RV * 2, RV * 2)
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+  const vg = g.createRadialGradient(CX, CY, RV * 0.72, CX, CY, RV)
+  vg.addColorStop(0, 'rgba(12,8,6,0)'); vg.addColorStop(1, 'rgba(12,8,6,.62)')
+  g.fillStyle = vg; g.fillRect(CX - RV, CY - RV, RV * 2, RV * 2)
+  g.restore()
+  g.globalCompositeOperation = 'screen'; g.globalAlpha = 0.9; g.drawImage(glareCv, CX - RV, CY - RV, RV * 2, RV * 2)
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'
+  paintIris(ease((introT - 0.12) / 1.05))
+  if (frameNo % 2 === 0 || CAPTURING) paintCellWindow()
+  if (frameNo % 10 === 0 || CAPTURING) readout()
+}
+
+function readout() {
+  const rpm = Math.abs(tube.omega) / TAU * 60
+  $('#readout').textContent = fmt(BRIEF.readout, { fold: petals * 2, pieces: tube.pieces.length + tube.queue.length, rpm: rpm.toFixed(1) })
+}
+
+/* ---------- controls ---------- */
+const swatches = FILLS.map((f, i) => {
+  const b = Object.assign(document.createElement('button'), { className: 'sw', type: 'button' })
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false'); b.dataset.i = i
+  const c = canvasOf(112, 68); b.append(c)
+  const sp = document.createElement('span'); sp.textContent = f.name || ''; b.append(sp)
+  b.addEventListener('click', () => setFill(i))
+  $('#fills').append(b)
+  return b
+})
+function paintSwatch(c, i) {
+  const x = c.getContext('2d'), f = FILLS[i]
+  const gr = x.createLinearGradient(0, 0, c.width, c.height); gr.addColorStop(0, LIGHT.core); gr.addColorStop(1, LIGHT.edge)
+  x.fillStyle = gr; x.fillRect(0, 0, c.width, c.height)
+  const scratch = new Tube({ seed: 5 + i }); scratch.load(f, true)
+  const keep = fillIx; fillIx = i
+  const spots = [[16, 20], [44, 44], [70, 18], [95, 46], [30, 54], [84, 30], [58, 34], [104, 14], [10, 46]]
+  scratch.queue.slice(0, spots.length).forEach((p, k) => { p.x = 0; p.y = 0; drawPiece(x, p, 150, spots[k][0], spots[k][1]) })
+  fillIx = keep
+  x.setTransform(1, 0, 0, 1, 0, 0)
+}
+swatches.forEach((b, i) => paintSwatch(b.querySelector('canvas'), i))
+
+const foldBtns = STEPS.map((n) => {
+  const b = Object.assign(document.createElement('button'), { className: 'fd', type: 'button', textContent: String(n * 2) })
+  b.setAttribute('role', 'radio'); b.setAttribute('aria-checked', 'false')
+  b.addEventListener('click', () => setPetals(n))
+  $('#folds').append(b)
+  return b
+})
+
+function setFill(i, pour = !calm) {
+  fillIx = clamp(i | 0, 0, Math.max(0, FILLS.length - 1))
+  if (FILLS[fillIx]) tube.load(FILLS[fillIx], pour)
+  swatches.forEach((b, k) => b.setAttribute('aria-checked', String(k === fillIx)))
+  say('fill', { fill: (FILLS[fillIx] && FILLS[fillIx].name) || '' })
+  readout()
+}
+function setPetals(n) {
+  petals = clamp(n | 0, 3, 24)
+  rebuildFold()
+  foldBtns.forEach((b, k) => b.setAttribute('aria-checked', String(STEPS[k] === petals)))
+  say('fold', { fold: petals * 2 })
+  readout()
+}
+function setAuto(v) { auto = !!v; $('#auto').setAttribute('aria-checked', String(auto)) }
+function shake(k = 1) { tube.shake(calm ? k * 0.6 : k); say('shake') }
+$('#auto').addEventListener('click', () => setAuto(!auto))
+$('#sound').addEventListener('click', () => setSound(!sound))
+$('#knock').addEventListener('click', () => shake(1))
+
+/* ---------- pointer: drag round the eyepiece turns, a tap shakes, a still hold rattles ---------- */
+const ptr = { down: false, drag: false, x: 0, y: 0, sx: 0, sy: 0, t0: 0, ang: 0, moved: 0, pend: 0, last: 0 }
+const onRose = (x, y) => Math.hypot(x - CX, y - CY) < RV * 1.02
+function press(x, y) {
+  Object.assign(ptr, { down: true, drag: false, x, y, sx: x, sy: y, t0: clock, ang: Math.atan2(y - CY, x - CX), moved: 0, pend: 0 })
+}
+function move(x, y) {
+  if (!ptr.down) return
+  const a = Math.atan2(y - CY, x - CX)
+  let d = a - ptr.ang
+  if (d > Math.PI) d -= TAU; else if (d < -Math.PI) d += TAU
+  ptr.ang = a
+  ptr.moved += Math.hypot(x - ptr.x, y - ptr.y); ptr.x = x; ptr.y = y
+  if (!ptr.drag && ptr.moved > 6) { ptr.drag = true; view.classList.add('turning') }
+  if (ptr.drag && Math.hypot(x - CX, y - CY) > RV * 0.06) ptr.pend += d
+}
+function release() {
+  if (!ptr.down) return
+  if (!ptr.drag && clock - ptr.t0 < 0.35 && onRose(ptr.sx, ptr.sy)) shake(1)
+  ptr.down = false; ptr.drag = false; tube.chatter = 0
+  view.classList.remove('turning')
+  $('#hint').classList.add('dim')
+}
+view.addEventListener('pointerdown', (e) => { view.setPointerCapture(e.pointerId); press(e.clientX, e.clientY); e.preventDefault() })
+view.addEventListener('pointermove', (e) => move(e.clientX, e.clientY))
+view.addEventListener('pointerup', release)
+view.addEventListener('pointercancel', release)
+view.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { tube.omega += 0.9; e.preventDefault() }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { tube.omega -= 0.9; e.preventDefault() }
+  else if (e.key === ' ' || e.key === 'Enter') { shake(1); e.preventDefault() }
+  else if (e.key === ']' || e.key === '[') { const i = STEPS.indexOf(petals) + (e.key === ']' ? 1 : -1); if (STEPS[i]) setPetals(STEPS[i]) }
+})
+
+/* ---------- sound (off until the switch is pressed) ---------- */
+const AU = { ctx: null, out: null, bedGain: null, lastChime: 0 }
+const BELL = [1318.5, 1568, 1760, 2093, 2349.3, 2637, 3136]
+function setSound(v) {
+  sound = !!v
+  $('#sound').setAttribute('aria-checked', String(sound))
+  if (sound && !AU.ctx) {
+    try {
+      const C = new (window.AudioContext || window.webkitAudioContext)()
+      AU.ctx = C; AU.out = C.createGain(); AU.out.gain.value = 0.7; AU.out.connect(C.destination)
+      const buf = C.createBuffer(1, C.sampleRate, C.sampleRate), ch = buf.getChannelData(0), R = seeded(9)
+      for (let i = 0; i < ch.length; i++) ch[i] = R() * 2 - 1
+      const src = C.createBufferSource(); src.buffer = buf; src.loop = true
+      const bp = C.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2600; bp.Q.value = 0.8
+      AU.bedGain = C.createGain(); AU.bedGain.gain.value = 0
+      src.connect(bp); bp.connect(AU.bedGain); AU.bedGain.connect(AU.out); src.start()
+    } catch { AU.ctx = null }
+  }
+  if (AU.ctx && AU.ctx.state === 'suspended') AU.ctx.resume().catch(() => {})
+}
+function soundTick() {
+  if (!AU.ctx) return
+  const t = AU.ctx.currentTime
+  const bed = sound ? Math.min(0.05, Math.abs(tube.omega) * 0.012 + tube.shakeE * 0.008 + tube.chatter * 0.02) : 0
+  AU.bedGain.gain.setTargetAtTime(bed, t, 0.12)
+  if (!sound || !tube.hits || t - AU.lastChime < 0.07) return
+  AU.lastChime = t
+  const o = AU.ctx.createOscillator(), env = AU.ctx.createGain(), k = Math.min(1, tube.hitPeak / 4)
+  o.type = 'sine'; o.frequency.value = BELL[(Math.random() * BELL.length) | 0]
+  env.gain.setValueAtTime(0, t); env.gain.linearRampToValueAtTime(0.012 + 0.045 * k, t + 0.004); env.gain.exponentialRampToValueAtTime(0.0001, t + 0.38)
+  o.connect(env); env.connect(AU.out); o.start(t); o.stop(t + 0.4)
+}
+
+/* ---------- time ---------- */
+function advance(dt) {
+  clock += dt; introT += dt
+  if (ptr.down && ptr.drag) {
+    const want = clamp(ptr.pend / dt, -10, 10); ptr.pend = 0
+    tube.omega += (want - tube.omega) * (1 - Math.exp(-dt * 24))
+  } else {
+    const base = auto ? AUTO_SPEED : 0
+    tube.omega += (base - tube.omega) * (1 - Math.exp(-dt / 1.6))
+  }
+  tube.chatter = ptr.down && !ptr.drag && clock - ptr.t0 > 0.3 && onRose(ptr.sx, ptr.sy) ? (calm ? 0.35 : 0.75) : 0
+  tube.step(dt)
+  soundTick()
+}
+let last = 0, running = true
+function loop(now) {
+  if (!running) return
+  const dt = Math.min(0.05, (now - last) / 1000 || 1 / 60); last = now
+  advance(dt); paint()
+  requestAnimationFrame(loop)
+}
+
+addEventListener('resize', () => { layout(); paint() })
+layout()
+setAuto(auto); setSound(false); setPetals(petals); setFill(0)
+$('#live').textContent = ''
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+/* the rose read back: mirror symmetry across the first mirror, and how much of it is covered */
+function roseCheck(samples = 600) {
+  const R = seeded(1234), c = D / 2, w = Math.PI / petals, lightPx = new Set()
+  let same = 0, tried = 0, covered = 0, inside = 0
+  const px = (rho, t) => [Math.floor(c + Math.cos(t) * rho * c), Math.floor(c + Math.sin(t) * rho * c)]
+  const diff = (u, v) => Math.abs((u & 255) - (v & 255)) + Math.abs((u >> 8 & 255) - (v >> 8 & 255)) + Math.abs((u >> 16 & 255) - (v >> 16 & 255))
+  /* a pixel matches a point when one of the 3×3 pixels around that point has (almost) its colour */
+  const matches = (v, [x, y]) => { for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const q = roseBuf[clamp(y + j, 0, D - 1) * D + clamp(x + i, 0, D - 1)]; if (diff(v, q) < 36) return true } return false }
+  for (let i = 0; i < samples; i++) {
+    const rho = 0.08 + 0.85 * R(), t = w * (0.15 + 0.7 * R()), [x, y] = px(rho, t), a = roseBuf[y * D + x]
+    tried++; if (matches(a, px(rho, 2 * w - t)) && matches(a, px(rho, t + 2 * w))) same++
+  }
+  const edge = rgbOf(LIGHT.edge), core = rgbOf(LIGHT.core)
+  for (let i = 0; i < roseBuf.length; i += 7) {
+    if (fold.lut[i] < 0) continue
+    inside++
+    const v = roseBuf[i], r = v & 255, gg = v >> 8 & 255, b = v >> 16 & 255
+    const near = (q) => Math.abs(r - q[0]) + Math.abs(gg - q[1]) + Math.abs(b - q[2]) < 60
+    if (!near(edge) && !near(core)) covered++
+    lightPx.add(v >>> 3 & 0x1f1f1f)
+  }
+  return { symmetry: same / tried, coverage: covered / Math.max(1, inside), colours: lightPx.size, D }
+}
+const roseHash = () => { let h = 2166136261; for (let i = 0; i < roseBuf.length; i += 13) h = Math.imul(h ^ roseBuf[i], 16777619); return h >>> 0 }
+
+window.__scene = {
+  slug: 'mirror-wedge-tumbler',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 8 },
+  tube,
+  get petals() { return petals },
+  get fill() { return fillIx },
+  get layout() { return { W, H, CX, CY, RV, D } },
+  /* step(n, dt): advance n frames of dt seconds and draw once */
+  step(n = 1, dt = 1 / 60) { for (let k = 0; k < n; k++) advance(dt); paint() },
+  pause() { running = false },
+  resume() { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop) } },
+  script(t) {
+    once('drag', t >= 3, () => press(CX + RV * 0.7, CY - RV * 0.2))
+    if (t >= 3 && t <= 5) { const a = -0.28 + (t - 3) * 1.6; move(CX + Math.cos(a) * RV * 0.72, CY + Math.sin(a) * RV * 0.72) }
+    once('let', t > 5, () => release())
+    once('fold', t >= 6.4, () => setPetals(STEPS[Math.min(STEPS.length - 1, STEPS.indexOf(petals) + 2)] || 12))
+    once('tap', t >= 8.6, () => shake(1))
+    once('load', t >= 10.4, () => setFill((fillIx + 1) % Math.max(1, FILLS.length)))
+    once('back', t >= 13.5, () => setPetals(BRIEF.defaultFold || 8))
+  },
+  state: () => ({ ...tube.stats(), phi: tube.phi, omega: tube.omega, shakeE: tube.shakeE, chatter: tube.chatter, petals, fold: petals * 2, fill: fillIx, fillId: FILLS[fillIx] && FILLS[fillIx].id, auto, sound, calm, intro: introT, dragging: ptr.drag, loads: tube.loads, frame: frameNo }),
+  roseCheck, roseHash,
+  setFill, setPetals, setAuto, setSound, shake, press, move, release,
+  setOmega: (w) => { tube.omega = w },
+  inspect: () => ({ errors: errs.length, list: errs.slice(0, 5) }),
+}
+if (CAPTURING) { advance(1 / 60); paint() } else { paint(); requestAnimationFrame(loop) }
+</script>
+</body>
+</html>

@@ -1,0 +1,1072 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the sieve, layouts,
+plate, loupe, instrument panel and histogram are drawn by code authored for this Skill.
+Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grain Atlas — sheet 04, the first sixty thousand integers</title>
+<style>
+:root {
+  --night: #0a0d14; --slate: #10151f; --ivory: #ece3cc; --bone: #b9b19c; --fog: #7d8597;
+  --seam: #232b3a; --seam2: #2f394c; --amber: #f2a93b; --teal: #4fc9b6; --coral: #f0775a;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Songti SC", "Noto Serif CJK SC", Georgia, serif;
+  --sans: "Avenir Next", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --side: min(calc(100vh - 44px), calc(100vw - 580px));
+}
+* { box-sizing: border-box; margin: 0; padding: 0 }
+html, body { background: var(--night) }
+body { color: var(--ivory); font: 12px/1.45 var(--sans); min-height: 100vh; overflow-x: hidden; -webkit-font-smoothing: antialiased }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent }
+button:focus-visible, [role=slider]:focus-visible { outline: 1px solid var(--amber); outline-offset: 2px }
+
+.folio { display: grid; grid-template-columns: calc(var(--side) * .16) var(--side) 336px; column-gap: 20px; padding: 22px 22px 22px 26px; justify-content: center; align-items: start }
+
+/* vertical masthead */
+.mast { position: relative; height: var(--side); display: flex; gap: 10px; justify-content: flex-end; opacity: 0; animation: mastRise 1.3s .1s cubic-bezier(.2,.7,.2,1) forwards }
+.mast h1 { writing-mode: vertical-lr; font: 600 120px/0.9 var(--serif); letter-spacing: -.01em; white-space: nowrap; color: var(--ivory); transform-origin: 50% 0 }
+.mast h1 b { color: var(--amber); font-weight: 600; font-style: italic }
+.mast .folio-no { writing-mode: vertical-lr; font: 10px/1 var(--mono); letter-spacing: .22em; text-transform: uppercase; color: var(--fog); align-self: flex-end; white-space: nowrap }
+@keyframes mastRise { 0% { opacity: 0; transform: translateY(26px) } 100% { opacity: 1; transform: none } }
+
+/* the plate */
+.stage { position: relative; width: var(--side); height: var(--side); background: var(--slate); border-radius: 3px; box-shadow: 0 0 0 1px var(--seam2), 0 30px 80px -30px #000; overflow: hidden }
+.stage canvas#plate { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; touch-action: none }
+.stage canvas#plate.coarse { image-rendering: pixelated }
+.stage canvas#plate.panning { cursor: grabbing }
+.corner { position: absolute; font: 10px/1 var(--mono); color: var(--fog); letter-spacing: .14em; text-transform: uppercase; pointer-events: none; padding: 10px 12px }
+.corner.tl { left: 0; top: 0 } .corner.tr { right: 0; top: 0; text-align: right }
+.corner b { color: var(--amber); font-weight: 500 }
+.hint { position: absolute; left: 12px; bottom: 12px; max-width: calc(100% - 170px); padding: 7px 11px; font-size: 11.5px; line-height: 1.4; color: var(--bone); background: rgba(10,13,20,.78); border: 1px solid var(--seam2); border-radius: 3px; pointer-events: none; transition: opacity 1.2s }
+.hint.dim { opacity: .4 }
+.lens { position: absolute; right: 10px; bottom: 10px; display: flex; align-items: stretch; background: rgba(10,13,20,.82); border: 1px solid var(--seam2); border-radius: 3px }
+.lens button { width: 30px; height: 28px; display: grid; place-items: center; color: var(--bone) }
+.lens button:hover { color: var(--amber); background: #161d2a }
+.lens button svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 1.4; fill: none }
+.lens output { min-width: 52px; display: grid; place-items: center; font: 10.5px/1 var(--mono); color: var(--ivory); border-left: 1px solid var(--seam); border-right: 1px solid var(--seam) }
+.tag { position: absolute; pointer-events: none; padding: 5px 8px 6px; background: #f4ecd6; color: #141821; border-radius: 2px; font: 11px/1.3 var(--mono); white-space: nowrap; opacity: 0; transition: opacity .15s; z-index: 2 }
+.tag.on { opacity: 1 }
+.tag strong { font: 600 15px/1 var(--serif); margin-right: 6px }
+
+/* instrument column */
+.deck { height: var(--side); display: flex; flex-direction: column; background: #0d121b; border: 1px solid var(--seam); border-radius: 3px; overflow: hidden; opacity: 0; animation: deckIn 1s .35s ease-out forwards }
+@keyframes deckIn { from { opacity: 0; transform: translateX(14px) } to { opacity: 1; transform: none } }
+.cell { padding: 10px 14px 11px; border-top: 1px solid var(--seam) }
+.cell:first-child { border-top: 0 }
+.cap { display: flex; justify-content: space-between; align-items: baseline; font: 9.5px/1 var(--mono); letter-spacing: .2em; text-transform: uppercase; color: var(--fog); margin-bottom: 8px }
+.cap em { font-style: normal; letter-spacing: .06em; color: var(--bone) }
+
+.modes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px }
+.modes button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0 6px; border: 1px solid var(--seam); border-radius: 2px; color: var(--bone); transition: border-color .25s, color .25s, background .25s }
+.modes button svg { width: 22px; height: 22px; stroke: currentColor; stroke-width: 1.2; fill: none }
+.modes button span { font-size: 10.5px; line-height: 1 }
+.modes button small { font: 8.5px/1 var(--mono); color: var(--fog); white-space: nowrap }
+.modes button:hover { border-color: var(--seam2); color: var(--ivory) }
+.modes button[aria-checked=true] { border-color: var(--amber); color: var(--amber); background: rgba(242,169,59,.07) }
+
+.dial { position: relative; height: 30px; cursor: ew-resize; touch-action: none }
+.dial .rail { position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: var(--seam2) }
+.dial .ticks { position: absolute; left: 0; right: 0; top: 19px; height: 6px; background-image: linear-gradient(90deg, var(--seam2) 1px, transparent 1px); background-size: 12.5% 100% }
+.dial .run { position: absolute; left: 0; top: 14px; height: 2px; background: var(--amber); width: calc(var(--k, 1) * 100%) }
+.dial .knob { position: absolute; top: 7px; width: 14px; height: 16px; margin-left: -7px; left: calc(var(--k, 1) * 100%); background: var(--ivory); border-radius: 2px; box-shadow: 0 0 0 3px #0d121b }
+.dial:hover .knob, .dial.held .knob { background: var(--amber) }
+
+.threads { display: grid; gap: 3px }
+.threads button { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; height: 27px; padding: 0 2px; text-align: left; color: var(--bone) }
+.threads button i { width: 22px; height: 12px; border-radius: 6px; background: var(--seam2); position: relative; transition: background .25s }
+.threads button i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 8px; height: 8px; border-radius: 50%; background: var(--fog); transition: transform .3s cubic-bezier(.3,1.4,.5,1), background .25s }
+.threads button[aria-pressed=true] i { background: rgba(242,169,59,.28) }
+.threads button[aria-pressed=true] i::after { transform: translateX(10px); background: var(--c, var(--amber)) }
+.threads button[aria-pressed=true] { color: var(--ivory) }
+.threads small { font: 10px/1 var(--mono); color: var(--fog) }
+
+.census { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 14px }
+.census .lead { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px }
+.census .lead strong { font: 500 34px/1 var(--serif); color: var(--ivory); font-variant-numeric: tabular-nums }
+.census .lead span { color: var(--fog); font-size: 11px }
+.census div.kv { display: flex; justify-content: space-between; border-bottom: 1px dotted var(--seam2); padding: 3px 0; font-size: 11px; color: var(--fog) }
+.census div.kv b { font: 500 11px/1.3 var(--mono); color: var(--ivory) }
+.census div.kv b.hot { color: var(--amber) }
+
+.cell.hist { flex: 1; min-height: 92px; display: flex; flex-direction: column }
+.cell.hist canvas { flex: 1; width: 100%; min-height: 60px; display: block }
+
+.probe { display: grid; grid-template-columns: auto 1fr; gap: 2px 12px; align-items: baseline; min-height: 62px }
+.probe strong { grid-row: span 3; font: 500 30px/1 var(--serif); color: var(--ivory); font-variant-numeric: tabular-nums; min-width: 2ch }
+.probe strong.prime { color: var(--amber) }
+.probe span { font-size: 11px; color: var(--bone) }
+.probe span.fac { font-family: var(--mono); color: var(--fog) }
+.probe span.diag { color: var(--teal) }
+.probe span.idle { grid-column: 1 / -1; color: var(--fog); font-style: italic }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0) }
+
+@media (max-width: 900px) {
+  :root { --side: calc(100vw - 32px) }
+  .folio { grid-template-columns: 1fr; row-gap: 14px; padding: 16px }
+  .mast { height: auto; flex-direction: column; gap: 6px; justify-content: flex-start }
+  .mast h1, .mast .folio-no { writing-mode: horizontal-tb; align-self: flex-start }
+  .mast h1 { font-size: 48px; white-space: normal }
+  .deck { height: auto }
+  .hint { max-width: calc(100% - 24px); bottom: 48px }
+  .modes button small { display: none }
+}
+@media (prefers-reduced-motion: reduce) { .mast, .deck { animation: none; opacity: 1 } }
+</style>
+</head>
+<body>
+<main class="folio">
+  <header class="mast" id="mast">
+    <span class="folio-no" id="folioNo"></span>
+    <h1 id="ttl"></h1>
+  </header>
+
+  <section class="stage" id="stage">
+    <canvas id="plate" tabindex="0" role="img"></canvas>
+    <div class="corner tl" id="cornerL"></div>
+    <div class="corner tr" id="cornerR"></div>
+    <p class="hint" id="hint"></p>
+    <div class="lens">
+      <button type="button" id="zOut"><svg viewBox="0 0 12 12"><path d="M2 6h8"/></svg></button>
+      <output id="zRead">1.0×</output>
+      <button type="button" id="zIn"><svg viewBox="0 0 12 12"><path d="M2 6h8M6 2v8"/></svg></button>
+      <button type="button" id="zFit"><svg viewBox="0 0 12 12"><circle cx="6" cy="6" r="4"/><path d="M6 0.5v2M6 9.5v2M0.5 6h2M9.5 6h2"/></svg></button>
+    </div>
+    <div class="tag" id="tag"></div>
+  </section>
+
+  <aside class="deck" id="deck">
+    <div class="cell">
+      <div class="cap"><span id="capLayout"></span><em id="capLayoutKeys">1 – 5</em></div>
+      <div class="modes" id="modes" role="radiogroup"></div>
+    </div>
+    <div class="cell">
+      <div class="cap"><span id="capRange"></span><em id="rangeRead"></em></div>
+      <div class="dial" id="dial" role="slider" tabindex="0"><i class="rail"></i><i class="ticks"></i><i class="run"></i><i class="knob"></i></div>
+    </div>
+    <div class="cell">
+      <div class="cap"><span id="capThreads"></span></div>
+      <div class="threads" id="threads"></div>
+    </div>
+    <div class="cell">
+      <div class="cap"><span id="capCensus"></span></div>
+      <div class="census">
+        <div class="lead"><strong id="cPi">0</strong><span id="cPiLab"></span></div>
+        <div class="kv"><span id="lEst"></span><b id="cEst">0</b></div>
+        <div class="kv"><span id="lRatio"></span><b id="cRatio" class="hot">0</b></div>
+        <div class="kv"><span id="lTwin"></span><b id="cTwin">0</b></div>
+        <div class="kv"><span id="lGap"></span><b id="cGap">0</b></div>
+      </div>
+    </div>
+    <div class="cell hist">
+      <div class="cap"><span id="capGaps"></span><em id="gapLead"></em></div>
+      <canvas id="hist" aria-hidden="true"></canvas>
+    </div>
+    <div class="cell">
+      <div class="cap"><span id="capProbe"></span></div>
+      <div class="probe" id="probe"></div>
+    </div>
+  </aside>
+</main>
+<div class="sr" id="live" role="status"></div>
+
+<script type="module">
+/* spiral.js — mechanism for ulam-folio.
+ * The integers 1..N, sieved; laid out in one of five coordinate systems
+ * (row / line / square-spiral / Archimedean Sacks / polar); a morph
+ * interpolates every point between layouts — polar r,θ when both ends
+ * are spirals (so the crowd wheels, not crosses the centre), linear in
+ * xy otherwise, each point staggered by √i so the change ripples outward.
+ *
+ * The "body" is the index 1..N and its per-point position; the seam is
+ * the sieve + the coordinate table + the staggered morph. Inject dt;
+ * deterministic given N and the order of `go()` calls. */
+
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+const LAYOUTS = ['row', 'line', 'ulam', 'sacks', 'polar']
+
+class Spiral {
+  constructor(N = 40000, W = 210) {
+    this.N = N; this.W = W
+    this.isP = new Uint8Array(N + 1).fill(1)
+    this.isP[0] = this.isP[1] = 0
+    for (let i = 2; i * i <= N; i++) if (this.isP[i]) for (let j = i * i; j <= N; j += i) this.isP[j] = 0
+    this.nPrimes = 0; for (let i = 2; i <= N; i++) this.nPrimes += this.isP[i]
+    /* square-spiral coordinates + the unwrapped angle UT for polar morph */
+    this.UX = new Int16Array(N + 1); this.UY = new Int16Array(N + 1); this.UT = new Float32Array(N + 1)
+    this.SQ = new Float32Array(N + 1)
+    for (let i = 0; i <= N; i++) this.SQ[i] = Math.sqrt(i)
+    {
+      const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1]
+      let x = 0, y = 0, n = 1, len = 1, d = 0, a = 0
+      walk: for (;;) {
+        for (let rep = 0; rep < 2; rep++) {
+          for (let s = 0; s < len; s++) {
+            x += DX[d]; y += DY[d]; n++
+            if (n > N) break walk
+            this.UX[n] = x; this.UY[n] = y
+            let r = Math.atan2(y, x)
+            while (r < a - Math.PI) r += 2 * Math.PI
+            while (r > a + Math.PI) r -= 2 * Math.PI
+            a = r; this.UT[n] = r
+          }
+          d = (d + 1) & 3
+        }
+        len++
+      }
+    }
+    /* working position + morph buffers */
+    this.CX = new Float32Array(N + 1); this.CY = new Float32Array(N + 1)
+    this.AX = new Float32Array(N + 1); this.AY = new Float32Array(N + 1)
+    this.AR = new Float32Array(N + 1); this.ATH = new Float32Array(N + 1)
+    this.DR = new Float32Array(N + 1); this.DTH = new Float32Array(N + 1)
+    this.current = 'row'; this.morph = null
+    this.cam = { x: 0, y: 0, z: 1 }
+    this.events = []
+    /* an ease LUT so the hot loop does no pow */
+    this.LUT = new Float32Array(1025)
+    for (let i = 0; i <= 1024; i++) { const t = i / 1024; this.LUT[i] = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 }
+    this.go('ulam', { instant: true })
+  }
+  unit(name) {
+    if (name === 'line') return 2 / this.W
+    if (name === 'ulam') return 2 / (Math.ceil(this.SQ[this.N]) + 1)
+    if (name === 'sacks') return 1 / this.SQ[this.N]
+    return 0
+  }
+  /* the i-th integer's (x,y) in layout `name`. */
+  coords(name) {
+    const { N, W, UX, UY, SQ } = this
+    const x = new Float32Array(N + 1), y = new Float32Array(N + 1), u = this.unit(name)
+    if (name === 'row') { for (let i = 1; i <= N; i++) { x[i] = -1 + (i - .5) * 2 / N; y[i] = 0 } }
+    else if (name === 'line') { for (let i = 1; i <= N; i++) { const c = (i - 1) % W, r = ((i - 1) / W) | 0; x[i] = -1 + (c + .5) * u; y[i] = 1 - (r + .5) * u } }
+    else if (name === 'ulam') { for (let i = 1; i <= N; i++) { x[i] = UX[i] * u; y[i] = UY[i] * u } }
+    else if (name === 'sacks') { for (let i = 1; i <= N; i++) { const r = SQ[i] * u, t = 2 * Math.PI * SQ[i]; x[i] = r * Math.cos(t); y[i] = r * Math.sin(t) } }
+    else { for (let i = 1; i <= N; i++) { const r = i / N; x[i] = r * Math.cos(i); y[i] = r * Math.sin(i) } }   /* polar: r=i/N, θ=i rad — phyllotaxis */
+    return { x, y }
+  }
+  go(name, o = {}) {
+    const { CX, CY, AX, AY, AR, ATH, DR, DTH, SQ, UX, UY, UT, N } = this
+    const L = this.coords(name)
+    const from = this.morph ? this.morph.to : this.current
+    if (o.instant) {
+      CX.set(L.x); CY.set(L.y)
+      this.morph = null; this.current = name
+      this.cam = { x: 0, y: 0, z: 1 }
+      this.events.push('laid out as ' + name)
+      return
+    }
+    AX.set(CX); AY.set(CY)
+    let mode = 0
+    const sp = n => n === 'ulam' || n === 'sacks'
+    if (from !== name && sp(from) && sp(name)) {
+      mode = 1
+      const uu = this.unit('ulam'), us = this.unit('sacks')
+      const pr = (n, i) => n === 'ulam' ? Math.hypot(UX[i], UY[i]) * uu : SQ[i] * us
+      const pt = (n, i) => n === 'ulam' ? UT[i] : 2 * Math.PI * SQ[i]
+      for (let i = 1; i <= N; i++) { const r = pr(from, i), t = pt(from, i); AR[i] = r; ATH[i] = t; DR[i] = pr(name, i) - r; DTH[i] = pt(name, i) - t }
+    } else if (from !== name && (from === 'polar' || name === 'polar') && (sp(from) || sp(name))) {
+      mode = 1
+      for (let i = 1; i <= N; i++) {
+        const r = Math.hypot(AX[i], AY[i]), t = Math.atan2(AY[i], AX[i])
+        const r2 = Math.hypot(L.x[i], L.y[i]); let dd = Math.atan2(L.y[i], L.x[i]) - t
+        if (dd > Math.PI) dd -= 2 * Math.PI; else if (dd < -Math.PI) dd += 2 * Math.PI
+        AR[i] = r; ATH[i] = t; DR[i] = r2 - r; DTH[i] = dd
+      }
+    }
+    this.morph = { t: 0, dur: o.dur || 1.0, stag: o.stag == null ? .8 : o.stag, mode, to: name, L, camA: { ...this.cam }, g: 0 }
+    this.current = name
+    this.events.push('the field wheels into ' + name)
+  }
+  step(dt) {
+    const m = this.morph
+    if (!m) return false
+    m.t += dt
+    const { CX, CY, AX, AY, AR, ATH, DR, DTH, SQ, LUT, N } = this
+    const bx = m.L.x, by = m.L.y
+    const total = m.dur + m.stag
+    if (m.t >= total) {
+      CX.set(bx); CY.set(by)
+      this.cam = { x: 0, y: 0, z: 1 }
+      this.morph = null
+      this.events.push('the field settles as ' + m.to)
+      return true
+    }
+    const inv = 1 / m.dur, sN = m.stag / SQ[N], polar = m.mode === 1
+    for (let i = 1; i <= N; i++) {
+      const p = (m.t - SQ[i] * sN) * inv
+      if (p <= 0) continue
+      if (p >= 1) { CX[i] = bx[i]; CY[i] = by[i]; continue }
+      const e = LUT[(clamp(p) * 1024) | 0]
+      if (polar) { const r = AR[i] + DR[i] * e, th = ATH[i] + DTH[i] * e; CX[i] = r * Math.cos(th); CY[i] = r * Math.sin(th) }
+      else { CX[i] = AX[i] + (bx[i] - AX[i]) * e; CY[i] = AY[i] + (by[i] - AY[i]) * e }
+    }
+    m.g = LUT[(clamp(m.t / total) * 1024) | 0]
+    this.cam.x = lerp(m.camA.x, 0, m.g); this.cam.y = lerp(m.camA.y, 0, m.g)
+    this.cam.z = Math.exp(lerp(Math.log(m.camA.z || 1), 0, m.g))
+    return true
+  }
+  /* helpers for overlays + copy */
+  isPrime(n) { return n <= this.N ? !!this.isP[n] : false }
+  ulamN(x, y) {
+    const k = Math.max(Math.abs(x), Math.abs(y)); if (!k) return 1
+    const b = (2 * k - 1) * (2 * k - 1)
+    if (x === k && y > -k) return b + y + k
+    if (y === k) return b + 2 * k + (k - x)
+    if (x === -k) return b + 4 * k + (k - y)
+    return b + 6 * k + (x + k)
+  }
+  isSq(v) { const r = Math.round(Math.sqrt(v)); return r * r === v ? r : -1 }
+  famous(n) {
+    let d = this.isSq(4 * n - 163); if (d > 0 && d % 2 === 1) return { poly: 'k² + k + 41', k: (d - 1) / 2, who: 'Euler' }
+    d = this.isSq(4 * n - 67); if (d > 0 && d % 2 === 1) return { poly: 'k² + k + 17', k: (d - 1) / 2, who: 'Euler' }
+    if (n >= 29 && (n - 29) % 2 === 0) { d = this.isSq((n - 29) / 2); if (d >= 0) return { poly: '2k² + 29', k: d, who: 'Legendre' } }
+    return null
+  }
+  factor(n) {
+    const out = []; let m = n
+    for (let p = 2; p * p <= m; p++) if (m % p === 0) { let e = 0; while (m % p === 0) { m /= p; e++ } out.push(e > 1 ? p + '^' + e : p) }
+    if (m > 1) out.push(m)
+    return out.join(' · ')
+  }
+  /* the k indices of the Euler polynomial n=k²+k+41 that are ≤N. */
+  eulerLine(a = 1, b = 1, c = 41) {
+    const out = []
+    for (let k = 0; ; k++) { const v = a * k * k + b * k + c; if (v > this.N) break; out.push(v) }
+    return out
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Grain Atlas — sheet 04, the first sixty thousand integers",
+  "title": "the diagonal |habit",
+  "sub": "atlas sheet 04 · integers 1 to {n}",
+  "hint": "Press and hold on the plate to raise a numbered loupe and light the two walk diagonals through that number. Drag to slide the plate, scroll to zoom.",
+  "aria": "Sixty thousand integers set out as fine grains on a dark plate; the primes glow ivory and amber and gather into diagonal streaks.",
+  "deckAria": "Instrument column: arrangements, counting range, overlays, census and gap histogram",
+  "zoom": {
+   "inAria": "Magnify",
+   "outAria": "Pull back",
+   "fitAria": "Return the plate to centre"
+  },
+  "layouts": {
+   "row": [
+    "Ledger",
+    "one line"
+   ],
+   "line": [
+    "Ranks",
+    "rows"
+   ],
+   "ulam": [
+    "Walk",
+    "square"
+   ],
+   "sacks": [
+    "Coil",
+    "√n"
+   ],
+   "polar": [
+    "Rosette",
+    "n rad"
+   ]
+  },
+  "threads": {
+   "twin": [
+    "Link twin pairs",
+    "p · p+2"
+   ],
+   "euler": [
+    "Thread the 41s",
+    "k² + k + 41"
+   ],
+   "dust": [
+    "Show the rest",
+    "composites"
+   ]
+  },
+  "panel": {
+   "layout": "Arrange by",
+   "range": "Count as far as",
+   "rangeAria": "How many integers are placed on the plate",
+   "rangeValue": "through {n}",
+   "threads": "Overlays",
+   "census": "Census",
+   "primes": "primes on the plate",
+   "estimate": "n ÷ ln n",
+   "ratio": "count against estimate",
+   "twins": "twin pairs",
+   "gap": "widest gap so far",
+   "gaps": "Gaps between neighbours",
+   "gapLead": "{g} comes up most",
+   "probe": "Beneath the pointer"
+  },
+  "probe": {
+   "idle": "Move over a grain, or hold one to look closer.",
+   "unit": "the unit 1, neither kind",
+   "prime": "prime, the {k}th in order",
+   "composite": "composite, built from",
+   "walk": "walk cell ({x}, {y})",
+   "diag": "both diagonals: {p} primes in {c} cells",
+   "poly": "lies on {p} at k = {k}",
+   "short": "prime"
+  },
+  "corner": "{p} alight",
+  "say": {
+   "layout": "Plate arranged as {name}."
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (id) => document.getElementById(id)
+const fill = (tpl, map) => String(tpl || '').replace(/\{(\w+)\}/g, (_, k) => (k in map ? map[k] : ''))
+const group = (n) => Math.round(n).toLocaleString('en-US').replace(/,/g, ' ')
+const say = (k, map = {}) => { const s = BRIEF.say && BRIEF.say[k]; if (s) $('live').textContent = fill(s, map) }
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- the crowd ---------- */
+const narrow = matchMedia('(max-width: 900px)').matches
+const N = narrow ? 30000 : 60000
+const RANK = 6 * Math.round(Math.sqrt(N) / 6)
+const S = new Spiral(N, RANK)
+const isP = S.isP
+
+/* running tallies by n, one pass */
+const tally = { pi: new Int32Array(N + 1), tw: new Int32Array(N + 1), gap: new Int32Array(N + 1) }
+{
+  let last = 0, wide = 0, pc = 0, tc = 0
+  for (let n = 1; n <= N; n++) {
+    if (isP[n]) {
+      pc++
+      if (n > 3 && isP[n - 2]) tc++
+      if (last && n - last > wide) wide = n - last
+      last = n
+    }
+    tally.pi[n] = pc; tally.tw[n] = tc; tally.gap[n] = wide
+  }
+}
+
+/* ---------- copy ---------- */
+document.title = BRIEF.docTitle || ''
+const titleParts = String(BRIEF.title || '').split('|')
+$('ttl').innerHTML = ''
+titleParts.forEach((part, k) => { const el = document.createElement(k === 1 ? 'b' : 'span'); el.textContent = part; $('ttl').appendChild(el) })
+$('folioNo').textContent = fill(BRIEF.sub, { n: group(N) })
+$('hint').textContent = BRIEF.hint || ''
+$('plate').setAttribute('aria-label', BRIEF.aria || '')
+$('deck').setAttribute('aria-label', BRIEF.deckAria || '')
+const Z = BRIEF.zoom || {}
+$('zIn').setAttribute('aria-label', Z.inAria || ''); $('zOut').setAttribute('aria-label', Z.outAria || ''); $('zFit').setAttribute('aria-label', Z.fitAria || '')
+const P = BRIEF.panel || {}
+for (const [id, key] of [['capLayout', 'layout'], ['capRange', 'range'], ['capThreads', 'threads'], ['capCensus', 'census'], ['capGaps', 'gaps'], ['capProbe', 'probe'], ['cPiLab', 'primes'], ['lEst', 'estimate'], ['lRatio', 'ratio'], ['lTwin', 'twins'], ['lGap', 'gap']]) $(id).textContent = P[key] || ''
+$('modes').setAttribute('aria-label', P.layout || '')
+$('dial').setAttribute('aria-label', P.rangeAria || '')
+
+/* layout tiles, with our own little glyphs */
+const GLYPH = {
+  row: '<path d="M2 11h18"/><path d="M4 9v4M8 9v4M12 9v4M16 9v4" stroke-opacity=".5"/>',
+  line: '<path d="M3 5h16M3 9h16M3 13h16M3 17h10"/>',
+  ulam: '<path d="M11 11h2v-2h-4v4h6v-6h-8v8h10v-10h-12v12"/>',
+  sacks: '<path d="M11 11c1.2 0 1.6 1.4.4 2.1c-2 1-4-1-3-3.2c1.4-3 6-2.6 6.6.8c.8 4-3.6 6.6-7.2 4.6c-4.6-2.6-3.4-9.4 1.6-10.6c4.2-1 8 2 8.4 6"/>',
+  polar: '<circle cx="11" cy="11" r=".9"/><circle cx="14" cy="9" r=".9"/><circle cx="9" cy="15" r=".9"/><circle cx="6" cy="8" r=".9"/><circle cx="16" cy="15" r=".9"/><circle cx="11" cy="4.5" r=".9"/><circle cx="18.5" cy="10" r=".9"/><circle cx="4" cy="13" r=".9"/>',
+}
+const modeBtns = []
+for (const name of LAYOUTS) {
+  const m = (BRIEF.layouts || {})[name] || [name, '']
+  const b = document.createElement('button')
+  b.type = 'button'; b.setAttribute('role', 'radio'); b.dataset.mode = name; b.id = 'm-' + name
+  b.innerHTML = `<svg viewBox="0 0 22 22" aria-hidden="true">${GLYPH[name]}</svg><span></span><small></small>`
+  b.querySelector('span').textContent = m[0]; b.querySelector('small').textContent = m[1]
+  b.addEventListener('click', () => { touched(); choose(name) })
+  $('modes').appendChild(b); modeBtns.push(b)
+}
+function syncModes() { for (const b of modeBtns) { const on = b.dataset.mode === S.current; b.setAttribute('aria-checked', String(on)); b.tabIndex = on ? 0 : -1 } }
+
+/* thread switches */
+const TH = { twin: false, euler: false, dust: true }
+const fadeIn = { twin: 0, euler: 0, dust: 1 }
+const THREAD_IDS = { twin: 'tTwin', euler: 'tEuler', dust: 'tDust' }
+const THREAD_TINT = { twin: 'var(--coral)', euler: 'var(--teal)', dust: 'var(--bone)' }
+for (const key of ['twin', 'euler', 'dust']) {
+  const t = (BRIEF.threads || {})[key] || [key, '']
+  const b = document.createElement('button')
+  b.type = 'button'; b.id = THREAD_IDS[key]; b.style.setProperty('--c', THREAD_TINT[key])
+  b.innerHTML = '<i aria-hidden="true"></i><span></span><small></small>'
+  b.querySelector('span').textContent = t[0]; b.querySelector('small').textContent = t[1]
+  b.setAttribute('aria-pressed', String(TH[key]))
+  b.addEventListener('click', () => { touched(); flip(key) })
+  $('threads').appendChild(b)
+}
+function flip(key, on = !TH[key]) { TH[key] = on; $(THREAD_IDS[key]).setAttribute('aria-pressed', String(on)) }
+
+/* ---------- plate geometry ---------- */
+const plate = $('plate'), g = plate.getContext('2d')
+const stage = $('stage')
+let side = 400, dev = 1, PX = 0, half = 0, base = null, img = null, buf = null, quality = 1
+const scaleNow = () => half * .94 * S.cam.z
+const toScreen = (i) => { const s = scaleNow(), c = S.cam; return [half + (S.CX[i] - c.x) * s, half - (S.CY[i] - c.y) * s] }
+const toWorld = (cx, cy) => { const s = scaleNow(), c = S.cam; return [c.x + (cx * dev - half) / s, c.y - (cy * dev - half) / s] }
+
+const pack = (r, gg, b) => ((255 << 24) | (b << 16) | (gg << 8) | r) >>> 0
+const hexRGB = (h) => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]
+const blend = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t].map((v) => v | 0)
+const IVORY = hexRGB('#d8cfb8'), AMBER = hexRGB('#f2a93b'), FLARE = hexRGB('#fff4dc'), DUST = hexRGB('#232c3c')
+const CORAL = hexRGB('#f0775a')
+const HEAT_STEPS = 24
+const HEAT = new Uint32Array(HEAT_STEPS)
+for (let k = 0; k < HEAT_STEPS; k++) {
+  const t = k / (HEAT_STEPS - 1)
+  HEAT[k] = pack(...(t < .62 ? blend(IVORY, AMBER, t / .62) : blend(AMBER, FLARE, (t - .62) / .38)))
+}
+const TWIN_W = pack(...CORAL), DUST_W = pack(...DUST)
+
+function bakePlate() {
+  const off = document.createElement('canvas'); off.width = off.height = PX
+  const o = off.getContext('2d')
+  const glow = o.createRadialGradient(PX * .5, PX * .48, PX * .05, PX * .5, PX * .5, PX * .74)
+  glow.addColorStop(0, '#161d2b'); glow.addColorStop(.6, '#10151f'); glow.addColorStop(1, '#090c12')
+  o.fillStyle = glow; o.fillRect(0, 0, PX, PX)
+  o.strokeStyle = 'rgba(120,140,170,.06)'; o.lineWidth = 1
+  const cells = 12
+  o.beginPath()
+  for (let k = 1; k < cells; k++) { const p = Math.round(PX * k / cells) + .5; o.moveTo(p, 0); o.lineTo(p, PX); o.moveTo(0, p); o.lineTo(PX, p) }
+  o.stroke()
+  o.strokeStyle = 'rgba(200,190,160,.22)'
+  o.beginPath()
+  for (let k = 0; k <= 48; k++) {
+    const p = Math.round(PX * k / 48) + .5, len = (k % 4 ? 4 : 9) * dev
+    o.moveTo(p, 0); o.lineTo(p, len); o.moveTo(p, PX); o.lineTo(p, PX - len)
+    o.moveTo(0, p); o.lineTo(len, p); o.moveTo(PX, p); o.lineTo(PX - len, p)
+  }
+  o.stroke()
+  base = new Uint32Array(o.getImageData(0, 0, PX, PX).data.buffer.slice(0))
+}
+
+function sizePlate() {
+  side = Math.max(120, stage.clientWidth)
+  dev = Math.min(2, devicePixelRatio || 1) * quality
+  PX = Math.max(64, Math.round(side * dev)); half = PX / 2
+  plate.width = plate.height = PX
+  plate.classList.toggle('coarse', quality < 1)
+  img = g.createImageData(PX, PX); buf = new Uint32Array(img.data.buffer)
+  bakePlate(); drawHist()
+}
+
+/* ---------- the hunt: prime-rich diagonals of the square walk ---------- */
+const reach = Math.floor(Math.ceil(Math.sqrt(N)) / 2)
+const lanes = []
+{
+  for (const dir of [1, -1]) for (let c = -reach; c <= reach; c++) {
+    const ids = []; let hits = 0
+    for (let x = -reach; x <= reach; x++) {
+      const y = dir === 1 ? x - c : c - x
+      if (Math.abs(y) > reach) continue
+      const v = S.ulamN(x, y)
+      if (v <= N) { ids.push(v); hits += isP[v] }
+    }
+    if (ids.length > reach * .6) lanes.push({ ids, score: hits / Math.sqrt(ids.length) })
+  }
+  lanes.sort((a, b) => b.score - a.score)
+  lanes.length = Math.min(lanes.length, 18)
+}
+const rnd = mulberry(4111)
+const heat = new Float32Array(N + 1)
+const hunt = { lane: 0, u: 0, dur: 2.4, done: 0 }
+
+/* ---------- state ---------- */
+const view = { t: 0, reveal: CAPTURING ? 0 : 0, cap: N, shown: 0, tz: 1, statN: -1 }
+const hold = { on: false, r: 0, x: 0, y: 0, idx: 0, pan: false, moved: 0, lx: 0, ly: 0, id: -1, t0: 0 }
+let probeIdx = 0, probeDirty = false, lit = [], litPrimes = 0, litFor = -1
+const pointer = { x: -1, y: -1, inside: false }
+let firstTouch = false
+const tour = { on: true, t: 0, next: 1.2, k: 0, seq: ['ulam', 'sacks', 'ulam', 'polar'] }
+function touched() { tour.on = false; if (!firstTouch) { firstTouch = true; setTimeout(() => $('hint').classList.add('dim'), 1500) } }
+
+function choose(name) {
+  if (name === S.current && !S.morph) return
+  S.go(name, { dur: 1.1, stag: .7 }); view.tz = 1; syncModes(); litFor = -1
+  say('layout', { name: ((BRIEF.layouts || {})[name] || [name])[0] })
+}
+
+/* ---------- picking ---------- */
+function nearest(cx, cy, radiusPx) {
+  const [wx, wy] = toWorld(cx, cy), lim = radiusPx * dev / scaleNow(), lim2 = lim * lim
+  let best = 0, bd = lim2
+  const n = view.shown, X = S.CX, Y = S.CY
+  for (let i = 1; i <= n; i++) {
+    const dx = X[i] - wx; if (dx > lim || dx < -lim) continue
+    const dy = Y[i] - wy, d = dx * dx + dy * dy
+    if (d < bd) { bd = d; best = i }
+  }
+  return best
+}
+
+/* the two square-walk diagonals through n, in walk order */
+function diagonalsOf(n) {
+  const out = [], x0 = S.UX[n], y0 = S.UY[n], lim = view.shown
+  let primes = 0
+  for (const [ax, ay] of [[1, 1], [1, -1]]) for (let k = -2 * reach; k <= 2 * reach; k++) {
+    const x = x0 + ax * k, y = y0 + ay * k
+    if (Math.abs(x) > reach + 1 || Math.abs(y) > reach + 1) continue
+    const v = S.ulamN(x, y)
+    if (v <= lim) { out.push(v); if (isP[v]) primes++ }
+  }
+  return { out, primes }
+}
+
+/* ---------- per-frame clock ---------- */
+function tick(dt) {
+  view.t += dt
+  const t = view.t
+  /* entrance: the sieve front sweeps outward through the count */
+  const r = calm ? 1 : clamp((t - .12) / 2.3)
+  view.reveal = 1 - Math.pow(1 - r, 3)
+  view.shown = Math.max(1, Math.min(view.cap, Math.round(N * view.reveal)))
+
+  S.step(dt)
+  if (S.morph) view.tz = 1
+  else {
+    const c = S.cam, k = 1 - Math.exp(-dt * 9)
+    c.z = Math.exp(lerp(Math.log(c.z), Math.log(view.tz), k))
+  }
+
+  for (const key of ['twin', 'euler', 'dust']) {
+    const goal = TH[key] ? 1 : 0
+    fadeIn[key] = calm ? goal : fadeIn[key] + (goal - fadeIn[key]) * (1 - Math.exp(-dt * 6))
+  }
+
+  /* heat cools; the hunter lights one prime-rich diagonal after another */
+  const cool = Math.exp(-dt * 1.25)
+  for (let i = 1; i <= N; i++) if (heat[i] > .003) heat[i] *= cool; else heat[i] = 0
+  if (!calm && lanes.length && view.reveal > .98) {
+    const lane = lanes[hunt.lane].ids
+    const from = Math.floor(hunt.u * lane.length)
+    hunt.u += dt / hunt.dur
+    const to = Math.min(lane.length, Math.floor(hunt.u * lane.length))
+    for (let k = from; k < to; k++) heat[lane[k]] = 1
+    if (hunt.u >= 1) { hunt.u = 0; hunt.done++; hunt.lane = (hunt.lane + 1 + Math.floor(rnd() * 3)) % lanes.length }
+  }
+
+  /* untouched, the plate tours its spiral layouts; the first touch ends the tour */
+  if (tour.on && !calm && !S.morph && view.reveal > .98) {
+    tour.t += dt
+    if (tour.t > tour.next) { tour.k = (tour.k + 1) % tour.seq.length; choose(tour.seq[tour.k]); tour.t = 0; tour.next = 4 }
+  }
+
+  /* held press: the loupe opens; a drag pans instead */
+  const goalR = hold.on && !hold.pan ? Math.min(side * .21, 130) : 0
+  hold.r += (goalR - hold.r) * (1 - Math.exp(-dt * (calm ? 60 : 10)))
+  if (hold.r < .5 && !goalR) hold.r = 0
+
+  if (probeDirty || hold.on) {
+    probeDirty = false
+    const px = hold.on ? hold.x : pointer.x, py = hold.on ? hold.y : pointer.y
+    const idx = pointer.inside || hold.on ? nearest(px, py, hold.on ? 24 : 12) : 0
+    if (idx !== probeIdx) { probeIdx = idx; showProbe() }
+  }
+  const anchor = hold.on && !hold.pan ? probeIdx : 0
+  if (anchor !== litFor) {
+    litFor = anchor
+    if (anchor) { const d = diagonalsOf(anchor); lit = d.out; litPrimes = d.primes } else { lit = []; litPrimes = 0 }
+    showProbe()
+  }
+  if (view.shown !== view.statN) updateCensus()
+}
+
+/* ---------- drawing ---------- */
+function stamp(x, y, size, word) {
+  const h = size * .5
+  let x0 = Math.round(x - h), y0 = Math.round(y - h), x1 = x0 + size, y1 = y0 + size
+  if (x0 < 0) x0 = 0; if (y0 < 0) y0 = 0; if (x1 > PX) x1 = PX; if (y1 > PX) y1 = PX
+  for (let yy = y0; yy < y1; yy++) { const row = yy * PX; for (let xx = x0; xx < x1; xx++) buf[row + xx] = word }
+}
+
+function pitchPx() {
+  const s = scaleNow()
+  if (S.current === 'row' && !S.morph) return 2 / N * s
+  if (S.current === 'line' && !S.morph) return S.unit('line') * s
+  return 2 / (Math.sqrt(N) + 1) * s
+}
+
+function render() {
+  if (!buf) return
+  buf.set(base)
+  const s = scaleNow(), cam = S.cam, X = S.CX, Y = S.CY, n = view.shown
+  const ox = half - cam.x * s, oy = half + cam.y * s
+  const pitch = pitchPx()
+  const dot = Math.max(1, Math.min(48, Math.round(pitch * .64)))
+  const dustDot = Math.max(1, Math.round(dot * .55))
+  const pad = dot + 2, far = PX + pad
+  const frontR = Math.sqrt(n), band = Math.sqrt(N) * .045
+  const wave = calm ? -1 : ((view.t % 8.5) / 8.5) * Math.sqrt(N) * 1.25
+  const wb = Math.sqrt(N) * .05
+  const twinA = fadeIn.twin
+
+  if (fadeIn.dust > .02) {
+    const dc = fadeIn.dust < .98 ? pack(...blend([17, 22, 32], DUST, fadeIn.dust)) : DUST_W
+    for (let i = 4; i <= n; i++) {
+      if (isP[i]) continue
+      const x = ox + X[i] * s, y = oy - Y[i] * s
+      if (x < -pad || y < -pad || x > far || y > far) continue
+      stamp(x, y, dustDot, dc)
+    }
+  }
+  const revealing = view.reveal < .999
+  for (let i = 2; i <= n; i++) {
+    if (!isP[i]) continue
+    const x = ox + X[i] * s, y = oy - Y[i] * s
+    if (x < -pad || y < -pad || x > far || y > far) continue
+    let lv = heat[i]
+    const q = S.SQ[i]
+    if (revealing && q > frontR - band) lv = Math.max(lv, 1 - (frontR - q) / band)
+    if (wave >= 0) { const d = Math.abs(q - wave); if (d < wb) lv = Math.max(lv, (1 - d / wb) * .5) }
+    let word = HEAT[Math.min(HEAT_STEPS - 1, (lv * (HEAT_STEPS - 1)) | 0)]
+    if (twinA > .5 && (isP[i + 2] || isP[i - 2]) && i > 2) word = TWIN_W
+    stamp(x, y, dot, word)
+  }
+  g.putImageData(img, 0, 0)
+
+  const unit = Math.max(1, dev)
+  if (twinA > .02) {
+    g.globalAlpha = twinA * .7; g.strokeStyle = '#f0775a'; g.lineWidth = Math.max(unit, Math.min(dot * .3, 3 * unit))
+    g.beginPath()
+    for (let p = 3; p + 2 <= n; p += 2) {
+      if (!isP[p] || !isP[p + 2]) continue
+      g.moveTo(ox + X[p] * s, oy - Y[p] * s); g.lineTo(ox + X[p + 2] * s, oy - Y[p + 2] * s)
+    }
+    g.stroke(); g.globalAlpha = 1
+  }
+  if (fadeIn.euler > .02) drawEuler(ox, oy, s, dot, unit)
+  if (lit.length) drawLit(ox, oy, s, dot, unit)
+  drawHunter(ox, oy, s, unit)
+  if (probeIdx && !hold.r) drawRing(ox + X[probeIdx] * s, oy - Y[probeIdx] * s, Math.max(dot, 6 * unit) + 5 * unit, unit, 1)
+  if (hold.r > 1) drawLoupe(unit)
+  placeTag()
+}
+
+function drawEuler(ox, oy, s, dot, unit) {
+  const vals = S.eulerLine().filter((v) => v <= view.shown)
+  const shown = Math.ceil(vals.length * fadeIn.euler)
+  const step = 2 / (Math.sqrt(N) + 1) * s
+  g.globalAlpha = .9; g.strokeStyle = '#4fc9b6'; g.lineWidth = 1.4 * unit; g.lineJoin = 'round'
+  g.beginPath()
+  for (let k = 0; k + 1 < shown; k++) {
+    for (const j of [k + 1, k + 2]) {
+      if (j >= shown) continue
+      const ax = ox + S.CX[vals[k]] * s, ay = oy - S.CY[vals[k]] * s, bx = ox + S.CX[vals[j]] * s, by = oy - S.CY[vals[j]] * s
+      if (Math.hypot(bx - ax, by - ay) < step * 3.2 || S.current === 'sacks' || S.current === 'row') { g.moveTo(ax, ay); g.lineTo(bx, by); break }
+    }
+  }
+  g.stroke()
+  const m = Math.max(dot + 3 * unit, 5 * unit)
+  for (let k = 0; k < shown; k++) {
+    const v = vals[k], x = ox + S.CX[v] * s, y = oy - S.CY[v] * s
+    g.fillStyle = isP[v] ? '#4fc9b6' : '#10151f'; g.fillRect(x - m / 2, y - m / 2, m, m)
+    if (!isP[v]) { g.lineWidth = unit; g.strokeRect(x - m / 2, y - m / 2, m, m) }
+  }
+  g.globalAlpha = 1
+}
+
+function drawLit(ox, oy, s, dot, unit) {
+  const m = Math.max(dot + 2 * unit, 4 * unit)
+  g.fillStyle = 'rgba(79,201,182,.22)'
+  for (const v of lit) if (!isP[v]) { const x = ox + S.CX[v] * s, y = oy - S.CY[v] * s; g.fillRect(x - m / 4, y - m / 4, m / 2, m / 2) }
+  g.fillStyle = '#62e0cc'
+  for (const v of lit) if (isP[v]) { const x = ox + S.CX[v] * s, y = oy - S.CY[v] * s; g.fillRect(x - m / 2, y - m / 2, m, m) }
+}
+
+function drawHunter(ox, oy, s, unit) {
+  if (calm || !lanes.length || view.reveal < .98) return
+  const lane = lanes[hunt.lane].ids, k = Math.min(lane.length - 1, Math.floor(hunt.u * lane.length)), v = lane[k]
+  const x = ox + S.CX[v] * s, y = oy - S.CY[v] * s
+  g.fillStyle = 'rgba(255,214,140,.16)'; g.beginPath(); g.arc(x, y, 11 * unit, 0, 6.2832); g.fill()
+  g.fillStyle = 'rgba(255,236,200,.9)'; g.beginPath(); g.arc(x, y, 2.4 * unit, 0, 6.2832); g.fill()
+}
+
+function drawRing(x, y, r, unit, a) {
+  g.globalAlpha = a; g.strokeStyle = '#f2a93b'; g.lineWidth = 1.3 * unit
+  g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.stroke()
+  g.beginPath()
+  for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + dx * r * 1.25, y + dy * r * 1.25); g.lineTo(x + dx * (r + 7 * unit), y + dy * (r + 7 * unit)) }
+  g.stroke(); g.globalAlpha = 1
+}
+
+/* the loupe: a magnified, numbered window onto the cells under a held press */
+function drawLoupe(unit) {
+  const R = hold.r * dev, cx = hold.x * dev, cy = hold.y * dev
+  const mag = 10, sBig = scaleNow() * mag
+  const [wx, wy] = toWorld(hold.x, hold.y)
+  const span = R / sBig
+  g.save()
+  g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.closePath()
+  g.fillStyle = 'rgba(9,12,18,.94)'; g.fill(); g.clip()
+  const cell = Math.max(3, 2 / (Math.sqrt(N) + 1) * sBig * .8)
+  const font = Math.min(cell * .42, 13 * unit)
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `500 ${font.toFixed(1)}px ui-monospace, Menlo, monospace`
+  const litSet = lit.length ? new Set(lit) : null
+  const n = view.shown
+  for (let i = 1; i <= n; i++) {
+    const dx = S.CX[i] - wx; if (dx > span || dx < -span) continue
+    const dy = S.CY[i] - wy; if (dy > span || dy < -span) continue
+    const x = cx + dx * sBig, y = cy - dy * sBig
+    const onLine = litSet && litSet.has(i)
+    if (isP[i]) { g.fillStyle = onLine ? '#62e0cc' : (i === probeIdx ? '#f2a93b' : '#d8cfb8'); g.fillRect(x - cell / 2, y - cell / 2, cell, cell) }
+    else { g.strokeStyle = onLine ? 'rgba(98,224,204,.6)' : 'rgba(140,150,170,.28)'; g.lineWidth = unit; g.strokeRect(x - cell / 2 + .5, y - cell / 2 + .5, cell - 1, cell - 1) }
+    if (font >= 6 * unit) { g.fillStyle = isP[i] ? '#10151f' : 'rgba(185,177,156,.7)'; g.fillText(String(i), x, y + .5) }
+  }
+  g.restore()
+  g.strokeStyle = '#f2a93b'; g.lineWidth = 1.5 * unit
+  g.beginPath(); g.arc(cx, cy, R, 0, 6.2832); g.stroke()
+  g.strokeStyle = 'rgba(242,169,59,.35)'; g.beginPath(); g.arc(cx, cy, R + 5 * unit, -1.2, 1.2); g.stroke()
+}
+
+/* ---------- read-outs ---------- */
+const SUPS = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }
+const prettyFactors = (n) => S.factor(n).replace(/\^(\d+)/g, (_, e) => [...e].map((d) => SUPS[d]).join(''))
+const tag = $('tag')
+function showProbe() {
+  const box = $('probe'), Q = BRIEF.probe || {}
+  box.innerHTML = ''
+  const add = (tagName, cls, text) => { const el = document.createElement(tagName); if (cls) el.className = cls; el.textContent = text; box.appendChild(el); return el }
+  const n = probeIdx
+  if (!n) { add('span', 'idle', Q.idle || ''); tag.classList.remove('on'); return }
+  const prime = !!isP[n]
+  add('strong', prime ? 'prime' : '', group(n))
+  add('span', '', n === 1 ? (Q.unit || '') : prime ? fill(Q.prime, { k: group(tally.pi[n]) }) : (Q.composite || ''))
+  add('span', 'fac', prime || n === 1 ? fill(Q.walk, { x: S.UX[n], y: S.UY[n] }) : prettyFactors(n))
+  const fam = S.famous(n)
+  if (litFor === n && lit.length) add('span', 'diag', fill(Q.diag, { p: litPrimes, c: lit.length }))
+  else if (fam) add('span', 'diag', fill(Q.poly, { p: fam.poly, k: fam.k }))
+  else add('span', '', '')
+  tag.innerHTML = ''
+  const big = document.createElement('strong'); big.textContent = group(n); tag.appendChild(big)
+  tag.appendChild(document.createTextNode(prime ? (Q.short || '') : prettyFactors(n)))
+  tag.classList.add('on')
+}
+function placeTag() {
+  if (!probeIdx || !tag.classList.contains('on')) return
+  const [x, y] = toScreen(probeIdx)
+  const cx = x / dev, cy = y / dev, r = hold.r
+  const left = Math.min(side - tag.offsetWidth - 6, Math.max(6, cx + 14 + r * .7))
+  const top = Math.min(side - tag.offsetHeight - 6, Math.max(6, cy - 34 - r * .7))
+  tag.style.transform = `translate(${left.toFixed(1)}px,${top.toFixed(1)}px)`
+}
+
+function updateCensus() {
+  const n = view.shown; view.statN = n
+  const pi = tally.pi[n], est = n > 2 ? n / Math.log(n) : 1
+  $('cPi').textContent = group(pi)
+  $('cEst').textContent = group(est)
+  $('cRatio').textContent = (pi / est).toFixed(3)
+  $('cTwin').textContent = group(tally.tw[n])
+  $('cGap').textContent = String(tally.gap[n])
+  $('rangeRead').textContent = fill(P.rangeValue, { n: group(n) })
+  $('dial').style.setProperty('--k', ((view.cap - 1000) / (N - 1000)).toFixed(4))
+  $('dial').setAttribute('aria-valuenow', String(view.cap))
+  $('cornerL').innerHTML = ''
+  const lab = document.createElement('span'); lab.textContent = ((BRIEF.layouts || {})[S.current] || [S.current])[0] + ' · '
+  const num = document.createElement('b'); num.textContent = group(n)
+  $('cornerL').append(lab, num)
+  $('cornerR').textContent = fill(BRIEF.corner, { p: group(pi) })
+  drawHist()
+}
+
+const hist = $('hist'), hg = hist.getContext('2d')
+const BINS = 20
+function drawHist() {
+  const w = Math.max(10, hist.clientWidth), h = Math.max(10, hist.clientHeight), r = Math.min(2, devicePixelRatio || 1)
+  if (hist.width !== Math.round(w * r) || hist.height !== Math.round(h * r)) { hist.width = Math.round(w * r); hist.height = Math.round(h * r) }
+  const counts = new Int32Array(BINS + 1)
+  let prev = 3
+  for (let i = 5; i <= view.shown; i += 2) if (isP[i]) { const b = (i - prev) / 2; if (b <= BINS) counts[b]++; prev = i }
+  let top = 1, topBin = 1
+  for (let b = 1; b <= BINS; b++) if (counts[b] > top) { top = counts[b]; topBin = b }
+  $('gapLead').textContent = fill(P.gapLead, { g: topBin * 2 })
+  hg.setTransform(r, 0, 0, r, 0, 0); hg.clearRect(0, 0, w, h)
+  const foot = 14, plotH = h - foot - 2, slot = w / BINS
+  hg.strokeStyle = '#232b3a'; hg.lineWidth = 1
+  hg.beginPath()
+  for (const f of [.25, .5, .75]) { const y = Math.round(plotH * (1 - f)) + .5; hg.moveTo(0, y); hg.lineTo(w, y) }
+  hg.stroke()
+  for (let b = 1; b <= BINS; b++) {
+    const v = counts[b] / top, bh = Math.max(counts[b] ? 1.5 : 0, Math.sqrt(v) * plotH)
+    const x = (b - 1) * slot + slot * .18
+    hg.fillStyle = b === topBin ? '#f2a93b' : b % 3 === 0 ? '#9a917c' : '#5d6578'
+    hg.fillRect(x, plotH - bh, slot * .64, bh)
+  }
+  hg.fillStyle = '#7d8597'; hg.font = '9px ui-monospace, Menlo, monospace'; hg.textAlign = 'center'; hg.textBaseline = 'top'
+  for (const b of [1, 3, 6, 10, 15, 20]) hg.fillText(String(b * 2), (b - .5) * slot, plotH + 4)
+}
+
+/* ---------- input on the plate ---------- */
+const local = (e) => { const r = plate.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] }
+function press(x, y) { tour.on = false; Object.assign(hold, { on: true, pan: false, x, y, lx: x, ly: y, moved: 0, t0: view.t }); probeDirty = true }
+function release() { hold.on = false; hold.pan = false; plate.classList.remove('panning'); probeDirty = true }
+function dragTo(x, y) {
+  if (!hold.on) return
+  const dx = x - hold.lx, dy = y - hold.ly
+  hold.moved += Math.abs(dx) + Math.abs(dy); hold.lx = x; hold.ly = y
+  if (!hold.pan && hold.moved > 7) { hold.pan = true; plate.classList.add('panning') }
+  if (hold.pan) {
+    const k = dev / scaleNow(); S.cam.x -= dx * k; S.cam.y += dy * k
+    /* keep the plate under the frame: no panning past its edge, none at all at 1x */
+    const room = Math.max(0, 1 - 1 / (.94 * S.cam.z)) + .02
+    S.cam.x = clamp(S.cam.x, -room, room); S.cam.y = clamp(S.cam.y, -room, room)
+    const near = nearest(x, y, 18)
+    if (near && !calm) {
+      const [wx, wy] = toWorld(x, y), rr = 26 * dev / scaleNow()
+      for (let i = 1; i <= view.shown; i++) { if (!isP[i]) continue; const ax = S.CX[i] - wx, ay = S.CY[i] - wy; if (ax * ax + ay * ay < rr * rr) heat[i] = 1 }
+    }
+  } else { hold.x = x; hold.y = y }
+}
+plate.addEventListener('pointerdown', function (e) {
+  if (e.button > 0) return
+  try { plate.setPointerCapture(e.pointerId) } catch {}
+  const [x, y] = local(e); hold.id = e.pointerId; pointer.inside = true; pointer.x = x; pointer.y = y
+  press(x, y); touched()
+})
+plate.addEventListener('pointermove', function (e) {
+  const [x, y] = local(e); pointer.x = x; pointer.y = y; pointer.inside = true; probeDirty = true
+  if (hold.on && e.pointerId === hold.id) dragTo(x, y)
+})
+function lift(e) { if (hold.on && e.pointerId === hold.id) release() }
+plate.addEventListener('pointerup', lift)
+plate.addEventListener('pointercancel', lift)
+plate.addEventListener('pointerleave', function () { if (!hold.on) { pointer.inside = false; probeDirty = true } })
+function zoomAt(f, cx = side / 2, cy = side / 2) {
+  if (S.morph) return
+  const before = toWorld(cx, cy)
+  view.tz = clamp(view.tz * f, 1, 40); S.cam.z = view.tz
+  const after = toWorld(cx, cy)
+  S.cam.x += before[0] - after[0]; S.cam.y += before[1] - after[1]
+}
+plate.addEventListener('wheel', function (e) {
+  e.preventDefault(); touched()
+  const [x, y] = local(e); zoomAt(Math.exp(-e.deltaY * .0016), x, y)
+}, { passive: false })
+$('zIn').addEventListener('click', () => { touched(); zoomAt(1.8) })
+$('zOut').addEventListener('click', () => { touched(); zoomAt(1 / 1.8) })
+$('zFit').addEventListener('click', () => { view.tz = 1; S.cam.z = 1; S.cam.x = 0; S.cam.y = 0 })
+addEventListener('keydown', (e) => {
+  const k = LAYOUTS[Number(e.key) - 1]
+  if (k) choose(k)
+  else if (e.key === '+' || e.key === '=') zoomAt(1.5)
+  else if (e.key === '-') zoomAt(1 / 1.5)
+})
+
+/* the range dial */
+const dial = $('dial')
+dial.setAttribute('aria-valuemin', '1000'); dial.setAttribute('aria-valuemax', String(N))
+function setCap(v) { view.cap = Math.round(clamp(v, 1000, N) / 100) * 100; if (view.cap > N) view.cap = N; litFor = -1; probeDirty = true }
+function dialAt(e) { const r = dial.getBoundingClientRect(); setCap(1000 + clamp((e.clientX - r.left) / r.width) * (N - 1000)) }
+dial.addEventListener('pointerdown', (e) => { try { dial.setPointerCapture(e.pointerId) } catch {} dial.classList.add('held'); dialAt(e); touched() })
+dial.addEventListener('pointermove', (e) => { if (dial.classList.contains('held')) dialAt(e) })
+for (const ev of ['pointerup', 'pointercancel']) dial.addEventListener(ev, () => dial.classList.remove('held'))
+dial.addEventListener('keydown', (e) => {
+  const d = { ArrowRight: .04, ArrowUp: .04, ArrowLeft: -.04, ArrowDown: -.04, PageUp: .2, PageDown: -.2 }[e.key]
+  if (d === undefined) return
+  e.preventDefault(); setCap(view.cap + d * N)
+})
+
+/* ---------- masthead fit ---------- */
+function fitTitle() {
+  const h1 = $('ttl'), wide = matchMedia('(max-width: 900px)').matches
+  h1.style.fontSize = ''
+  if (wide) { h1.style.fontSize = Math.min(54, Math.max(30, side / 8)) + 'px'; return }
+  const room = $('mast').clientHeight * .98, colW = $('mast').clientWidth - 22
+  let fs = Math.min(colW / 1.0, 150)
+  h1.style.fontSize = fs + 'px'
+  const len = h1.scrollHeight
+  if (len > room) fs *= room / len
+  h1.style.fontSize = fs.toFixed(1) + 'px'
+}
+
+/* ---------- loop ---------- */
+let last = 0, slow = 0, seen = 0
+function frame(now) {
+  const raw = last ? (now - last) / 1000 : 1 / 60, dt = Math.min(.05, raw); last = now
+  seen++
+  slow = seen <= 2 ? raw : slow * .8 + raw * .2
+  if (seen >= 8 && slow > 1 / 42 && quality > .6) { quality = Math.max(.6, quality - .2); sizePlate(); seen = 0 }
+  tick(dt); render()
+  $('zRead').textContent = S.cam.z.toFixed(1) + '×'
+  requestAnimationFrame(frame)
+}
+let resizeT = 0
+addEventListener('resize', () => { if (CAPTURING) return; clearTimeout(resizeT); resizeT = setTimeout(() => { sizePlate(); fitTitle(); render() }, 120) })
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+window.__scene = {
+  slug: 'ulam-folio',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 4.6 },
+  S,
+  go(name) { tour.on = false; choose(name) },
+  /* step(n, dt): advance n whole frames and draw. step(dt) with one fractional argument advances only the engine. */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { S.step(a); render(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render()
+  },
+  script(t) {
+    if (t >= 2.6) tour.on = false
+    const c = side / 2
+    once('hold', t >= 3.0, () => press(c * 1.16, c * .86))
+    if (t > 3.6 && t < 5.4) { const u = (t - 3.6) / 1.8; hold.x = c * (1.16 - .3 * u); hold.y = c * (.86 + .3 * u); probeDirty = true }
+    once('let', t >= 5.6, () => release())
+    once('twin', t >= 6.3, () => flip('twin', true))
+    once('sacks', t >= 7.6, () => choose('sacks'))
+    once('euler', t >= 10.2, () => flip('euler', true))
+    once('back', t >= 12.4, () => { flip('twin', false); choose('ulam') })
+    once('eulerOff', t >= 15.2, () => flip('euler', false))
+  },
+  setCam(x, y, z) { tour.on = false; S.cam.x = x; S.cam.y = y; S.cam.z = z; view.tz = z },
+  pos(i) { return [S.CX[i], S.CY[i]] },
+  press, release, flip: (k, on) => { tour.on = false; flip(k, on) }, setCap: (v) => { tour.on = false; setCap(v) }, stopTour: () => { tour.on = false },
+  state() {
+    return {
+      N: S.N, nPrimes: S.nPrimes, current: S.current, morphing: !!S.morph, cam: { ...S.cam },
+      shown: view.shown, cap: view.cap, loupe: hold.r, lit: lit.length, litPrimes, probe: probeIdx,
+      threads: { ...TH }, eulerA: fadeIn.euler, hunted: hunt.done, touring: tour.on, hot: heat.reduce((a, v) => a + (v > .2 ? 1 : 0), 0),
+    }
+  },
+  inspect: () => ({ errors: errs.length }),
+}
+
+syncModes()
+sizePlate()
+fitTitle()
+showProbe()
+if (CAPTURING) { tick(1 / 60); render() } else { tick(1 / 60); render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

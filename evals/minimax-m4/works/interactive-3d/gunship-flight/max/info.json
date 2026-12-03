@@ -1,0 +1,18 @@
+{
+ "skill": "gunship-flight",
+ "title": "3D Vehicle Worlds",
+ "category": "interactive-3d",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 50.1,
+ "cost_usd": 0.7767,
+ "tokens": {
+  "input": 10439714,
+  "cached_input": 10359160,
+  "output": 62669,
+  "reasoning": 34702
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/gunship-flight"
+}

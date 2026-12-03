@@ -1,0 +1,18 @@
+{
+ "skill": "pointcloud-scan-condense",
+ "title": "Pointcloud Scan Condense",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 112.8,
+ "cost_usd": 0.8927,
+ "tokens": {
+  "input": 11257405,
+  "cached_input": 11170168,
+  "output": 85285,
+  "reasoning": 59323
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/pointcloud-scan-condense"
+}

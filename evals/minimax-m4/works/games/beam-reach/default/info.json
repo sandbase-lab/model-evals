@@ -1,0 +1,18 @@
+{
+ "skill": "beam-reach",
+ "title": "Beam Reach: A Windsurfing Physics Display",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 14.6,
+ "cost_usd": 0.2703,
+ "tokens": {
+  "input": 2547742,
+  "cached_input": 2502512,
+  "output": 35143,
+  "reasoning": 19783
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/beam-reach"
+}

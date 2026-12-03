@@ -1,0 +1,18 @@
+{
+ "skill": "slate-admin-console",
+ "title": "Slate admin console",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 26.8,
+ "cost_usd": 0.5044,
+ "tokens": {
+  "input": 5642110,
+  "cached_input": 5570252,
+  "output": 54319,
+  "reasoning": 31761
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/slate-admin-console"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "collatz-kelp-forest",
+ "title": "Collatz Kelp Forest",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.9,
+ "cost_usd": 0.2395,
+ "tokens": {
+  "input": 2107213,
+  "cached_input": 2054244,
+  "output": 30447,
+  "reasoning": 18145
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/collatz-kelp-forest"
+}

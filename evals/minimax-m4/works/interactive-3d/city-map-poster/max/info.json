@@ -1,0 +1,17 @@
+{
+ "skill": "city-map-poster",
+ "title": "City Map Poster",
+ "category": "interactive-3d",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 57.2,
+ "cost_usd": 0.6046,
+ "tokens": {
+  "input": 7402049,
+  "cached_input": 7346076,
+  "output": 62102,
+  "reasoning": 40858
+ },
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/city-map-poster"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "painterly-stroke-film",
+ "title": "Painterly Stroke Film",
+ "category": "social-media",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 31.8,
+ "cost_usd": 0.496,
+ "tokens": {
+  "input": 6039214,
+  "cached_input": 5973532,
+  "output": 46716,
+  "reasoning": 26718
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/painterly-stroke-film"
+}

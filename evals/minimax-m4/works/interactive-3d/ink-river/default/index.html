@@ -1,0 +1,763 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Ink River</title>
+<style>
+  :root {
+    --ink: #1d1410; --ink2: #7d6e58; --paper: #ece2cc; --card: #f6efdc;
+    --wash: #d3c19b; --teal: #0e5f66; --red: #a33b2b; --line: #cdbd9e;
+    --hair: rgba(29, 20, 16, .34);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body { background: var(--paper); color: var(--ink); font: 14px/1.5 Georgia, 'Times New Roman', serif;
+         display: flex; flex-direction: column; align-items: center; padding: 16px 14px 40px }
+  .plate { width: min(1100px, 100%) }
+
+  /* ── editorial masthead ── */
+  .eyebrow { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+             font: 10.5px 'Courier New', monospace; letter-spacing: .24em; text-transform: uppercase;
+             color: var(--ink2) }
+  .mast { position: relative; padding: 4px 214px 0 0; margin-top: 8px; min-height: 0 }
+  .over { display: block; font-style: italic; font-size: clamp(20px, 3.4vw, 40px); line-height: 1.1 }
+  .big  { display: block; font-size: clamp(44px, 8.4vw, 96px); line-height: .98; letter-spacing: -.015em;
+          font-weight: 400; white-space: nowrap }
+  .big .stop { color: var(--red) }
+  .subwrap { display: block; width: 100%; height: 44px; margin-top: 0; overflow: visible }
+  .subwrap path { fill: none; stroke: var(--line); stroke-width: 1 }
+  .subwrap text { font-family: Georgia, serif; font-style: italic; fill: var(--ink) }
+  .subwrap text.aside { fill: var(--ink2) }
+  .folio { list-style: none; position: absolute; right: 0; top: 12px; width: max-content; min-width: 148px; margin: 0;
+           border-left: 1px solid var(--hair); padding-left: 12px }
+  .folio li { display: flex; align-items: baseline; gap: 8px; padding: 4px 0;
+              opacity: 0; animation: rise .7s cubic-bezier(.2,.7,.1,1) both }
+  .folio .n { font: 9.5px 'Courier New', monospace; letter-spacing: .2em; color: var(--ink2);
+              width: 2.7em; flex: 0 0 auto }
+  .folio .name { font-size: 15px }
+  .folio .dots { flex: 1; height: 1px; align-self: center; margin-top: .4em; min-width: 8px;
+                 background: linear-gradient(90deg, var(--hair) 1px, transparent 1px) 0 0/6px 1px repeat-x }
+  .folio .verb { font-style: italic; font-size: 12px; color: var(--ink2); white-space: nowrap }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+
+  /* ── the sheet ── */
+  .rule { border: 0; height: 2.5px; background: var(--ink); margin: 12px 0 0 }
+  .card { background: var(--card); border: 1.5px solid var(--line); border-radius: 5px;
+          padding: 10px 14px 11px; margin-top: 10px }
+  .sheethead { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px }
+  .sheethead .fo { font: 10.5px 'Courier New', monospace; letter-spacing: .24em; color: var(--ink2) }
+  .sheethead .ti { font: 10.5px 'Courier New', monospace; letter-spacing: .18em; text-transform: uppercase;
+                   color: var(--ink2); flex: 1 }
+  .sheethead i.hr { width: 16px; height: 1px; background: var(--hair); align-self: center }
+  #stage { position: relative; height: 430px; border: 1px solid #d8c9a4; border-radius: 6px;
+           overflow: hidden; background:
+             radial-gradient(120% 90% at 50% 0%, rgba(255, 252, 238, .75), rgba(255, 252, 238, 0) 60%),
+             linear-gradient(180deg, #f4ecd7, #e7dbbc);
+           user-select: none; -webkit-user-select: none; touch-action: pan-y; cursor: default }
+  #stage text, #stage tspan { user-select: none; -webkit-user-select: none; pointer-events: none }
+  #stage svg { display: block; width: 100%; height: 100% }
+  text.it { font-family: Georgia, 'Times New Roman', serif; font-style: italic; fill: var(--ink) }
+  text.up { font-family: 'Courier New', monospace; letter-spacing: .18em; text-transform: uppercase; fill: var(--teal) }
+  text.sc { font-family: 'Courier New', monospace; letter-spacing: .2em; text-transform: uppercase;
+            fill: var(--ink2); font-size: 10px }
+  tspan.red { fill: var(--red); font-weight: 700 }
+  tspan.hid { opacity: 0 }
+  .ghost path, .ghost line, .ghost circle, .ghost ellipse { fill: none; stroke: var(--wash); stroke-width: 1 }
+  .fx path, .fx ellipse { fill: none; stroke: var(--red); stroke-width: 1 }
+
+  /* ── controls ── */
+  #ctrl { display: flex; gap: 14px; margin-top: 8px; align-items: baseline; flex-wrap: wrap }
+  button.act { appearance: none; border: 0; background: none; cursor: pointer; padding: 4px 2px;
+               font: 13.5px Georgia, serif; font-style: italic; color: var(--ink);
+               border-bottom: 1.5px solid var(--red) }
+  button.act:hover { color: var(--red) }
+  button.act.ghostb { border-bottom-color: var(--hair); color: var(--ink2) }
+  #modeTag { font: 10px 'Courier New', monospace; letter-spacing: .2em; text-transform: uppercase;
+             color: var(--ink2); margin-left: auto }
+  .foot { text-align: center; margin-top: 9px }
+  .foot hr { border: 0; height: 1px; background: var(--hair); width: min(100%, 480px); margin: 0 auto 8px }
+  .foot p { font-style: italic; font-size: 12.5px; color: var(--ink2) }
+  .colophon { margin-top: 10px; font-size: 10.5px; color: var(--ink2); letter-spacing: .06em;
+              border-top: 1px solid var(--line); padding-top: 7px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+
+  @media (max-width: 700px) {
+    .mast { padding-right: 0 }
+    .folio { position: static; width: 100%; min-width: 0; border-left: 0; padding-left: 0; margin-top: 12px;
+             display: flex; flex-wrap: wrap; gap: 0 22px }
+    .folio li { flex: 0 0 auto }
+    .folio .dots { display: none }
+    #stage { height: 380px }
+    .folio .name { font-size: 15px }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .folio li { animation: none; opacity: 1; transform: none }
+  }
+</style>
+</head>
+<body>
+<div class="plate">
+  <p class="eyebrow"><span id="kicker"></span><span id="pageNo"></span></p>
+
+  <div class="mast">
+    <h1 style="margin:0;font-weight:400"><span class="over" id="over"></span><span class="big" id="big"></span></h1>
+    <svg class="subwrap" id="sub" aria-hidden="true"><path id="subp" d=""/>
+      <text id="subT" font-size="19"><textPath href="#subp" id="subTP" startOffset="6"></textPath></text>
+      <text class="aside" id="subA" font-size="12"><textPath href="#subp" id="subAP" startOffset="58%"></textPath></text>
+    </svg>
+    <ol class="folio" id="folio"></ol>
+  </div>
+
+  <hr class="rule">
+  <div class="card">
+    <div class="sheethead"><span class="fo" id="foNum"></span><i class="hr"></i><span class="ti" id="plate"></span></div>
+    <div id="stage"><svg id="svg"></svg></div>
+    <div id="ctrl">
+      <button class="act" id="morph"></button>
+      <button class="act ghostb" id="replay"></button>
+      <span id="modeTag"></span>
+    </div>
+    <div class="foot"><hr><p id="note"></p></div>
+  </div>
+  <div class="colophon"><span id="colo-l"></span><span id="colo-r" class="hint"></span></div>
+</div>
+
+<script>
+/* ink-river — lines of type laid on curved paths, morphable to a
+ * plain reading column. The mechanism, rewritten:
+ *
+ *   tw(str, size) — text width per em, measured once and cached
+ *     (a hidden 100px sample element; w1 = len/100 → w = w1·size).
+ *   pathD(pts, ext) — a Catmull-Rom spline through the control points,
+ *     then a straight run-off of `ext` px along the last chord's
+ *     direction so the text never falls off the end of its path.
+ *   curve(pts) — an arclength table S[i]; at(s) bisects the table and
+ *     lerps inside the segment; out-of-range s extrapolates the end
+ *     chord. Text offset is startOffset in px along the path.
+ *   Line — a string + a shape (control points) + typography (size,
+ *     letter-spacing, startOffset, alpha) + a reveal counter and an
+ *     optional red range. setReveal(n) splits the string into tspans:
+ *     the visible prefix, the hidden tail, and the red span when it
+ *     overlaps. draw(m) morphs toward a plain layout: each control
+ *     point lerps to a horizontal row at the plain x/y, size/ls/so/alpha
+ *     lerp to the plain values.
+ *   Poem — a set of lines + a reveal clock + a morph clock.
+ *
+ * Assert layout math — arclength inversion, run-off length, reveal
+ * splitting, morph endpoints — never pixels.
+ */
+
+const TAU = Math.PI * 2
+const clamp = (v, a = 0, b = 1) => v < a ? a : (v > b ? b : v)
+const lerp = (a, b, t) => a + (b - a) * t
+
+/* Catmull-Rom through points + a straight run-off of `ext` px. */
+function pathD(pts, ext = 0) {
+  const n = pts.length, f = v => +v.toFixed(2)
+  let d = `M${f(pts[0][0])} ${f(pts[0][1])}`
+  if (n === 2) d += `L${f(pts[1][0])} ${f(pts[1][1])}`
+  else for (let i = 0; i < n - 1; i++) {
+    const a = pts[i - 1] || pts[i], b = pts[i], c = pts[i + 1], e = pts[i + 2] || c
+    d += `C${f(b[0] + (c[0] - a[0]) / 6)} ${f(b[1] + (c[1] - a[1]) / 6)} ` +
+      `${f(c[0] - (e[0] - b[0]) / 6)} ${f(c[1] - (e[1] - b[1]) / 6)} ${f(c[0])} ${f(c[1])}`
+  }
+  if (ext) {
+    const a = pts[n - 2], b = pts[n - 1]
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1
+    d += `L${f(b[0] + dx / l * ext)} ${f(b[1] + dy / l * ext)}`
+  }
+  return d
+}
+
+/* Arclength table + at(s) bisecting lookup with end extrapolation. */
+function curve(pts) {
+  const S = [0]
+  for (let i = 1; i < pts.length; i++) S[i] = S[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])
+  const len = S[S.length - 1], L = pts.length - 1
+  return {
+    pts, S, len,
+    at(s) {
+      if (s <= 0) { const a = pts[0], b = pts[1], l = S[1]; return [a[0] + (b[0] - a[0]) * s / l, a[1] + (b[1] - a[1]) * s / l] }
+      if (s >= len) { const a = pts[L - 1], b = pts[L], l = S[L] - S[L - 1], q = (s - len) / l; return [b[0] + (b[0] - a[0]) * q, b[1] + (b[1] - a[1]) * q] }
+      let lo = 0, hi = L
+      while (hi - lo > 1) { const m = (lo + hi) >> 1; if (S[m] <= s) lo = m; else hi = m }
+      const t = (s - S[lo]) / (S[hi] - S[lo])
+      return [lerp(pts[lo][0], pts[hi][0], t), lerp(pts[lo][1], pts[hi][1], t)]
+    },
+  }
+}
+
+/* A line of type on its own path. */
+class Line {
+  constructor(str, o = {}) {
+    this.str = str
+    this.cls = o.cls || 'it'
+    this.size = o.size || 16
+    this.ls = o.ls || 0          /* letter-spacing px */
+    this.alpha = o.alpha == null ? 1 : o.alpha
+    this.so = o.so || 0          /* startOffset px along the path */
+    this.red = o.red || null     /* [a,b) range tinted */
+    this.tail = o.tail || 0
+    this.pts = o.pts || [[0, 0], [10, 0]]
+    this.noExt = !!o.noExt
+    this.w1 = o.w1 != null ? o.w1 : str.length * .55  /* per-em width estimate if not measured */
+    this.plain = o.plain || null /* {x, y, size} morph target */
+    this.n = -1; this.raw = 0
+    this.setReveal(0)
+  }
+  get w() { return this.w1 * this.size }
+  setReveal(n) {
+    const s = this.str
+    this.raw = n
+    n = n > s.length ? s.length : n < 0 ? 0 : n | 0
+    /* re-split whenever red may have moved, not only when n changed */
+    if (n === this.n && this._redK === (this.red ? this.red.join(',') : '')) return this.segs
+    this.n = n
+    this._redK = this.red ? this.red.join(',') : ''
+    return this._split()
+  }
+  _split() {
+    /* tspan segmentation: visible prefix, hidden tail, red span. */
+    const cuts = [0, this.n, this.str.length]
+    if (this.red) cuts.push(this.red[0], this.red[1])
+    const c = [...new Set(cuts)].sort((a, b) => a - b)
+    this.segs = []
+    for (let i = 0; i < c.length - 1; i++) {
+      const a = c[i], b = c[i + 1]
+      if (b <= a) continue
+      this.segs.push({
+        text: this.str.slice(a, b),
+        hid: a >= this.n,
+        red: this.red && a >= this.red[0] && b <= this.red[1],
+      })
+    }
+    return this.segs
+  }
+  /* Morph toward the plain layout: q_i = lerp(pts_i → row, m). */
+  morphedPts(m) {
+    if (!this.plain || m <= 0) return this.pts
+    const N = this.pts.length, L = this.w1 * this.plain.size * 1.08 + 8
+    return this.pts.map((p, i) => [lerp(p[0], this.plain.x + L * i / (N - 1), m), lerp(p[1], this.plain.y, m)])
+  }
+  /* The rendered path at morph m: spline + run-off. */
+  d(m = 0) {
+    const pts = this.morphedPts(m)
+    const w = this.w1 * lerp(this.size, this.plain ? this.plain.size : this.size, m)
+    const ext = this.noExt ? (m === 0 ? 0 : w + 30) : w * .5 + 30
+    return pathD(pts, ext)
+  }
+  /* Effective typography at morph m. */
+  at(m = 0) {
+    const pl = this.plain
+    return {
+      size: pl ? lerp(this.size, pl.size, m) : this.size,
+      ls: pl ? this.ls * (1 - m) : this.ls,
+      so: pl ? this.so * (1 - m) : this.so,
+      alpha: pl ? lerp(this.alpha, 1, m) : this.alpha * (1 - m),
+    }
+  }
+}
+
+/* The piece: lines + reveal + morph clocks. */
+class Poem {
+  constructor(lines) {
+    this.lines = lines
+    this.m = 0; this.mTarget = 0
+    this.revealT = 0
+  }
+  /* reveal per line: cps chars/sec, staggered by index */
+  reveal(dt) {
+    this.revealT += dt
+    let done = true
+    this.lines.forEach((l, i) => {
+      const n = Math.max(0, this.revealT * 40 - i * 26)
+      l.setReveal(n)
+      if (n < l.str.length) done = false
+    })
+    return done
+  }
+  morphStep(dt) {
+    const k = this.mTarget ? 3.4 : 3.4
+    this.m += (this.mTarget - this.m) * (1 - Math.exp(-dt * k))
+    if (Math.abs(this.mTarget - this.m) < .004) this.m = this.mTarget
+    return this.m
+  }
+}
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "The Night Train — a poem set on the line",
+  "kicker": "a night-line broadside",
+  "pageNo": "one page · no stops",
+  "over": "The Night",
+  "big": "Train.",
+  "sub": "eight lines that keep no timetable",
+  "aside": "every line is a stretch of track",
+  "folio": [
+   [
+    "I",
+    "departure",
+    "leaves late"
+   ],
+   [
+    "II",
+    "junction",
+    "trades names"
+   ],
+   [
+    "III",
+    "tunnel",
+    "falls through"
+   ],
+   [
+    "IV",
+    "signal",
+    "goes out"
+   ],
+   [
+    "V",
+    "terminus",
+    "forgives it"
+   ]
+  ],
+  "caption": "rest a hand on the night; the drift slows beside it · read the timetable to set it flat",
+  "note": "set in a timetable hand on cream stock · one sheet, one journey",
+  "pull": "pulled off its route",
+  "plate": "the journey, shaped",
+  "colophon": "broadside no. 7 · set on the night line · printed at the last stop",
+  "lines": [
+   {
+    "t": "the night train leaves by the long way round",
+    "fx": "meander",
+    "s": 19
+   },
+   {
+    "t": "it keeps the shape of every curve the valley gives it",
+    "fx": "bend",
+    "s": 16
+   },
+   {
+    "t": "somewhere a switch throws and the rails trade names",
+    "fx": "hook",
+    "s": 16.5
+   },
+   {
+    "t": "nonstop",
+    "cls": "up",
+    "red": [
+     3,
+     7
+    ],
+    "fx": "level",
+    "s": 14
+   },
+   {
+    "t": "and the grade climbs out of the dark by degrees",
+    "fx": "rise",
+    "s": 17
+   },
+   {
+    "t": "every tunnel it falls into and leaves behind",
+    "red": [
+     6,
+     12
+    ],
+    "fx": "dip",
+    "s": 17
+   },
+   {
+    "t": "signals go out one by one behind it",
+    "fx": "fade",
+    "s": 18
+   },
+   {
+    "t": "and the terminus forgives the whole long way.",
+    "fx": "runout",
+    "s": 18
+   }
+  ],
+  "ui": {
+   "straighten": "read the timetable",
+   "unstraighten": "let it run",
+   "replay": "replay the departure",
+   "shaped": "on the line",
+   "plain": "timetable"
+  }
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = Object.values(BRIEFS).find(x => x.lang === LANGQ) || BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0]
+const $ = s => document.querySelector(s)
+document.documentElement.lang = BRIEF.lang || 'en'
+if (BRIEF.title) document.title = BRIEF.title
+window.__errs = window.__errs || []; addEventListener('error', e => window.__errs.push(String(e.message)))
+const L = BRIEF.lines
+$('#kicker').textContent = BRIEF.kicker || ''
+$('#pageNo').textContent = BRIEF.pageNo || ''
+$('#over').textContent = BRIEF.over || ''
+$('#big').innerHTML = ''
+{
+  const b = BRIEF.big || '', m = b.match(/^(.*?)([.。．,?？!！;；:：…—-]?)$/)
+  $('#big').textContent = m[1]
+  if (m[2]) { const s = document.createElement('span'); s.className = 'stop'; s.textContent = m[2]; $('#big').appendChild(s) }
+}
+$('#subT').querySelector('#subTP').textContent = BRIEF.sub || ''
+$('#subAP').textContent = BRIEF.aside || ''
+$('#foNum').textContent = '¶'
+$('#plate').textContent = BRIEF.plate || ''
+$('#colo-l').textContent = BRIEF.colophon || ''
+$('#colo-r').textContent = BRIEF.caption || ''
+$('#note').textContent = BRIEF.note || ''
+/* control words from the brief */
+const UI = BRIEF.ui || {}
+const U = (k, d) => UI[k] || d
+$('#morph').textContent = U('straighten', 'set it straight')
+$('#replay').textContent = U('replay', 'replay the write-in')
+$('#modeTag').textContent = U('shaped', 'shaped');
+
+/* folio index rows */
+(BRIEF.folio || []).forEach((f, i) => {
+  const li = document.createElement('li')
+  li.style.animationDelay = (1.1 + i * .13) + 's'
+  const mk = (c, t) => { const s = document.createElement('span'); s.className = c; s.textContent = t; return s }
+  li.append(mk('n', f[0]), mk('name', f[1]), mk('dots', ''), mk('verb', f[2]))
+  $('#folio').appendChild(li)
+})
+
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const NS = 'http://www.w3.org/2000/svg'
+const el = (n, a, p) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e }
+const svg = $('#svg'), stage = $('#stage')
+const defs = el('defs', {}, svg), gG = el('g', { class: 'ghost' }, svg), gL = el('g', {}, svg), gF = el('g', { class: 'fx' }, svg)
+
+/* pointer + decoration state (declared before layout: layout() initialises fx.rings) */
+const fx = { rings: null, src: null, pullLab: null, hold: 0, px: .5, py: .5, X: 0, Y: 0, down: false, dragging: false, wakeT: 0, splash: [] }
+
+/* hidden measurer for text width */
+const meas = el('text', { 'font-size': 100, opacity: 0 }, svg)
+const twCache = new Map()
+function tw(str, cls) {
+  const key = cls + '|' + str
+  let v = twCache.get(key)
+  if (v === undefined) {
+    meas.setAttribute('class', cls); meas.textContent = str
+    v = (meas.getComputedTextLength ? meas.getComputedTextLength() : str.length * 55) / 100
+    twCache.set(key, v)
+  }
+  return v
+}
+
+let W = 0, H = 0, lines = [], poem = null
+
+/* ── authored shapes: each line's path acts out its words ── */
+function shapeFor(kind, y, W, H, i) {
+  const M = Math.max(26, W * .07), span = W - 2 * M
+  switch (kind) {
+    case 'meander': /* the river forgets: a long loose wander */
+      return [[M, y], [M + span * .16, y - 22], [M + span * .34, y + 18], [M + span * .52, y - 24],
+              [M + span * .7, y + 14], [M + span * .86, y - 10], [W - M, y + 4]]
+    case 'bend':    /* carries the name in every bend: three dips */
+      return [[M, y - 4], [M + span * .14, y + 16], [M + span * .3, y - 14], [M + span * .48, y + 16],
+              [M + span * .66, y - 14], [M + span * .82, y + 12], [W - M, y]]
+    case 'hook':    /* where not to go: run flat, then kick away at the end */
+      return [[M, y], [M + span * .3, y + 3], [M + span * .58, y - 2], [M + span * .8, y + 2],
+              [W - M * 1.15, y + 10], [W - M, y + 26]]
+    case 'level':   /* still water: dead flat */
+      return [[W * .3, y], [W * .7, y]]
+    case 'rise':    /* the argument before moving on: climbs */
+      return [[M, y + 14], [M + span * .3, y + 6], [M + span * .62, y - 4], [W - M, y - 16]]
+    case 'dip':     /* the stone: drops mid-stream, climbs out */
+      return [[M, y - 4], [M + span * .2, y + 2], [M + span * .42, y + 26], [M + span * .58, y + 26],
+              [M + span * .78, y + 2], [W - M, y - 4]]
+    case 'fade':    /* no longer asks: sags gently to the right */
+      return [[M, y - 8], [M + span * .35, y], [M + span * .7, y + 10], [W - M, y + 16]]
+    case 'runout':  /* the mouth: eases flat and wide */
+      return [[M, y - 10], [M + span * .25, y - 2], [M + span * .55, y + 4], [W - M, y + 6]]
+    default:
+      return [[M, y], [W - M, y]]
+  }
+}
+
+/* ghost guides: offset pencil traces around the live line + bank ticks */
+function ghostsFor(ln, i) {
+  const pts = ln.pts
+  const off = k => pts.map(p => [p[0], p[1] + k])
+  /* two under-traces: a close pencil line and a fainter far bank */
+  ln.ghost = el('path', { d: pathD(off(ln.size * .5 + 5), 0) }, gG)
+  ln.ghost2 = el('path', { d: pathD(off(ln.size * .5 + 13), 0), 'stroke-dasharray': '1 5' }, gG)
+  /* two small bank ticks at the path's ends */
+  const a = pts[0], b = pts[pts.length - 1]
+  ln.tick0 = el('line', { x1: a[0] - 8, y1: a[1] + 5, x2: a[0] + 2, y2: a[1] + 5 }, gG)
+  ln.tick1 = el('line', { x1: b[0] - 2, y1: b[1] + 5, x2: b[0] + 8, y2: b[1] + 5 }, gG)
+}
+
+function layout() {
+  const r = stage.getBoundingClientRect()
+  W = Math.round(r.width); H = Math.round(r.height)
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`)
+  gL.textContent = ''; gG.textContent = ''; gF.textContent = ''; defs.textContent = ''
+  lines = []
+  const n = L.length, top = H * .1, bot = H * .92
+  /* one scale for every line so the type always fits the stage and the
+   * hierarchy holds: the widest line may take at most 92% of the span */
+  const fit = Math.min(1, ...L.map(t => (W - 2 * Math.max(26, W * .07)) * .92 / (tw(t.t, t.cls || 'it') * (t.s || 17))))
+  L.forEach((t, i) => {
+    const y = lerp(top, bot, n > 1 ? i / (n - 1) : .5)
+    const pts = shapeFor(t.fx, y, W, H, i).map(p => [p[0], y + (p[1] - y) * fit])
+    const ln = new Line(t.t, {
+      size: (t.s || 17) * fit, ls: t.ls || 0, so: 0,
+      cls: t.cls || 'it', red: t.red, alpha: 1,
+      pts, plain: { x: W * .16, y: lerp(H * .1, H * .9, n > 1 ? i / (n - 1) : .5), size: Math.max(11, (t.s || 17) * fit - 2) },
+      w1: 0,
+    })
+    ln.fx = t.fx
+    ln.dir = 1
+    ln.w1 = tw(t.t, ln.cls)
+    ln.path = el('path', { id: 'lp' + i, fill: 'none' }, defs)
+    ln.text = el('text', { class: ln.cls }, gL)
+    ln.tp = el('textPath', { href: '#lp' + i }, ln.text)
+    ln.base = pts.map(p => p.slice())      /* live control points the sway wanders */
+    ln.home = pts.map(p => p.slice())      /* authored shape, the resting shape */
+    ln.pull = pts.map(() => [0, 0])        /* per-control-point drag displacement */
+    ln.dragW = pts.map((p, k) => 0)        /* gaussian weight, set on pull */
+    ghostsFor(ln, i)
+    lines.push(ln)
+  })
+  /* ripple rings + a drifting start point marker + a drag caption + margin ticks */
+  fx.rings = [0, 1].map(() => el('ellipse', { rx: 4, ry: 2, opacity: 0 }, gF))
+  fx.src = el('circle', { r: 2, opacity: .55 }, gG)
+  fx.pullLab = el('text', { class: 'sc', 'text-anchor': 'middle', opacity: 0 }, gF)
+  /* folio ticks along the right margin, one per line */
+  const tx = W - 7
+  L.forEach((t, i) => {
+    const y = lerp(H * .1, H * .92, L.length > 1 ? i / (L.length - 1) : .5)
+    el('line', { x1: tx, y1: y - 5, x2: tx, y2: y + 5 }, gG)
+    el('line', { x1: tx - 4, y1: y, x2: tx, y2: y }, gG)
+  })
+  /* a relayout rebuilds the lines: hand them to the poem and re-apply the
+   * reveal clock, so the written text survives a resize */
+  if (poem) { poem.lines = lines; poem.reveal(0) }
+}
+layout()
+addEventListener('resize', () => { layout(); draw() })
+
+poem = new Poem(lines)
+
+/* ── pointer: hold slows the drift, drag pulls the water ── */
+let last = performance.now(), T = 0
+
+function stagePos(e) {
+  const r = stage.getBoundingClientRect()
+  return [clamp((e.clientX - r.left) / r.width), clamp((e.clientY - r.top) / r.height), e.clientX - r.left, e.clientY - r.top]
+}
+stage.addEventListener('pointerdown', e => {
+  const [px, py, X, Y] = stagePos(e)
+  fx.down = true; fx.dragging = false; fx.px = px; fx.py = py; fx.X = X; fx.Y = Y
+  stage.setPointerCapture && stage.setPointerCapture(e.pointerId)
+})
+stage.addEventListener('pointermove', e => {
+  const [px, py, X, Y] = stagePos(e)
+  fx.px = px; fx.py = py; fx.X = X; fx.Y = Y
+  if (fx.down) fx.dragging = true
+})
+const release = () => {
+  fx.down = false; fx.dragging = false
+  /* keep a fading pull shadow so the release frame still shows the hand's wake */
+  fx.wakeT = .9
+}
+stage.addEventListener('pointerup', release)
+stage.addEventListener('pointercancel', release)
+stage.addEventListener('contextmenu', e => e.preventDefault())
+
+/* pull control points of the two nearest lines toward the pointer. After
+ * release a short wake (fx.wakeT) keeps the deformation easing back so the
+ * answer to a drag is visible even in the frame right after pointer-up. */
+function applyPulls(dt) {
+  if (fx.wakeT > 0) fx.wakeT = Math.max(0, fx.wakeT - dt)
+  for (const ln of lines) {
+    if (fx.dragging) {
+      /* weight per control point: gaussian around pointer x */
+      const sig = W * .16
+      for (let k = 0; k < ln.base.length; k++) {
+        const p = ln.base[k]
+        const dx = fx.X - p[0], dy = fx.Y - p[1]
+        const d2 = dx * dx + dy * dy
+        ln.dragW[k] = Math.exp(-d2 / (2 * sig * sig))
+      }
+    } else for (let k = 0; k < ln.dragW.length; k++) ln.dragW[k] *= Math.exp(-dt * (fx.wakeT > 0 ? 1.6 : 4))
+    for (let k = 0; k < ln.pull.length; k++) {
+      const w = ln.dragW[k] || 0
+      const tx = w ? (fx.X - ln.home[k][0]) * w * .9 : 0
+      const ty = w ? (fx.Y - ln.home[k][1]) * w * .9 : 0
+      const snap = fx.wakeT > 0 && !fx.dragging ? 2.2 : (w ? 9 : 5)
+      ln.pull[k][0] += (tx - ln.pull[k][0]) * (1 - Math.exp(-dt * snap))
+      ln.pull[k][1] += (ty - ln.pull[k][1]) * (1 - Math.exp(-dt * snap))
+      ln.pts[k] = [ln.base[k][0] + ln.pull[k][0], ln.base[k][1] + ln.pull[k][1]]
+    }
+    if (ln.ghost) {
+      const off = k => ln.pts.map(p => [p[0], p[1] + k])
+      ln.ghost.setAttribute('d', pathD(off(ln.size * .5 + 5), 0))
+      ln.ghost2.setAttribute('d', pathD(off(ln.size * .5 + 13), 0))
+    }
+  }
+}
+
+function draw() {
+  const m = poem.m
+  for (const ln of lines) {
+    ln.path.setAttribute('d', ln.d(m))
+    const a = ln.at(m)
+    ln.text.setAttribute('font-size', a.size.toFixed(2))
+    ln.tp.setAttribute('startOffset', a.so.toFixed(2))
+    ln.text.style.letterSpacing = a.ls ? a.ls + 'px' : ''
+    ln.text.style.opacity = a.alpha.toFixed(2)
+    ln.tp.textContent = ''
+    for (const sg of ln.setReveal(ln.raw)) {
+      const ts = el('tspan', {}, ln.tp)
+      ts.textContent = sg.text
+      if (sg.red) ts.setAttribute('class', 'red')
+      if (sg.hid) ts.setAttribute('class', (sg.red ? 'red ' : '') + 'hid')
+    }
+    /* ghost + ticks fade as the line goes plain */
+    const go = (1 - m).toFixed(2)
+    if (ln.ghost) { ln.ghost.setAttribute('opacity', go); ln.ghost2.setAttribute('opacity', (go * .7).toFixed(2)) }
+    if (ln.tick0) { ln.tick0.setAttribute('opacity', go); ln.tick1.setAttribute('opacity', go) }
+  }
+  if (fx.src) fx.src.setAttribute('opacity', (.55 * (1 - m)).toFixed(2))
+}
+
+/* splash rings + source dot + drift */
+function drawFx(dt) {
+  /* hold anywhere on the water: the current slows locally — visualised as rings */
+  const want = fx.down && !fx.dragging ? 1 : 0
+  fx.hold += (want - fx.hold) * (1 - Math.exp(-dt * 6))
+  if (want && Math.random() < dt * 4) fx.splash.push({ x: fx.X, y: fx.Y, t: 0 })
+  fx.splash = fx.splash.filter(s => (s.t += dt) < 1.3)
+  /* the hand's wake writes a soft caption where it pulled the water */
+  const hov = (fx.down || fx.dragging || fx.wakeT > 0) ? Math.min(1, fx.hold * 1.6 + (fx.dragging ? .9 : fx.wakeT)) : 0
+  if (fx.pullLab) {
+    fx.pullLab.setAttribute('x', fx.X.toFixed(1)); fx.pullLab.setAttribute('y', (fx.Y - 14).toFixed(1))
+    fx.pullLab.setAttribute('opacity', (hov * .9).toFixed(2))
+    fx.pullLab.textContent = (fx.dragging || fx.wakeT > 0) ? (BRIEF.pull || '') : ''
+  }
+  fx.rings.forEach((r, i) => {
+    const s = fx.splash[fx.splash.length - 1 - i]
+    if (!s) { r.setAttribute('opacity', 0); return }
+    const k = s.t / 1.3, rr = 5 + 34 * (1 - Math.pow(1 - k, 3))
+    r.setAttribute('cx', s.x.toFixed(1)); r.setAttribute('cy', s.y.toFixed(1))
+    r.setAttribute('rx', rr.toFixed(1)); r.setAttribute('ry', (rr * .38).toFixed(1))
+    r.setAttribute('opacity', ((1 - k) * .8).toFixed(2))
+  })
+  /* source dot rides the top line's start */
+  const l0 = lines[0]
+  if (l0 && l0.pts[0]) { fx.src.setAttribute('cx', l0.pts[0][0] - 6); fx.src.setAttribute('cy', l0.pts[0][1] - 4) }
+}
+
+function tick(dt) {
+  T += dt
+  poem.reveal(dt); poem.morphStep(dt)
+  /* breathing sway: control points wander a little around home, so the
+   * water visibly moves even before the reader touches it; hold/drag damps it */
+  const calm = 1 - fx.hold * .8
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i]
+    for (let k = 1; k < ln.base.length - 1; k++) {
+      const sway = RM ? 0 : Math.sin(T * .55 + i * 1.7 + k * 2.3) * 3.2 * calm
+      ln.base[k][1] = ln.home ? ln.home[k][1] + sway : ln.base[k][1]
+    }
+  }
+  /* drift: every line's text slides slowly along its own path; hold damps it.
+   * Travel is capped by that line's own arclength — curve() over its control
+   * points, which is shorter than the spline drawn through them — so the text
+   * can never run off either end of its path; the current eddies back instead. */
+  const slow = (1 - fx.hold * .82) * (RM ? 0 : 1)
+  for (const ln of lines) {
+    const rate = ln.fx === 'level' ? 4 : 7
+    const cap = Math.max(0, (curve(ln.pts).len - ln.w) * .5)
+    ln.so = clamp((ln.so || 0) + rate * slow * (ln.dir || 1) * dt, 0, cap)
+    if (ln.so >= cap) ln.dir = -1
+    else if (ln.so <= 0) ln.dir = 1
+  }
+  applyPulls(dt)
+  draw()
+  drawFx(dt)
+}
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now
+  tick(dt)
+  requestAnimationFrame(frame)
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (!CAPTURING) requestAnimationFrame(frame)
+
+$('#morph').addEventListener('click', () => {
+  poem.mTarget = 1 - poem.mTarget
+  $('#morph').textContent = poem.mTarget ? U('unstraighten', 'return it to the water') : U('straighten', 'set it straight')
+  $('#modeTag').textContent = poem.mTarget ? U('plain', 'plain') : U('shaped', 'shaped')
+})
+$('#replay').addEventListener('click', () => { poem.revealT = 0 })
+
+/* the title writes itself in */
+{
+  const s = BRIEF.sub || ''
+  const tp = $('#subTP')
+  if (RM) tp.textContent = s
+  else {
+    tp.textContent = ''
+    let n = 0
+    const step = () => { n++; tp.textContent = s.slice(0, n); if (n < s.length) setTimeout(step, 34) }
+    setTimeout(step, 500)
+  }
+}
+
+/* sub wave under the masthead */
+function subwave() {
+  const el2 = $('#sub'), w = el2.parentNode.clientWidth || 600
+  el2.setAttribute('viewBox', `0 0 ${w} 44`)
+  const pts = []
+  for (let x = -4; x <= w + 8; x += 18) pts.push([x, 28 - 9 * Math.sin(x / Math.max(280, w * .5) * TAU + .8) * (1 + .22 * Math.sin(x / 610))])
+  $('#subp').setAttribute('d', pathD(pts, 0))
+  /* the aside starts after the sub line; it steps aside when there is no room */
+  const probe = (cls, size, str) => {
+    const t = el('text', { 'font-size': size, opacity: 0 }, el2)
+    if (cls) t.setAttribute('class', cls)
+    t.textContent = str
+    const w = t.getComputedTextLength ? t.getComputedTextLength() : str.length * size * .5
+    t.remove()
+    return w
+  }
+  const subW = probe('', 19, BRIEF.sub || ''), aW = probe('aside', 12, BRIEF.aside || '')
+  const start = Math.max(w * .58, 6 + subW + 18)
+  $('#subAP').setAttribute('startOffset', start.toFixed(1))
+  $('#subA').setAttribute('opacity', start + aW < w - 4 ? 1 : 0)
+}
+subwave(); addEventListener('resize', subwave)
+
+window.__scene = {
+  lines: () => lines, poem, curve, pathD, tw, fx,
+  morph: () => $('#morph').click(), replay: () => $('#replay').click(),
+  setReveal: (i, n) => { lines[i].setReveal(n); draw() },
+  state: () => ({ m: poem.m, target: poem.mTarget, lines: lines.length }),
+  // deterministic capture contract used by the Lab cover recorder (dt in seconds)
+  ready: true,
+  slug: 'ink-river',
+  cover: { fps: 24, frames: 288, posterAt: 5.5 },
+  script(s) {
+    /* a hand drifts across the water holding the current back (0–5 s), releases,
+     * then the poem is set flat at ~8 s and returned to the water at ~10.5 s */
+    const r = stage.getBoundingClientRect()
+    const u = Math.min(1, s / 5)
+    const px = .15 + .7 * u, py = .30 + .16 * Math.sin(s * 1.1)
+    fx.px = px; fx.py = py; fx.X = px * r.width; fx.Y = py * r.height
+    fx.down = s < 5; fx.dragging = s < 5 && u > .04
+    if (s < 5) fx.wakeT = 0
+    const want = s >= 8 && s < 10.5 ? 1 : 0
+    if (poem.mTarget !== want) $('#morph').click()
+  },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) tick(dt) },
+  inspect: () => ({ errors: window.__errs?.length ?? 0 }),
+}
+</script>
+</body>
+</html>

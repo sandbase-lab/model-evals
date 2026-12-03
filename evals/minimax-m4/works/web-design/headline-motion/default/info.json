@@ -1,0 +1,18 @@
+{
+ "skill": "headline-motion",
+ "title": "Headline Motion",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 16.0,
+ "cost_usd": 0.3065,
+ "tokens": {
+  "input": 1987495,
+  "cached_input": 1951384,
+  "output": 58092,
+  "reasoning": 45658
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/headline-motion"
+}

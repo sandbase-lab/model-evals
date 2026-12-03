@@ -1,0 +1,18 @@
+{
+ "skill": "grave-rite",
+ "title": "Grave Rite: A Spell-Arc Boneyard Defence Game",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 13.7,
+ "cost_usd": 0.328,
+ "tokens": {
+  "input": 2840302,
+  "cached_input": 2770156,
+  "output": 43036,
+  "reasoning": 22755
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/grave-rite"
+}

@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1280, height=720" />
+<title>Tulips on the incoming tide</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1280px; height: 720px; overflow: hidden; background: #1d1810; }
+  #world { position: absolute; inset: 0; display: block; width: 1280px; height: 720px; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="12"
+     data-width="1280" data-height="720" data-fps="24">
+  <canvas id="world" class="clip" data-start="0" data-duration="12" data-track-index="0"
+          width="1280" height="720"></canvas>
+</div>
+<script>window.__SHEET__ = {"id":"tidewater-tulips","title":{"en":"Tulips on the incoming tide"},"width":1280,"height":720,"fps":24,"seed":4471,"lang":"en","duration":12,"palette":"classic","maxLen":3.2,"cam":[{"t":0,"x":640,"y":360,"z":1.06},{"t":2.6,"x":640,"y":360,"z":1.15},{"t":5.6,"x":666.67,"y":313.33,"z":1.34},{"t":8.4,"x":640,"y":360,"z":1.17},{"t":11,"x":640,"y":360,"z":1.02},{"t":12,"x":640,"y":360,"z":1.08}],"ground":{"count":300,"t0":0.05,"t1":2.2,"rMin":16,"rMax":38.67,"colors":["indigo","teal","sky","slate","indigo","sand","teal","cream","indigo","sky","slate","indigo"]},"eyes":{"count":190,"t0":2.25,"t1":2.7,"rMin":2,"rMax":6.67},"rakes":[{"t0":2.75,"dur":1,"S":58.67,"off":17.33,"a":44,"l":14.67,"vertical":true},{"t0":3.55,"dur":0.7,"S":30.67,"off":8,"a":13.33,"l":8,"vertical":false}],"waves":[{"t0":4.05,"dur":0.7,"A":9.33,"L":213.33,"ph":0.7,"vertical":false},{"t0":4.25,"dur":0.6,"A":5.33,"L":140,"ph":2.1,"vertical":true}],"pulls":[{"x":253.33,"y":560,"mx":0.94,"my":-0.34,"a":52,"l":17.33,"t0":7.9,"dur":0.9},{"x":1040,"y":586.67,"mx":-0.9,"my":-0.43,"a":42.67,"l":16,"t0":8.15,"dur":0.8}],"flowers":[{"x":673.33,"y":240,"t0":4.9,"r0":24,"ri":16.67,"rings":["ochre","red","cream","red","cream","ochre","cream","red","ink","cream","red","cream","teal","cream","red","ochre","cream","red","cream","ink","cream"],"stem":{"y0":320,"y1":513.33,"step":16,"r":6,"leaves":[{"dx":-44,"y":400,"r":17.33},{"dx":45.33,"y":440,"r":16}]},"pulls":[{"t0":6.3,"dur":0.8,"my":1,"a":180,"l":10.67},{"t0":7,"dur":0.45,"dx":-44,"dy":160,"mx":-0.6,"my":-0.8,"a":34.67,"l":8},{"t0":7.1,"dur":0.45,"dx":45.33,"dy":200,"mx":0.6,"my":-0.8,"a":34.67,"l":8}]},{"x":373.33,"y":313.33,"t0":5.15,"r0":14.67,"ri":10.67,"rings":["teal","cream","ochre","cream","red","cream","ink","cream","red"],"pulls":[{"t0":6.5,"dur":0.6,"my":-1,"a":86.67,"l":6.67}]},{"x":993.33,"y":346.67,"t0":5.3,"r0":13.33,"ri":10,"rings":["red","cream","ochre","cream","red","cream","ink","cream","red"],"stem":{"y0":393.33,"y1":480,"step":14.67,"r":5.33,"leaves":[]},"pulls":[{"t0":6.75,"dur":0.6,"my":1,"a":80,"l":6.67}]},{"x":220,"y":466.67,"t0":5.45,"r0":12,"ri":8.67,"rings":["ochre","cream","teal","cream","red","cream","ink","cream","ochre"],"pulls":[{"t0":6.95,"dur":0.55,"my":1,"a":73.33,"l":6}]}],"audio":"synthetic"};</script>
+<script src="vendor/gsap.min.js"></script>
+<script>/* ebru-paper-marbling engine — window.EBR
+ *
+ * Forward marbling simulation (Jaffer & Lu transforms) on floated-pigment
+ * polygons, rendered onto laid paper. A sheet declares drops, rakes,
+ * ring-drop flowers and stylus pulls; the engine replays them over time.
+ *
+ *   drop   p' = c + (p-c)·sqrt(1 + r²/|p-c|²)      — ink drop shoves earlier colour
+ *   tine   p' = p + α·λ/(d+λ)·M                    — stylus line drags along itself
+ *   comb   periodic tines every S px, alternating direction
+ *   wave   p' = p + A·sin(other/L·2π + ph)         — a soft swirl
+ *
+ * init(sheet, canvas) → { paint(t) } ; cues(sheet) → foley cue list.
+ */
+(function () {
+  const TAU = Math.PI * 2
+
+  // ---------- tiny seeded rng / noise ----------
+  function rng(seed) {
+    let s = (seed >>> 0) || 1
+    const f = () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 }
+    f.range = (a, b) => a + (b - a) * f()
+    f.chance = (p) => f() < p
+    f.pick = (arr) => arr[Math.floor(f() * arr.length) % arr.length]
+    return f
+  }
+  function makeNoise(seed) {
+    const r = rng(seed)
+    const perm = new Uint8Array(512)
+    const p = new Uint8Array(256)
+    for (let i = 0; i < 256; i++) p[i] = i
+    for (let i = 255; i > 0; i--) { const j = Math.floor(r() * (i + 1)); const t = p[i]; p[i] = p[j]; p[j] = t }
+    for (let i = 0; i < 512; i++) perm[i] = p[i & 255]
+    const fade = (t) => t * t * (3 - 2 * t)
+    const val = (ix, iy) => perm[(ix & 255) + perm[iy & 255]] / 255
+    function n2(x, y) {
+      const ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy
+      const a = val(ix, iy), b = val(ix + 1, iy), c = val(ix, iy + 1), d = val(ix + 1, iy + 1)
+      const u = fade(fx), v = fade(fy)
+      return (a + (b - a) * u) * (1 - v) + (c + (d - c) * u) * v - 0.5
+    }
+    function fbm2(x, y, oct) {
+      let s = 0, amp = 1, f = 1, tot = 0
+      for (let i = 0; i < oct; i++) { s += n2(x * f, y * f) * amp; tot += amp; amp *= 0.5; f *= 2 }
+      return s / tot
+    }
+    return { n2, fbm2 }
+  }
+
+  const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v)
+  const ease = {
+    out: (t) => 1 - Math.pow(1 - clamp(t), 3),
+    inOut: (t) => { t = clamp(t); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2 },
+    back: (t) => { t = clamp(t); const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2) },
+  }
+  const hex = (h) => { h = h.replace('#', ''); return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)] }
+  const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+  const mix = (a, b, t) => { const A = hex(a), B = hex(b); return [A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * t, A[2] + (B[2] - A[2]) * t] }
+
+  // ---------- palettes ----------
+  const PALS = {
+    classic: { // cream bath, indigo/ochre/red
+      bath: '#e7dcc0', ground: ['indigo', 'sand', 'sky', 'indigo', 'cream', 'teal', 'indigo', 'slate', 'sky', 'indigo', 'sand', 'ochre'],
+      colors: {
+        indigo: '#1d2a5e', red: '#a6252b', ochre: '#d89c2c', teal: '#21807c', cream: '#efe3c4',
+        ink: '#1b1d27', slate: '#3f5470', rose: '#cf6f5e', sky: '#7ea6c4', sand: '#d9bf86', green: '#4f6b3a',
+      },
+    },
+    dusk: { // dark ink bath, rose/gold/cream
+      bath: '#241d20', ground: ['rose', 'ochre', 'cream', 'slate', 'rose', 'sand', 'ochre', 'cream', 'rose', 'teal', 'ochre', 'cream'],
+      colors: {
+        indigo: '#3f5470', red: '#d4544a', ochre: '#e0a83c', teal: '#3fa39c', cream: '#f2e7cc',
+        ink: '#efe6d4', slate: '#6b7d94', rose: '#cf6f5e', sky: '#8fb4cf', sand: '#d9bf86', green: '#7a9455',
+      },
+    },
+  }
+
+  // ---------- forward transforms ----------
+  const T = {
+    drop: (o) => (x, y) => { const dx = x - o.x, dy = y - o.y, d2 = dx * dx + dy * dy + 1e-9, f = Math.sqrt(1 + (o.r * o.r) / d2); return [o.x + dx * f, o.y + dy * f] },
+    tine: (o) => (x, y) => { const d = Math.abs((x - o.x) * -o.my + (y - o.y) * o.mx), z = (o.a * o.l) / (d + o.l); return [x + z * o.mx, y + z * o.my] },
+    comb: (o) => (x, y) => { const u = o.vertical ? x : y, dv = combShift(u, o); return o.vertical ? [x, y + dv] : [x + dv, y] },
+    wave: (o) => (x, y) => o.vertical ? [x, y + o.A * Math.sin((x / o.L) * TAU + o.ph)] : [x + o.A * Math.sin((y / o.L) * TAU + o.ph), y],
+  }
+  function combShift(u, o) {
+    const j0 = Math.round((u - o.off) / o.S)
+    let s = 0
+    for (let j = j0 - 3; j <= j0 + 3; j++) { const d = Math.abs(u - (o.off + j * o.S)); s += ((j & 1) ? -1 : 1) * (o.a * o.l) / (d + o.l) }
+    return s
+  }
+
+  // adaptive re-subdivision: move every vertex, splitting edges whose image exceeds maxLen
+  function applyOp(polys, f, maxLen, W, H) {
+    for (const P of polys) {
+      if (P.dead) continue
+      const src = P.pts, out = [], n = src.length / 2
+      const tp = new Array(n)
+      for (let i = 0; i < n; i++) tp[i] = f(src[i * 2], src[i * 2 + 1])
+      const push = (ax, ay, bx, by, A, B, depth) => {
+        const ddx = B[0] - A[0], ddy = B[1] - A[1]
+        if (depth < 5 && ddx * ddx + ddy * ddy > maxLen * maxLen) {
+          const mx = (ax + bx) / 2, my = (ay + by) / 2, M = f(mx, my)
+          push(ax, ay, mx, my, A, M, depth + 1)
+          push(mx, my, bx, by, M, B, depth + 1)
+        } else out.push(A[0], A[1])
+      }
+      for (let i = 0; i < n; i++) {
+        const j = (i + 1) % n
+        push(src[i * 2], src[i * 2 + 1], src[j * 2], src[j * 2 + 1], tp[i], tp[j], 0)
+      }
+      P.pts = out
+      let minx = 1e9, maxx = -1e9, miny = 1e9, maxy = -1e9
+      for (let i = 0; i < out.length; i += 2) { const x = out[i], y = out[i + 1]; if (x < minx) minx = x; if (x > maxx) maxx = x; if (y < miny) miny = y; if (y > maxy) maxy = y }
+      const mx = Math.max(W, H) * 0.18
+      if (minx > W + mx || maxx < -mx || miny > H + mx || maxy < -mx) P.dead = true
+    }
+  }
+  function circle(x, y, r) {
+    const n = Math.max(48, Math.min(360, Math.round((TAU * r) / 3)))
+    const pts = []
+    for (let i = 0; i < n; i++) { const a = (i / n) * TAU; pts.push(x + Math.cos(a) * r, y + Math.sin(a) * r) }
+    return pts
+  }
+
+  // ---------- paper ----------
+  function paperTex(W, H, seed) {
+    const c = document.createElement('canvas'); c.width = W; c.height = H
+    const ctx = c.getContext('2d'), img = ctx.createImageData(W, H), d = img.data
+    const nz = makeNoise(seed * 7 + 3), nz2 = makeNoise(seed * 7 + 11), cn = makeNoise(seed * 7 + 47), r = rng(seed * 13 + 9)
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const sp = nz.n2(x * 0.08, y * 0.08) * 0.5 + nz2.n2(x * 0.35, y * 0.35) * 0.5
+      const laid = (x % 3 === 0 ? -0.025 : 0) + ((x + 9) % 64 < 1.5 ? -0.03 : 0)
+      const cock = cn.fbm2(x * 0.0044, y * 0.0044, 3) * 0.11 + cn.fbm2(x * 0.0044 + 7, y * 0.0044, 3) * 0.035
+      const k = clamp(0.93 + sp * 0.07 + laid + cock + (r() - 0.5) * 0.04, 0, 1)
+      const o = (y * W + x) * 4; d[o] = d[o + 1] = d[o + 2] = 255 * k; d[o + 3] = 255
+    }
+    ctx.putImageData(img, 0, 0); return c
+  }
+  function cockle(W, H, seed) {
+    const cn = makeNoise(seed * 7 + 47), sw = Math.max(4, Math.round(W / 8)), sh = Math.max(4, Math.round(H / 8))
+    const lay = document.createElement('canvas'); lay.width = sw; lay.height = sh
+    const lc = lay.getContext('2d'), li = lc.createImageData(sw, sh)
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const v = cn.fbm2(x * 0.035, y * 0.035, 3), o = (y * sw + x) * 4
+      li.data[o] = li.data[o + 1] = li.data[o + 2] = v > 0 ? 255 : 0; li.data[o + 3] = Math.min(255, Math.abs(v) * 110)
+    }
+    lc.putImageData(li, 0, 0); return lay
+  }
+  // pigment granulation tile per colour — the floated paint never fills flat
+  function grainTile() {
+    const S = 512, g = new Float32Array(S * S)
+    const nz = makeNoise(17), r = rng(23)
+    const w = (x, y, f) => nz.n2(x * f, y * f * 0.42)
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
+      const fx = x / S, fy = y / S
+      const n = (xx, yy) => w(xx, yy, 0.5) * 0.6 + nz.n2(xx * 0.09 + 40, yy * 0.05) * 0.4
+      const v = n(x, y) * (1 - fx) * (1 - fy) + n(x - S, y) * fx * (1 - fy) + n(x, y - S) * (1 - fx) * fy + n(x - S, y - S) * fx * fy
+      g[y * S + x] = clamp(0.9 + (v * 1.6 + (r() - 0.5) * 0.5) * 0.16, 0, 1.05)
+    }
+    return g
+  }
+  function pigment(ctx, col) {
+    const key = 'p_' + col
+    if (ctx.__pat && ctx.__pat[key]) return ctx.__pat[key]
+    ctx.__pat = ctx.__pat || {}
+    const S = 512, g = grainTile(), c3 = hex(col)
+    const cv = document.createElement('canvas'); cv.width = S; cv.height = S
+    const c = cv.getContext('2d'), img = c.createImageData(S, S), d = img.data
+    for (let i = 0; i < S * S; i++) { const k = g[i]; d[i * 4] = Math.min(255, c3[0] * k); d[i * 4 + 1] = Math.min(255, c3[1] * k); d[i * 4 + 2] = Math.min(255, c3[2] * k); d[i * 4 + 3] = 255 }
+    c.putImageData(img, 0, 0)
+    return (ctx.__pat[key] = ctx.createPattern(cv, 'repeat'))
+  }
+
+  const rimCache = {}, haloCache = {}
+  const rimOf = (col) => rimCache[col] || (rimCache[col] = rgba(hex(col).map((v) => v * 0.66), 0.72))
+  const haloOf = (col) => haloCache[col] || (haloCache[col] = rgba(mix(col, '#fff6e2', 0.35), 0.38))
+
+  // ---------- sheet → per-frame replay ----------
+  // ops: [{type:'drop',x,y,r,col,t0,dur},{type:'rake',...,t0,dur},{type:'wave',...},{type:'tine',...},{type:'rings',...},{type:'pull',...}]
+  // Every frame rebuilds `polys` from scratch at time t — deterministic, no state to sync.
+  function compile(sheet) {
+    const W = sheet.width, H = sheet.height, seed = sheet.seed ?? 21
+    const pal = PALS[sheet.palette] || PALS.classic
+    const r = rng(seed)
+    const ops = []
+
+    // ground: `ground.count` battal drops sprinkled over `ground.t0..t1`
+    const g = sheet.ground || {}
+    const gCount = g.count ?? 240, gT0 = g.t0 ?? 0.05, gT1 = g.t1 ?? 2.1
+    const gColors = g.colors || pal.ground
+    for (let i = 0; i < gCount; i++) {
+      const ti = gT0 + (gT1 - gT0) * Math.pow(i / gCount, 0.9)
+      ops.push({ type: 'drop', x: r.range(-80, W + 80), y: r.range(-80, H + 80), r: r.range(g.rMin ?? 26, g.rMax ?? 62), col: gColors[i % gColors.length], t0: ti, dur: 0.3 })
+    }
+    // eyes: fine speckle drops that open veins when raked
+    const e = sheet.eyes || {}
+    const eCount = e.count ?? 150, eT0 = e.t0 ?? (gT1 + 0.05), eT1 = e.t1 ?? (gT1 + 0.45)
+    for (let i = 0; i < eCount; i++) {
+      const ti = eT0 + (eT1 - eT0) * (i / eCount)
+      ops.push({ type: 'drop', x: r.range(-40, W + 40), y: r.range(-40, H + 40), r: r.range(e.rMin ?? 3, e.rMax ?? 11), col: r.chance(0.55) ? 'cream' : r.chance(0.5) ? 'ochre' : 'ink', t0: ti, dur: 0.15 })
+    }
+    // rakes: gel-git comb passes + optional wave
+    for (const rk of sheet.rakes || []) ops.push({ type: 'rake', ...rk })
+    for (const wv of sheet.waves || []) ops.push({ type: 'wave', ...wv })
+    // flowers: concentric ring-drops + optional stem, then stylus pulls
+    for (const fl of sheet.flowers || []) {
+      const rings = fl.rings || ['ochre', 'red', 'cream', 'red', 'cream', 'ochre', 'cream', 'red', 'ink', 'cream', 'red', 'cream', 'teal', 'cream', 'red', 'ochre', 'cream', 'red', 'cream', 'ink', 'cream']
+      const rT0 = fl.t0 ?? 4.3, rStep = fl.step ?? 0.045
+      rings.forEach((c, i) => ops.push({ type: 'drop', x: fl.x, y: fl.y, r: i === 0 ? (fl.r0 ?? 34) : (fl.ri ?? 24), col: c, t0: rT0 + i * rStep, dur: 0.12, flower: fl }))
+      if (fl.stem) {
+        const st = fl.stem
+        const y0 = st.y0 ?? (fl.y + (fl.ri ?? 24) * 2.4), y1 = st.y1 ?? (fl.y + (st.len ?? 220))
+        for (let y = y0; y < y1; y += (st.step ?? 24)) {
+          const ti = (st.t0 ?? (rT0 + rings.length * rStep + 0.1)) + ((y - y0) / Math.max(1, y1 - y0)) * (st.dur ?? 0.25)
+          ops.push({ type: 'drop', x: fl.x + Math.sin(y * 0.02) * (st.sway ?? 4), y, r: st.r ?? 9, col: st.col ?? 'green', t0: ti, dur: 0.12 })
+        }
+        for (const lf of st.leaves || []) ops.push({ type: 'drop', x: fl.x + lf.dx, y: lf.y, r: lf.r ?? 24, col: lf.col ?? 'green', t0: lf.t0 ?? (rT0 + rings.length * rStep + 0.15), dur: 0.2 })
+      }
+      for (const pu of fl.pulls || []) ops.push({ type: 'tine', x: fl.x + (pu.dx ?? 0), y: fl.y + (pu.dy ?? 0), mx: pu.mx ?? 0, my: pu.my ?? 1, a: pu.a, l: pu.l ?? 16, t0: pu.t0, dur: pu.dur ?? 0.8 })
+    }
+    // extra stylus strokes anywhere (leaves, accents)
+    for (const pu of sheet.pulls || []) ops.push({ type: 'tine', ...pu })
+    ops.sort((a, b) => (a.t0 - b.t0))
+    return { ops, pal }
+  }
+
+  // ---------- init / paint ----------
+  function init(sheet, canvas) {
+    const W = sheet.width, H = sheet.height, seed = sheet.seed ?? 21
+    canvas.width = W; canvas.height = H
+    const ctx = canvas.getContext('2d')
+    const { ops, pal } = compile(sheet)
+    const paper = paperTex(W, H, seed)
+    const cock = cockle(W, H, seed)
+    const ML = sheet.maxLen ?? 3.2
+    const cam = sheet.cam || [{ t: 0, x: W / 2, y: H / 2, z: 1 }]
+    const colOf = (c) => pal.colors[c] || c
+
+    function camAt(t) {
+      if (cam.length === 1) return cam[0]
+      let i = 0; while (i < cam.length - 1 && t >= cam[i + 1].t) i++
+      if (i >= cam.length - 1) return cam[cam.length - 1]
+      const a = cam[i], b = cam[i + 1], k = ease.inOut(clamp((t - a.t) / (b.t - a.t)))
+      return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, z: a.z + (b.z - a.z) * k }
+    }
+
+    function paint(t) {
+      // replay every op that has started by t
+      const polys = []
+      for (const o of ops) {
+        if (t < o.t0) continue
+        const k = ease.out(clamp((t - o.t0) / (o.dur || 0.3)))
+        if (o.type === 'drop') {
+          const rr = Math.max(0.5, o.r * k)
+          applyOp(polys, T.drop({ x: o.x, y: o.y, r: rr }), ML, W, H)
+          polys.push({ pts: circle(o.x, o.y, rr), col: colOf(o.col), halo: t - o.t0 < 0.7 })
+        } else if (o.type === 'rake') {
+          const a = (o.a ?? 60) * ease.inOut(k)
+          applyOp(polys, T.comb({ vertical: o.vertical !== false, S: o.S ?? 80, off: o.off ?? 20, a, l: o.l ?? 22 }), ML, W, H)
+        } else if (o.type === 'wave') {
+          const A = (o.A ?? 16) * ease.inOut(k)
+          applyOp(polys, T.wave({ vertical: o.vertical !== false, A, L: o.L ?? 260, ph: o.ph ?? 0.8 }), ML, W, H)
+        } else if (o.type === 'tine') {
+          const a = (o.a ?? 120) * ease.inOut(k)
+          applyOp(polys, T.tine({ x: o.x, y: o.y, mx: o.mx ?? 0, my: o.my ?? 1, a, l: o.l ?? 16 }), ML, W, H)
+        }
+      }
+
+      // camera
+      const c = camAt(t)
+      ctx.save()
+      ctx.translate(W / 2, H / 2); ctx.scale(c.z, c.z); ctx.translate(-c.x, -c.y)
+
+      // bath
+      ctx.fillStyle = pal.bath; ctx.fillRect(0, 0, W, H)
+      const bg = ctx.createLinearGradient(0, 0, W, H)
+      bg.addColorStop(0, 'rgba(255,250,236,0.35)'); bg.addColorStop(0.55, 'rgba(255,250,236,0)'); bg.addColorStop(1, 'rgba(150,120,70,0.12)')
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H)
+      // polys
+      for (const P of polys) {
+        if (P.dead) continue
+        const p = P.pts
+        ctx.beginPath(); ctx.moveTo(p[0], p[1])
+        for (let i = 2; i < p.length; i += 2) ctx.lineTo(p[i], p[i + 1])
+        ctx.closePath()
+        ctx.fillStyle = pigment(ctx, P.col); ctx.fill()
+        if (P.halo) { ctx.save(); ctx.clip(); ctx.strokeStyle = haloOf(P.col); ctx.lineWidth = 6; ctx.stroke(); ctx.restore() }
+        ctx.strokeStyle = rimOf(P.col); ctx.lineWidth = 1; ctx.stroke()
+      }
+
+      // soften: half-pixel resample = the floated edge never reads vector
+      ctx.save(); ctx.globalAlpha = 0.5; ctx.drawImage(ctx.canvas, 0, 0, ctx.canvas.width, ctx.canvas.height, 0.5, 0.5, W, H); ctx.restore()
+
+      // laid paper, fibre tooth, cockle
+      ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(paper, 0, 0); ctx.restore()
+      ctx.save(); ctx.globalCompositeOperation = 'soft-light'; ctx.imageSmoothingQuality = 'high'; ctx.drawImage(cock, 0, 0, W, H); ctx.restore()
+
+      // wet sheen once the pattern settles (last op end)
+      const lastEnd = ops.length ? Math.max(...ops.map((o) => (o.t0 + (o.dur || 0.3)))) : 0
+      const gs = clamp((t - lastEnd - 0.4) / 1.3)
+      if (gs > 0) {
+        const gx = -400 + (W + 800) * ease.inOut(gs)
+        const lg = ctx.createLinearGradient(gx - 260, 0, gx + 260, 200)
+        lg.addColorStop(0, 'rgba(255,250,235,0)'); lg.addColorStop(0.5, 'rgba(255,250,235,0.13)'); lg.addColorStop(1, 'rgba(255,250,235,0)')
+        ctx.save(); ctx.globalCompositeOperation = 'screen'; ctx.fillStyle = lg; ctx.fillRect(0, 0, W, H); ctx.restore()
+      }
+
+      // vignette
+      const v = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.42, W / 2, H / 2, Math.max(W, H) * 0.78)
+      v.addColorStop(0, 'rgba(40,25,10,0)'); v.addColorStop(1, 'rgba(40,25,10,0.2)')
+      ctx.fillStyle = v; ctx.fillRect(0, 0, W, H)
+      ctx.restore()
+    }
+    return { paint }
+  }
+
+  // ---------- foley cues ----------
+  function cues(sheet) {
+    const { ops } = compile(sheet)
+    const out = []
+    let lastPlop = -1
+    for (const o of ops) {
+      if (o.type === 'drop') {
+        if (o.t0 - lastPlop < 0.05) continue
+        lastPlop = o.t0
+        out.push({ t: o.t0, sfx: 'pop', vel: clamp(0.35 + (o.r / 60) * 0.5, 0, 0.85), pan: clamp((o.x / sheet.width) * 2 - 1, -1, 1) * 0.7 })
+      } else if (o.type === 'rake') {
+        out.push({ t: o.t0 + 0.02, sfx: 'air', vel: 0.6 })
+      } else if (o.type === 'wave') {
+        out.push({ t: o.t0 + 0.02, sfx: 'air', vel: 0.45 })
+      } else if (o.type === 'tine') {
+        out.push({ t: o.t0 + 0.02, sfx: 'scribble', vel: 0.55 })
+      }
+    }
+    const lastEnd = ops.length ? Math.max(...ops.map((o) => (o.t0 + (o.dur || 0.3)))) : 0
+    out.push({ t: lastEnd + 0.4, sfx: 'air', vel: 0.35 })
+    out.push({ t: Math.max(0.4, sheet.duration - 0.6), sfx: 'thump', vel: 0.7 })
+    return out
+  }
+
+  window.EBR = { init, cues, compile }
+})()
+</script>
+<script>
+(function () {
+  var S = window.__SHEET__;
+  window.__CUES__ = window.EBR.cues(S);
+  var inst = window.EBR.init(S, document.getElementById('world'));
+  var tl = gsap.timeline({ paused: true, defaults: { ease: 'none' } });
+  window.__timelines = window.__timelines || {};
+  window.__timelines['main'] = tl;
+  var proxy = { k: 0 };
+  tl.to(proxy, { k: 1, duration: S.duration, onUpdate: function () { inst.paint(tl.time()); } });
+  var ready = function () { inst.paint(tl.time()); window.__READY__ = true; };
+  if (document.fonts && document.fonts.ready) {
+    Promise.resolve(document.fonts.ready).then(ready, ready);
+    setTimeout(ready, 6000);
+  } else ready();
+})();
+</script>
+</body>
+</html>

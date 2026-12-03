@@ -1,0 +1,19 @@
+{
+ "skill": "waveform-audiogram",
+ "title": "Waveform Audiogram",
+ "category": "social-media",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a beekeeper’s rooftop hives in Paris",
+ "entry": "index.html",
+ "minutes": 14.8,
+ "cost_usd": 0.3534,
+ "tokens": {
+  "input": 2489934,
+  "cached_input": 2423916,
+  "output": 57867,
+  "reasoning": 38931
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/waveform-audiogram"
+}

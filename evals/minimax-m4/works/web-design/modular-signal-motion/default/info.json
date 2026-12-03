@@ -1,0 +1,18 @@
+{
+ "skill": "modular-signal-motion",
+ "title": "Modular Signal Motion",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "share/index.html",
+ "minutes": 29.7,
+ "cost_usd": 0.8061,
+ "tokens": {
+  "input": 8482342,
+  "cached_input": 8414540,
+  "output": 106823,
+  "reasoning": 79367
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/modular-signal-motion"
+}

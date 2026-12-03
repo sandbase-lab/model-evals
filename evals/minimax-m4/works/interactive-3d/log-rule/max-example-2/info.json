@@ -1,0 +1,19 @@
+{
+ "skill": "log-rule",
+ "title": "Log Rule",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "an Icelandic geothermal greenhouse growing bananas",
+ "entry": "index.html",
+ "minutes": 12.3,
+ "cost_usd": 0.3438,
+ "tokens": {
+  "input": 2969764,
+  "cached_input": 2921524,
+  "output": 51343,
+  "reasoning": 31564
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/log-rule"
+}

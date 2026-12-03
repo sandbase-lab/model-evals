@@ -1,0 +1,18 @@
+{
+ "skill": "synth-clash",
+ "title": "Synth Clash: A First-Person Grid-Sector Sweep",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 30.9,
+ "cost_usd": 0.5029,
+ "tokens": {
+  "input": 5716754,
+  "cached_input": 5644124,
+  "output": 52448,
+  "reasoning": 31512
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/synth-clash"
+}

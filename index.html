@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SandBase model evals · 模型评测</title>
+<style>
+:root{--bg:#101114;--panel:#1a1c21;--line:#2c2f36;--ink:#eef0f3;--mute:#8d939d;--pick:#c8f031;--zh:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:var(--bg);color:var(--ink);font-family:"Avenir Next","Helvetica Neue",var(--zh),sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:960px;margin:0 auto;padding:72px 28px 80px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.1;font-weight:700}
+#lang{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px;color:var(--ink);font:500 14px var(--zh);cursor:pointer}
+#lang:focus-visible,a:focus-visible{outline:2px solid var(--pick);outline-offset:2px}
+p.lead{margin-top:20px;font-size:17px;line-height:1.75;color:#c6cbd3;max-width:62ch}
+h2{margin-top:48px;font-size:20px;font-weight:600}
+.links{margin-top:16px;display:grid;gap:10px}
+.links a{display:block;padding:16px 18px;background:var(--panel);border:1px solid var(--line);border-radius:6px;color:var(--ink);text-decoration:none}
+.links a:hover{border-color:#4a4f59}
+.links b{display:block;font-size:16px;font-weight:600}
+.links span{display:block;margin-top:4px;font-size:14px;color:var(--mute)}
+.links a.main{border-color:var(--pick)}
+footer{margin-top:56px;font-size:13px;color:var(--mute);line-height:1.8}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><h1 data-t="h1"></h1><button type="button" id="lang" aria-label="Language / 语言"></button></div>
+  <p class="lead" data-t="lead"></p>
+  <h2 data-t="h2a"></h2>
+  <div class="links">
+    <a class="main" href="showcase/minimax-m4/"><b data-t="pickT"></b><span data-t="pickD"></span></a>
+  </div>
+  <h2 data-t="h2b"></h2>
+  <div class="links">
+    <a href="https://github.com/sandbase-lab/model-evals" id="repo"><b data-t="repoT"></b><span data-t="repoD"></span></a>
+    <a href="https://github.com/sandbase-lab/model-evals/tree/main/evals/minimax-m4/comparisons" id="cmp"><b data-t="cmpT"></b><span data-t="cmpD"></span></a>
+    <a href="https://github.com/sandbase-lab/model-evals/releases/tag/minimax-m4"><b data-t="relT"></b><span data-t="relD"></span></a>
+  </div>
+  <footer data-t="foot"></footer>
+</main>
+<script>
+const T = {
+  en: {h1: 'SandBase model evals', other: '中文',
+       lead: 'Real outputs from testing new models on SandBase: Skill runs on SandBase Agents, direct-API creative tasks, and head-to-head comparisons. Every artifact is the model\'s original output, not edited by hand.',
+       h2a: 'Browse outputs', pickT: 'MiniMax M4: all 304 works', pickD: 'Grouped by direction, with previews, cost and time. Tick the ones you want and export the list.',
+       h2b: 'Data', repoT: 'MiniMax M4 results', repoD: 'Results tables, settings and caveats, plus data/results.json with every launched task.',
+       cmpT: 'Comparisons', cmpD: '3D head-to-head, versus official references, single-file tasks, core evals, text arena, speed.',
+       relT: 'Original videos', relD: 'Full-quality videos for every work, in one GitHub Release.',
+       foot: 'Tested in December 2026, before release. Judges are LLMs; each comparison\'s README gives judge agreement and noise controls.'},
+  zh: {h1: 'SandBase 模型评测', other: 'EN',
+       lead: '在 SandBase 上测试新模型的真实产出，包括在 SandBase Agents 上跑的 Skill 成品、直接调用 API 的创作任务，以及多模型对比。所有成品都是模型原始输出，未经人工修改。',
+       h2a: '浏览作品', pickT: 'MiniMax M4：全部 304 件作品', pickD: '按方向分组，带预览、费用和耗时。勾选想要的作品后可以导出清单。',
+       h2b: '数据', repoT: 'MiniMax M4 评测结果', repoD: '结果表、测试配置和注意事项；data/results.json 里有每一个启动的任务。',
+       cmpT: '对比评测', cmpD: '3D 同题对比、与官方参考作品对比、单文件创作、核心补测、文本竞技场、速度。',
+       relT: '原画质视频', relD: '所有作品的原画质视频，放在一个 GitHub Release 里。',
+       foot: '2026 年 12 月发布前测试。评委是大模型，各对比的 README 里写了评委一致率和噪声对照。'}
+};
+let LANG = localStorage.getItem('model-evals-lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+function render() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-CN' : 'en';
+  document.querySelectorAll('[data-t]').forEach(el => el.textContent = T[LANG][el.dataset.t]);
+  document.getElementById('lang').textContent = T[LANG].other;
+  document.getElementById('repo').href = 'https://github.com/sandbase-lab/model-evals/blob/main/evals/minimax-m4/' + (LANG === 'zh' ? 'README.zh-CN.md' : 'README.md');
+}
+document.getElementById('lang').onclick = () => { LANG = LANG === 'zh' ? 'en' : 'zh'; localStorage.setItem('model-evals-lang', LANG); render(); };
+render();
+</script>
+</body>
+</html>

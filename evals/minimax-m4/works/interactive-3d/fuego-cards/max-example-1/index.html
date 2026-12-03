@@ -1,0 +1,1039 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the
+shape fields, fuel drum and load sheet are authored for this Skill. Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23FF5A1F'/%3E%3Cpath d='M8 2v12M2 8h12M4 4l8 8M12 4l-8 8' stroke='%230E1A2B' stroke-width='1.6'/%3E%3C/svg%3E">
+<title>Firn Haul — supply flight to Station Firn</title>
+<style>
+  :root { --signal:#FF5A1F; --hivis:#FFE14A; --teal:#0E9AA7; --pink:#FF8FB8; --ink:#0E1A2B; --snow:#F4FBFF;
+          --ice:#A6E9F7; --deep:#123A52; --frost:#35C9EC;
+          --disp:Impact,'Arial Black',Haettenschweiler,'Arial Narrow Bold','Liberation Sans Narrow','Noto Sans',sans-serif;
+          --mono:'Courier New',Courier,'Liberation Mono',monospace;
+          --geo:Futura,'Century Gothic','Trebuchet MS','Noto Sans','Liberation Sans',sans-serif }
+  * { box-sizing:border-box; margin:0; padding:0 }
+  body { font-family:var(--geo); background:var(--ice); color:var(--ink); overflow-x:hidden }
+  .field { position:relative; padding:clamp(40px,7vmin,90px) clamp(16px,4vw,60px); overflow:hidden;
+           border-bottom:6px solid var(--ink) }
+  .field > * { position:relative; z-index:2 }
+  .f-ice    { background:var(--ice) }    .f-signal { background:var(--signal) }
+  .f-teal   { background:var(--teal) }   .f-snow   { background:var(--snow) }
+  .f-night  { background:var(--ink); color:var(--snow) } .f-hivis { background:var(--hivis) }
+  body.inv .f-ice,  body.inv .f-snow { background:var(--ink); color:var(--snow) }
+  body.inv .f-signal, body.inv .f-teal, body.inv .f-hivis { background:var(--deep); color:var(--snow) }
+  /* marquee */
+  .strip { background:#111; color:#fff; padding:10px 0; overflow:hidden; white-space:nowrap }
+  .strip span { display:inline-block; padding-right:3em; font-family:var(--mono);
+                font-size:13px; letter-spacing:.24em; text-transform:uppercase;
+                animation:marq 22s linear infinite }
+  @keyframes marq { to { transform:translateX(-50%) } }
+  /* entrance choreography — everything slaps in during the first second */
+  .pop { animation:pop .5s cubic-bezier(.34,1.56,.64,1) both; animation-delay:var(--d,0s) }
+  @keyframes pop { 0% { opacity:0; transform:rotate(-14deg) scale(1.7) }
+                   100% { opacity:1; transform:rotate(var(--rr,0deg)) scale(1) } }
+  .rise { animation:rise .55s cubic-bezier(.22,1,.36,1) both; animation-delay:var(--d,0s) }
+  @keyframes rise { 0% { opacity:0; transform:translateY(46px) rotate(-6deg) }
+                    100% { opacity:1; transform:translateY(0) rotate(0) } }
+  /* hero — one poster viewport */
+  .hero { display:grid; grid-template-columns:minmax(0,1.34fr) minmax(0,.66fr); gap:clamp(14px,3vw,44px);
+          align-items:center; min-height:100vh; min-height:100svh; padding-top:clamp(56px,7vh,84px); touch-action:pan-y }
+  .topbar { position:absolute; top:clamp(12px,2.5vh,22px); left:clamp(16px,4vw,60px); right:clamp(16px,4vw,60px);
+            display:flex; justify-content:space-between; align-items:flex-start; gap:14px; z-index:3;
+            pointer-events:none }
+  .topbar > * { pointer-events:auto }
+  .lot { font-family:var(--mono); font-weight:bold; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+         background:var(--snow); border:3px solid var(--ink); padding:5px 10px; box-shadow:4px 4px 0 var(--ink);
+         transform:rotate(-2deg) }
+  .topnav { display:flex; gap:9px }
+  .topnav a { font-family:var(--mono); font-weight:bold; font-size:12px; letter-spacing:.1em; text-transform:uppercase;
+              text-decoration:none; color:var(--ink); background:var(--snow); border:3px solid var(--ink);
+              padding:6px 11px; box-shadow:4px 4px 0 var(--ink); transition:transform .12s, box-shadow .12s;
+              white-space:nowrap; writing-mode:horizontal-tb }
+  .topnav a:nth-child(2) { background:var(--pink) }
+  .topnav a:nth-child(3) { background:var(--teal) }
+  .topnav a:hover { transform:translate(-2px,-2px) rotate(-3deg); box-shadow:6px 6px 0 var(--ink) }
+  .topnav a:active { transform:translate(4px,4px); box-shadow:0 0 0 var(--ink) }
+  /* giant lockup: per-letter colour + tilt, sized to fit the column */
+  .lockup { line-height:.86; text-transform:uppercase; font-family:var(--disp); user-select:none }
+  .lockup .w { display:block; width:max-content; white-space:nowrap }
+  .lockup .L { display:inline-block; transform:rotate(calc(var(--r)*1deg)) translateY(calc(var(--o)*1em));
+               position:relative; animation:pop .42s cubic-bezier(.34,1.56,.64,1) both; animation-delay:var(--d) }
+  .lockup .L i { display:inline-block; font-style:normal; color:var(--c); paint-order:stroke fill;
+                 -webkit-text-stroke:.06em var(--ink); text-shadow:.055em .06em 0 var(--ink) }
+  .lockup.wob .L i { animation:wob .34s steps(1,end) infinite; animation-delay:var(--wd,0s) }
+  @keyframes wob { 0% { transform:rotate(calc(var(--wa)*-1deg)) } 50% { transform:rotate(calc(var(--wa)*1deg)) translateY(-.01em) } }
+  .sub { display:inline-block; margin-top:.9em; font-weight:bold; font-size:clamp(15px,2.1vw,26px);
+         background:var(--pink); border:4px solid var(--ink); padding:.35em .7em; box-shadow:7px 7px 0 var(--ink);
+         transform:rotate(-1.2deg) }
+  .blurb { margin-top:1.1em; max-width:42ch; font-size:clamp(13px,1.5vw,17px); line-height:1.5; font-weight:600 }
+  .blurb mark { background:var(--ink); color:var(--hivis); padding:0 .25em }
+  .cta { display:flex; flex-wrap:wrap; gap:16px; margin-top:1.4em }
+  .hint { margin-top:.8em; font-family:var(--mono); font-size:12px; letter-spacing:.14em;
+          text-transform:uppercase; opacity:.72; max-width:48ch }
+  .btn { font-weight:bold; font-size:clamp(14px,1.6vw,18px); letter-spacing:.05em; text-transform:uppercase;
+         text-decoration:none; color:var(--ink); border:4px solid var(--ink); padding:.75em 1.2em;
+         box-shadow:7px 7px 0 var(--ink); transition:transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .12s;
+         display:inline-flex; align-items:center; gap:.5em }
+  .btn.hot { background:var(--signal); color:var(--snow) }
+  .btn.cool { background:var(--snow) }
+  .btn:hover { transform:translate(-2px,-2px) rotate(-1.5deg); box-shadow:9px 9px 0 var(--ink) }
+  .btn:active { transform:translate(7px,7px); box-shadow:0 0 0 var(--ink) }
+  /* hero props */
+  .heroSide { position:relative; justify-self:center; width:100%; max-width:460px }
+  .heroCv { width:100%; aspect-ratio:.8; display:block }
+  .medal { position:absolute; top:-6%; left:-9%; width:clamp(92px,9.5vw,132px); aspect-ratio:1;
+           animation:spin 26s linear infinite; z-index:3 }
+  @keyframes spin { to { transform:rotate(360deg) } }
+  .medal svg { width:100%; height:100%; overflow:visible }
+  .price { position:absolute; bottom:2%; left:-10%; font-family:var(--mono); font-weight:bold; font-size:13px;
+           background:var(--ink); color:var(--hivis); padding:.4em .8em; transform:rotate(6deg); z-index:3 }
+  /* cards */
+  .sectag { font-family:var(--mono); font-weight:bold; font-size:12px; letter-spacing:.26em; text-transform:uppercase;
+            display:inline-block; background:var(--ink); color:var(--snow); padding:.4em .9em;
+            transform:rotate(-1.5deg); margin-bottom:1em }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(18px,3vw,36px) }
+  .card { background:#fff; border:4px solid var(--ink); box-shadow:10px 10px 0 var(--ink); padding:22px 20px 26px;
+          transform:perspective(900px) rotateX(var(--tx,0)) rotateY(var(--ty,0));
+          transition:transform .12s, box-shadow .12s; position:relative }
+  .card h3 { font-family:var(--disp); font-size:clamp(26px,2.8vw,38px); text-transform:uppercase; letter-spacing:.01em }
+  .card .no { font-family:var(--mono); font-size:12px; letter-spacing:.3em }
+  .card .spec { position:absolute; top:14px; right:14px; background:var(--signal); color:#fff;
+               font-family:var(--mono); font-size:11px; padding:.3em .6em;
+               border:2px solid var(--ink); transform:rotate(4deg) }
+  .card .ing { font-size:13px; margin:.8em 0 .4em; line-height:1.5 }
+  .card .tag { font-family:var(--mono); font-size:12px; opacity:.8 }
+  .card button { font:inherit; font-weight:bold; font-size:13px; letter-spacing:.12em; text-transform:uppercase;
+                 background:var(--hivis); border:3px solid var(--ink); padding:.6em 1em;
+                 box-shadow:5px 5px 0 var(--ink); cursor:pointer; transition:transform .08s, box-shadow .08s }
+  .card button:active { transform:translate(5px,5px); box-shadow:0 0 0 var(--ink) }
+  /* cold lab */
+  .lab { display:grid; grid-template-columns:.9fr 1.1fr; gap:40px; align-items:center }
+  .thermo { position:relative; height:120px; display:flex; align-items:center }
+  .dial { width:100%; height:64px; border:5px solid var(--ink); background:var(--snow); position:relative;
+           border-radius:32px; overflow:visible; cursor:pointer; user-select:none; touch-action:none }
+  .dial .fill { position:absolute; inset:0; width:calc(var(--h) * 10%); background:var(--signal); border-radius:26px 0 0 26px }
+  .dial .face { position:absolute; top:50%; left:calc(var(--h) * 10%); transform:translate(-50%,-50%) rotate(-8deg);
+                 width:58px; height:58px; background:var(--hivis); border:4px solid var(--ink); border-radius:50%;
+                 display:grid; place-items:center; font-size:24px; box-shadow:4px 4px 0 var(--ink); cursor:grab }
+  .dial .face:active { cursor:grabbing }
+  .readout { font-family:var(--mono); font-size:clamp(15px,1.8vw,20px); font-weight:bold;
+             letter-spacing:.12em; margin-top:1em; background:var(--ink); color:var(--hivis);
+             display:inline-block; padding:.5em 1em; transform:rotate(-1deg) }
+  .labCv { width:min(100%,420px); aspect-ratio:1; justify-self:center }
+  /* pairings */
+  .pairs { display:grid; grid-template-columns:repeat(4,1fr); gap:16px }
+  .pair { aspect-ratio:1.45; background:#fff; border:4px solid var(--ink); box-shadow:6px 6px 0 var(--ink);
+          display:grid; place-items:center; font-size:clamp(30px,4.5vw,54px); cursor:pointer;
+          position:relative; transition:transform .1s }
+  .pair:active { transform:scale(.95) }
+  .pair .lbl { position:absolute; bottom:6px; left:0; right:0; text-align:center;
+               font-family:var(--mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase }
+  .pair.splat::after { content:''; position:absolute; inset:0;
+               background:radial-gradient(circle at 30% 30%, var(--frost) 0 18%, transparent 19%),
+                          radial-gradient(circle at 70% 55%, var(--frost) 0 14%, transparent 15%),
+                          radial-gradient(circle at 45% 75%, var(--frost) 0 10%, transparent 11%),
+                          radial-gradient(circle at 80% 25%, var(--frost) 0 7%, transparent 8%) }
+  /* origin */
+  .orig { font-size:clamp(16px,2vw,21px); line-height:1.65; max-width:60ch;
+          margin:0 auto; transform:rotate(-.6deg); background:#fff; color:var(--ink); border:4px solid var(--ink);
+          box-shadow:8px 8px 0 var(--ink); padding:clamp(22px,4vw,44px) }
+  .orig b { color:var(--signal) }
+  /* order pad */
+  .order { max-width:560px; margin:0 auto; background:#fff; border:4px solid var(--ink);
+           box-shadow:10px 10px 0 var(--ink); padding:clamp(20px,4vw,36px) }
+  .order h3 { font-family:var(--disp); text-transform:uppercase; font-size:clamp(22px,2.8vw,32px) }
+  .order .row { display:flex; gap:10px; margin:.9em 0; flex-wrap:wrap }
+  .chip { font:inherit; font-weight:bold; font-size:12px; letter-spacing:.1em; padding:.55em .9em; border:3px solid var(--ink);
+          background:var(--snow); cursor:pointer; box-shadow:4px 4px 0 var(--ink); transition:transform .08s }
+  .chip.on { background:var(--signal); color:#fff; transform:translate(2px,2px); box-shadow:2px 2px 0 var(--ink) }
+  .qty { display:flex; align-items:center; gap:10px; font-family:var(--mono); font-weight:bold }
+  .qty button { font:inherit; width:36px; height:36px; border:3px solid var(--ink); background:var(--hivis);
+                box-shadow:3px 3px 0 var(--ink); cursor:pointer }
+  .order input { font:inherit; font-size:14px; border:3px solid var(--ink); padding:.6em .8em; width:100% }
+  .order .send { width:100%; margin-top:1em; font-family:var(--disp); font-size:20px;
+                 letter-spacing:.06em; text-transform:uppercase; padding:.8em; background:var(--teal);
+                 color:#fff; border:4px solid var(--ink); box-shadow:6px 6px 0 var(--ink); cursor:pointer;
+                 transition:transform .08s, box-shadow .08s }
+  .order .send:active { transform:translate(6px,6px); box-shadow:0 0 0 var(--ink) }
+  .order.err input { animation:shake .3s }
+  @keyframes shake { 25% { transform:translateX(-6px) } 75% { transform:translateX(6px) } }
+  .stamp { display:none; margin-top:1em; text-align:center; font-family:var(--disp);
+           font-size:clamp(26px,4vw,40px); color:var(--signal); border:5px double var(--signal);
+           padding:.3em .6em; transform:rotate(-5deg); text-transform:uppercase; letter-spacing:.06em }
+  .stamp.on { display:block; animation:slam .18s cubic-bezier(.34,1.56,.64,1) }
+  @keyframes slam { 0% { transform:rotate(-5deg) scale(2.2); opacity:0 } 100% { transform:rotate(-5deg) scale(1); opacity:1 } }
+  /* burst canvas + WHITEOUT! overlay */
+  #burstCv { position:fixed; inset:0; width:100vw; height:100vh; pointer-events:none; z-index:40 }
+  .snowword { position:fixed; top:38%; left:50%; transform:translate(-50%,-50%) rotate(-6deg) scale(0);
+        font-family:var(--disp); font-size:clamp(54px,11vw,170px); color:var(--hivis);
+        -webkit-text-stroke:3px var(--ink); text-shadow:8px 8px 0 var(--ink); z-index:41;
+        pointer-events:none; text-transform:uppercase }
+  .snowword.on { animation:snowword .9s cubic-bezier(.34,1.56,.64,1) forwards }
+  @keyframes snowword { 0% { transform:translate(-50%,-50%) rotate(-6deg) scale(0) }
+                  30% { transform:translate(-50%,-50%) rotate(-6deg) scale(1.15) }
+                  100% { transform:translate(-50%,-50%) rotate(-4deg) scale(1) } }
+  .h2 { font-family:var(--disp); font-size:clamp(34px,6vw,72px); text-transform:uppercase; line-height:.95; margin-bottom:.5em }
+  .h2 span { display:inline-block; transform:rotate(var(--r)) translateY(var(--y)); text-shadow:4px 4px 0 var(--ink) }
+  .f-night .h2 span, .f-teal .h2 span, body.inv .h2 span { color:var(--snow); text-shadow:4px 4px 0 rgba(0,0,0,.9) }
+  @media (prefers-reduced-motion: reduce) {
+    .strip span, .medal, .lockup.wob .L i { animation:none }
+    .card, .pair, .btn, .topnav a { transition:none }
+    .pop, .rise { animation:none; opacity:1 }
+  }
+  @media (max-width:760px) {
+    .hero { grid-template-columns:1fr; gap:8px; align-content:center; min-height:0; padding-top:64px }
+    .heroSide { max-width:300px }
+    .lab { grid-template-columns:1fr }
+    .cards { grid-template-columns:1fr } .pairs { grid-template-columns:repeat(2,1fr) }
+  }
+</style>
+</head>
+<body>
+<canvas id="burstCv"></canvas>
+<div class="snowword" id="snowword">WHITEOUT!</div>
+<script type="module">
+/* fuego.js — a loud flat-colour Memphis landing for an invented Antarctic
+ * supply flight. One scalar `cold` (1–10) drives the whole poster: stepped
+ * shape jitter amplitude/period, headline wobble, drum shake & valve-cap
+ * rattle, palette flip to polar night at 8+, and a ballistic confetti-ice
+ * whiteout at 10 that springs the dial back to 2. Pointer press/drag on the
+ * stage agitates a second layer (squeeze + shove) so the poster answers the
+ * hand directly.
+ *
+ *   `Cold` — {v, tgt} scalar; `set(v)` clamps 1–10; `step(dt)` eases v→tgt
+ *   and at exactly 10 starts the `whiteout` phase then springs back to 2.
+ *   `Shapes` — deterministic field of squiggle/triangle/dot/half-moon/
+ *   zigzag/ring/cross/dot-grid/striped-slab/arc/confetti pieces; `amp(cold)`
+ *   & `period(cold)` modulate stepped jitter, `exc` adds a continuous
+ *   squeeze, and each piece also drifts on a slow sine so the poster never
+ *   sits still between jitter steps.
+ *   `Drum` — draws the squat fuel drum with its pressure cap; the frost line
+ *   inside climbs with `cold`; `capOff` flies the cap after the whiteout;
+ *   `pinch` compresses the drum while the stage is grabbed.
+ *   `Burst` — ballistic particles with gravity + wall/floor/ceiling bounce;
+ *   `fire(n)` from the drum mouth.
+ *   `LEVELS` — 10 named cold readings (polite shiver → WHITEOUT!).
+ */
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const lerp = (a, b, t) => a + (b - a) * t
+function mulberry(seed) {
+  let s = seed | 0
+  return () => {
+    s |= 0; s = s + 0x6D2B79F5 | 0
+    let t = Math.imul(s ^ s >>> 15, 1 | s)
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t
+    return ((t ^ t >>> 14) >>> 0) / 4294967296
+  }
+}
+const PAL = ['#FF5A1F', '#FFE14A', '#0E9AA7', '#FF8FB8', '#0E1A2B', '#F4FBFF']
+const INK = PAL[4], PAPER = PAL[5]
+
+/* ── cold scalar ── */
+const LEVELS = [
+  '1 · a polite shiver', '2 · a firm handshake, mitts on', '3 · a raised eyebrow, frosted',
+  '4 · a small disagreement with the thermometer', '5 · a loud debate with the forecaster',
+  '6 · a cabin argument', '7 · the heater quits', '8 · a whiteout',
+  '9 · a declaration of independence from the forecast', '10 · WHITEOUT!',
+]
+class Cold {
+  constructor() { this.v = 2; this.tgt = 2; this.whiteout = 0; this.whiteoutT = 0; this.springing = false }
+  set(v) { this.tgt = clamp(Math.round(v), 1, 10) }
+  step(dt) {
+    const d = this.tgt - this.v
+    if (Math.abs(d) > .001) this.v += d * Math.min(1, dt * .014)
+    else this.v = this.tgt
+    if (this.tgt === 10 && this.v > 9.8 && !this.whiteout) {
+      this.whiteout = 1; this.whiteoutT = 0
+      return 'WHITEOUT'
+    }
+    if (this.whiteout) {
+      this.whiteoutT += dt
+      if (this.whiteoutT > 1400) {
+        this.whiteout = 2; this.springing = true; this.tgt = 2
+      }
+      if (this.whiteout === 2 && Math.abs(this.v - 2) < .05) {
+        this.whiteout = 0; this.springing = false; this.v = 2
+      }
+    }
+    return null
+  }
+  get cold() { return this.v }
+  get level() { return Math.max(1, Math.round(this.v)) }
+  get name() { return LEVELS[this.level - 1] }
+  get inverted() { return this.v >= 7.5 }
+}
+
+/* ── memphis shape field ── */
+const SHAPES = ['squiggle', 'tri', 'dot', 'moon', 'zig', 'ring', 'slab', 'grid', 'cross', 'arc', 'confetti']
+class Shapes {
+  constructor(seed, n) {
+    const R = mulberry(seed)
+    this.items = []
+    for (let i = 0; i < n; i++) this.items.push({
+      k: SHAPES[Math.floor(R() * (SHAPES.length - 1))],   /* confetti added separately */
+      x: R(), y: R(),                                    /* unit space */
+      rot: R() * TAU, s: .45 + R() * 1.15,
+      pal: 1 + Math.floor(R() * 5),                      /* palette index incl. ink */
+      ph: R() * TAU,                                     /* jitter phase */
+      dph: R() * TAU, dsp: .35 + R() * .7,               /* drift phase + speed */
+      damp: 8 + R() * 16,                                /* drift amplitude px */
+      ex: 0, ey: 0,                                      /* pointer shove (unit space) */
+      born: 0,
+    })
+  }
+  /* stepped jitter — [dx, dy, dr] for item at time t, scaled by cold + excitement */
+  jitter(it, t, cold, exc = 0) {
+    const drive = cold + exc * 4.5
+    const amp = .4 + drive * .8, period = Math.max(70, 520 - drive * 42)
+    const step = Math.floor(t / period + it.ph)
+    const R = mulberry((step * 7919 + it.pal * 131 + it.rot * 1000) | 0)
+    return [(R() - .5) * amp, (R() - .5) * amp, (R() - .5) * .34 * Math.min(1.4, drive / 10)]
+  }
+  /* slow sine drift so pieces wander between jitter steps */
+  drift(it, t, RM) {
+    if (RM) return [0, 0]
+    const s = t * .00033 * it.dsp + it.dph
+    return [Math.sin(s) * it.damp, Math.cos(s * .83) * it.damp * .7]
+  }
+  draw(ctx, W, H, t, cold, RM, exc = 0, px = -1e4, py = -1e4) {
+    for (const it of this.items) {
+      const [jx, jy, jr] = this.jitter(it, t, cold, exc)
+      const [wx, wy] = this.drift(it, t, RM)
+      const bx = it.x * W + it.ex * W, by = it.y * H + it.ey * H
+      /* local shove: pieces near the pressed point ease away from it */
+      const ddx = bx - px, ddy = by - py
+      const d2 = ddx * ddx + ddy * ddy, rad = Math.min(W, H) * .4
+      let shx = 0, shy = 0
+      if (exc > 0 && d2 < rad * rad) {
+        const d = Math.sqrt(d2) || 1, f = (1 - d / rad) * 46 * exc
+        shx = ddx / d * f; shy = ddy / d * f
+      }
+      const s = it.s * Math.min(W, H) * .16
+      ctx.save()
+      ctx.translate(bx + jx + wx + shx, by + jy + wy + shy)
+      ctx.rotate(it.rot + jr + Math.sin(t * .0006 + it.dph) * .05)
+      const sq = 1 + exc * .16 * Math.sin(it.dph + t * .02)
+      ctx.scale(sq, 2 - sq)                       /* squash & stretch while held */
+      /* ink pieces get a snow fill so they read as outlined shapes, not blobs */
+      const fill = PAL[it.pal]
+      const ink = it.pal === 4
+      ctx.translate(4, 4); this.stroke(ctx, it.k, s, INK, 0)
+      ctx.translate(-4, -4)
+      this.stroke(ctx, it.k, s, ink ? PAPER : fill, Math.max(3, s * (ink ? .18 : .09)))
+      ctx.restore()
+    }
+  }
+  stroke(ctx, k, s, col, lw) {
+    ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.lineJoin = 'round'
+    if (k === 'dot') { ctx.beginPath(); ctx.arc(0, 0, s * .3, 0, TAU); ctx.fill() }
+    else if (k === 'tri') {
+      ctx.beginPath(); ctx.moveTo(0, -s * .5); ctx.lineTo(s * .45, s * .38); ctx.lineTo(-s * .45, s * .38); ctx.closePath()
+      lw ? (ctx.fill(), ctx.stroke()) : ctx.fill()
+    }
+    else if (k === 'moon') { ctx.beginPath(); ctx.arc(0, 0, s * .42, Math.PI * .15, Math.PI * 1.85); ctx.arc(s * .18, 0, s * .30, Math.PI * 1.85, Math.PI * .15, true); ctx.closePath(); ctx.fill() }
+    else if (k === 'zig') {                    /* zigzag band */
+      ctx.beginPath()
+      const n = 4, h = s * .22
+      ctx.moveTo(-s * .55, -h); ctx.lineTo(-s * .55, 0)
+      for (let i = 0; i < n; i++) { ctx.lineTo(-s * .55 + (i + .5) * s * 1.1 / n, -h); ctx.lineTo(-s * .55 + (i + 1) * s * 1.1 / n, 0) }
+      ctx.lineTo(s * .55, -h); ctx.closePath(); ctx.fill()
+    }
+    else if (k === 'ring') { ctx.beginPath(); ctx.arc(0, 0, s * .36, 0, TAU); ctx.lineWidth = lw || s * .14; ctx.strokeStyle = col; ctx.stroke() }
+    else if (k === 'slab') {                   /* striped slab */
+      ctx.save()
+      ctx.beginPath(); ctx.rect(-s * .5, -s * .2, s, s * .4); ctx.clip()
+      ctx.lineWidth = s * .11
+      for (let i = -3; i <= 3; i++) {
+        ctx.beginPath(); ctx.moveTo(i * s * .18 - s * .3, -s * .3); ctx.lineTo(i * s * .18 + s * .3, s * .3); ctx.stroke()
+      }
+      ctx.restore()
+      if (lw) { ctx.lineWidth = lw * .7; ctx.strokeStyle = col; ctx.strokeRect(-s * .5, -s * .2, s, s * .4) }
+    }
+    else if (k === 'grid') {                    /* halftone dot grid 4x3 */
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        ctx.beginPath(); ctx.arc((c - 1.5) * s * .24, (r - 1) * s * .24, s * .07, 0, TAU); ctx.fill()
+      }
+    }
+    else if (k === 'arc') { ctx.beginPath(); ctx.arc(0, 0, s * .4, Math.PI * 1.05, Math.PI * 1.95); ctx.lineWidth = lw || s * .12; ctx.stroke() }
+    else if (k === 'cross') {                   /* plus sign, filled */
+      const w = s * .13
+      ctx.fillRect(-w, -s * .42, w * 2, s * .84); ctx.fillRect(-s * .42, -w, s * .84, w * 2)
+      if (lw) { ctx.lineWidth = lw * .6; ctx.strokeRect(-w, -s * .42, w * 2, s * .84); ctx.strokeRect(-s * .42, -w, s * .84, w * 2) }
+    }
+    else if (k === 'confetti') { ctx.beginPath(); ctx.arc(0, 0, s * .16, 0, TAU); ctx.fill() }
+    else { /* squiggle */
+      ctx.beginPath()
+      ctx.lineWidth = lw || s * .12
+      for (let i = 0; i <= 8; i++) ctx.lineTo(-s * .5 + i * s / 8, Math.sin(i * 1.9) * s * .2)
+      ctx.stroke()
+    }
+  }
+}
+
+/* ── fuel drum ── */
+class Drum {
+  constructor() { this.capOff = 0; this.pinch = 0 }
+  reset() { this.capOff = 0 }
+  launch() { this.capOff = .0001 }
+  step(dt) {
+    if (this.capOff > 0 && this.capOff < 1) this.capOff = Math.min(1, this.capOff + dt * .003)
+  }
+  /* s = the drum's own pixel size; the caller places the canvas centre.
+     Everything fits inside a ±100u box, so the drawing never reaches the
+     canvas edge as long as s <= the smaller canvas dimension. */
+  draw(ctx, s, t, cold, RM, pinch = 0) {
+    const shake = RM ? 0 : cold * .5 + pinch * 6
+    const jx = (Math.sin(t * .05 + 1) + Math.sin(t * .031)) * shake * .5
+    const jy = Math.cos(t * .043) * shake * .5
+    const capR = RM ? 0 : cold * .012 * Math.sin(t * .11)
+    ctx.save()
+    ctx.translate(jx, jy)
+    const sq = 1 + pinch * .18
+    ctx.scale(sq, 1 / sq)                          /* squeezed while grabbed */
+    const u = s / 200
+    /* pressure cap — rattles, then pops off at whiteout */
+    ctx.save()
+    if (this.capOff) {
+      const k = this.capOff
+      ctx.translate(0, -90 * u - k * k * 130 * u)
+      ctx.rotate(k * 3.5)
+    } else ctx.rotate(capR)
+    ctx.fillStyle = PAL[2]; ctx.strokeStyle = INK; ctx.lineWidth = 5 * u
+    ctx.beginPath(); ctx.roundRect(-18 * u, -104 * u, 36 * u, 24 * u, 5 * u)
+    ctx.fill(); ctx.stroke()
+    /* rime on the cap's shoulders */
+    ctx.fillStyle = PAPER
+    ctx.beginPath(); ctx.arc(-9 * u, -80 * u, 4.5 * u, 0, TAU); ctx.fill()
+    ctx.beginPath(); ctx.arc(7 * u, -80 * u, 3.5 * u, 0, TAU); ctx.fill()
+    ctx.restore()
+    /* drum: squat ribbed barrel */
+    ctx.fillStyle = PAL[0]; ctx.strokeStyle = INK; ctx.lineWidth = 5 * u
+    ctx.beginPath()
+    ctx.moveTo(-40 * u, -82 * u)
+    ctx.lineTo(40 * u, -82 * u)
+    ctx.bezierCurveTo(62 * u, -80 * u, 66 * u, -44 * u, 66 * u, -4 * u)
+    ctx.lineTo(66 * u, 58 * u)
+    ctx.bezierCurveTo(66 * u, 78 * u, 52 * u, 84 * u, 34 * u, 84 * u)
+    ctx.lineTo(-34 * u, 84 * u)
+    ctx.bezierCurveTo(-52 * u, 84 * u, -66 * u, 78 * u, -66 * u, 58 * u)
+    ctx.lineTo(-66 * u, -4 * u)
+    ctx.bezierCurveTo(-66 * u, -44 * u, -62 * u, -80 * u, -40 * u, -82 * u)
+    ctx.closePath()
+    ctx.fill(); ctx.stroke()
+    /* frost line + ice crystals — the fill climbs as the dial goes colder */
+    ctx.save(); ctx.clip()
+    const top = lerp(48, -36, clamp(cold, 1, 10) / 10) * u
+    ctx.fillStyle = PAPER
+    ctx.beginPath(); ctx.rect(-72 * u, top, 144 * u, 130 * u); ctx.fill()
+    ctx.fillStyle = PAL[2]
+    for (let i = 0; i < 8; i++) {
+      const bx = Math.sin(i * 2.7) * 42 * u
+      const by = Math.min(76 * u, top + (10 + (i * 11) % 44) * u + Math.sin(i * 1.3 + t * .002) * 8 * u)
+      ctx.beginPath(); ctx.arc(bx, by, (3 + i % 3) * u, 0, TAU); ctx.fill()
+    }
+    /* rolled ribs */
+    ctx.strokeStyle = INK; ctx.lineWidth = 4 * u
+    for (const ry of [-52, 46]) { ctx.beginPath(); ctx.moveTo(-70 * u, ry * u); ctx.lineTo(70 * u, ry * u); ctx.stroke() }
+    ctx.restore()
+    /* label: snow panel with a smiling nunatak */
+    ctx.fillStyle = PAPER; ctx.strokeStyle = INK; ctx.lineWidth = 4 * u
+    ctx.beginPath(); ctx.roundRect(-40 * u, -30 * u, 80 * u, 66 * u, 6 * u); ctx.fill(); ctx.stroke()
+    ctx.fillStyle = PAL[2]
+    ctx.beginPath(); ctx.moveTo(0, -20 * u); ctx.lineTo(20 * u, 14 * u); ctx.lineTo(-20 * u, 14 * u); ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = INK; ctx.lineWidth = 3.4 * u; ctx.stroke()
+    ctx.fillStyle = PAPER
+    ctx.beginPath(); ctx.moveTo(0, -20 * u); ctx.lineTo(8 * u, -8 * u); ctx.lineTo(3 * u, -11 * u)
+    ctx.lineTo(0, -6 * u); ctx.lineTo(-3 * u, -11 * u); ctx.lineTo(-8 * u, -8 * u); ctx.closePath(); ctx.fill()
+    ctx.lineWidth = 2.6 * u; ctx.stroke()
+    ctx.fillStyle = INK
+    ctx.beginPath(); ctx.arc(-5 * u, 2 * u, 1.6 * u, 0, TAU); ctx.fill()
+    ctx.beginPath(); ctx.arc(5 * u, 2 * u, 1.6 * u, 0, TAU); ctx.fill()
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6 * u
+    ctx.beginPath(); ctx.arc(0, 4.5 * u, 5 * u, .15, Math.PI - .15); ctx.stroke()
+    ctx.restore()
+  }
+}
+
+/* ── whiteout burst ── */
+class Burst {
+  constructor() { this.ps = []; this.active = false }
+  fire(seed, x, y, n = 90) {
+    const R = mulberry(seed)
+    this.ps = []
+    for (let i = 0; i < n; i++) {
+      const a = -Math.PI / 2 + (R() - .5) * 1.9
+      const sp = 8 + R() * 15
+      this.ps.push({
+        x, y, vx: Math.cos(a) * sp * (1 + R() * .8), vy: Math.sin(a) * sp,
+        rot: R() * TAU, vr: (R() - .5) * .4,
+        k: SHAPES[i % (SHAPES.length - 1)], s: 14 + R() * 30,
+        pal: [5, 2, 1, 0][Math.floor(R() * 4)], rest: 0,
+      })
+    }
+    this.active = true
+  }
+  step(dt, W, H) {
+    if (!this.active) return
+    for (const p of this.ps) {
+      p.vy += .028 * dt; p.x += p.vx * dt * .06; p.y += p.vy * dt * .06; p.rot += p.vr * dt * .01
+      if (p.x < 0) { p.x = 0; p.vx = Math.abs(p.vx) * .55 }
+      if (p.x > W) { p.x = W; p.vx = -Math.abs(p.vx) * .55 }
+      if (p.y > H) { p.y = H; p.vy = -Math.abs(p.vy) * .45; p.vx *= .9; if (Math.abs(p.vy) < 1.5) p.rest = 1 }
+      if (p.y < 0) { p.y = 0; p.vy = Math.abs(p.vy) * .5 }
+      /* resting pieces shrink away so floor litter clears itself */
+      if (p.rest) p.s *= Math.pow(.975, dt * .06)
+    }
+  }
+  get landed() { return this.ps.filter(p => p.rest).length }
+  draw(ctx) {
+    if (!this.active) return
+    const sh = new Shapes(0, 0)
+    for (const p of this.ps) {
+      if (p.s < 1) continue
+      ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot)
+      ctx.translate(3, 3); sh.stroke(ctx, p.k, p.s, INK, 0)
+      ctx.translate(-3, -3); sh.stroke(ctx, p.k, p.s, PAL[p.pal], 4)
+      ctx.restore()
+    }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "FIRN HAUL — the supply flight to Station Firn",
+  "brand": "FIRN HAUL",
+  "tag": "one ski plane, one weather window a week — cargo for Station Firn",
+  "lot": "FLIGHT 47 · 312 CRATES",
+  "navA": "CARGO",
+  "navB": "COLD",
+  "navC": "BOOK",
+  "medal": [
+   "SKIED",
+   "900",
+   "METRES"
+  ],
+  "price": "CARGO ONLY · 40 KG A CRATE",
+  "blurb": "A twin-prop ski plane hauls everything to Station Firn: parsnips, diesel, a new dentist, forty crates of pencils. Nine hundred metres of blue-ice runway and a crew that argues about everything <mark>except the load sheet.</mark>",
+  "ctaA": "BOOK THE WINDOW",
+  "ctaB": "HOW COLD, EXACTLY?",
+  "badge": "ONE WINDOW A WEEK ★",
+  "secTag1": "HOLD 01 · THREE WAYS TO LOAD",
+  "secTag2": "HOLD 02 · DIAL YOUR FROST",
+  "secTag3": "HOLD 03 · WHAT GOES IN",
+  "secTag4": "HOLD 04 · THE LEDGER",
+  "secTag5": "HOLD 05 · SIGN THE SHEET",
+  "marq1": "flown by hand · firn station · crew of two · nothing arrives by road",
+  "marq2": "drag the snowflake · watch the drum",
+  "marq3": "three holds! · ski-equipped · no road · no rail · no second chance",
+  "marq4": "free weather briefing with every crate · the forecast is not a promise",
+  "cardTitle": "THE HOLDS",
+  "addBtn": "onto the pallet",
+  "labTitle": "HOW COLD",
+  "pairTitle": "WHAT FLIES",
+  "origTitle": "WHY FLY",
+  "ordTitle": "BOOK",
+  "padHead": "Load Sheet",
+  "nmPh": "your name",
+  "addrPh": "station or field camp",
+  "qtyLbl": "crates",
+  "send": "Book the window",
+  "stamp": "LOAD SHEET SIGNED",
+  "receipt": "no money moved · axel will shout twice",
+  "holds": [
+   {
+    "no": "Nº1",
+    "name": "Green Hold",
+    "spec": "HELD AT 4°C",
+    "ing": "parsnips · eggs · the station's only lemon",
+    "tag": "the pilot's favourite"
+   },
+   {
+    "no": "Nº2",
+    "name": "Blue Drum",
+    "spec": "200 L",
+    "ing": "diesel · glycol · screenwash for the skidoos",
+    "tag": "sloshes above 3,000 m"
+   },
+   {
+    "no": "Nº3",
+    "name": "Sharp End",
+    "spec": "DRY ICE",
+    "ing": "ice cores · serum samples · one very small cello",
+    "tag": "do not defrost"
+   }
+  ],
+  "pairs": [
+   {
+    "icon": "🧪",
+    "name": "ice cores"
+   },
+   {
+    "icon": "🥚",
+    "name": "eggs"
+   },
+   {
+    "icon": "🧦",
+    "name": "socks"
+   },
+   {
+    "icon": "✏️",
+    "name": "pencils"
+   },
+   {
+    "icon": "🔋",
+    "name": "batteries"
+   },
+   {
+    "icon": "☕",
+    "name": "coffee"
+   },
+   {
+    "icon": "📡",
+    "name": "antenna"
+   },
+   {
+    "icon": "🐧",
+    "name": "penguin·not ours"
+   }
+  ],
+  "orig": "Two forecasters, <b>Nell and Axel</b>, took a decommissioned ski plane and a hangar with no door on <b>Station Firn</b>'s blue-ice runway. Every load sheet is tallied by hand in the same ledger the first winter crew used for sledging trips; every crate is stencilled by hand, which is why no two pallets lean the same way. <b>One window a week. No road.</b>",
+  "levels": [
+   "1 · a polite shiver",
+   "2 · a firm handshake, mitts on",
+   "3 · a raised eyebrow, frosted",
+   "4 · a small disagreement with the thermometer",
+   "5 · a loud debate with the forecaster",
+   "6 · a cabin argument",
+   "7 · the heater quits",
+   "8 · a whiteout",
+   "9 · a declaration of independence from the forecast",
+   "10 · WHITEOUT!"
+  ]
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = Object.values(BRIEFS).find(x => x.lang === LANGQ) || BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0]
+document.documentElement.lang = BRIEF.lang || 'en'
+if (BRIEF.title) document.title = BRIEF.title
+window.__errs = window.__errs || []; addEventListener('error', e => window.__errs.push(String(e.message)))
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+const cold = new Cold()
+const drum = new Drum(), drum2 = new Drum()
+const burst = new Burst()
+let t = 0
+
+const b = BRIEF
+function marquee(txt) {
+  const d = document.createElement('div'); d.className = 'strip'
+  const s = document.createElement('span'); s.textContent = (txt + '  ★  ').repeat(14); d.appendChild(s)
+  return d
+}
+/* letters() — rotated/spaced spans for section headings (keeps h2 style) */
+function letters(text) {
+  const R = mulberry(text.length * 31)
+  return [...text].map(ch => ch === ' ' ? '<span style="width:.5em"></span>'
+    : `<span style="--r:${((R()-.5)*7).toFixed(1)}deg;--y:${((R()-.5)*8).toFixed(0)}px">${ch}</span>`).join('')
+}
+/* lockup() — giant multi-colour lockup, one .w per word, letters pop in staggered */
+function lockup(text) {
+  const R = mulberry(text.length * 977)
+  const ROTS = [-4, 3, -2, 5, -5, 2, 4, -3], OFFS = [0, .028, -.02, .04, -.01, .03, -.035]
+  const CYC = [5, 0, 2, 3, 5, 2, 0, 3, 5, 3, 2]        /* snow signal teal pink … */
+  let i = 0, out = ''
+  for (const w of text.split(' ')) {
+    out += '<span class="w">'
+    for (const ch of w) {
+      const c = PAL[CYC[i % CYC.length]]
+      out += `<span class="L" style="--r:${ROTS[i % 8]};--o:${OFFS[i % 7]};--d:${(i * .05 + .08).toFixed(2)}s;--c:${c};--wa:${(1 + (i % 3) * .7).toFixed(1)};--wd:${(-i * .09).toFixed(2)}s"><i>${ch}</i></span>`
+      i++
+    }
+    out += '</span> '
+  }
+  return out
+}
+/* starburst medallion */
+function medalSVG(lines) {
+  const pts = []
+  for (let k = 0; k < 32; k++) {
+    const a = k / 32 * TAU, r = k % 2 ? 47 : 50
+    pts.push(`${(50 + Math.cos(a) * r).toFixed(1)},${(50 + Math.sin(a) * r).toFixed(1)}`)
+  }
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    <polygon points="${pts.join(' ')}" fill="var(--signal)" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+    <text x="50" y="38" text-anchor="middle" font-family="var(--geo)" font-weight="bold" font-size="11.5" fill="var(--snow)">${lines[0]}</text>
+    <text x="50" y="63" text-anchor="middle" font-family="var(--disp)" font-size="30" fill="var(--hivis)" stroke="var(--ink)" stroke-width="2.4" paint-order="stroke">${lines[1]}</text>
+    <text x="50" y="79" text-anchor="middle" font-family="var(--geo)" font-weight="bold" font-size="11.5" fill="var(--snow)">${lines[2]}</text>
+  </svg>`
+}
+
+/* ── hero: the poster ── */
+const hero = document.createElement('section'); hero.className = 'field f-ice hero'
+hero.innerHTML = `
+  <div class="topbar rise" style="--d:.05s">
+    <span class="lot">${b.lot}</span>
+    <nav class="topnav"><a href="#holds">${b.navA}</a><a href="#lab">${b.navB}</a><a href="#order">${b.navC}</a></nav>
+  </div>
+  <div class="copy">
+    <h1 class="lockup" aria-label="${b.brand}">${lockup(b.brand)}</h1>
+    <div class="sub rise" style="--d:.62s">${b.tag}</div>
+    <p class="blurb rise" style="--d:.74s">${b.blurb}</p>
+    <div class="cta rise" style="--d:.86s">
+      <a class="btn hot" href="#order">${b.ctaA}</a><a class="btn cool" href="#lab">${b.ctaB} ↓</a>
+    </div>
+    <p class="hint rise" style="--d:.98s">${b.marq2}</p>
+  </div>
+  <div class="heroSide">
+    <div class="medal pop" style="--d:.7s">${medalSVG(b.medal)}</div>
+    <canvas class="heroCv"></canvas>
+    <div class="price pop" style="--d:1.05s;--rr:6deg">${b.price}</div>
+  </div>`
+document.body.appendChild(hero)
+const hCv = hero.querySelector('.heroCv')
+const lockEl = hero.querySelector('.lockup')
+/* fit the widest word-line to the column */
+function fitLockup() {
+  const box = hero.querySelector('.copy').getBoundingClientRect().width || hero.clientWidth
+  lockEl.style.fontSize = '100px'
+  let w = 0
+  for (const e of lockEl.querySelectorAll('.w')) w = Math.max(w, e.getBoundingClientRect().width)
+  if (!w) return
+  let px = box / w * 100 * .96
+  if (innerWidth > 760) px = Math.min(px, innerHeight * .25, 280)
+  else px = Math.min(px, 92)
+  lockEl.style.fontSize = px.toFixed(1) + 'px'
+}
+document.body.appendChild(marquee(b.marq1))
+
+/* ── cargo cards ── */
+const cards = document.createElement('section'); cards.className = 'field f-signal'; cards.id = 'holds'
+cards.innerHTML = `<span class="sectag">${b.secTag1}</span><h2 class="h2">${letters(b.cardTitle)}</h2><div class="cards"></div>`
+const cwrap = cards.querySelector('.cards')
+for (const c of b.holds) {
+  const el = document.createElement('div'); el.className = 'card'
+  el.innerHTML = `<div class="no">${c.no}</div><div class="spec">${c.spec}</div><h3>${c.name}</h3>
+    <div class="ing">${c.ing}</div><div class="tag">${c.tag}</div><button>${b.addBtn}</button>`
+  el.onpointermove = e => {
+    const r = el.getBoundingClientRect()
+    el.style.setProperty('--tx', `${-(e.clientY - r.top - r.height/2) / r.height * 10}deg`)
+    el.style.setProperty('--ty', `${(e.clientX - r.left - r.width/2) / r.width * 10}deg`)
+    el.style.boxShadow = `${10 - (e.clientX - r.left - r.width/2)/r.width * 20}px ${10 - (e.clientY - r.top - r.height/2)/r.height * 20}px 0 var(--ink)`
+  }
+  el.onpointerleave = () => { el.style.setProperty('--tx','0'); el.style.setProperty('--ty','0'); el.style.boxShadow = '10px 10px 0 var(--ink)' }
+  el.querySelector('button').onclick = () => { ord.querySelector(`[data-hold="${c.no}"]`).click(); ord.scrollIntoView({behavior: RM ? 'instant' : 'smooth'}) }
+  cwrap.appendChild(el)
+}
+document.body.appendChild(cards)
+document.body.appendChild(marquee(b.marq2))
+
+/* ── cold lab: the frost dial ── */
+const lab = document.createElement('section'); lab.className = 'field f-teal lab'; lab.id = 'lab'
+lab.innerHTML = `<div><span class="sectag">${b.secTag2}</span><h2 class="h2">${letters(b.labTitle)}</h2>
+  <div class="thermo"><div class="dial" role="slider" tabindex="0" aria-label="cold dial" aria-valuemin="1" aria-valuemax="10" aria-valuenow="2">
+    <div class="fill"></div><div class="face">❄️</div></div></div>
+  <div class="readout"></div></div>`
+const lCv = document.createElement('canvas'); lCv.className = 'labCv'
+lab.appendChild(lCv)
+document.body.appendChild(lab)
+const dial = lab.querySelector('.dial'), readout = lab.querySelector('.readout')
+/* level names from the brief; cold.name keeps the engine's wording */
+const LEVEL_TXT = b.levels && b.levels.length === LEVELS.length ? b.levels : LEVELS
+function readoutTxt() { readout.textContent = `${LEVEL_TXT[cold.level - 1]}` }
+readoutTxt()
+let shownLevel = cold.level
+function coldFromEvent(e) {
+  const r = dial.getBoundingClientRect()
+  cold.set(Math.round(clamp((e.clientX - r.left) / r.width, 0, 1) * 10) || 1)
+  readoutTxt(); dial.setAttribute('aria-valuenow', cold.level)
+}
+dial.addEventListener('pointerdown', e => { coldFromEvent(e); dial.setPointerCapture(e.pointerId)
+  const mv = ev => coldFromEvent(ev)
+  dial.addEventListener('pointermove', mv)
+  dial.addEventListener('pointerup', () => dial.removeEventListener('pointermove', mv), { once: true }) })
+dial.addEventListener('keydown', e => {
+  const v = { ArrowUp: cold.level + 1, ArrowRight: cold.level + 1, ArrowDown: cold.level - 1,
+              ArrowLeft: cold.level - 1, PageUp: Math.min(10, cold.level + 3),
+              PageDown: Math.max(1, cold.level - 3), Home: 1, End: 10 }[e.key]
+  if (v) { e.preventDefault(); cold.set(v); readoutTxt(); dial.setAttribute('aria-valuenow', cold.level) }
+})
+document.body.appendChild(marquee(b.marq3))
+
+/* ── cargo tiles ── */
+const pairs = document.createElement('section'); pairs.className = 'field f-snow'
+pairs.innerHTML = `<span class="sectag">${b.secTag3}</span><h2 class="h2">${letters(b.pairTitle)}</h2><div class="pairs"></div>`
+const pwrap = pairs.querySelector('.pairs')
+b.pairs.forEach(p => {
+  const el = document.createElement('div'); el.className = 'pair'
+  el.innerHTML = `<div>${p.icon}</div><div class="lbl">${p.name}</div>`
+  el.onclick = () => el.classList.toggle('splat')
+  pwrap.appendChild(el)
+})
+document.body.appendChild(pairs)
+
+/* ── origin ── */
+const orig = document.createElement('section'); orig.className = 'field f-night'
+orig.innerHTML = `<span class="sectag">${b.secTag4}</span><h2 class="h2">${letters(b.origTitle)}</h2><div class="orig">${b.orig}</div>`
+document.body.appendChild(orig)
+document.body.appendChild(marquee(b.marq4))
+
+/* ── load sheet ── */
+const ordS = document.createElement('section'); ordS.className = 'field f-hivis'; ordS.id = 'order'
+ordS.innerHTML = `<span class="sectag">${b.secTag5}</span><h2 class="h2">${letters(b.ordTitle)}</h2><div class="order">
+  <h3>${b.padHead}</h3><div class="row" id="holds"></div>
+  <div class="row"><input id="nm" placeholder="${b.nmPh}"><input id="addr" placeholder="${b.addrPh}"></div>
+  <div class="row qty"><button id="qm">−</button><span id="qv">2</span><button id="qp">+</button><span>${b.qtyLbl}</span></div>
+  <button class="send">${b.send}</button><div class="stamp">${b.stamp}<div style="font-family:var(--mono);font-size:12px;letter-spacing:.2em;margin-top:.4em">${b.receipt}</div></div>
+</div>`
+document.body.appendChild(ordS)
+const ord = ordS.querySelector('.order')
+const holdRow = ord.querySelector('#holds')
+b.holds.forEach(s => {
+  const c = document.createElement('button'); c.className = 'chip'; c.dataset.hold = s.no
+  c.textContent = s.no; c.onclick = () => { ord.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on'); chosen = s.no }
+  holdRow.appendChild(c)
+})
+let chosen = b.holds[0].no, qty = 2
+holdRow.children[0].classList.add('on')
+ord.querySelector('#qm').onclick = () => { qty = Math.max(1, qty - 1); ord.querySelector('#qv').textContent = qty }
+ord.querySelector('#qp').onclick = () => { qty = Math.min(24, qty + 1); ord.querySelector('#qv').textContent = qty }
+const stamp = ord.querySelector('.stamp')
+ord.querySelector('.send').onclick = () => {
+  if (stamp.classList.contains('on')) { stamp.classList.remove('on'); return }
+  const nm = ord.querySelector('#nm').value.trim(), ad = ord.querySelector('#addr').value.trim()
+  if (!nm || !ad) { ord.classList.remove('err'); void ord.offsetWidth; ord.classList.add('err'); return }
+  ord.classList.remove('err')
+  stamp.classList.remove('on'); void stamp.offsetWidth; stamp.classList.add('on')
+}
+
+/* ── ambient shape fields, one canvas per section ── */
+const fieldLayers = [...document.querySelectorAll('.field')].map((sec, si) => {
+  const cv = document.createElement('canvas')
+  cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none'
+  sec.prepend(cv)
+  return { cv, ctx: cv.getContext('2d'), sec, items: [], exc: 0, px: -1e4, py: -1e4 }
+})
+/* seed each section's shapes: hero gets the dense poster load-out */
+function seedFields() {
+  fieldLayers.forEach((f, si) => {
+    const r = f.sec.getBoundingClientRect()
+    f.cv.width = Math.round(r.width); f.cv.height = Math.round(r.height)
+    const R = mulberry(400 + si * 131)
+    const heroish = f.sec.classList.contains('hero')
+    const n = heroish ? 24 : 20
+    f.items = []
+    for (let i = 0; i < n; i++) {
+      const it = new Shapes(900 + si * 77 + i, 1).items[0]
+      /* hero: shapes ring the lockup — heavy at the edges, sparse behind type */
+      if (heroish) {
+        const lane = i % 4
+        if (lane === 0)      { it.x = R();                 it.y = .78 + R() * .28 }  /* floor band */
+        else if (lane === 1) { it.x = .52 + R() * .48;     it.y = R() }              /* right half */
+        else if (lane === 2) { it.x = R();                 it.y = .09 + R() * .12 }  /* ceiling band (below topbar) */
+        else                 { it.x = .58 + R() * .42;     it.y = R() }              /* right scatter */
+        const behindType = it.x < .55 && it.y > .14 && it.y < .8
+        if (behindType) {
+          it.s *= .3 + R() * .15                             /* small marks behind type */
+          if (it.pal === 5) it.pal = 1 + Math.floor(R() * 4) /* no ink blobs behind type */
+        } else {
+          it.s *= .38 + R() * .48                            /* big framed pieces at edges */
+        }
+      } else it.s *= .34 + R() * .56
+      f.items.push(it)
+    }
+    /* sprinkle small confetti bits */
+    for (let i = 0; i < (heroish ? 16 : 12); i++) {
+      const it = new Shapes(7000 + si * 31 + i, 1).items[0]
+      it.k = 'confetti'; it.s = .18 + R() * .5
+      it.damp *= 2.4                       /* small bits wander far */
+      f.items.push(it)
+    }
+  })
+}
+seedFields(); addEventListener('resize', () => { seedFields(); fitLockup() })
+fitLockup()
+
+/* canvas draw helper: draw a list of items through a shared Shapes instance.
+   `field` is the hero layer's live field (exposed on __scene for tests). */
+const field = new Shapes(0, 0)
+function drawList(f, t, coldV) {
+  const ctx = f.ctx, W = f.cv.width, H = f.cv.height
+  ctx.clearRect(0, 0, W, H)
+  field.items = f.items
+  field.draw(ctx, W, H, t, coldV, RM, f.exc, f.px, f.py)
+  /* pointer spray: bounded mini pieces around the pressed point */
+  const spr = sprays.get(f)
+  if (spr && spr.length) {
+    for (const p of spr) {
+      const w = Math.sin(t * .01 + p.ph) * 3
+      ctx.save(); ctx.translate(p.x + w, p.y + Math.cos(t * .012 + p.ph) * 3)
+      ctx.rotate(p.rot + t * .001)
+      ctx.translate(2, 2); field.stroke(ctx, p.k, p.s, '#111', 0)
+      ctx.translate(-2, -2); field.stroke(ctx, p.k, p.s, PAL[p.pal], 1.6)
+      ctx.restore()
+    }
+  }
+}
+
+/* press-hold & drag on the stage: excitement + local shove + drum pinch,
+   plus a small bounded spray of mini pieces thrown from the pointer */
+let hold = null
+const sprays = new Map()          /* fieldLayer -> [{x,y,k,s,pal,rot,ph}] */
+function stagePoint(e, f) {
+  const r = f.cv.getBoundingClientRect()
+  return { x: e.clientX - r.left, y: e.clientY - r.top }
+}
+function addSpray(f, x, y) {
+  const arr = sprays.get(f) || []
+  if (arr.length > 26) arr.shift()
+  const R = mulberry((x * 31 + y * 17 + arr.length * 7) | 0)
+  for (let i = 0; i < 3; i++) {
+    const a = R() * TAU, d = 8 + R() * 30
+    arr.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d,
+               k: SHAPES[Math.floor(R() * (SHAPES.length - 1))],
+               s: 4 + R() * 9, pal: 1 + Math.floor(R() * 4),
+               rot: R() * TAU, ph: R() * TAU })
+  }
+  sprays.set(f, arr)
+}
+for (const f of fieldLayers) {
+  const s = f.sec
+  s.addEventListener('pointerdown', e => {
+    if (e.target.closest('a,button,input,.dial,.card,.pair,.order,.chip,.topnav')) return
+    const p = stagePoint(e, f)
+    hold = { f, id: e.pointerId }; f.px = p.x; f.py = p.y
+    addSpray(f, p.x, p.y)
+  })
+  s.addEventListener('pointermove', e => {
+    if (hold && hold.f === f && e.pointerId === hold.id) {
+      const p = stagePoint(e, f)
+      const moved = Math.hypot(p.x - f.px, p.y - f.py)
+      f.px = p.x; f.py = p.y
+      if (moved > 26) addSpray(f, p.x, p.y)     /* trail while dragging */
+    }
+    /* hover also wakes the layer a little on fine pointers */
+    else if (e.pointerType === 'mouse') { const p = stagePoint(e, f); f.px = p.x; f.py = p.y }
+  })
+  const off = e => { if (hold && hold.f === f) hold = null }
+  s.addEventListener('pointerup', off); s.addEventListener('pointercancel', off)
+}
+
+function fireWhiteout() {
+  drum.launch(); drum2.launch()
+  burst.fire(999, innerWidth / 2, innerHeight * .7)
+  if (!RM) {
+    document.getElementById('snowword').classList.remove('on')
+    void document.getElementById('snowword').offsetWidth
+    document.getElementById('snowword').classList.add('on')
+    document.body.classList.add('inv')
+    setTimeout(() => { drum.reset(); drum2.reset(); document.body.classList.remove('inv'); burst.active = false
+                       document.getElementById('snowword').classList.remove('on') }, 2400)
+  } else {
+    setTimeout(() => { drum.reset(); drum2.reset(); burst.active = false }, 2400)
+  }
+}
+
+/* ── render loop ── */
+let paused = false, last = performance.now()
+function sizeCv(cv) {
+  const d = cv.getBoundingClientRect(), px = Math.min(devicePixelRatio, 2) * .7
+  cv.width = Math.round(d.width * px); cv.height = Math.round(d.height * px)
+}
+function size() { sizeCv(hCv); sizeCv(lCv); const c = document.getElementById('burstCv'); c.width = innerWidth; c.height = innerHeight }
+addEventListener('resize', size); size()
+const bCtx = document.getElementById('burstCv').getContext('2d')
+
+function tick(dt) {
+  t += paused ? 0 : dt
+  /* the scalar always advances, even while the harness pauses the frame loop,
+     so __scene.step() stays deterministic under pause(true) */
+  const ev = cold.step(dt)
+  if (ev === 'WHITEOUT') fireWhiteout()
+  if (!paused) {
+    for (const f of fieldLayers) {
+      const r = f.sec.getBoundingClientRect()
+      if (r.bottom < -80 || r.top > innerHeight + 80) continue
+      /* excitement eases up on hold, decays after release */
+      f.exc += ((hold && hold.f === f ? 1 : 0) - f.exc) * Math.min(1, dt * .008)
+      const spr = sprays.get(f)
+      if (spr && !(hold && hold.f === f)) {        /* shrink spray after release */
+        for (const p of spr) p.s *= Math.pow(.93, dt * .06)
+        if (spr.every(p => p.s < .8)) sprays.delete(f)
+      }
+      /* keep spraying while held, throttled by frame count */
+      if (hold && hold.f === f && Math.random() < dt * .012) addSpray(f, f.px, f.py)
+      drawList(f, t, cold.v)
+    }
+    for (const [cv, bt] of [[hCv, drum], [lCv, drum2]]) {
+      const r = cv.getBoundingClientRect()
+      if (r.bottom < -80 || r.top > innerHeight + 80) continue
+      const ctx = cv.getContext('2d'); ctx.clearRect(0, 0, cv.width, cv.height)
+      bt.step(dt)
+      const f = fieldLayers.find(x => x.sec.contains(cv))
+      const pin = f && hold && hold.f === f ? f.exc : 0
+      ctx.save(); ctx.translate(cv.width / 2, cv.height / 2)
+      /* drum spans ±100u; keep a 20% margin so cap pop & squeeze never clip */
+      bt.draw(ctx, Math.min(cv.width, cv.height) * .82, t, cold.v, RM, pin)
+      ctx.restore()
+    }
+    if (burst.active) {
+      bCtx.clearRect(0, 0, bCtx.canvas.width, bCtx.canvas.height)
+      burst.step(dt, bCtx.canvas.width, bCtx.canvas.height); burst.draw(bCtx)
+    } else bCtx.clearRect(0, 0, bCtx.canvas.width, bCtx.canvas.height)
+    dial.style.setProperty('--h', cold.v)
+    if (cold.level !== shownLevel) { shownLevel = cold.level; readoutTxt(); dial.setAttribute('aria-valuenow', cold.level) }
+    document.body.classList.toggle('inv', cold.inverted && !cold.whiteout)
+    /* headline stepped wobble once cold passes mild */
+    lockEl.classList.toggle('wob', !RM && cold.v > 2.6)
+    for (const h of document.querySelectorAll('.h2 span')) {
+      const k = cold.v / 10
+      h.style.transform = `rotate(var(--r)) translateY(var(--y)) ${k > .4 ? `rotate(${Math.sin(t * .02 + h.textContent.charCodeAt(0)) * k * 2.5}deg)` : ''}`
+    }
+  }
+}
+function frame(now) {
+  const dt = Math.min(100, now - last); last = now
+  tick(dt)
+  requestAnimationFrame(frame)
+}
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+if (!CAPTURING) requestAnimationFrame(frame)
+
+/* ── scene hook ── */
+window.__scene = {
+  cold, field, drum, drum2, burst,
+  pause(b) { paused = !!b },
+  stepMs(dt) { t += dt; const ev = cold.step(dt); if (ev === 'WHITEOUT') fireWhiteout(); return ev },
+  set(v) { cold.set(v); readoutTxt() },
+  // deterministic capture contract used by the Lab cover recorder (dt in seconds)
+  ready: true,
+  slug: 'firn-haul',
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script(s) { const v = 1 + Math.min(9, Math.floor(s / 1.35)); if (cold.tgt !== v) { cold.set(v); readoutTxt() } for (const f of fieldLayers) f.exc = .55 + .45 * Math.sin(s * 1.7) },
+  step(n = 1, dt = 1 / 60) { for (let i = 0; i < n; i++) tick(dt * 1000) },
+  inspect: () => ({ errors: window.__errs?.length ?? 0 }),
+  drawField(i) { const f = fieldLayers[i]; drawList(f, t, cold.v) },
+  drawDrum(i) { const [cv, bt] = [[hCv, drum], [lCv, drum2]][i]; const ctx = cv.getContext('2d'); ctx.clearRect(0,0,cv.width,cv.height); ctx.save(); ctx.translate(cv.width/2, cv.height/2); bt.draw(ctx, Math.min(cv.width, cv.height)*.82, t, cold.v, RM); ctx.restore() },
+  excite(i, x) { fieldLayers[i].exc = x; return fieldLayers[i].exc },
+  splat(i) { pwrap.children[i].classList.toggle('splat'); return pwrap.children[i].classList.contains('splat') },
+  submit(nm, ad) { ord.querySelector('#nm').value = nm; ord.querySelector('#addr').value = ad; ord.querySelector('.send').click(); return stamp.classList.contains('on') },
+  state() {
+    return { cold: cold.v, tgt: cold.tgt, level: cold.level, name: cold.name, inverted: cold.inverted,
+             whiteout: cold.whiteout, capOff: drum.capOff, burstN: burst.ps.length, burstLanded: burst.landed,
+             stamped: stamp.classList.contains('on'), chosen, qty,
+             layerShapes: fieldLayers[0].items.length }
+  },
+  pixel(fx, fy) {
+    const f = fieldLayers[0]
+    return Array.from(f.ctx.getImageData(f.cv.width * fx | 0, f.cv.height * fy | 0, 1, 1).data)
+  },
+}
+</script>
+</body>
+</html>

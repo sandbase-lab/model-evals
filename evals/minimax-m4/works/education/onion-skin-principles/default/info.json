@@ -1,0 +1,18 @@
+{
+ "skill": "onion-skin-principles",
+ "title": "Onion Skin — Principles",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 19.7,
+ "cost_usd": 0.5315,
+ "tokens": {
+  "input": 4970924,
+  "cached_input": 4898844,
+  "output": 73840,
+  "reasoning": 54335
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/onion-skin-principles"
+}

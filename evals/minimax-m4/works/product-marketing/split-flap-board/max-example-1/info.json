@@ -1,0 +1,18 @@
+{
+ "skill": "split-flap-board",
+ "title": "Split-Flap Board",
+ "category": "product-marketing",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a Mongolian eagle-hunter festival",
+ "minutes": 18.4,
+ "cost_usd": 0.2796,
+ "tokens": {
+  "input": 2664460,
+  "cached_input": 2602392,
+  "output": 32195,
+  "reasoning": 21256
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/split-flap-board"
+}

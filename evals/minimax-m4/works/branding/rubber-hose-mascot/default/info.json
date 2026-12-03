@@ -1,0 +1,18 @@
+{
+ "skill": "rubber-hose-mascot",
+ "title": "Rubber-Hose Mascot",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 21.1,
+ "cost_usd": 0.424,
+ "tokens": {
+  "input": 3499635,
+  "cached_input": 3451012,
+  "output": 68553,
+  "reasoning": 55304
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/rubber-hose-mascot"
+}

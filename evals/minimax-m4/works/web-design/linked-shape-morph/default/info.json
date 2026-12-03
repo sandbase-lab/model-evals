@@ -1,0 +1,17 @@
+{
+ "skill": "linked-shape-morph",
+ "title": "Linked Shape Morph",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 76.3,
+ "cost_usd": 0.4247,
+ "tokens": {
+  "input": 3381976,
+  "cached_input": 3313328,
+  "output": 65859,
+  "reasoning": 41833
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/linked-shape-morph"
+}

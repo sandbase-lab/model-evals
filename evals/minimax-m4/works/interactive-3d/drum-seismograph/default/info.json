@@ -1,0 +1,18 @@
+{
+ "skill": "drum-seismograph",
+ "title": "Drum Seismograph",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 22.4,
+ "cost_usd": 0.3795,
+ "tokens": {
+  "input": 3323060,
+  "cached_input": 3207408,
+  "output": 40850,
+  "reasoning": 27931
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/drum-seismograph"
+}

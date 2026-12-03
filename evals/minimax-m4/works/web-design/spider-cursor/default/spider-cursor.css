@@ -1,0 +1,203 @@
+@font-face{font-family:"LK Sans";src:url("fonts/geist-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"LK Mono";src:url("fonts/geist-mono-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"LK Serif";src:url("fonts/instrument-serif-latin-400-italic.woff2") format("woff2");font-style:italic;font-weight:400;font-display:swap}
+.sc{--sc-bg:#e7dccb;--sc-ink:#1d1a26;--sc-accent:#c2402f;position:relative;height:100vh;min-height:560px;overflow:hidden;background:var(--sc-bg);color:var(--sc-ink);
+  font:400 clamp(13px,1vw,16px)/1.45 "LK Sans","PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,sans-serif;box-sizing:border-box;touch-action:pan-y}
+.sc *,.sc *::before,.sc *::after{box-sizing:inherit}
+.sc a{color:inherit;text-decoration:none}
+.sc a:focus-visible{outline:2px solid var(--sc-accent);outline-offset:4px;border-radius:4px}
+.sc-bar{position:absolute;inset:0 0 auto;z-index:3;display:flex;align-items:center;gap:24px;padding:clamp(16px,2.2vw,34px)}
+.sc-brand{font:650 clamp(16px,1.4vw,22px)/1 "LK Sans","PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,sans-serif;letter-spacing:-.02em;margin-right:auto}
+.sc-nav{display:flex;gap:1.6em;font-size:.92em;opacity:.85}
+.sc-cta{padding:.6em 1.1em;border:1px solid currentColor;border-radius:999px;font-size:.86em}
+.sc-cta:hover{background:var(--sc-ink);color:var(--sc-bg)}
+.sc-word{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font:650 clamp(96px,19vw,330px)/.8 "LK Sans","PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,sans-serif;letter-spacing:-.05em;white-space:nowrap;user-select:none}
+.sc-obj{position:absolute;z-index:1;display:flex;flex-direction:column;gap:.25em;transform:rotate(var(--r));font-size:.86em;box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.sc-obj b{font:650 1.12em/1.05 "LK Sans","PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,sans-serif;letter-spacing:-.01em}
+.sc-obj span{opacity:.72;font-size:.9em}
+.sc-card{width:clamp(130px,13vw,190px);padding:1em 1.1em;border-radius:14px;background:color-mix(in srgb,var(--sc-ink) 92%,var(--sc-bg));color:var(--sc-bg)}
+.sc-round{width:clamp(110px,10vw,150px);aspect-ratio:1;border-radius:50%;justify-content:center;align-items:center;text-align:center;padding:1em;background:var(--sc-accent);color:#141414}
+.sc-ticket{width:clamp(140px,13vw,200px);padding:.9em 1.1em;border:2px dashed var(--sc-ink);border-radius:6px;background:color-mix(in srgb,var(--sc-bg) 70%,#000);box-shadow:none}
+.sc-tag{padding:.7em 1.1em .7em 1.6em;border-radius:6px 999px 999px 6px;background:var(--sc-ink);color:var(--sc-bg)}
+.sc-copy{position:absolute;z-index:2;left:clamp(18px,4vw,64px);bottom:clamp(64px,9vh,110px);max-width:min(30em,44vw)}
+.sc-title{margin:0;font:650 clamp(30px,3.6vw,60px)/.98 "LK Sans","PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui,sans-serif;letter-spacing:-.03em}
+.sc-body{margin:.9em 0 0;opacity:.82;max-width:26em}
+.sc-hint{position:absolute;z-index:2;right:clamp(16px,2.2vw,34px);bottom:clamp(14px,2vw,28px);margin:0;font-size:.78em;opacity:.7}
+.sc-canvas{position:absolute;inset:0;z-index:4;width:100%;height:100%;pointer-events:none;display:block}
+@media (max-width:700px){.sc-nav{display:none}.sc-word{top:34%}.sc-copy{max-width:none;right:18px}.sc-obj{font-size:.74em}.sc-more{display:none}}
+/* Landing kit (lk-): the sections after the hero. Same file in every Skill that uses the kit. */
+@property --lk-g1 { syntax: '<color>'; inherits: true; initial-value: #24345e }
+@property --lk-g2 { syntax: '<color>'; inherits: true; initial-value: #7a3b1e }
+.lk { position: relative; isolation: isolate; background: var(--lk-bg); color: var(--lk-ink);
+  font: 400 clamp(14px, 1.02vw, 16px)/1.55 "LK Sans", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased; transition: --lk-g1 1.2s ease, --lk-g2 1.2s ease; box-sizing: border-box; overflow: clip }
+.lk *, .lk *::before, .lk *::after { box-sizing: inherit }
+.lk a { color: inherit; text-decoration: none }
+.lk a:focus-visible, .lk button:focus-visible { outline: 2px solid var(--lk-accent); outline-offset: 3px; border-radius: 6px }
+.lk em { font-style: normal; color: var(--lk-accent) }
+.lk-glow { position: sticky; top: 0; height: 100vh; margin-bottom: -100vh; z-index: -1; pointer-events: none; overflow: hidden }
+.lk-glow i { position: absolute; width: 90vmax; height: 90vmax; border-radius: 50%; filter: blur(90px); opacity: .7; animation: lk-drift 26s ease-in-out infinite alternate }
+.lk-glow i:first-child { left: -30vmax; top: -40vmax; background: radial-gradient(closest-side, var(--lk-g1), transparent) }
+.lk-glow i:last-child { right: -35vmax; bottom: -45vmax; background: radial-gradient(closest-side, var(--lk-g2), transparent); animation-duration: 32s; animation-direction: alternate-reverse }
+@keyframes lk-drift { to { transform: translate(12vmax, 8vmax) scale(1.12) } }
+.lk-grain { position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.lk-wrap { width: min(1180px, calc(100% - 2 * clamp(18px, 4vw, 56px))); margin: 0 auto }
+.lk-sec { position: relative; padding: clamp(64px, 11vh, 140px) 0 }
+.lk-kicker, .lk-log-t span, .lk-term-head b, .lk-legal { font-family: "LK Mono", ui-monospace, SFMono-Regular, Menlo, monospace }
+.lk-kicker { margin: 0 0 1.4em; font-size: .74em; letter-spacing: .14em; text-transform: uppercase; color: var(--lk-muted) }
+/* Chapter: one huge light word over the glow. */
+.lk-chapter { min-height: 92vh; display: flex; flex-direction: column; justify-content: center; padding-left: clamp(18px, 4vw, 56px); padding-right: clamp(18px, 4vw, 56px) }
+.lk-chapter-t { margin: 0; font: 300 clamp(76px, 13.5vw, 230px)/.92 "LK Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; letter-spacing: -.055em }
+.lk-chapter-b { margin: 1.6em 0 0; max-width: 30em; font-size: 1.05em; color: var(--lk-muted) }
+.lk-h2 { margin: 0; font: 400 clamp(32px, 3.9vw, 58px)/1.06 "LK Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; letter-spacing: -.035em }
+.lk-h3 { margin: 0 0 1.6em; font: 400 clamp(24px, 2.3vw, 34px)/1.12 "LK Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; letter-spacing: -.025em; max-width: 22em }
+.lk-h2 em, .lk-h3 em, .lk-chapter-t em, .lk-cta-t em { font-family: "LK Serif", "Songti SC", serif; font-style: italic; letter-spacing: -.01em }
+.lk-intro-grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: clamp(28px, 5vw, 96px); align-items: end }
+.lk-lead { margin: 0 0 1.4em; color: var(--lk-muted); max-width: 34em }
+.lk-arrow { display: inline-flex; gap: .6em; align-items: center; font-weight: 500; font-size: .94em }
+.lk-arrow::after { content: "→"; transition: transform .25s }
+.lk-arrow:hover::after { transform: translateX(4px) }
+.lk-caption { margin: 1.6em 0 0; color: var(--lk-muted); font-size: .9em; max-width: 40em }
+/* Console stage: a glowing plate with the light app on it. */
+.lk-stage { padding: clamp(14px, 3vw, 44px); border-radius: 22px; background: radial-gradient(120% 140% at 20% 0%, color-mix(in srgb, var(--lk-g2) 70%, transparent), transparent 60%), radial-gradient(100% 120% at 100% 100%, color-mix(in srgb, var(--lk-g1) 80%, transparent), transparent 60%), color-mix(in srgb, var(--lk-ink) 4%, transparent); border: 1px solid var(--lk-line) }
+.lk-app { display: grid; grid-template-columns: 190px 1fr 270px; min-height: 470px; border-radius: 14px; overflow: hidden; background: var(--lk-panel); color: var(--lk-panel-ink); font-size: 12.5px; line-height: 1.45;
+  box-shadow: 0 1px 0 rgba(255,255,255,.6) inset, 0 40px 80px -20px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.06) }
+.lk-app p { margin: 0 }
+.lk-ico { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; opacity: .7 }
+.lk-side { display: flex; flex-direction: column; gap: 14px; padding: 16px 12px; border-right: 1px solid rgba(0,0,0,.06); background: color-mix(in srgb, var(--lk-panel) 94%, #000) }
+.lk-app-brand { display: flex; gap: 8px; align-items: center; font-weight: 600; padding: 2px 6px 8px }
+.lk-side ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px }
+.lk-side li { display: flex; gap: 9px; align-items: center; padding: 6px 8px; border-radius: 7px; color: color-mix(in srgb, var(--lk-panel-ink) 70%, transparent) }
+.lk-side li.is-on { background: var(--lk-panel); color: var(--lk-panel-ink); box-shadow: 0 1px 2px rgba(0,0,0,.08) }
+.lk-side li em { margin-left: auto; font-size: 10px; color: var(--lk-accent) }
+.lk-user { margin-top: auto; padding: 12px; border-radius: 10px; background: linear-gradient(140deg, color-mix(in srgb, var(--lk-accent) 85%, #000), color-mix(in srgb, var(--lk-accent) 55%, #000)); color: #fff; display: grid; grid-template-columns: auto 1fr; gap: 6px 9px; align-items: center }
+.lk-user p { display: grid; font-size: 11.5px }.lk-user p span { opacity: .8 }
+.lk-user button { grid-column: 1 / -1; border: 0; border-radius: 6px; padding: 6px; background: #fff; color: #222; font: 500 11px/1 inherit }
+.lk-avatar { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: color-mix(in srgb, var(--lk-accent) 30%, #fff); color: #222; font: 600 10px/1 "LK Sans", system-ui, sans-serif }
+.lk-main { display: flex; flex-direction: column; padding: 14px 18px }
+.lk-main-head { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+.lk-main-head span { opacity: .45 }
+.lk-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 }
+.lk-chips span { padding: 3px 8px; border-radius: 999px; font-size: 10px; background: rgba(0,0,0,.05); color: color-mix(in srgb, var(--lk-panel-ink) 70%, transparent) }
+.lk-chips span.is-on { background: var(--lk-panel-ink); color: var(--lk-panel) }
+.lk-hello { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 8px; padding: 24px 0 }
+.lk-orb { width: 54px; height: 54px; border-radius: 50%; margin-bottom: 10px; background: radial-gradient(circle at 34% 30%, #fff 0 6%, color-mix(in srgb, var(--lk-accent) 55%, #fff) 22%, color-mix(in srgb, var(--lk-accent) 80%, #000) 64%, #1c120c 100%); box-shadow: 0 16px 30px -8px color-mix(in srgb, var(--lk-accent) 60%, transparent) }
+.lk-hello-t { font-size: 22px; letter-spacing: -.02em; font-weight: 500 }
+.lk-hello-s { opacity: .55 }
+.lk-hello-stats { display: flex; gap: 18px; margin-top: 10px !important; flex-wrap: wrap; justify-content: center }
+.lk-hello-stats span { opacity: .6 }.lk-hello-stats b { opacity: 1; font-weight: 600; color: var(--lk-panel-ink) }
+.lk-ask { display: flex; align-items: center; gap: 8px; padding: 10px 10px 10px 14px; border-radius: 12px; border: 1px solid rgba(0,0,0,.08); background: #fff; box-shadow: 0 6px 20px -10px rgba(0,0,0,.2) }
+.lk-ask span:first-child { opacity: .45; flex: 1 }
+.lk-ask-tags em { font-style: normal; font-size: 10px; margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(0,0,0,.05); color: inherit }
+.lk-ask b { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--lk-panel-ink); color: var(--lk-panel); font-size: 12px }
+.lk-log { display: flex; flex-direction: column; gap: 10px; padding: 16px 14px; border-left: 1px solid rgba(0,0,0,.06) }
+.lk-log-head { font-weight: 600 }
+.lk-search { padding: 6px 9px; border-radius: 7px; background: rgba(0,0,0,.04); opacity: .55 }
+.lk-log ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px }
+.lk-log-item { display: grid; grid-template-columns: auto 1fr; gap: 9px }
+.lk-log-t { display: flex; justify-content: space-between; gap: 8px; font-weight: 500 }
+.lk-log-t span { font-size: 10px; opacity: .45; font-weight: 400 }
+.lk-log-x { opacity: .55; font-size: 11.5px }
+.lk-log-chart { position: relative; margin-top: 8px; height: 54px; border-radius: 8px; overflow: hidden; color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--lk-accent) 70%, #fff), var(--lk-accent)) }
+.lk-log-chart .lk-area { position: absolute; inset: 0; width: 100%; height: 100%; color: #fff }
+.lk-log-chart span { position: absolute; left: 8px; top: 6px; font-size: 10px; color: #fff; opacity: .9 }
+.lk-swatches { display: flex; gap: 4px; margin-top: 8px !important }
+.lk-swatches i { width: 14px; height: 14px; border-radius: 3px; background: color-mix(in srgb, var(--lk-accent) calc(var(--v) * 100%), #6aa7ff) }
+.lk-app-btn { margin-top: auto; border: 0; border-radius: 8px; padding: 9px; background: var(--lk-panel-ink); color: var(--lk-panel); font: 500 12px/1 inherit }
+.lk-dot { width: 9px; height: 9px; margin-top: 4px; border-radius: 50%; flex: none; background: #3ec27a; box-shadow: 0 0 0 3px color-mix(in srgb, #3ec27a 20%, transparent) }
+.lk-dot.lk-run { background: var(--lk-accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lk-accent) 22%, transparent); animation: lk-pulse 1.6s ease-in-out infinite }
+.lk-dot.lk-wait { background: transparent; box-shadow: inset 0 0 0 1.5px rgba(0,0,0,.3) }
+.lk-dot.lk-warn { background: #e9b23a; box-shadow: 0 0 0 3px rgba(233,178,58,.2) }
+@keyframes lk-pulse { 50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--lk-accent) 8%, transparent) } }
+.lk-pill { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 10px; letter-spacing: .02em; background: rgba(62,194,122,.14); color: #1f8a52 }
+.lk-pill.lk-run { background: color-mix(in srgb, var(--lk-accent) 16%, transparent); color: color-mix(in srgb, var(--lk-accent) 80%, #000) }
+.lk-pill.lk-wait { background: rgba(0,0,0,.06); color: rgba(0,0,0,.55) }
+.lk-pill.lk-warn { background: rgba(233,178,58,.18); color: #9a6a00 }
+.lk-area { display: block; width: 100%; height: 72px; color: var(--lk-accent) }
+.lk-line { stroke-dasharray: 1; stroke-dashoffset: 0 }
+.lk-bars { display: flex; align-items: flex-end; gap: 3px; height: 58px; margin: 6px 0 }
+.lk-bars i { flex: 1; height: calc(var(--v) * 100%); border-radius: 2px 2px 0 0; background: color-mix(in srgb, var(--lk-accent) calc(55% + var(--v) * 45%), #fff) }
+/* Feature cards: an interface piece on a glowing plate, then text. */
+.lk-cards { display: grid; gap: clamp(16px, 2vw, 28px); grid-template-columns: repeat(3, 1fr) }
+.lk-cards.lk-n2 { grid-template-columns: repeat(2, 1fr) }.lk-cards.lk-n4 { grid-template-columns: repeat(4, 1fr) }
+.lk-card h3 { margin: 1.3em 0 .45em; font-size: 1em; font-weight: 500; letter-spacing: -.01em }
+.lk-card p { margin: 0; color: var(--lk-muted); font-size: .92em; max-width: 30em }
+.lk-card-ui { aspect-ratio: 4 / 3; display: grid; place-items: center; padding: clamp(14px, 1.6vw, 22px); border-radius: 16px; border: 1px solid var(--lk-line);
+  background: radial-gradient(90% 90% at 50% 120%, color-mix(in srgb, var(--lk-g2) 80%, transparent), transparent 70%), radial-gradient(80% 80% at 0% 0%, color-mix(in srgb, var(--lk-g1) 70%, transparent), transparent 70%), color-mix(in srgb, var(--lk-ink) 3%, transparent); overflow: hidden }
+.lk-ui { width: 100%; max-width: 300px; padding: 12px; border-radius: 12px; background: var(--lk-panel); color: var(--lk-panel-ink); font-size: 11.5px; line-height: 1.4; box-shadow: 0 24px 50px -18px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.05) }
+.lk-ui p { margin: 0 }
+.lk-ui-head { display: flex; justify-content: space-between; gap: 8px; font-weight: 600; margin-bottom: 8px !important }
+.lk-ui-head span { font-size: 9.5px; font-weight: 400; opacity: .5 }
+.lk-ui-big { font-size: 22px; font-weight: 500; letter-spacing: -.02em }
+.lk-row { display: flex; align-items: center; gap: 8px; padding: 7px 0; border-top: 1px solid rgba(0,0,0,.06) }
+.lk-row .lk-dot { margin: 0 }.lk-row-t { flex: 1 }
+.lk-kv { display: flex; justify-content: space-between; padding: 3px 0; opacity: .75 }
+.lk-ui-code pre, .lk-term pre { margin: 0; white-space: pre-wrap; font: 400 11px/1.6 "LK Mono", ui-monospace, Menlo, monospace }
+.lk-ui-code pre { color: color-mix(in srgb, var(--lk-panel-ink) 80%, transparent) }
+.lk-ui-text { margin-bottom: 10px !important; opacity: .7 }
+.lk-msg { margin: 0 0 6px !important; padding: 7px 10px; border-radius: 10px 10px 10px 3px; background: rgba(0,0,0,.05); max-width: 85% }
+.lk-msg.lk-me { margin-left: auto !important; border-radius: 10px 10px 3px 10px; background: var(--lk-panel-ink); color: var(--lk-panel) }
+.lk-input { display: flex; justify-content: space-between; margin-top: 10px !important; padding: 7px 8px 7px 10px; border-radius: 9px; border: 1px solid rgba(0,0,0,.08); opacity: .7 }
+.lk-meter { margin-top: 8px }.lk-meter p { display: flex; justify-content: space-between }.lk-meter i { display: block; height: 5px; margin-top: 4px; border-radius: 3px; background: linear-gradient(90deg, var(--lk-accent) calc(var(--v) * 100%), rgba(0,0,0,.07) 0) }
+.lk-ui-image { padding: 0; overflow: hidden }.lk-ui-image img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover }.lk-cap { padding: 8px 10px }
+/* Specs, stats, quote. */
+.lk-specs-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(26px, 3vw, 48px) clamp(20px, 3vw, 44px) }
+.lk-specs-grid h3 { margin: 0 0 .5em; font-size: .98em; font-weight: 500 }
+.lk-specs-grid p { margin: 0; color: var(--lk-muted); font-size: .9em }
+.lk-dev-specs { margin-top: clamp(40px, 6vh, 72px) }
+.lk-stats-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); border-top: 1px solid var(--lk-line) }
+.lk-stats-row > div { padding: 26px 22px 0 0; display: grid; gap: 8px }
+.lk-stats-row b { font: 300 clamp(40px, 4.8vw, 72px)/1 "LK Sans", system-ui, sans-serif; letter-spacing: -.045em }
+.lk-stats-row span { color: var(--lk-muted); font-size: .9em; max-width: 16em }
+.lk-quote-wrap blockquote { margin: 0; max-width: 24em; font: 300 clamp(26px, 2.8vw, 42px)/1.22 "LK Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; letter-spacing: -.025em }
+.lk-quote-wrap blockquote::before { content: "“"; display: block; font: italic 400 1.8em/0.6 "LK Serif", serif; color: var(--lk-accent); margin-bottom: .2em }
+.lk-by { display: flex; gap: 10px; align-items: center; margin: 2em 0 0; font-size: .92em }.lk-by span:last-child { color: var(--lk-muted) }
+/* Developer cards. */
+.lk-dev-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(16px, 2vw, 28px); margin-top: clamp(40px, 6vh, 72px) }
+.lk-term { padding: 16px 18px; border-radius: 14px; background: color-mix(in srgb, var(--lk-panel) 96%, #000); color: var(--lk-panel-ink); box-shadow: 0 30px 60px -24px rgba(0,0,0,.6), 0 0 0 1px rgba(0,0,0,.05) }
+.lk-term-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 11px }
+.lk-term pre i { font-style: normal; opacity: .45 }.lk-term pre u { text-decoration: none; color: #1f8a52 }
+.lk-progress { display: flex; gap: 10px; align-items: center; margin: 14px 0 0; font: 400 10px/1 "LK Mono", monospace; opacity: .7 }
+.lk-progress i { flex: 1; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--lk-accent) calc(var(--v) * 100%), rgba(0,0,0,.08) 0) }
+.lk-gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.6vw, 22px) }
+.lk-gallery-grid figure { margin: 0 }.lk-gallery-grid img { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 14px }
+.lk-gallery-grid figcaption { margin-top: .7em; font-size: .88em; color: var(--lk-muted) }
+.lk-cta-wrap { text-align: center; display: grid; justify-items: center }
+.lk-cta-t { margin: 0 0 .5em; font: 300 clamp(44px, 6.4vw, 104px)/.98 "LK Sans", "PingFang SC", "Noto Sans SC", system-ui, sans-serif; letter-spacing: -.05em; max-width: 12em }
+.lk-cta-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin: .6em 0 0 }
+.lk .lk-btn { display: inline-flex; padding: .8em 1.4em; border-radius: 999px; background: var(--lk-ink); color: var(--lk-bg); font-weight: 500; font-size: .94em; transition: transform .2s }
+.lk .lk-btn:hover { transform: translateY(-1px) }
+.lk .lk-btn-ghost { background: transparent; color: var(--lk-ink); box-shadow: inset 0 0 0 1px var(--lk-line) }
+.lk-foot { padding: clamp(48px, 8vh, 96px) 0 clamp(24px, 4vh, 40px); border-top: 1px solid var(--lk-line) }
+.lk-foot-top { display: flex; justify-content: space-between; gap: 40px; flex-wrap: wrap }
+.lk-foot-brand { margin: 0; display: grid; gap: .5em; font: 500 1.4em/1.1 "LK Sans", system-ui, sans-serif; letter-spacing: -.02em }
+.lk-foot-brand span { font-size: .62em; font-weight: 400; color: var(--lk-muted); letter-spacing: 0 }
+.lk-foot-cols { display: flex; gap: clamp(28px, 5vw, 80px) }
+.lk-foot-cols div { display: grid; gap: .5em; align-content: start; font-size: .92em }
+.lk-foot-cols h3 { margin: 0 0 .4em; font-size: .8em; font-weight: 500; letter-spacing: .08em; text-transform: uppercase; color: var(--lk-muted) }
+.lk-foot-cols a { color: color-mix(in srgb, var(--lk-ink) 80%, transparent) }.lk-foot-cols a:hover { color: var(--lk-accent) }
+.lk-legal { display: flex; justify-content: space-between; margin: clamp(40px, 6vh, 72px) 0 0; font-size: .76em; color: var(--lk-muted) }
+/* Light sections inside a dark page (and the reverse through the theme). */
+.lk-light { --lk-bg: var(--lk-panel); --lk-ink: var(--lk-panel-ink); background: var(--lk-panel); color: var(--lk-panel-ink) }
+/* Floating section pill. */
+.lk-pillnav { position: fixed; z-index: 80; left: 50%; bottom: 18px; transform: translate(-50%, 140%); transition: transform .5s cubic-bezier(.2, .8, .2, 1); font: 500 13px/1 "LK Sans", system-ui, sans-serif }
+.lk-pillnav.is-on { transform: translate(-50%, 0) }
+.lk-pill-btn { display: flex; align-items: center; gap: 44px; padding: 11px 12px 11px 18px; border: 0; border-radius: 999px; background: color-mix(in srgb, #fff 92%, transparent); color: #151515; box-shadow: 0 12px 30px -8px rgba(0,0,0,.4); backdrop-filter: blur(10px); cursor: pointer; font: inherit; min-width: 210px; justify-content: space-between }
+.lk-pill-btn i { width: 14px; height: 10px; background: linear-gradient(#151515 0 0) top / 100% 2px no-repeat, linear-gradient(#151515 0 0) center / 100% 2px no-repeat, linear-gradient(#151515 0 0) bottom / 100% 2px no-repeat }
+.lk-pillnav ol { position: absolute; left: 0; right: 0; bottom: calc(100% + 8px); margin: 0; padding: 6px; list-style: none; border-radius: 16px; background: color-mix(in srgb, #fff 96%, transparent); box-shadow: 0 12px 30px -8px rgba(0,0,0,.4); opacity: 0; visibility: hidden; transform: translateY(6px); transition: .25s }
+.lk-pillnav.is-open ol { opacity: 1; visibility: visible; transform: none }
+.lk-pillnav ol button { width: 100%; text-align: left; padding: 9px 12px; border: 0; border-radius: 10px; background: none; color: #151515; font: inherit; cursor: pointer }
+.lk-pillnav ol button:hover, .lk-pillnav ol button.is-on { background: rgba(0,0,0,.06) }
+/* Reveal on scroll. */
+.lk-js [data-lk-reveal] { opacity: 0; transform: translateY(28px); transition: opacity .9s cubic-bezier(.2, .7, .2, 1), transform .9s cubic-bezier(.2, .7, .2, 1); transition-delay: calc(var(--d, 0) * 90ms) }
+.lk-js .lk-chapter-t[data-lk-reveal] { transform: translateY(60px); filter: blur(8px); transition-property: opacity, transform, filter; transition-duration: 1.3s }
+.lk-js [data-lk-reveal].is-in { opacity: 1; transform: none; filter: none }
+.lk-js .lk-line { stroke-dashoffset: 1; transition: stroke-dashoffset 1.6s ease .3s }
+.lk-js .is-in .lk-line, .lk-js .is-in.lk-line { stroke-dashoffset: 0 }
+.lk-js .lk-bars i { transform: scaleY(.05); transform-origin: bottom; transition: transform .9s cubic-bezier(.2, .8, .2, 1) calc(var(--v) * 300ms) }
+.lk-js .is-in .lk-bars i { transform: none }
+@media (prefers-reduced-motion: reduce) { .lk-js [data-lk-reveal], .lk-js .lk-line, .lk-js .lk-bars i { transition: none; opacity: 1; transform: none; filter: none; stroke-dashoffset: 0 } .lk-glow i, .lk-dot.lk-run { animation: none } .lk { transition: none } }
+@media (max-width: 900px) { .lk-app { grid-template-columns: 1fr; min-height: 0 } .lk-side, .lk-log { display: none } .lk-intro-grid, .lk-dev-grid { grid-template-columns: 1fr } .lk-cards, .lk-cards.lk-n4 { grid-template-columns: 1fr 1fr } .lk-specs-grid { grid-template-columns: 1fr 1fr } }
+@media (max-width: 600px) { .lk-cards, .lk-cards.lk-n2, .lk-cards.lk-n4, .lk-specs-grid, .lk-gallery-grid { grid-template-columns: 1fr } .lk-chapter { min-height: 70vh } .lk-legal { flex-direction: column; gap: .5em } .lk-main-head .lk-chips { display: none } .lk-pill-btn { min-width: 180px } }
+

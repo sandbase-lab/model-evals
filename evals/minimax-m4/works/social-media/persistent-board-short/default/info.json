@@ -1,0 +1,18 @@
+{
+ "skill": "persistent-board-short",
+ "title": "Persistent Board Short",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 279.6,
+ "cost_usd": 0.2752,
+ "tokens": {
+  "input": 2410747,
+  "cached_input": 2363220,
+  "output": 38386,
+  "reasoning": 27145
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/persistent-board-short"
+}

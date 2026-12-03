@@ -1,0 +1,18 @@
+{
+ "skill": "sage-sneaker-store",
+ "title": "Sage sneaker store",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 35.5,
+ "cost_usd": 0.7704,
+ "tokens": {
+  "input": 7861775,
+  "cached_input": 7775212,
+  "output": 100774,
+  "reasoning": 58260
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/sage-sneaker-store"
+}

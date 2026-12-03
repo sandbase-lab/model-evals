@@ -1,0 +1,19 @@
+{
+ "skill": "city-map-poster",
+ "title": "City Map Poster",
+ "category": "interactive-3d",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a high-school robotics-free science fair about honeybees",
+ "entry": "index.html",
+ "minutes": 57.1,
+ "cost_usd": 0.9902,
+ "tokens": {
+  "input": 13342551,
+  "cached_input": 13233492,
+  "output": 77840,
+  "reasoning": 58381
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/city-map-poster"
+}

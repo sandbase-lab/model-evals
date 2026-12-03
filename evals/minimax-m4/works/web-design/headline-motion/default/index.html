@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Graticule Press — cartographers (a fictional studio)</title>
+<meta name="description" content="A fictional cartographic press that draws coasts, craters and cold-water passages by hand. Demo page built with the headline-motion kit.">
+<style>
+/*! headline-motion styles 0.1.0 | MIT
+ * Motion styles for the [data-hm] modules, scoped to html.hm-on (set by headline-motion.js).
+ * Type, colour and size belong to the page. Tune with the custom properties below.
+ */
+:root {
+  --hm-ease: cubic-bezier(.2, .8, .2, 1);
+  --hm-caret: currentColor;
+  --hm-ghost: .28;               /* opacity of the not-yet-typed text with data-hm-ghost */
+  --hm-shine-a: #8a8a8a;         /* metallic gradient stops for data-hm="shine" */
+  --hm-shine-b: #f7f7f7;
+  --hm-shine-c: #5c5c5c;
+}
+
+/* Hold entrance modules invisible until they are split (fonts ready, at most 1.2 s). If the
+   script never arms them, a CSS fail-safe shows them after 2.5 s. */
+.hm-on:not(.hm-still) :is([data-hm="split"], [data-hm="blur"], [data-hm="scramble"]):not(.hm-armed):not([data-hm-done]) {
+  opacity: 0; animation: hm-failsafe 0s linear 2.5s forwards;
+}
+@keyframes hm-failsafe { to { opacity: 1; } }
+
+/* split */
+/* The mask stays inline (no effect on line height); clip-path does the clipping. The unit is an
+   inline-block with visible overflow, so it sits on the text baseline exactly like plain text. */
+.hm-on .hm-mask { clip-path: inset(-.2em -.12em -.16em -.12em); }
+.hm-on .hm-unit { display: inline-block; }
+.hm-on [data-hm="split"].hm-armed .hm-unit { transform: translate3d(0, 130%, 0); }
+.hm-on [data-hm="split"][data-hm-by="chars"].hm-armed .hm-unit { transform: translate3d(0, 130%, 0) rotate(6deg); }
+.hm-on [data-hm="split"].hm-play .hm-unit { transform: none; transition: transform var(--hm-dur, .9s) var(--hm-ease) var(--hm-d, 0ms); }
+
+/* blur */
+.hm-on [data-hm="blur"].hm-armed .hm-unit { opacity: 0; filter: blur(12px); transform: translate3d(0, .25em, 0); }
+.hm-on [data-hm="blur"].hm-play .hm-unit {
+  opacity: 1; filter: blur(0); transform: none;
+  transition: opacity var(--hm-dur, 1s) var(--hm-ease) var(--hm-d, 0ms), filter var(--hm-dur, 1s) var(--hm-ease) var(--hm-d, 0ms), transform var(--hm-dur, 1s) var(--hm-ease) var(--hm-d, 0ms);
+}
+
+/* scramble: fixed-width cells; unresolved glyphs can be tinted with .hm-hot */
+.hm-on .hm-cell { display: inline-block; text-align: center; white-space: pre; }
+.hm-on .hm-cell.hm-hot { opacity: .62; }
+
+/* type: every phrase stacked in one grid cell reserves the box; the live layer types on top */
+.hm-on .hm-type { display: inline-grid; vertical-align: bottom; }
+.hm-on .hm-type > * { grid-area: 1 / 1; }
+.hm-on .hm-type-size { visibility: hidden; }
+.hm-on .hm-rest { opacity: var(--hm-ghost); }
+.hm-on .hm-caret { display: inline-block; width: .08em; min-width: 2px; height: 1em; margin: 0 .04em -.12em; background: var(--hm-caret); animation: hm-blink 1.05s steps(1) infinite; }
+@keyframes hm-blink { 50% { opacity: 0; } }
+
+/* rotate: a slot as wide as the widest word; words slide up through it */
+.hm-on .hm-slot { display: inline-grid; vertical-align: bottom; overflow: clip; padding-bottom: .1em; margin-bottom: -.1em; }
+.hm-on .hm-slot > * { grid-area: 1 / 1; }
+.hm-on .hm-slot-size { visibility: hidden; }
+.hm-on .hm-slot-word { transform: translate3d(0, 110%, 0); opacity: 0; transition: transform .7s var(--hm-ease), opacity .45s var(--hm-ease); }
+.hm-on .hm-slot-word.is-on { transform: none; opacity: 1; }
+.hm-on .hm-slot-word.is-off { transform: translate3d(0, -110%, 0); opacity: 0; }
+.hm-on [data-hm="rotate"][data-hm-align="center"] .hm-slot-word { text-align: center; }
+
+/* shine: metallic gradient text with a sweep. The plain colour stays as a fallback. */
+.hm-on [data-hm="shine"] {
+  background-image: linear-gradient(100deg, var(--hm-shine-a) 0%, var(--hm-shine-b) 18%, var(--hm-shine-c) 36%, var(--hm-shine-a) 50%, var(--hm-shine-b) 68%, var(--hm-shine-c) 86%, var(--hm-shine-a) 100%);
+  background-size: 200% 100%; background-position: 100% 0;
+  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+}
+.hm-on [data-hm="shine"].hm-play { animation: hm-sweep 1.6s var(--hm-ease) both; }
+.hm-on [data-hm="shine"].hm-loop { animation: hm-sweep 4.5s ease-in-out infinite alternate; }
+@keyframes hm-sweep { from { background-position: 100% 0; } to { background-position: 0% 0; } }
+
+/* count */
+.hm-on [data-hm="count"] { display: inline-block; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* fit */
+/* fit: the size is set in cqi of the parent, so it follows the container without script. Declare
+   the value the checker reports (font-size: <n>cqi) in your CSS to avoid a jump when fonts load. */
+:has(> [data-hm="fit"]) { container-type: inline-size; }
+[data-hm="fit"] { display: block; white-space: nowrap; line-height: .82; width: max-content; }
+
+/* draw */
+.hm-on [data-hm="draw"].hm-armed :is(path, line, polyline, polygon, circle, rect, ellipse) {
+  stroke-dasharray: var(--hm-len); stroke-dashoffset: var(--hm-len); fill-opacity: 0;
+}
+.hm-on [data-hm="draw"].hm-play :is(path, line, polyline, polygon, circle, rect, ellipse) {
+  stroke-dashoffset: 0; fill-opacity: 1;
+  transition: stroke-dashoffset var(--hm-dur, 1.6s) var(--hm-ease) var(--hm-d, 0ms), fill-opacity .5s ease calc(var(--hm-d, 0ms) + var(--hm-dur, 1.6s) * .6);
+}
+
+/* preload */
+[data-hm="preload"] { display: none; }
+.hm-on:not(.hm-still) [data-hm="preload"] { display: grid; position: fixed; inset: 0; z-index: 1000; transition: transform .9s var(--hm-ease), opacity .9s var(--hm-ease); }
+.hm-on [data-hm="preload"].hm-lift { transform: translate3d(0, -100%, 0); }
+[data-hm="preload"] [data-hm-value] { font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-on [data-hm] *, .hm-on [data-hm] { transition: none !important; animation: none !important; }
+}
+</style>
+<style>
+:root{
+  --paper:#f2ede3;
+  --paper-2:#e8e1d3;
+  --ink:#16202a;
+  --ink-2:#3c4650;
+  --muted:#6a655b;
+  --rule:rgba(22,32,42,.16);
+  --brass:#7a5a1b;
+  --display:"Noto Serif Display","Noto Serif","Bitstream Charter",Georgia,serif;
+  --text:"Noto Serif","Bitstream Charter",Georgia,serif;
+  --mono:"Liberation Mono","Noto Sans Mono",ui-monospace,monospace;
+  --pad:clamp(1rem,3vw,2.5rem);
+  /* metallic stops for the single shine word, all dark enough on paper */
+  --hm-shine-a:#5c4413;
+  --hm-shine-b:#a97f25;
+  --hm-shine-c:#7a5a1b;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--text);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:.25em}
+a:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* masthead */
+.masthead{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;gap:1rem;padding:1.05rem var(--pad);border-bottom:1px solid var(--rule);font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.mast-nav{display:flex;gap:1.4rem}
+.mast-coord{justify-self:end;color:var(--muted)}
+.mast-name{font-weight:700}
+
+/* hero */
+.hero{padding:clamp(2.2rem,5vw,4.5rem) var(--pad) clamp(3rem,7vw,6rem);
+  background-image:linear-gradient(to right,rgba(22,32,42,.05) 1px,transparent 1px),linear-gradient(to bottom,rgba(22,32,42,.05) 1px,transparent 1px);
+  background-size:96px 96px;background-position:var(--pad) 0}
+.eyebrow{margin:0 0 clamp(1.4rem,3vw,2.4rem);font-family:var(--mono);font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.wordmark-box{margin:0 0 clamp(1.4rem,3vw,2.4rem)}
+#wordmark{font-family:var(--display);font-weight:700;text-transform:uppercase;line-height:.86;font-size:16.821cqi;color:var(--ink)}
+.hero-h{margin:0 0 clamp(1.4rem,3vw,2.2rem);font-family:var(--display);font-weight:400;font-size:clamp(2.3rem,6.2vw,5.4rem);line-height:1.04;letter-spacing:-.02em}
+/* background-clip:text cannot follow a word that is still rising, so while the split headline is
+   armed or playing the shine word keeps a solid brass fill; the sweep starts once the headline is set. */
+.hm-on [data-hm="split"].hm-armed [data-hm="shine"],
+.hm-on [data-hm="split"].hm-play [data-hm="shine"]{background-image:none;-webkit-text-fill-color:var(--brass)}
+.lede{margin:0 0 clamp(2rem,4vw,3rem);max-width:33em;font-size:clamp(1.05rem,1.45vw,1.32rem);line-height:1.5;color:var(--ink-2)}
+.hero-meta{display:flex;flex-wrap:wrap;gap:.6rem 2.4rem;margin:0;padding-top:1rem;border-top:1px solid var(--rule);font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+
+/* stats */
+.stats{padding:clamp(3rem,7vw,6rem) var(--pad);border-top:1px solid var(--rule)}
+.section-h{margin:0 0 clamp(1.8rem,4vw,3rem);max-width:16em;font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,3.1vw,2.7rem);line-height:1.1;letter-spacing:-.01em}
+.stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;margin:0;background:var(--rule);border:1px solid var(--rule)}
+.stat{padding:1.3rem 1.1rem 1.4rem;background:var(--paper)}
+.stat dd{margin:0;font-family:var(--display);font-size:clamp(2.4rem,4.6vw,3.9rem);line-height:1;font-variant-numeric:tabular-nums}
+.stat dt{margin-top:.7rem;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+/* quote */
+.quote{padding:clamp(3.5rem,8vw,7rem) var(--pad);background:var(--ink);color:var(--paper)}
+.quote-text{margin:0;max-width:19em;font-family:var(--display);font-weight:400;font-size:clamp(1.55rem,3.4vw,2.9rem);line-height:1.2;letter-spacing:-.01em}
+.quote-cap{margin:clamp(1.6rem,3vw,2.4rem) 0 0;font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:rgba(242,237,227,.62)}
+
+/* mark */
+.mark{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(2rem,5vw,4.5rem);align-items:center;padding:clamp(3rem,7vw,6rem) var(--pad);border-top:1px solid var(--rule)}
+.mark-art svg{display:block;width:100%;height:auto;max-width:400px;aspect-ratio:1/1;color:var(--ink)}
+.mark-text p{margin:0;max-width:30em;font-size:1.02rem;color:var(--ink-2)}
+.mark-text .section-h{margin-bottom:1.2rem}
+
+/* folio */
+.folio{padding:clamp(3rem,7vw,6rem) var(--pad);border-top:1px solid var(--rule)}
+.folio-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.folio-list li{display:grid;grid-template-columns:6.5rem minmax(0,1fr) auto;gap:1rem;align-items:baseline;padding:1.05rem 0;border-bottom:1px solid var(--rule)}
+.folio-no{font-family:var(--mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.folio-name{font-family:var(--display);font-size:1.25rem}
+.folio-note{font-family:var(--mono);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.folio-art{margin-top:clamp(2rem,4vw,3rem)}
+.folio-art svg{display:block;width:100%;height:auto;max-width:340px;color:var(--ink)}
+
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.8rem 2rem;padding:1.6rem var(--pad);border-top:1px solid var(--rule);font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+
+@media (max-width:720px){
+  .masthead{grid-template-columns:minmax(0,1fr);row-gap:.55rem}
+  .mast-coord{display:none}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mark{grid-template-columns:minmax(0,1fr)}
+  .folio-list li{grid-template-columns:minmax(0,1fr) auto}
+  .folio-no{grid-column:1/-1}
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <span class="mast-name">The Graticule Press</span>
+  <nav class="mast-nav" aria-label="Sections">
+    <a href="#plates">Plates</a>
+    <a href="#mark">The mark</a>
+    <a href="#folio">Folio</a>
+  </nav>
+  <span class="mast-coord">68°14′N 14°33′E</span>
+</header>
+
+<main>
+  <section class="hero">
+    <p class="eyebrow">Cartographers since 1934 · a fictional studio</p>
+    <div class="wordmark-box"><span id="wordmark" data-hm="fit">Graticule</span></div>
+    <h1 class="hero-h" data-hm="split" data-hm-by="lines" data-hm-now data-hm-stagger="110" data-hm-duration="900">Charts for the <br>long way <br><span data-hm="shine" data-hm-loop>north.</span></h1>
+    <p class="lede">A small press that draws coasts, craters and cold-water passages by hand, then sets them in copper. Every plate is checked against the tide twice before it is printed.</p>
+    <p class="hero-meta"><span>Plate 412</span><span>Folio IV</span><span>Soundings in fathoms</span></p>
+  </section>
+
+  <section class="stats" id="plates">
+    <h2 class="section-h" data-hm="split" data-hm-by="words">What the press has drawn</h2>
+    <dl class="stat-grid">
+      <div class="stat"><dd><span data-hm="count" data-hm-to="412">412</span></dd><dt>plates in print</dt></div>
+      <div class="stat"><dd><span data-hm="count" data-hm-to="1204">1,204</span></dd><dt>soundings in the archive</dt></div>
+      <div class="stat"><dd><span data-hm="count" data-hm-to="68">68</span></dd><dt>coasts surveyed by hand</dt></div>
+      <div class="stat"><dd><span data-hm="count" data-hm-to="91">91</span></dd><dt>years of drawing</dt></div>
+    </dl>
+  </section>
+
+  <section class="quote">
+    <p class="quote-text" data-hm="blur" data-hm-stagger="60" data-hm-duration="900">A chart is a letter to someone who has not yet arrived. We write it in lines thin enough to trust.</p>
+    <p class="quote-cap">From the wall text of the press room</p>
+  </section>
+
+  <section class="mark" id="mark">
+    <div class="mark-art">
+      <svg viewBox="0 0 240 240" role="img" aria-label="The press mark: a graticule of meridians and parallels with a brass north pointer" data-hm="draw" data-hm-duration="1200" data-hm-stagger="90">
+        <circle cx="120" cy="120" r="112" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <ellipse cx="120" cy="120" rx="74" ry="112" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <ellipse cx="120" cy="120" rx="37" ry="112" fill="none" stroke="currentColor" stroke-width="1.1"/>
+        <line x1="8" y1="120" x2="232" y2="120" stroke="currentColor" stroke-width="1.1"/>
+        <line x1="120" y1="8" x2="120" y2="232" stroke="currentColor" stroke-width="1.1"/>
+        <path d="M120 24 L132 120 L120 107 L108 120 Z" fill="#7a5a1b" stroke="#7a5a1b" stroke-width="1.4"/>
+      </svg>
+    </div>
+    <div class="mark-text">
+      <h2 class="section-h" data-hm="split" data-hm-by="words">The mark we print</h2>
+      <p>Every sheet leaves the press with a graticule: the grid of meridians and parallels that tells you where you are, and how far you have left to go. It is drawn last, in brass, once the coast has been checked.</p>
+    </div>
+  </section>
+
+  <section class="folio" id="folio">
+    <h2 class="section-h" data-hm="split" data-hm-by="words">Folios in print</h2>
+    <ul class="folio-list">
+      <li><span class="folio-no">Folio I</span><span class="folio-name">The North Sea, sheet by sheet</span><span class="folio-note">12 plates · £180</span></li>
+      <li><span class="folio-no">Folio II</span><span class="folio-name">The Hebrides at low water</span><span class="folio-note">9 plates · £140</span></li>
+      <li><span class="folio-no">Folio III</span><span class="folio-name">Craters of the far side</span><span class="folio-note">16 plates · £210</span></li>
+    </ul>
+    <div class="folio-art">
+      <svg viewBox="0 0 320 120" role="img" aria-label="Three contour lines drawn on" data-hm="draw" data-hm-duration="900" data-hm-stagger="90">
+        <path d="M4 98 C 62 44, 122 44, 162 78 S 262 118, 316 54" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M4 72 C 72 22, 132 26, 172 58 S 264 96, 316 30" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        <path d="M4 46 C 82 6, 142 10, 182 38 S 266 72, 316 10" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      </svg>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span>The Graticule Press — a fictional studio, invented for this demo</span>
+  <span>Set in local serif faces · no web fonts</span>
+</footer>
+
+<script>
+/*! headline-motion 0.1.0 | MIT | no dependencies
+ * Text motion for headlines and numbers, driven by [data-hm] attributes:
+ *   split, blur, scramble, type, rotate, shine, count, fit, draw, preload.
+ * Contract:
+ *  - Without this script every element shows its final text (styles are scoped to html.hm-on).
+ *  - Nothing reflows: animated text keeps the box of its final text (measured widths, reserved
+ *    slots, stacked phrases), so neighbours never jump. The checker measures layout shift.
+ *  - Entrances wait for web fonts (at most 1.2 s) so lines are split in the final font.
+ *  - After an entrance the original markup is restored, so resizing and copy-paste stay correct.
+ *  - prefers-reduced-motion shows the final state at once; loops (type, rotate) stay on their
+ *    first value.
+ *  - A module sets data-hm-ready when wired and data-hm-done when its entrance has finished.
+ */
+(() => {
+  'use strict'
+  if (window.headlineMotion) return
+  const root = document.documentElement
+  root.classList.add('hm-on')
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (still) root.classList.add('hm-still')
+
+  const num = (v, d) => (v === undefined || v === '' || isNaN(+v) ? d : +v)
+  const ease = (t) => 1 - Math.pow(1 - t, 3)
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
+  const fonts = () => Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), wait(1200)])
+  const done = (el) => { el.dataset.hmDone = '1'; el.dispatchEvent(new CustomEvent('hm:done', { bubbles: true })) }
+  const label = (el) => { if (!el.hasAttribute('aria-label')) el.setAttribute('aria-label', el.textContent.replace(/\s+/g, ' ').trim()) }
+
+  // Fire `fn` once when the element enters the viewport (or immediately with data-hm-now).
+  function onView(el, fn) {
+    if (el.hasAttribute('data-hm-now') || !('IntersectionObserver' in window)) { fn(); return }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); fn() } }, { rootMargin: '0px 0px -10% 0px' })
+    io.observe(el)
+  }
+  // Wrap every word of el (keeping inline tags) in span.hm-w; returns the spans.
+  function wrapWords(el) {
+    const out = []
+    const walk = (node) => {
+      for (const c of [...node.childNodes]) {
+        if (c.nodeType === 3) {
+          const parts = c.textContent.split(/(\s+)/)
+          if (parts.every((p) => !p.trim())) continue
+          const f = document.createDocumentFragment()
+          for (const p of parts) {
+            if (!p) continue
+            if (!p.trim()) { f.appendChild(document.createTextNode(p)); continue }
+            const s = document.createElement('span'); s.className = 'hm-w'; s.textContent = p; f.appendChild(s); out.push(s)
+          }
+          c.replaceWith(f)
+        } else if (c.nodeType === 1 && !c.matches('br, svg, img')) walk(c)
+      }
+    }
+    walk(el)
+    return out
+  }
+
+  const defs = {}
+
+  // split: masked lines, words or characters rise into place.
+  defs.split = (el) => {
+    const by = el.dataset.hmBy || 'lines'
+    const step = num(el.dataset.hmStagger, by === 'chars' ? 22 : by === 'words' ? 50 : 90)
+    const dur = num(el.dataset.hmDuration, 900)
+    const html = el.innerHTML
+    label(el)
+    let span = 0 // total stagger of the current build, ms
+    const build = () => {
+      el.innerHTML = html
+      const words = wrapWords(el)
+      let units
+      if (by === 'chars') {
+        units = []
+        for (const w of words) {
+          const chars = [...w.textContent]
+          w.textContent = ''
+          w.classList.add('hm-mask')
+          for (const ch of chars) { const s = document.createElement('span'); s.className = 'hm-unit'; s.textContent = ch; w.appendChild(s); units.push(s) }
+        }
+        // Cap the whole stagger at 1.1 s however long the text is.
+        const es = Math.min(step, 1100 / Math.max(1, units.length))
+        units.forEach((u, i) => u.style.setProperty('--hm-d', `${i * es}ms`))
+        span = units.length * es
+      } else {
+        // Every word gets its own clipping mask (this survives inline tags such as <em>). For
+        // lines, all words on one rendered line share a delay, so the line rises as one piece.
+        const tops = words.map((w) => w.offsetTop)
+        let line = -1, last = null
+        const es = by === 'lines' ? step : Math.min(step, 1100 / Math.max(1, words.length))
+        words.forEach((w, i) => {
+          if (last === null || Math.abs(tops[i] - last) > 2) { line++; last = tops[i] }
+          const m = document.createElement('span'); m.className = 'hm-mask'; w.replaceWith(m); m.appendChild(w); w.classList.add('hm-unit')
+          w.style.setProperty('--hm-d', `${(by === 'lines' ? line : i) * es}ms`)
+        })
+        span = (by === 'lines' ? line + 1 : words.length) * es
+      }
+      el.querySelectorAll('.hm-mask').forEach((m) => m.setAttribute('aria-hidden', 'true'))
+      el.style.setProperty('--hm-dur', `${dur}ms`)
+    }
+    return {
+      async start() {
+        if (still) { done(el); return }
+        await fonts()
+        build(); wire()
+        el.classList.add('hm-armed')
+        onView(el, async () => {
+          el.classList.add('hm-play')
+          await wait(dur + span + 60)
+          el.innerHTML = html; el.classList.remove('hm-armed', 'hm-play'); done(el); wire() // nested modules were replaced
+        })
+      },
+      resize() { if (el.classList.contains('hm-armed') && !el.classList.contains('hm-play')) build() },
+    }
+  }
+
+  // blur: words exhale in, blurred and slightly low, one after another.
+  defs.blur = (el) => {
+    const step = num(el.dataset.hmStagger, 70)
+    const dur = num(el.dataset.hmDuration, 1000)
+    const html = el.innerHTML
+    label(el)
+    return {
+      async start() {
+        if (still) { done(el); return }
+        await fonts()
+        const words = wrapWords(el)
+        const ws = Math.min(step, 1100 / Math.max(1, words.length)) // cap the whole stagger at 1.1 s
+        words.forEach((w, i) => { w.classList.add('hm-unit'); w.setAttribute('aria-hidden', 'true'); w.style.setProperty('--hm-d', `${i * ws}ms`) })
+        el.style.setProperty('--hm-dur', `${dur}ms`)
+        el.classList.add('hm-armed')
+        onView(el, async () => {
+          el.classList.add('hm-play')
+          await wait(dur + ws * words.length + 60)
+          el.innerHTML = html; el.classList.remove('hm-armed', 'hm-play'); done(el); wire() // nested modules were replaced
+        })
+      },
+    }
+  }
+
+  // scramble: characters decode from random glyphs, left to right; each character keeps the width
+  // of its final glyph so nothing moves. data-hm-hover replays on hover and focus.
+  defs.scramble = (el) => {
+    const glyphs = el.dataset.hmGlyphs || 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&*+=/<>'
+    const dur = num(el.dataset.hmDuration, 900)
+    const text = el.textContent
+    label(el)
+    let running = false
+    const run = async () => {
+      if (running) return
+      running = true
+      const cells = []
+      el.textContent = ''
+      for (const ch of text) {
+        if (/\s/.test(ch)) { el.appendChild(document.createTextNode(ch)); continue }
+        const s = document.createElement('span'); s.className = 'hm-cell'; s.textContent = ch; s.setAttribute('aria-hidden', 'true')
+        el.appendChild(s); cells.push({ s, ch })
+      }
+      // Lock each cell to the width of its final glyph before scrambling.
+      for (const c of cells) c.w = c.s.getBoundingClientRect().width
+      for (const c of cells) { c.s.style.width = `${c.w}px` }
+      const t0 = performance.now()
+      await new Promise((resolve) => {
+        const tick = (now) => {
+          const p = Math.min(1, (now - t0) / dur)
+          const fixed = Math.floor(ease(p) * cells.length)
+          cells.forEach((c, i) => { c.s.textContent = i < fixed ? c.ch : glyphs[(Math.random() * glyphs.length) | 0]; c.s.classList.toggle('hm-hot', i >= fixed) })
+          if (p < 1) requestAnimationFrame(tick); else resolve()
+        }
+        requestAnimationFrame(tick)
+      })
+      el.textContent = text
+      running = false
+    }
+    return {
+      async start() {
+        if (el.hasAttribute('data-hm-hover') && !still) { el.addEventListener('pointerenter', run); el.addEventListener('focus', run) }
+        if (still || el.hasAttribute('data-hm-hover-only')) { done(el); return }
+        await fonts()
+        el.classList.add('hm-armed')
+        onView(el, async () => { el.classList.add('hm-play'); await run(); el.classList.remove('hm-armed', 'hm-play'); done(el) })
+      },
+    }
+  }
+
+  // type: a typewriter over one or more phrases (data-hm-phrases="a|b|c"). All phrases sit stacked
+  // invisibly in the same grid cell, so the box is the size of the longest one from the start.
+  defs.type = (el) => {
+    const phrases = (el.dataset.hmPhrases || el.textContent).split('|').map((s) => s.trim()).filter(Boolean)
+    const speed = num(el.dataset.hmSpeed, 38)
+    const hold = num(el.dataset.hmHold, 1800)
+    const loop = phrases.length > 1 && !el.hasAttribute('data-hm-once')
+    const ghost = el.hasAttribute('data-hm-ghost')
+    el.setAttribute('aria-label', phrases.join('; '))
+    el.textContent = ''
+    const box = document.createElement('span'); box.className = 'hm-type'; box.setAttribute('aria-hidden', 'true')
+    for (const p of phrases) { const g = document.createElement('span'); g.className = 'hm-type-size'; g.textContent = p + '\u00a0'; box.appendChild(g) }
+    const live = document.createElement('span'); live.className = 'hm-type-live'
+    const typed = document.createElement('span'); typed.className = 'hm-typed'
+    const caret = document.createElement('span'); caret.className = 'hm-caret'
+    const rest = document.createElement('span'); rest.className = 'hm-rest'
+    live.append(typed, caret, rest); box.appendChild(live); el.appendChild(box)
+    const show = (p, n) => { typed.textContent = p.slice(0, n); rest.textContent = ghost ? p.slice(n) : '' }
+    return {
+      async start() {
+        show(phrases[0], still ? phrases[0].length : 0)
+        if (still) { done(el); return }
+        await fonts()
+        onView(el, async () => {
+          let i = 0
+          for (;;) {
+            const p = phrases[i]
+            for (let n = 0; n <= p.length; n++) { show(p, n); await wait(speed * (p[n - 1] === ' ' ? 0.6 : 1) + Math.random() * speed * 0.5) }
+            if (!el.dataset.hmDone) done(el)
+            if (!loop) return
+            await wait(hold)
+            for (let n = p.length; n >= 0; n--) { show(p, n); await wait(speed * 0.45) }
+            await wait(260)
+            i = (i + 1) % phrases.length
+          }
+        })
+      },
+    }
+  }
+
+  // rotate: one word in a sentence cycles through a slot (data-hm-words="a|b|c"). The slot is as
+  // wide as the widest word, so the sentence never re-wraps.
+  defs.rotate = (el) => {
+    const words = (el.dataset.hmWords || el.textContent).split('|').map((s) => s.trim()).filter(Boolean)
+    const every = num(el.dataset.hmEvery, 2200)
+    el.setAttribute('aria-label', words[0])
+    el.setAttribute('aria-live', 'off')
+    el.textContent = ''
+    const slot = document.createElement('span'); slot.className = 'hm-slot'; slot.setAttribute('aria-hidden', 'true')
+    for (const w of words) { const s = document.createElement('span'); s.className = 'hm-slot-size'; s.textContent = w; slot.appendChild(s) }
+    const items = words.map((w, i) => { const s = document.createElement('span'); s.className = 'hm-slot-word'; s.textContent = w; if (i === 0) s.classList.add('is-on'); slot.appendChild(s); return s })
+    el.appendChild(slot)
+    return {
+      start() {
+        done(el)
+        if (still || words.length < 2) return
+        let i = 0
+        let timer = 0
+        const next = () => {
+          items[i].classList.remove('is-on'); items[i].classList.add('is-off')
+          const prev = items[i]
+          setTimeout(() => prev.classList.remove('is-off'), 700)
+          i = (i + 1) % items.length
+          items[i].classList.add('is-on')
+        }
+        const run = () => { clearInterval(timer); timer = setInterval(next, every) }
+        // Pause while off screen or when the tab is hidden.
+        if ('IntersectionObserver' in window) new IntersectionObserver((es) => { es[0].isIntersecting ? run() : clearInterval(timer) }).observe(el)
+        else run()
+      },
+    }
+  }
+
+  // shine: gradient-clipped text with a light sweep, once on view or looping (data-hm-loop).
+  defs.shine = (el) => ({
+    start() {
+      label(el)
+      if (still) { done(el); return }
+      if (el.hasAttribute('data-hm-loop')) { el.classList.add('hm-loop'); done(el); return }
+      onView(el, () => { el.classList.add('hm-play'); setTimeout(() => done(el), num(el.dataset.hmDuration, 1600)) })
+    },
+  })
+
+  // count: a number counts up to data-hm-to (or its own text). Width is reserved for the final
+  // value and digits are tabular, so the line does not shift.
+  defs.count = (el) => {
+    const final = el.textContent.trim()
+    const to = num(el.dataset.hmTo, parseFloat(final.replace(/[^\d.-]/g, '')))
+    const from = num(el.dataset.hmFrom, 0)
+    const dec = num(el.dataset.hmDecimals, (String(to).split('.')[1] || '').length)
+    const pre = el.dataset.hmPrefix || ''
+    const suf = el.dataset.hmSuffix || ''
+    const dur = num(el.dataset.hmDuration, 1600)
+    const locale = el.dataset.hmLocale || document.documentElement.lang || 'en'
+    const fmt = (v) => pre + v.toLocaleString(locale, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf
+    const text = el.dataset.hmTo ? fmt(to) : final
+    el.setAttribute('aria-label', text)
+    return {
+      start() {
+        el.textContent = text
+        if (still) { done(el); return }
+        el.style.minWidth = `${el.getBoundingClientRect().width}px`
+        el.textContent = fmt(from)
+        onView(el, () => {
+          const t0 = performance.now()
+          const tick = (now) => {
+            const p = Math.min(1, (now - t0) / dur)
+            el.textContent = p < 1 ? fmt(from + (to - from) * ease(p)) : text
+            if (p < 1) requestAnimationFrame(tick); else done(el)
+          }
+          requestAnimationFrame(tick)
+        })
+      },
+    }
+  }
+
+  // fit: scale one line of display type so it spans its container edge to edge.
+  // The size is expressed in cqi of the parent (font-size = 10000 / width of the text at 100px),
+  // so it is independent of the viewport and stays right on resize without script. Pages should
+  // declare the same value in CSS (the checker reports it) so nothing jumps while fonts load.
+  defs.fit = (el) => {
+    const set = () => {
+      const keep = el.style.fontSize
+      el.style.fontSize = '100px'
+      const w = el.getBoundingClientRect().width || 1
+      const size = (10000 / w).toFixed(3)
+      el.style.fontSize = keep
+      el.dataset.hmFitSize = size
+      el.style.fontSize = `${size}cqi`
+    }
+    return { async start() { await fonts(); set(); done(el) } }
+  }
+
+  // draw: strokes of an inline SVG draw on in order, then fills fade in.
+  defs.draw = (el) => {
+    const svg = el.matches('svg') ? el : el.querySelector('svg')
+    const paths = svg ? [...svg.querySelectorAll('path, line, polyline, polygon, circle, rect, ellipse')] : []
+    const dur = num(el.dataset.hmDuration, 1600)
+    const step = num(el.dataset.hmStagger, 120)
+    return {
+      start() {
+        if (!svg || still) { done(el); return }
+        paths.forEach((p, i) => {
+          const len = Math.ceil(p.getTotalLength ? p.getTotalLength() : 1000)
+          p.style.setProperty('--hm-len', len)
+          p.style.setProperty('--hm-d', `${i * step}ms`)
+        })
+        el.style.setProperty('--hm-dur', `${dur}ms`)
+        el.classList.add('hm-armed')
+        onView(el, () => { el.classList.add('hm-play'); setTimeout(() => done(el), dur + step * paths.length + 400) })
+      },
+    }
+  }
+
+  // preload: an overlay counts 0 -> 100 while the page loads (at least data-hm-min ms, at most
+  // 4 s), then lifts away. Skipped with reduced motion; never blocks the page past 4 s.
+  defs.preload = (el) => {
+    const out = el.querySelector('[data-hm-value]')
+    const min = num(el.dataset.hmMin, 1400)
+    return {
+      start() {
+        if (still) { el.remove(); return }
+        const t0 = performance.now()
+        let loaded = document.readyState === 'complete'
+        addEventListener('load', () => { loaded = true })
+        const tick = (now) => {
+          const t = now - t0
+          const p = loaded ? Math.min(1, t / min) : Math.min(0.9, t / (min * 1.6))
+          if (out) out.textContent = String(Math.round(ease(p) * 100)).padStart(3, '0')
+          if ((p >= 1) || t > 4000) {
+            el.classList.add('hm-lift'); root.classList.add('hm-loaded')
+            setTimeout(() => { el.remove(); done(document.body) }, 900)
+            return
+          }
+          requestAnimationFrame(tick)
+        }
+        requestAnimationFrame(tick)
+      },
+    }
+  }
+
+  const mods = []
+  function wire() {
+    for (const el of document.querySelectorAll('[data-hm]')) {
+      if (el.dataset.hmReady) continue
+      const def = defs[el.dataset.hm]
+      if (!def) { console.warn(`headline-motion: unknown module "${el.dataset.hm}"`, el); continue }
+      // A module inside an entrance that rewrites its markup (split, blur, scramble) starts only
+      // after that entrance has finished and restored the markup; wire() runs again then.
+      const host = el.parentElement && el.parentElement.closest('[data-hm="split"], [data-hm="blur"], [data-hm="scramble"]')
+      if (host && !host.dataset.hmDone && !still) continue
+      const m = def(el)
+      m.el = el
+      mods.push(m)
+      el.dataset.hmReady = '1'
+      Promise.resolve(m.start && m.start()).catch((e) => { console.error(e); el.innerHTML = el.innerHTML; done(el) })
+    }
+  }
+  let rt = 0
+  addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => mods.forEach((m) => m.resize && m.resize()), 120) })
+  window.headlineMotion = { refresh: wire, modules: mods }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire)
+  else wire()
+})()
+</script>
+</body>
+</html>

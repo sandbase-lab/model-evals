@@ -1,0 +1,598 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="100%" height="100%">
+  <defs>
+    <!-- Background Gradient -->
+    <linearGradient id="bg-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#050014"/>
+      <stop offset="60%" stop-color="#140028"/>
+      <stop offset="100%" stop-color="#2c003e"/>
+    </linearGradient>
+
+    <!-- Octopus Gradient -->
+    <linearGradient id="octo-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff00aa"/>
+      <stop offset="100%" stop-color="#8800ff"/>
+    </linearGradient>
+
+    <!-- Tentacle Gradient -->
+    <linearGradient id="tent-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#9900ff"/>
+      <stop offset="100%" stop-color="#ff0066"/>
+    </linearGradient>
+
+    <!-- Booth Gradient -->
+    <linearGradient id="booth-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1a1a2e"/>
+      <stop offset="15%" stop-color="#0f0f1a"/>
+      <stop offset="100%" stop-color="#05050a"/>
+    </linearGradient>
+
+    <!-- Floor Grid Gradient -->
+    <linearGradient id="grid-grad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0"/>
+      <stop offset="30%" stop-color="#00ffff" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ff00ff" stop-opacity="0.6"/>
+    </linearGradient>
+
+    <!-- Speaker Gradient -->
+    <linearGradient id="speaker-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#08080c"/>
+      <stop offset="100%" stop-color="#181824"/>
+    </linearGradient>
+
+    <!-- Laser Gradients -->
+    <linearGradient id="laser-cyan" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ffff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#00ffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="laser-pink" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff00ff" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#ff00ff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="laser-green" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#00ff66" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#00ff66" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- Glasses Visor Gradient -->
+    <linearGradient id="visor-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00ffff"/>
+      <stop offset="50%" stop-color="#ffffff"/>
+      <stop offset="100%" stop-color="#ff00ff"/>
+    </linearGradient>
+
+    <!-- Glow Filters -->
+    <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over"/>
+    </filter>
+    <filter id="glow-intense" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="12" result="blur1" />
+      <feGaussianBlur stdDeviation="4" result="blur2" />
+      <feMerge>
+        <feMergeNode in="blur1"/>
+        <feMergeNode in="blur2"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <!-- Turntable Base Unit (Reusable) -->
+    <g id="turntable">
+      <!-- Plinth -->
+      <rect x="-65" y="-30" width="130" height="60" rx="8" fill="#222230" stroke="#00ffff" stroke-width="2" filter="url(#glow)" transform="skewX(-15)"/>
+      <rect x="-65" y="-30" width="130" height="60" rx="8" fill="#151520" transform="skewX(-15)"/>
+      
+      <!-- Platter (Squashed for perspective) -->
+      <g transform="scale(1, 0.55)">
+        <circle cx="0" cy="0" r="46" fill="#0a0a0f" stroke="#ff00ff" stroke-width="2"/>
+        <!-- Spinning Vinyl -->
+        <g class="vinyl-spin">
+          <circle cx="0" cy="0" r="43" fill="#111"/>
+          <!-- Grooves -->
+          <circle cx="0" cy="0" r="38" fill="none" stroke="#222" stroke-width="1"/>
+          <circle cx="0" cy="0" r="32" fill="none" stroke="#222" stroke-width="1"/>
+          <circle cx="0" cy="0" r="26" fill="none" stroke="#222" stroke-width="1"/>
+          <circle cx="0" cy="0" r="20" fill="none" stroke="#222" stroke-width="1"/>
+          <!-- Vinyl Sheen / Light Reflection -->
+          <path d="M 0 0 L -30 -30 A 42 42 0 0 1 -10 -41 Z" fill="rgba(255,255,255,0.15)"/>
+          <path d="M 0 0 L 30 30 A 42 42 0 0 1 10 41 Z" fill="rgba(255,255,255,0.15)"/>
+          <path d="M 0 0 L 35 -20 A 42 42 0 0 1 41 -5 Z" fill="rgba(0,255,255,0.2)"/>
+          <path d="M 0 0 L -35 20 A 42 42 0 0 1 -41 5 Z" fill="rgba(255,0,255,0.2)"/>
+          <!-- Center Label -->
+          <circle cx="0" cy="0" r="14" fill="#ff0055"/>
+          <path d="M -14 0 A 14 14 0 0 1 14 0 Z" fill="#00ffff"/>
+          <!-- Spindle Hole -->
+          <circle cx="0" cy="0" r="3" fill="#000"/>
+        </g>
+      </g>
+      <!-- Tonearm -->
+      <g transform="translate(45, -18)">
+        <ellipse cx="0" cy="0" rx="6" ry="3.5" fill="#444" stroke="#00ffff" stroke-width="1"/>
+        <path d="M 0 0 L -8 22 L -20 28" fill="none" stroke="#ccc" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="-24" y="26" width="6" height="4" fill="#ff0055" transform="rotate(-25 -20 28)"/>
+      </g>
+      <!-- Pitch Slider & Buttons -->
+      <line x1="-50" y1="-15" x2="-58" y2="15" stroke="#000" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="-54" cy="0" r="3" fill="#00ff66" filter="url(#glow)"/>
+      <circle cx="-42" cy="18" r="3" fill="#ff0055"/>
+      <circle cx="-33" cy="18" r="3" fill="#00ffff"/>
+    </g>
+
+    <!-- Musical Note 1 -->
+    <g id="note1">
+      <path d="M 0 0 L 0 -20 L 15 -15 L 15 5" fill="none" stroke="#00ffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+      <circle cx="-4" cy="0" r="5" fill="#00ffff" filter="url(#glow)"/>
+      <circle cx="11" cy="5" r="5" fill="#00ffff" filter="url(#glow)"/>
+    </g>
+    <!-- Musical Note 2 -->
+    <g id="note2">
+      <path d="M 0 0 L 0 -22 C 8 -22 12 -15 12 -10" fill="none" stroke="#ff00ff" stroke-width="3" stroke-linecap="round" filter="url(#glow)"/>
+      <circle cx="-4" cy="0" r="5" fill="#ff00ff" filter="url(#glow)"/>
+    </g>
+  </defs>
+
+  <style>
+    /* Animations */
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0px) scaleY(1) scaleX(1); }
+      50% { transform: translateY(12px) scaleY(0.95) scaleX(1.03); }
+    }
+    @keyframes speaker-pump {
+      0%, 100% { transform: scale(1); }
+      15% { transform: scale(1.06); }
+      30% { transform: scale(0.98); }
+      45% { transform: scale(1.03); }
+    }
+    @keyframes laser-sweep-left {
+      0%, 100% { transform: rotate(-35deg); opacity: 0.7; }
+      50% { transform: rotate(15deg); opacity: 0.3; }
+    }
+    @keyframes laser-sweep-right {
+      0%, 100% { transform: rotate(35deg); opacity: 0.7; }
+      50% { transform: rotate(-15deg); opacity: 0.3; }
+    }
+    @keyframes scratch-1 {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      25% { transform: rotate(4deg) translate(5px, -3px); }
+      50% { transform: rotate(-2deg) translate(-5px, 2px); }
+      75% { transform: rotate(5deg) translate(8px, -2px); }
+    }
+    @keyframes scratch-2 {
+      0%, 100% { transform: rotate(0deg) translate(0, 0); }
+      33% { transform: rotate(-5deg) translate(-8px, 4px); }
+      66% { transform: rotate(3deg) translate(6px, -3px); }
+    }
+    @keyframes wave-left {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(15deg); }
+    }
+    @keyframes wave-right {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-15deg); }
+    }
+    @keyframes eq-bar {
+      0%, 100% { transform: scaleY(0.1); }
+      50% { transform: scaleY(1); }
+    }
+    @keyframes float-up {
+      0% { transform: translateY(0) translateX(0) scale(0.5) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-150px) translateX(30px) scale(1.2) rotate(25deg); opacity: 0; }
+    }
+    @keyframes float-up-left {
+      0% { transform: translateY(0) translateX(0) scale(0.5) rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { transform: translateY(-150px) translateX(-40px) scale(1.1) rotate(-25deg); opacity: 0; }
+    }
+    @keyframes pulse-glow {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+    @keyframes crowd-jump {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    /* Classes */
+    .vinyl-spin { animation: spin 1.8s linear infinite; }
+    .octo-body { animation: bounce 0.6s cubic-bezier(0.4, 0, 0.2, 1) infinite; transform-origin: 400px 350px; }
+    
+    .speaker-left { animation: speaker-pump 0.6s ease-out infinite; transform-origin: 90px 350px; }
+    .speaker-right { animation: speaker-pump 0.6s ease-out infinite; transform-origin: 710px 350px; }
+    
+    .laser-l1 { animation: laser-sweep-left 3.6s ease-in-out infinite; transform-origin: 150px 0px; }
+    .laser-l2 { animation: laser-sweep-left 2.4s ease-in-out infinite reverse; transform-origin: 250px 0px; }
+    .laser-r1 { animation: laser-sweep-right 3.6s ease-in-out infinite; transform-origin: 650px 0px; }
+    .laser-r2 { animation: laser-sweep-right 2.4s ease-in-out infinite reverse; transform-origin: 550px 0px; }
+    
+    .tentacle-fl { animation: scratch-1 0.6s ease-in-out infinite; transform-origin: 350px 350px; }
+    .tentacle-ml { animation: scratch-2 0.45s ease-in-out infinite; transform-origin: 370px 350px; }
+    .tentacle-mr { animation: scratch-1 0.5s ease-in-out infinite reverse; transform-origin: 430px 350px; }
+    .tentacle-fr { animation: scratch-2 0.6s ease-in-out infinite; transform-origin: 450px 350px; }
+    
+    .tentacle-bg-l1 { animation: wave-left 1.2s ease-in-out infinite; transform-origin: 330px 320px; }
+    .tentacle-bg-l2 { animation: wave-left 1.5s ease-in-out infinite reverse; transform-origin: 340px 340px; }
+    .tentacle-bg-r1 { animation: wave-right 1.2s ease-in-out infinite; transform-origin: 470px 320px; }
+    .tentacle-bg-r2 { animation: wave-right 1.5s ease-in-out infinite reverse; transform-origin: 460px 340px; }
+
+    .eq-1 { animation: eq-bar 0.4s ease-in-out infinite alternate; }
+    .eq-2 { animation: eq-bar 0.3s ease-in-out infinite alternate 0.1s; }
+    .eq-3 { animation: eq-bar 0.5s ease-in-out infinite alternate 0.2s; }
+    .eq-4 { animation: eq-bar 0.25s ease-in-out infinite alternate 0.05s; }
+    .eq-5 { animation: eq-bar 0.35s ease-in-out infinite alternate 0.15s; }
+
+    .note-anim-1 { animation: float-up 3s linear infinite; }
+    .note-anim-2 { animation: float-up-left 2.5s linear infinite 1.2s; }
+    .note-anim-3 { animation: float-up 2.8s linear infinite 0.6s; }
+    .note-anim-4 { animation: float-up-left 3.2s linear infinite 2.0s; }
+
+    .pulse { animation: pulse-glow 1.2s infinite; }
+    .crowd-1 { animation: crowd-jump 0.6s infinite; }
+    .crowd-2 { animation: crowd-jump 0.6s infinite 0.15s; }
+    .crowd-3 { animation: crowd-jump 0.6s infinite 0.3s; }
+  </style>
+
+  <!-- 1. BACKGROUND -->
+  <rect width="800" height="600" fill="url(#bg-grad)"/>
+
+  <!-- Background Neon Rings / Club Decor -->
+  <g opacity="0.3" class="pulse">
+    <circle cx="400" cy="200" r="180" fill="none" stroke="#ff00ff" stroke-width="2" stroke-dasharray="20 10 5 10" filter="url(#glow)"/>
+    <circle cx="400" cy="200" r="220" fill="none" stroke="#00ffff" stroke-width="1" stroke-dasharray="40 20" filter="url(#glow)"/>
+  </g>
+
+  <!-- Perspective Floor Grid -->
+  <g opacity="0.7">
+    <polygon points="0,400 800,400 800,600 0,600" fill="url(#grid-grad)"/>
+    <!-- Perspective Lines -->
+    <g stroke="#ff00ff" stroke-width="1" opacity="0.5">
+      <line x1="400" y1="380" x2="-200" y2="600" />
+      <line x1="400" y1="380" x2="0" y2="600" />
+      <line x1="400" y1="380" x2="150" y2="600" />
+      <line x1="400" y1="380" x2="280" y2="600" />
+      <line x1="400" y1="380" x2="400" y2="600" />
+      <line x1="400" y1="380" x2="520" y2="600" />
+      <line x1="400" y1="380" x2="650" y2="600" />
+      <line x1="400" y1="380" x2="800" y2="600" />
+      <line x1="400" y1="380" x2="1000" y2="600" />
+      <!-- Horizontal Grid Lines -->
+      <line x1="0" y1="410" x2="800" y2="410" />
+      <line x1="0" y1="430" x2="800" y2="430" />
+      <line x1="0" y1="460" x2="800" y2="460" />
+      <line x1="0" y1="500" x2="800" y2="500" />
+      <line x1="0" y1="550" x2="800" y2="550" />
+    </g>
+  </g>
+
+  <!-- 2. LASERS -->
+  <g style="mix-blend-mode: screen;">
+    <polygon points="150,0 50,600 250,600" fill="url(#laser-cyan)" class="laser-l1"/>
+    <polygon points="250,0 100,600 350,600" fill="url(#laser-pink)" class="laser-l2"/>
+    <polygon points="650,0 550,600 750,600" fill="url(#laser-cyan)" class="laser-r1"/>
+    <polygon points="550,0 450,600 700,600" fill="url(#laser-green)" class="laser-r2"/>
+  </g>
+
+  <!-- 3. SPEAKERS -->
+  <!-- Left Speaker Stack -->
+  <g class="speaker-left">
+    <polygon points="20,180 140,200 130,480 10,480" fill="url(#speaker-grad)" stroke="#00ffff" stroke-width="2" filter="url(#glow)"/>
+    <!-- Speaker Cones -->
+    <ellipse cx="75" cy="260" rx="35" ry="38" fill="#050508" stroke="#222" stroke-width="4"/>
+    <ellipse cx="75" cy="260" rx="30" ry="33" fill="none" stroke="#00ffff" stroke-width="1.5" opacity="0.8"/>
+    <ellipse cx="75" cy="260" rx="12" ry="14" fill="#00ffff" opacity="0.4" filter="url(#glow)"/>
+    
+    <ellipse cx="70" cy="380" rx="42" ry="45" fill="#050508" stroke="#222" stroke-width="5"/>
+    <ellipse cx="70" cy="380" rx="36" ry="39" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.8"/>
+    <ellipse cx="70" cy="380" rx="15" ry="16" fill="#ff00ff" opacity="0.4" filter="url(#glow)"/>
+  </g>
+
+  <!-- Right Speaker Stack -->
+  <g class="speaker-right">
+    <polygon points="780,180 660,200 670,480 790,480" fill="url(#speaker-grad)" stroke="#00ffff" stroke-width="2" filter="url(#glow)"/>
+    <!-- Speaker Cones -->
+    <ellipse cx="725" cy="260" rx="35" ry="38" fill="#050508" stroke="#222" stroke-width="4"/>
+    <ellipse cx="725" cy="260" rx="30" ry="33" fill="none" stroke="#00ffff" stroke-width="1.5" opacity="0.8"/>
+    <ellipse cx="725" cy="260" rx="12" ry="14" fill="#00ffff" opacity="0.4" filter="url(#glow)"/>
+    
+    <ellipse cx="730" cy="380" rx="42" ry="45" fill="#050508" stroke="#222" stroke-width="5"/>
+    <ellipse cx="730" cy="380" rx="36" ry="39" fill="none" stroke="#ff00ff" stroke-width="2" opacity="0.8"/>
+    <ellipse cx="730" cy="380" rx="15" ry="16" fill="#ff00ff" opacity="0.4" filter="url(#glow)"/>
+  </g>
+
+  <!-- Floating Musical Notes -->
+  <use href="#note1" x="200" y="350" class="note-anim-1" />
+  <use href="#note2" x="600" y="380" class="note-anim-2" />
+  <use href="#note2" x="280" y="300" class="note-anim-3" />
+  <use href="#note1" x="520" y="320" class="note-anim-4" />
+
+
+  <!-- 4. OCTOPUS DJ -->
+  
+  <!-- Background Tentacles (Waving) -->
+  <!-- Back Left 1 (Holds Drink/Glowstick) -->
+  <g class="tentacle-bg-l1">
+    <path d="M 350 330 C 250 300, 150 200, 190 120 C 210 80, 250 110, 230 140" fill="none" stroke="url(#tent-grad)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Glowstick -->
+    <rect x="210" y="100" width="8" height="45" rx="4" fill="#00ff66" filter="url(#glow-intense)" transform="rotate(-35 210 100)"/>
+    <!-- Suckers -->
+    <circle cx="240" cy="240" r="5" fill="#00ffff" opacity="0.7"/>
+    <circle cx="205" cy="195" r="5" fill="#00ffff" opacity="0.7"/>
+    <circle cx="190" cy="150" r="4" fill="#00ffff" opacity="0.7"/>
+  </g>
+
+  <!-- Back Left 2 -->
+  <g class="tentacle-bg-l2">
+    <path d="M 360 350 C 280 350, 180 300, 160 220 C 150 180, 180 160, 190 190" fill="none" stroke="url(#tent-grad)" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="230" cy="300" r="4" fill="#00ffff" opacity="0.7"/>
+    <circle cx="185" cy="260" r="4" fill="#00ffff" opacity="0.7"/>
+    <circle cx="165" cy="220" r="3" fill="#00ffff" opacity="0.7"/>
+  </g>
+
+  <!-- Back Right 1 (Holds Glowstick) -->
+  <g class="tentacle-bg-r1">
+    <path d="M 450 330 C 550 300, 650 200, 610 120 C 590 80, 550 110, 570 140" fill="none" stroke="url(#tent-grad)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Glowstick -->
+    <rect x="580" y="100" width="8" height="45" rx="4" fill="#ff00ff" filter="url(#glow-intense)" transform="rotate(35 580 100)"/>
+    <!-- Suckers -->
+    <circle cx="560" cy="240" r="5" fill="#00ffff" opacity="0.7"/>
+    <circle cx="595" cy="195" r="5" fill="#00ffff" opacity="0.7"/>
+    <circle cx="610" cy="150" r="4" fill="#00ffff" opacity="0.7"/>
+  </g>
+
+  <!-- Back Right 2 -->
+  <g class="tentacle-bg-r2">
+    <path d="M 440 350 C 520 350, 620 300, 640 220 C 650 180, 620 160, 610 190" fill="none" stroke="url(#tent-grad)" stroke-width="20" stroke-linecap="round"/>
+    <circle cx="570" cy="300" r="4" fill="#00ffff" opacity="0.7"/>
+    <circle cx="615" cy="260" r="4" fill="#00ffff" opacity="0.7"/>
+    <circle cx="635" cy="220" r="3" fill="#00ffff" opacity="0.7"/>
+  </g>
+
+  <!-- Octopus Main Body & Head (Bouncing) -->
+  <g class="octo-body">
+    <!-- Head Glow/Rim Light -->
+    <path d="M 310 260 C 290 120, 510 120, 490 260 C 480 320, 460 360, 400 360 C 340 360, 320 320, 310 260 Z" fill="url(#octo-grad)" stroke="#ff00aa" stroke-width="3" filter="url(#glow)"/>
+    
+    <!-- Head Shading/Spots -->
+    <ellipse cx="350" cy="190" rx="15" ry="25" fill="#440088" opacity="0.4" transform="rotate(-20 350 190)"/>
+    <ellipse cx="450" cy="190" rx="15" ry="25" fill="#440088" opacity="0.4" transform="rotate(20 450 190)"/>
+    <circle cx="330" cy="240" r="10" fill="#00ffff" opacity="0.3" filter="url(#glow)"/>
+    <circle cx="470" cy="240" r="10" fill="#00ffff" opacity="0.3" filter="url(#glow)"/>
+    <circle cx="400" cy="160" r="18" fill="#00ffff" opacity="0.2" filter="url(#glow)"/>
+
+    <!-- Headphones Band -->
+    <path d="M 300 250 C 290 110, 510 110, 500 250" fill="none" stroke="#111" stroke-width="16" stroke-linecap="round"/>
+    <path d="M 300 250 C 295 120, 505 120, 500 250" fill="none" stroke="#00ffff" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+
+    <!-- Cyber Visor / Sunglasses -->
+    <g transform="translate(0, 5)">
+      <polygon points="325,235 475,235 460,275 415,275 400,260 385,275 340,275" fill="#000" stroke="#00ffff" stroke-width="3" filter="url(#glow)"/>
+      <polygon points="330,240 470,240 457,270 417,270 400,253 383,270 343,270" fill="url(#visor-grad)" opacity="0.9"/>
+      <!-- Visor Glint -->
+      <polygon points="345,240 365,240 350,270 335,270" fill="#fff" opacity="0.6"/>
+      <polygon points="435,240 445,240 430,270 420,270" fill="#fff" opacity="0.4"/>
+    </g>
+
+    <!-- Headphones Earcups -->
+    <g transform="translate(300, 250) rotate(10)">
+      <rect x="-20" y="-35" width="30" height="70" rx="15" fill="#111" stroke="#ff00ff" stroke-width="3" filter="url(#glow)"/>
+      <ellipse cx="-5" cy="0" rx="6" ry="20" fill="#00ffff" filter="url(#glow)"/>
+    </g>
+    <g transform="translate(500, 250) rotate(-10)">
+      <rect x="-10" y="-35" width="30" height="70" rx="15" fill="#111" stroke="#ff00ff" stroke-width="3" filter="url(#glow)"/>
+      <ellipse cx="5" cy="0" rx="6" ry="20" fill="#00ffff" filter="url(#glow)"/>
+    </g>
+
+    <!-- Happy/Cool Mouth -->
+    <path d="M 385 295 Q 400 310 415 295" fill="none" stroke="#110022" stroke-width="4" stroke-linecap="round"/>
+    <path d="M 390 297 Q 400 307 410 297" fill="none" stroke="#00ffff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>
+  </g>
+
+
+  <!-- 5. DJ BOOTH & TURNTABLES -->
+  
+  <!-- DJ Table Surface (Perspective Trapezoid) -->
+  <polygon points="120,380 680,380 780,470 20,470" fill="#181828" stroke="#00ffff" stroke-width="3" filter="url(#glow)"/>
+  
+  <!-- Central Mixer -->
+  <g transform="translate(400, 425)">
+    <polygon points="-40,-35 40,-35 50,35 -50,35" fill="#0a0a12" stroke="#ff00ff" stroke-width="2"/>
+    <!-- Faders -->
+    <line x1="-25" y1="-20" x2="-28" y2="20" stroke="#333" stroke-width="3"/>
+    <rect x="-33" y="-5" width="10" height="6" fill="#00ffff" filter="url(#glow)"/>
+    
+    <line x1="-8" y1="-20" x2="-10" y2="20" stroke="#333" stroke-width="3"/>
+    <rect x="-14" y="5" width="10" height="6" fill="#00ffff" filter="url(#glow)"/>
+    
+    <line x1="8" y1="-20" x2="10" y2="20" stroke="#333" stroke-width="3"/>
+    <rect x="4" y="-12" width="10" height="6" fill="#ff00ff" filter="url(#glow)"/>
+    
+    <line x1="25" y1="-20" x2="28" y2="20" stroke="#333" stroke-width="3"/>
+    <rect x="22" y="0" width="10" height="6" fill="#ff00ff" filter="url(#glow)"/>
+    
+    <!-- Crossfader -->
+    <line x1="-20" y1="28" x2="20" y2="28" stroke="#333" stroke-width="4"/>
+    <rect x="-5" y="23" width="8" height="10" fill="#00ff66" filter="url(#glow)"/>
+    
+    <!-- Blinking LEDs -->
+    <circle cx="-20" cy="-28" r="2" fill="#00ff66" class="pulse"/>
+    <circle cx="-10" cy="-28" r="2" fill="#00ff66" class="pulse"/>
+    <circle cx="10" cy="-28" r="2" fill="#ff0055" class="pulse"/>
+    <circle cx="20" cy="-28" r="2" fill="#00ff66" class="pulse"/>
+  </g>
+
+  <!-- FOUR TURNTABLES -->
+  <!-- Turntable 1 (Far Left) -->
+  <use href="#turntable" x="130" y="425" transform="scale(0.95)" />
+  <!-- Turntable 2 (Mid Left) -->
+  <use href="#turntable" x="275" y="425" />
+  <!-- Turntable 3 (Mid Right) -->
+  <use href="#turntable" x="525" y="425" />
+  <!-- Turntable 4 (Far Right) -->
+  <use href="#turntable" x="670" y="425" transform="scale(0.95) translate(35, 22)" />
+
+  <!-- DJ Booth Front Facade -->
+  <polygon points="20,470 780,470 740,590 60,590" fill="url(#booth-grad)" stroke="#ff00ff" stroke-width="3"/>
+  <!-- Booth Neon Trim -->
+  <line x1="25" y1="475" x2="775" y2="475" stroke="#00ffff" stroke-width="4" filter="url(#glow-intense)"/>
+  
+  <!-- Equalizer Display on Booth Front -->
+  <g transform="translate(90, 580) scale(1, -1)">
+    <!-- Loop/Group of EQ Bars -->
+    <!-- Left Side -->
+    <rect x="0" y="0" width="18" height="80" fill="#00ffff" class="eq-1" filter="url(#glow)"/>
+    <rect x="25" y="0" width="18" height="80" fill="#00ffff" class="eq-2" filter="url(#glow)"/>
+    <rect x="50" y="0" width="18" height="80" fill="#00ffaa" class="eq-3" filter="url(#glow)"/>
+    <rect x="75" y="0" width="18" height="80" fill="#00ff66" class="eq-4" filter="url(#glow)"/>
+    <rect x="100" y="0" width="18" height="80" fill="#aaff00" class="eq-5" filter="url(#glow)"/>
+    <rect x="125" y="0" width="18" height="80" fill="#ffff00" class="eq-1" filter="url(#glow)"/>
+    <rect x="150" y="0" width="18" height="80" fill="#ffaa00" class="eq-3" filter="url(#glow)"/>
+    <rect x="175" y="0" width="18" height="80" fill="#ff0055" class="eq-2" filter="url(#glow)"/>
+    <rect x="200" y="0" width="18" height="80" fill="#ff00ff" class="eq-4" filter="url(#glow)"/>
+    
+    <!-- Center Logo (Octo-Icon) -->
+    <g transform="translate(310, 45) scale(1, -1)">
+      <polygon points="0,-40 45,0 0,40 -45,0" fill="#111" stroke="#00ffff" stroke-width="3" filter="url(#glow)"/>
+      <circle cx="0" cy="-5" r="12" fill="#ff00ff" class="pulse" filter="url(#glow)"/>
+      <path d="M -15,10 Q -5,20 0,10 Q 5,20 15,10" fill="none" stroke="#ff00ff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="-5" cy="-5" r="2" fill="#fff"/>
+      <circle cx="5" cy="-5" r="2" fill="#fff"/>
+    </g>
+
+    <!-- Right Side -->
+    <rect x="402" y="0" width="18" height="80" fill="#ff00ff" class="eq-4" filter="url(#glow)"/>
+    <rect x="427" y="0" width="18" height="80" fill="#ff0055" class="eq-2" filter="url(#glow)"/>
+    <rect x="452" y="0" width="18" height="80" fill="#ffaa00" class="eq-3" filter="url(#glow)"/>
+    <rect x="477" y="0" width="18" height="80" fill="#ffff00" class="eq-1" filter="url(#glow)"/>
+    <rect x="502" y="0" width="18" height="80" fill="#aaff00" class="eq-5" filter="url(#glow)"/>
+    <rect x="527" y="0" width="18" height="80" fill="#00ff66" class="eq-4" filter="url(#glow)"/>
+    <rect x="552" y="0" width="18" height="80" fill="#00ffaa" class="eq-3" filter="url(#glow)"/>
+    <rect x="577" y="0" width="18" height="80" fill="#00ffff" class="eq-2" filter="url(#glow)"/>
+    <rect x="602" y="0" width="18" height="80" fill="#00ffff" class="eq-1" filter="url(#glow)"/>
+  </g>
+
+
+  <!-- 6. FOREGROUND TENTACLES (PLAYING TURNTABLES) -->
+  
+  <!-- Tentacle 1 (Far Left Turntable) -->
+  <g class="tentacle-fl">
+    <!-- Shadow -->
+    <path d="M 330 350 C 200 320, 80 350, 115 435" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="26" stroke-linecap="round"/>
+    <!-- Main Limb -->
+    <path d="M 330 340 C 200 310, 80 340, 115 425" fill="none" stroke="url(#tent-grad)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <path d="M 330 336 C 200 306, 80 336, 115 421" fill="none" stroke="#ff88ff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <!-- Suckers on the curve -->
+    <ellipse cx="145" cy="360" rx="6" ry="4" fill="#00ffff" transform="rotate(-30 145 360)" filter="url(#glow)"/>
+    <ellipse cx="120" cy="380" rx="6" ry="4" fill="#00ffff" transform="rotate(-60 120 380)" filter="url(#glow)"/>
+    <ellipse cx="110" cy="405" rx="5" ry="3" fill="#00ffff" transform="rotate(-80 110 405)" filter="url(#glow)"/>
+    <!-- Tip touching record -->
+    <circle cx="115" cy="425" r="10" fill="#ff0066"/>
+    <!-- Scratch Effect Lines -->
+    <path d="M 95 420 L 85 415 M 100 435 L 85 440" stroke="#00ffff" stroke-width="2" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+
+  <!-- Tentacle 2 (Mid Left Turntable) -->
+  <g class="tentacle-ml">
+    <!-- Shadow -->
+    <path d="M 365 355 C 290 340, 230 360, 265 435" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Main Limb -->
+    <path d="M 365 345 C 290 330, 230 350, 265 425" fill="none" stroke="url(#tent-grad)" stroke-width="22" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <path d="M 365 341 C 290 326, 230 346, 265 421" fill="none" stroke="#ff88ff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <!-- Suckers -->
+    <ellipse cx="270" cy="365" rx="5" ry="3" fill="#00ffff" transform="rotate(-40 270 365)" filter="url(#glow)"/>
+    <ellipse cx="255" cy="390" rx="5" ry="3" fill="#00ffff" transform="rotate(-70 255 390)" filter="url(#glow)"/>
+    <!-- Tip -->
+    <circle cx="265" cy="425" r="9" fill="#ff0066"/>
+    <!-- Scratch Effect Lines -->
+    <path d="M 285 420 L 295 415 M 280 435 L 295 440" stroke="#ff00ff" stroke-width="2" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+
+  <!-- Tentacle 3 (Mid Right Turntable) -->
+  <g class="tentacle-mr">
+    <!-- Shadow -->
+    <path d="M 435 355 C 510 340, 570 360, 535 435" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Main Limb -->
+    <path d="M 435 345 C 510 330, 570 350, 535 425" fill="none" stroke="url(#tent-grad)" stroke-width="22" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <path d="M 435 341 C 510 326, 570 346, 535 421" fill="none" stroke="#ff88ff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <!-- Suckers -->
+    <ellipse cx="530" cy="365" rx="5" ry="3" fill="#00ffff" transform="rotate(40 530 365)" filter="url(#glow)"/>
+    <ellipse cx="545" cy="390" rx="5" ry="3" fill="#00ffff" transform="rotate(70 545 390)" filter="url(#glow)"/>
+    <!-- Tip -->
+    <circle cx="535" cy="425" r="9" fill="#ff0066"/>
+    <!-- Scratch Effect Lines -->
+    <path d="M 515 420 L 505 415 M 520 435 L 505 440" stroke="#00ff66" stroke-width="2" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+
+  <!-- Tentacle 4 (Far Right Turntable) -->
+  <g class="tentacle-fr">
+    <!-- Shadow -->
+    <path d="M 470 350 C 600 320, 720 350, 685 435" fill="none" stroke="rgba(0,0,0,0.5)" stroke-width="26" stroke-linecap="round"/>
+    <!-- Main Limb -->
+    <path d="M 470 340 C 600 310, 720 340, 685 425" fill="none" stroke="url(#tent-grad)" stroke-width="24" stroke-linecap="round"/>
+    <!-- Highlight -->
+    <path d="M 470 336 C 600 306, 720 336, 685 421" fill="none" stroke="#ff88ff" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <!-- Suckers -->
+    <ellipse cx="655" cy="360" rx="6" ry="4" fill="#00ffff" transform="rotate(30 655 360)" filter="url(#glow)"/>
+    <ellipse cx="680" cy="380" rx="6" ry="4" fill="#00ffff" transform="rotate(60 680 380)" filter="url(#glow)"/>
+    <ellipse cx="690" cy="405" rx="5" ry="3" fill="#00ffff" transform="rotate(80 690 405)" filter="url(#glow)"/>
+    <!-- Tip -->
+    <circle cx="685" cy="425" r="10" fill="#ff0066"/>
+    <!-- Scratch Effect Lines -->
+    <path d="M 705 420 L 715 415 M 700 435 L 715 440" stroke="#00ffff" stroke-width="2" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+
+
+  <!-- 7. FOREGROUND CROWD SILHOUETTES & ATMOSPHERE -->
+  
+  <!-- Ambient Glow at the bottom -->
+  <rect x="0" y="550" width="800" height="50" fill="url(#laser-pink)" opacity="0.3" style="mix-blend-mode: screen;"/>
+
+  <!-- Crowd Group 1 -->
+  <g fill="#05000a" class="crowd-1">
+    <circle cx="50" cy="590" r="35"/>
+    <circle cx="130" cy="600" r="30"/>
+    <!-- Raised Hand -->
+    <path d="M 90 610 L 95 540 C 95 530, 105 530, 105 540 L 100 610 Z"/>
+    <path d="M 95 540 L 85 525 M 100 535 L 100 520 M 105 540 L 115 525" stroke="#05000a" stroke-width="6" stroke-linecap="round"/>
+    <!-- Glowstick in crowd -->
+    <line x1="80" y1="530" x2="110" y2="510" stroke="#00ffff" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+    
+    <circle cx="680" cy="595" r="35"/>
+    <circle cx="760" cy="585" r="40"/>
+  </g>
+
+  <!-- Crowd Group 2 -->
+  <g fill="#090014" class="crowd-2">
+    <circle cx="220" cy="605" r="32"/>
+    <circle cx="310" cy="610" r="28"/>
+    <circle cx="520" cy="610" r="30"/>
+    <circle cx="600" cy="600" r="34"/>
+    <!-- Raised Hand -->
+    <path d="M 630 610 L 620 550 C 620 540, 630 540, 630 550 L 640 610 Z"/>
+    <line x1="610" y1="535" x2="640" y2="545" stroke="#ff00ff" stroke-width="4" stroke-linecap="round" filter="url(#glow)"/>
+  </g>
+
+  <!-- Crowd Group 3 (Center) -->
+  <g fill="#020005" class="crowd-3">
+    <circle cx="180" cy="615" r="25"/>
+    <circle cx="380" cy="615" r="30"/>
+    <circle cx="450" cy="612" r="28"/>
+    <!-- Devil Horns Hand -->
+    <path d="M 260 610 L 265 560 L 275 560 L 270 610 Z"/>
+    <path d="M 265 565 L 260 545 M 275 565 L 280 545" stroke="#020005" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Top Spotlights / Truss Hints -->
+  <circle cx="150" cy="0" r="15" fill="#ffffff" filter="url(#glow-intense)"/>
+  <circle cx="250" cy="0" r="15" fill="#ffffff" filter="url(#glow-intense)"/>
+  <circle cx="550" cy="0" r="15" fill="#ffffff" filter="url(#glow-intense)"/>
+  <circle cx="650" cy="0" r="15" fill="#ffffff" filter="url(#glow-intense)"/>
+
+</svg>

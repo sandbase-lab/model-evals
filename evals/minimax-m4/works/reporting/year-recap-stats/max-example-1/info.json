@@ -1,0 +1,19 @@
+{
+ "skill": "year-recap-stats",
+ "title": "Year Recap Stats",
+ "category": "reporting",
+ "variant": "max-example-1",
+ "reasoning_effort": "max",
+ "assigned_subject": "a glassblowing studio in Murano",
+ "entry": "build/index.html",
+ "minutes": 21.0,
+ "cost_usd": 0.4879,
+ "tokens": {
+  "input": 3219869,
+  "cached_input": 3084456,
+  "output": 72681,
+  "reasoning": 59279
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/year-recap-stats"
+}

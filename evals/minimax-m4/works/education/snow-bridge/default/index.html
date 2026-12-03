@@ -1,0 +1,954 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sablewater Footbridge</title>
+<style>
+:root{--wall:#26282c;--paper:#efe7d3;--paper-deep:#e2d7bc;--sumi:#1f2733;--vermilion:#b23a26;--fade:#7d7464}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--wall);overflow:hidden}
+body{display:grid;place-items:center;color:var(--sumi);font-family:"Hiragino Mincho ProN","Songti SC","Noto Serif CJK SC","Iowan Old Style",Palatino,Georgia,serif;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;background:radial-gradient(120% 90% at 50% 40%,#34373c 0%,#1d1f22 100%)}
+.leaf{--wd:min(calc(100vw - 28px),calc((100vh - 128px) * 1.6279));width:var(--wd);padding:calc(var(--wd) * .022) calc(var(--wd) * .022) 0;background:var(--paper);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);position:relative}
+.leaf::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(120,96,60,.08),rgba(0,0,0,0) 6%,rgba(0,0,0,0) 94%,rgba(120,96,60,.1));mix-blend-mode:multiply}
+.plate{position:relative;container-type:inline-size;outline:2px solid var(--sumi);outline-offset:4px;box-shadow:inset 0 0 0 1px rgba(31,39,51,.5)}
+#cv{display:block;width:100%;height:auto;aspect-ratio:1400/860;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair;background:#c9cfd2}
+.title-box{position:absolute;top:3.2cqw;right:3.4cqw;padding:1.3cqw .75cqw;background:#f3ecd9;border:.22cqw solid var(--sumi);box-shadow:0 0 0 .32cqw #f3ecd9,0 0 0 .44cqw var(--vermilion);writing-mode:vertical-rl;text-orientation:mixed;display:flex;gap:.5cqw;font-size:1.55cqw;line-height:1.15;letter-spacing:.18em;pointer-events:none}
+.title-box b{font-weight:600}
+.title-box span{font-size:1.1cqw;opacity:.75}
+.strip{position:absolute;left:2.6cqw;bottom:3cqw;padding:.45cqw .9cqw;background:rgba(243,236,217,.92);border:.14cqw solid var(--sumi);font-size:.95cqw;letter-spacing:.12em;pointer-events:none;max-width:40cqw}
+.stamps{position:absolute;top:calc(3.2cqw + 1px);right:8.2cqw;display:flex;flex-direction:column;gap:.7cqw;pointer-events:none}
+.stamps svg{width:3.1cqw;height:auto;display:block}
+.margin{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:calc(var(--wd) * .014) 2px calc(var(--wd) * .016);font-size:13px}
+.margin .ser{letter-spacing:.14em;font-size:12px;color:var(--fade);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hint{flex:1;text-align:center;font-style:italic;font-size:12.5px;line-height:1.4;color:#4c4639;transition:opacity 1.2s}
+.hint.dim{opacity:.5}
+.hours{display:flex;align-items:center;gap:10px;flex:none}
+.hours .nm{font-size:12px;letter-spacing:.2em;min-width:5.5em;text-align:right;color:var(--fade)}
+.seal-btn{width:40px;height:40px;border:0;padding:0;border-radius:50%;background:none;cursor:pointer;transition:transform .25s}
+.seal-btn:hover{transform:rotate(-8deg) scale(1.05)}
+.seal-btn:active{transform:scale(.93)}
+.seal-btn:focus-visible{outline:2px solid var(--vermilion);outline-offset:3px}
+.seal-btn svg{width:100%;height:100%;display:block}
+.seal-btn .orb{transition:transform .9s cubic-bezier(.3,1.3,.5,1);transform-origin:20px 20px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:640px){
+ .leaf{--wd:calc(100vw - 20px)}
+ .margin{flex-wrap:wrap;justify-content:center;gap:8px 14px}
+ .margin .ser{order:2;width:100%;text-align:center;font-size:11px}
+ .hint{order:1;width:100%;flex:none;font-size:12px}
+ .hours{order:3}
+}
+</style>
+</head>
+<body>
+<main class="leaf" id="sheet">
+  <div class="plate">
+    <canvas id="cv" width="1400" height="860" role="img"></canvas>
+    <h1 class="title-box" id="ttl"></h1>
+    <div class="stamps" aria-hidden="true">
+      <svg viewBox="0 0 32 32"><rect x="1.5" y="1.5" width="29" height="29" rx="3" fill="#b23a26"/><rect x="4" y="4" width="24" height="24" rx="1.5" fill="none" stroke="#efe7d3" stroke-width="1.2"/><text id="sealA" x="16" y="22" text-anchor="middle" font-size="15" fill="#efe7d3" font-family="serif"></text></svg>
+      <svg viewBox="0 0 32 40"><ellipse cx="16" cy="20" rx="13.5" ry="17.5" fill="none" stroke="#b23a26" stroke-width="2.2"/><text id="sealB" x="16" y="26" text-anchor="middle" font-size="15" fill="#b23a26" font-family="serif"></text></svg>
+    </div>
+    <div class="strip" id="strip"></div>
+  </div>
+  <footer class="margin">
+    <p class="ser" id="ser"></p>
+    <p class="hint" id="hint"></p>
+    <div class="hours">
+      <span class="nm" id="moodName" aria-hidden="true"></span>
+      <button class="seal-btn" id="hour" type="button">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="#b23a26"/><circle cx="20" cy="20" r="15" fill="none" stroke="#efe7d3" stroke-width=".9" stroke-dasharray="2 2.6"/><g class="orb" id="orb"><circle cx="20" cy="11.5" r="4.6" fill="#efe7d3"/><circle cx="20" cy="28.5" r="4.6" fill="none" stroke="#efe7d3" stroke-width="1.3"/></g><path d="M8.5 20h23" stroke="#efe7d3" stroke-width="1.1"/></svg>
+      </button>
+    </div>
+  </footer>
+</main>
+<div class="sr" id="live" role="status"></div>
+
+<script>
+/* print.js: drawing helpers for a woodblock-style print.
+ *
+ * The scene is cut as separate colour plates (offscreen canvases) and pulled
+ * onto the sheet with a small offset per plate, so colour and keyline sit a
+ * hair out of register. The helpers here make the marks those plates need:
+ *
+ *   rand(seed)            xorshift32 generator, deterministic per seed
+ *   makeVn(rand)          1-D value noise, cosine-eased between lattice values
+ *   smooth(pts, k)        Chaikin corner cutting, k passes (open polyline)
+ *   shapePath(pts, open)  Path2D from a point list, via an SVG path string
+ *   ink(c, pts, w, ...)   keyblock line: a chain of overlapping dabs along the
+ *                         arc length; dab radius follows noise and tapers at
+ *                         both tips, so the line swells and thins like a cut
+ *                         block edge rather than a stroked path
+ *   moundTop(...)         lumpy snow-load crest over a support curve
+ *   grainTile(...)        a woodgrain texture tile built pixel by pixel
+ */
+const TAU = Math.PI * 2, PI = Math.PI
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const ease = (t) => { const u = clamp(t, 0, 1); return .5 - .5 * Math.cos(u * PI) }
+
+function rand(seed) {
+  let x = (seed * 2654435761) >>> 0 || 1
+  return function next() {
+    x ^= x << 13; x >>>= 0
+    x ^= x >>> 17
+    x ^= x << 5; x >>>= 0
+    return x / 4294967296
+  }
+}
+
+function makeVn(r) {
+  const size = 256, lattice = Array.from({ length: size }, () => r())
+  return function noise(p) {
+    const base = Math.floor(p), frac = p - base
+    const lo = lattice[((base % size) + size) % size], hi = lattice[(((base + 1) % size) + size) % size]
+    const w = (1 - Math.cos(frac * PI)) / 2
+    return lo * (1 - w) + hi * w
+  }
+}
+
+function smooth(pts, passes = 2) {
+  let cur = pts
+  for (let k = 0; k < passes && cur.length > 2; k++) {
+    const nxt = [cur[0]]
+    for (let i = 0; i + 1 < cur.length; i++) {
+      const [ax, ay] = cur[i], [bx, by] = cur[i + 1]
+      nxt.push([ax * .75 + bx * .25, ay * .75 + by * .25], [ax * .25 + bx * .75, ay * .25 + by * .75])
+    }
+    nxt.push(cur[cur.length - 1])
+    cur = nxt
+  }
+  return cur
+}
+
+function shapePath(pts, open) {
+  const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
+  return new Path2D(open ? d : d + 'Z')
+}
+
+/* keyblock line. o: { sharp, step, taper (0 = blunt ends), tip (thin toward the end), wob } */
+function ink(c, pts, w, o, vn, r, lw) {
+  const opt = o || {}
+  const line = opt.sharp ? pts : smooth(pts, 2)
+  if (line.length < 2) return
+  const seg = []
+  let total = 0
+  for (let i = 1; i < line.length; i++) {
+    const len = Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1])
+    seg.push(len); total += len
+  }
+  if (total < .5) return
+  const half = w * (lw || 1) * .5, seedA = r() * 300, seedB = r() * 300
+  const blunt = opt.taper === 0, wob = opt.wob == null ? .5 : opt.wob
+  const path = new Path2D()
+  let s = 0, idx = 0, into = 0
+  while (s <= total) {
+    while (idx < seg.length - 1 && into > seg[idx]) { into -= seg[idx]; idx++ }
+    const f = seg[idx] ? clamp(into / seg[idx], 0, 1) : 0
+    const [ax, ay] = line[idx], [bx, by] = line[idx + 1]
+    const dx = bx - ax, dy = by - ay, dl = Math.hypot(dx, dy) || 1
+    const end = Math.min(s, total - s)
+    let rad = half * (.5 + .95 * vn(seedA + s * .013))
+    if (!blunt) rad *= Math.min(1, .35 + end / (half * 6 + 3))
+    if (opt.tip) rad *= 1.1 - .95 * (s / total)
+    const off = (vn(seedB + s * .02) - .5) * half * wob
+    const x = ax + dx * f - dy / dl * off, y = ay + dy * f + dx / dl * off
+    const rr = Math.max(.35, rad)
+    path.moveTo(x + rr, y); path.arc(x, y, rr, 0, TAU)
+    const adv = Math.max(.7, rr * .55)
+    s += adv; into += adv
+  }
+  c.fill(path)
+}
+
+/* snow crest above yf(x) between x0 and x1; ends meet the support */
+function moundTop(x0, x1, yf, th, seed, vn) {
+  const n = Math.max(12, Math.ceil(Math.abs(x1 - x0) / 7)), out = []
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, x = lerp(x0, x1, t)
+    const shoulder = 1 - Math.pow(Math.abs(2 * t - 1), 3.2)
+    const lumps = .5 * vn(seed * 3.1 + t * 5.3) + .3 * vn(seed * 7.7 + t * 13.1) + .2
+    out.push([x, yf(x) - th * shoulder * (.45 + .75 * lumps)])
+  }
+  return out
+}
+
+/* woodgrain tile: rings around two offset centres, stretched along x, with noise */
+function grainTile(w, h, r, light, dark) {
+  const cv = document.createElement('canvas'); cv.width = w; cv.height = h
+  const c = cv.getContext('2d'), img = c.createImageData(w, h), d = img.data
+  const vn = makeVn(r), cy1 = h * (.3 + .2 * r()), cy2 = h * (.7 + .2 * r()), cx = w * r()
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const dxs = (x - cx) / 9
+      const a = Math.hypot(dxs, y - cy1), b = Math.hypot(dxs * 1.3, y - cy2)
+      const ring = Math.sin((Math.min(a, b) + 6 * vn(x * .021 + y * .004)) * .55)
+      const k = (y * w + x) * 4
+      if (ring > .82) { d[k] = light[0]; d[k + 1] = light[1]; d[k + 2] = light[2]; d[k + 3] = 14 }
+      else if (ring < -.9) { d[k] = dark[0]; d[k + 1] = dark[1]; d[k + 2] = dark[2]; d[k + 3] = 9 }
+    }
+  }
+  c.putImageData(img, 0, 0)
+  return cv
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "docTitle": "Sablewater Footbridge",
+  "title": "Sablewater Footbridge",
+  "titleSub": "first deep snow",
+  "series": "Sheets from the Sable Water · plate 7 of 12",
+  "strip": "Five blocks, cut and pulled in turn",
+  "sealA": "雪",
+  "sealB": "橋",
+  "hint": "Drag across the print to drive the snow sideways. Press and hold to rattle the pine bough, then let go to shed its load. Tap a house to light or dim its windows.",
+  "hourAria": "Turn the print to the next hour",
+  "moods": [
+   "morning",
+   "overcast",
+   "dusk",
+   "night"
+  ],
+  "aria": "A woodblock-style snow print: a railed footbridge slants over an indigo river toward two rows of snow-roofed houses with lit windows beneath a white peak. A pine bough heavy with snow hangs into the corner, travellers cross the bridge and walk the bank, and a roofed boat drifts on the water.",
+  "say": {
+   "shake": "The bough sheds its snow.",
+   "lit": "A window lights.",
+   "dark": "A window goes dark.",
+   "hour": "The hour turns over."
+  }
+ },
+ "zh-CN": {
+  "lang": "zh-CN",
+  "docTitle": "墨川木桥",
+  "title": "墨川木桥",
+  "titleSub": "头一场大雪",
+  "series": "墨川十二景 · 第七",
+  "strip": "五块版木，轮番套印",
+  "sealA": "雪",
+  "sealB": "橋",
+  "hint": "在画面上横向拖动，把雪吹向一边；按住不放，松枝摇动，松手积雪滑落；点一下房屋，开窗灯或熄窗灯。",
+  "hourAria": "把画面转到下一个时辰",
+  "moods": [
+   "清晨",
+   "阴天",
+   "黄昏",
+   "夜里"
+  ],
+  "aria": "雪中的木版画：带栏杆的木桥斜跨靛蓝河面，通向两排积雪的房屋，窗里亮着灯，远处一座白头山。画角垂下一枝积雪松枝，桥上有行人，岸上有人走，河面漂着一条篷船。",
+  "say": {
+   "shake": "松枝抖落了积雪。",
+   "lit": "一扇窗亮了。",
+   "dark": "一扇窗暗了。",
+   "hour": "时辰翻过一篇。"
+  }
+ }
+};
+const QS = new URLSearchParams(location.search)
+const LANGQ = QS.get('lang') || 'en'
+const BRIEF = (BRIEFS && (BRIEFS[LANGQ] || BRIEFS.en || Object.values(BRIEFS)[0])) || {}
+document.documentElement.lang = BRIEF.lang || 'en'
+const CAPTURING = QS.has('capture')
+const errs = []
+addEventListener('error', (e) => errs.push(String(e.message || e)))
+const $ = (s) => document.querySelector(s)
+const say = (k) => { const t = BRIEF.say && BRIEF.say[k]; if (t) $('#live').textContent = t }
+
+/* ---------- copy: every visible string comes from the brief ---------- */
+document.title = BRIEF.docTitle || BRIEF.title || ''
+$('#ttl').innerHTML = ''
+{ const b = document.createElement('b'); b.textContent = BRIEF.title || ''; const s = document.createElement('span'); s.textContent = BRIEF.titleSub || ''; $('#ttl').append(b, s) }
+$('#ser').textContent = BRIEF.series || ''
+$('#strip').textContent = BRIEF.strip || ''
+$('#hint').textContent = BRIEF.hint || ''
+$('#sealA').textContent = BRIEF.sealA || ''
+$('#sealB').textContent = BRIEF.sealB || ''
+$('#hour').setAttribute('aria-label', BRIEF.hourAria || '')
+const cv = $('#cv'), g = cv.getContext('2d')
+cv.setAttribute('aria-label', BRIEF.aria || '')
+const MOOD_NAMES = BRIEF.moods || ['', '', '', '']
+
+const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
+let calm = motionQuery.matches
+if (motionQuery.addEventListener) motionQuery.addEventListener('change', () => { calm = motionQuery.matches })
+
+/* ---------- palette: winter indigo, slate, plaster and one vermilion ---------- */
+const W = 1400, H = 860
+const COL = {
+  paper: [239, 231, 211], snow: [247, 243, 233], sumi: [31, 39, 51], indigo: [36, 54, 82], deep: [22, 34, 56],
+  slate: [104, 121, 136], mist: [196, 204, 206], pine: [38, 58, 52], pine2: [62, 84, 72], bark: [74, 58, 44],
+  wood: [96, 74, 54], plaster: [206, 196, 174], roof: [52, 62, 80], verm: [178, 58, 38], warm: [248, 198, 112], straw: [176, 148, 96],
+}
+const rgba = (c, a = 1) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`
+const blend = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)]
+const R = rand(46), vn = makeVn(rand(9)), RUN = rand(1205)
+
+/* ---------- geography ---------- */
+const farBank = (x) => 462 + 20 * Math.sin(x / 210 + 1.3) + 12 * vn(x * .011 + 2)
+const bankTop = (x) => farBank(x) - ((18 + 46 * ease((x - 380) / 520)) + 14 * vn(x * .008 + 7)) * ease((x - 380) / 160)
+const nearEdge = (x) => x > 480 ? H + 200 : 572 + 290 * Math.pow(Math.max(0, x) / 476, 1.2) + 10 * vn(x * .02 + 30)
+const BR = { ax: 150, ay: 716, bx: 868, by: 474, rise: 116 }
+const bp = (t) => 1 - Math.pow(1 - t, 1.3)
+const bS = (t) => lerp(1, .44, bp(t))
+const bX = (t) => lerp(BR.ax, BR.bx, bp(t))
+const bDeck = (t) => lerp(BR.ay, BR.by, bp(t)) - Math.sin(PI * t) * BR.rise * lerp(1, .55, bp(t))
+const bWater = (t) => lerp(808, 494, bp(t))
+const TT = []; for (let i = 0; i <= 400; i++) TT.push([bX(i / 400), i / 400])
+function tAt(x) {
+  let lo = 0, hi = TT.length - 1
+  while (hi - lo > 1) { const m = (lo + hi) >> 1; if (TT[m][0] < x) lo = m; else hi = m }
+  const a = TT[lo], b = TT[hi]
+  return lerp(a[1], b[1], clamp((x - a[0]) / ((b[0] - a[0]) || 1), 0, 1))
+}
+
+/* ---------- plates: one offscreen canvas per colour block ---------- */
+const ORDER = ['sky', 'water', 'greys', 'red', 'key']
+const plates = {}, pc = {}
+for (const n of ORDER) { const c = document.createElement('canvas'); c.width = W; c.height = H; plates[n] = c; pc[n] = c.getContext('2d') }
+const SHIFT = { sky: [0, 0], water: [-.8, .5], greys: [.6, -.4], red: [1.4, .9], key: [0, 0] }
+const grainCache = new Map()
+function grainFor(c) { if (!grainCache.has(c)) grainCache.set(c, c.createPattern(GRAIN, 'repeat')); return grainCache.get(c) }
+let GRAIN = null
+function bbox(pts) { let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; for (const [x, y] of pts) { if (x < x0) x0 = x; if (y < y0) y0 = y; if (x > x1) x1 = x; if (y > y1) y1 = y } return [x0 - 3, y0 - 3, x1 - x0 + 6, y1 - y0 + 6] }
+/* lay a flat on the greys block and cut away the keyline and red under it, so nearer shapes hide farther lines */
+function flat(pts, col, opt = {}) {
+  const path = shapePath(pts), box = bbox(pts)
+  for (const k of [pc.key, pc.red]) { k.save(); k.clip(path); k.clearRect(...box); k.restore() }
+  const c = pc[opt.plate || 'greys']
+  c.fillStyle = Array.isArray(col) ? rgba(col, opt.a == null ? 1 : opt.a) : col; c.fill(path)
+  if (opt.grain !== false) { c.save(); c.globalAlpha = opt.grainA || .85; c.fillStyle = grainFor(c); c.fill(path); c.restore() }
+  return path
+}
+function vermilion(pts) {
+  const path = shapePath(pts), box = bbox(pts)
+  pc.key.save(); pc.key.clip(path); pc.key.clearRect(...box); pc.key.restore()
+  pc.red.fillStyle = rgba(COL.verm); pc.red.fill(path)
+  pc.red.save(); pc.red.globalAlpha = .7; pc.red.fillStyle = grainFor(pc.red); pc.red.fill(path); pc.red.restore()
+}
+const keyline = (pts, w, o) => { pc.key.fillStyle = rgba(COL.sumi); ink(pc.key, pts, w, o, vn, R, 1) }
+const rectPts = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]
+/* snow crest over a support curve, blocked in paper with a keyline on top */
+function snowOn(x0, x1, yf, th, seed, sag = 3) {
+  const top = moundTop(x0, x1, yf, th, seed, vn), under = []
+  for (let i = top.length - 1; i >= 0; i--) { const x = top[i][0]; under.push([x, yf(x) + sag * (.4 + vn(seed + i * .61))]) }
+  flat(top.concat(under), COL.snow, { grain: false })
+  keyline(top, 1.3, { step: 4 })
+  return top
+}
+
+/* ---------- lights, houses, smoke sources ---------- */
+const LIT = [], CHIMNEYS = []
+function house(h) {
+  const s = h.s, cx = h.x + h.w / 2
+  const gy = h.row ? farBank(cx) - 12 : bankTop(cx) + 16
+  const wallH = (h.tall ? 58 : 44) * s, roofH = 26 * s, eave = 11 * s, top = gy - wallH
+  flat(rectPts(h.x, top, h.w, wallH), blend(COL.plaster, COL.slate, h.row ? .12 : .3))
+  flat(rectPts(h.x, gy - wallH * .38, h.w, wallH * .38), blend(COL.wood, COL.slate, h.row ? 0 : .3))
+  keyline([[h.x, gy], [h.x, top], [h.x + h.w, top], [h.x + h.w, gy]], 1.2, { sharp: 1, taper: 0 })
+  keyline([[h.x, gy - wallH * .38], [h.x + h.w, gy - wallH * .38]], .9, { sharp: 1 })
+  const nWin = Math.max(1, Math.floor(h.w / (34 * s)))
+  for (let i = 0; i < nWin; i++) {
+    const ww = 15 * s, wh = 13 * s, wx = h.x + (i + .5) * h.w / nWin - ww / 2, wy = top + wallH * .16
+    flat(rectPts(wx, wy, ww, wh), [64, 60, 58], { grain: false })
+    keyline([[wx + ww / 2, wy], [wx + ww / 2, wy + wh]], .55, { sharp: 1, taper: 0 })
+    keyline([[wx, wy + wh / 2], [wx + ww, wy + wh / 2]], .55, { sharp: 1, taper: 0 })
+    LIT.push({ x: wx, y: wy, w: ww, h: wh, rank: R(), lv: 0, front: h.row === 1 })
+  }
+  if (h.row) {
+    const dw = 18 * s, dx = h.x + h.w * (h.door || .7)
+    flat(rectPts(dx, gy - 26 * s, dw, 26 * s), [44, 40, 40], { grain: false })
+    LIT.push({ x: dx + 3 * s, y: gy - 23 * s, w: dw - 6 * s, h: 20 * s, rank: R() * .6, lv: 0, front: true })
+    if (h.noren) vermilion([[dx - 2, gy - 27 * s], [dx + dw + 2, gy - 27 * s], [dx + dw + 2, gy - 17 * s], [dx + dw * .66, gy - 14 * s], [dx + dw * .33, gy - 17 * s], [dx - 2, gy - 14 * s]])
+  }
+  const ridgeY = top - roofH, rx0 = h.x + h.w * .2, rx1 = h.x + h.w * .8
+  const roof = [[h.x - eave, top + 2], [h.x + h.w + eave, top + 2], [rx1, ridgeY], [rx0, ridgeY]]
+  flat(roof, COL.roof)
+  /* snow covers the slopes, leaving a dark eave band */
+  const crest = moundTop(rx0 - 4, rx1 + 4, () => ridgeY, 9 * s, h.x * .013, vn)
+  const eaveY = top - 3 * s, lip = []
+  for (let k = 0; k <= 10; k++) { const x = lerp(h.x + h.w + eave - 3, h.x - eave + 3, k / 10); lip.push([x, eaveY + 3 * s * vn(h.x * .1 + k * 1.7)]) }
+  const sheet = [[rx0 - 4, ridgeY]].concat(crest, [[rx1 + 4, ridgeY]], lip)
+  flat(sheet, COL.snow, { grain: false })
+  flat([[rx1 + 4, ridgeY + 2], [h.x + h.w + eave - 3, eaveY], [h.x + h.w + eave - 12 * s, eaveY]], blend(COL.snow, COL.slate, .25), { grain: false })
+  keyline(crest, 1.3, { step: 4 })
+  keyline([[h.x - eave, top + 2], [h.x + h.w + eave, top + 2]], 1.1, { sharp: 1 })
+  keyline([[h.x - eave, top + 2], [rx0 - 4, ridgeY]], .9)
+  keyline([[h.x + h.w + eave, top + 2], [rx1 + 4, ridgeY]], .9)
+  if (h.smoke) CHIMNEYS.push({ x: lerp(rx0, rx1, .7), y: ridgeY - 6 * s, s, ph: R() * 9 })
+}
+
+function cedar(x, y, s) {
+  for (let k = 0; k < 4; k++) {
+    const ty = y - k * 16 * s, hw = (22 - k * 4.5) * s, pts = [[x - hw, ty], [x, ty - 22 * s], [x + hw, ty]]
+    flat(pts, blend(COL.pine, COL.slate, .35))
+    snowOn(x - hw * .8, x + hw * .8, (px) => ty - 22 * s * (1 - Math.abs(px - x) / hw) + 2, 4 * s, x * .07 + k, 2)
+  }
+}
+
+function willow(x, y, s) {
+  const trunk = [[x, y], [x - 6 * s, y - 40 * s], [x + 4 * s, y - 78 * s], [x - 2 * s, y - 104 * s]]
+  pc.key.fillStyle = rgba(COL.sumi)
+  ink(pc.key, trunk, 5 * s, { wob: .3 }, vn, R, 1)
+  for (let k = 0; k < 14; k++) {
+    const sx = x + (R() - .5) * 26 * s, sy = y - (70 + R() * 36) * s, ln = (50 + R() * 50) * s, dx = (R() - .5) * 34 * s
+    ink(pc.key, [[sx, sy], [sx + dx * .4, sy + ln * .3], [sx + dx, sy + ln]], .9, { tip: 1 }, vn, R, 1)
+  }
+}
+
+/* ---------- the pine limb: its own sheet, swung about the trunk ---------- */
+const PINE = document.createElement('canvas'); PINE.width = 820; PINE.height = 470
+const PIVOT = [-24, 4], PINE_OY = 30, PS = 1.32, CLUSTERS = []
+function bakePine() {
+  const c = PINE.getContext('2d')
+  const spine = smooth([[0, 34], [150, 70], [300, 104], [450, 136], [600, 182], [740, 232]], 3)
+  const n = spine.length, upper = [], lower = []
+  for (let i = 0; i < n; i++) {
+    const a = spine[Math.max(0, i - 1)], b = spine[Math.min(n - 1, i + 1)]
+    const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, wd = lerp(17, 3, i / (n - 1)) * (.9 + .2 * vn(i * .3 + 40))
+    upper.push([spine[i][0] + dy / l * wd, spine[i][1] - dx / l * wd]); lower.push([spine[i][0] - dy / l * wd, spine[i][1] + dx / l * wd])
+  }
+  c.fillStyle = rgba(COL.bark); c.fill(shapePath(upper.concat(lower.slice().reverse())))
+  c.fillStyle = rgba(COL.sumi)
+  ink(c, upper, 1.8, { wob: .4 }, vn, R, 1); ink(c, lower, 2.2, { wob: .4 }, vn, R, 1)
+  for (let i = 4; i < n - 4; i += 3) { const p = spine[i]; ink(c, [[p[0] - 4, p[1] - 6], [p[0] + 3, p[1] + 5]], .8, {}, vn, R, 1) }
+  /* twigs and their needle clusters */
+  const twigs = []
+  for (let k = 0; k < 10; k++) {
+    const i = Math.floor(lerp(n * .12, n * .95, k / 9)), p = spine[i], up = k % 2 === 0
+    const len = 60 + R() * 70, ex = p[0] + len * (.55 + R() * .4), ey = p[1] + (up ? -len * .25 : len * (.45 + R() * .3))
+    twigs.push([p, [lerp(p[0], ex, .5), lerp(p[1], ey, .5) + (up ? -8 : 10)], [ex, ey]])
+  }
+  c.fillStyle = rgba(COL.bark)
+  for (const tw of twigs) ink(c, tw, 5, { tip: 1, wob: .3 }, vn, R, 1)
+  for (const tw of twigs) { CLUSTERS.push([tw[2][0], tw[2][1], 30 + R() * 18]); CLUSTERS.push([tw[1][0], tw[1][1], 22 + R() * 12]) }
+  for (let i = 8; i < n; i += 9) CLUSTERS.push([spine[i][0] + 10, spine[i][1] + 6, 26 + R() * 10])
+  for (const [x, y, r] of CLUSTERS) {
+    for (const [col, k0] of [[COL.pine, 0], [COL.pine2, 1]]) {
+      c.strokeStyle = rgba(col); c.lineWidth = k0 ? 1.2 : 1.7; c.lineCap = 'round'; c.beginPath()
+      for (let k = 0; k < 46; k++) {
+        const a = PI * .5 + (R() - .5) * 3.4, ln = r * (.45 + R() * .6), ox = (R() - .5) * r * .3, oy = (R() - .5) * r * .2
+        c.moveTo(x + ox, y + oy); c.lineTo(x + ox + Math.cos(a) * ln, y + oy + Math.sin(a) * ln * .8)
+      }
+      c.stroke()
+    }
+  }
+  /* snow loads: lumps on top of each cluster and a crest along the limb */
+  for (const [x, y, r] of CLUSTERS) {
+    const lumps = []
+    c.fillStyle = rgba(COL.snow); c.beginPath()
+    for (let k = 0; k < 6; k++) {
+      const lx = x + (k - 2.5) * r * .3, ly = y - r * .18 - Math.sin((k + .5) / 6 * PI) * r * .22, rr = r * (.22 + .12 * R())
+      c.moveTo(lx + rr, ly); c.ellipse(lx, ly, rr, rr * .72, 0, 0, TAU); lumps.push([lx, ly - rr * .72])
+    }
+    c.fill()
+    c.fillStyle = rgba(blend(COL.snow, COL.slate, .3), .7); c.beginPath(); c.ellipse(x, y - r * .02, r * .75, r * .1, 0, 0, TAU); c.fill()
+    c.fillStyle = rgba(COL.sumi)
+    ink(c, [[x - r * .9, y - r * .1]].concat(lumps, [[x + r * .9, y - r * .1]]), 1.2, { step: 3 }, vn, R, 1)
+  }
+  const topAt = (x) => { for (let i = 1; i < upper.length; i++) if (upper[i][0] >= x) { const a = upper[i - 1], b = upper[i]; return lerp(a[1], b[1], (x - a[0]) / ((b[0] - a[0]) || 1)) } return upper[upper.length - 1][1] }
+  const crest = moundTop(upper[0][0] + 6, upper[upper.length - 1][0] - 30, topAt, 12, 5.5, vn)
+  const back = crest.slice().reverse().map(([x]) => [x, topAt(x) + 4])
+  c.fillStyle = rgba(COL.snow); c.fill(shapePath(crest.concat(back)))
+  c.fillStyle = rgba(COL.sumi); ink(c, crest, 1.4, { step: 4 }, vn, R, 1)
+}
+const pineToScreen = (x, y) => [x + PIVOT[0], y - PINE_OY + PIVOT[1]]
+
+/* ---------- sky plate, re-inked per hour ---------- */
+const MOODS = [
+  { top: [132, 152, 172], mid: [196, 204, 206], low: [236, 230, 214], band: .55, orb: 'sun', lit: 0, tint: null },
+  { top: [92, 106, 122], mid: [160, 168, 172], low: [214, 212, 202], band: .7, orb: null, lit: .25, tint: [120, 128, 138, .1] },
+  { top: [40, 54, 88], mid: [116, 118, 140], low: [224, 190, 160], band: .9, orb: null, lit: .8, tint: [52, 58, 96, .2] },
+  { top: [12, 18, 34], mid: [40, 52, 78], low: [84, 94, 116], band: 1, orb: 'moon', lit: 1, tint: [18, 26, 54, .46] },
+]
+let mood = 2
+function inkSky(m) {
+  const c = pc.sky, M = MOODS[m]
+  c.clearRect(0, 0, W, H)
+  const gr = c.createLinearGradient(0, 0, 0, 470)
+  gr.addColorStop(0, rgba(M.top)); gr.addColorStop(.45, rgba(M.mid)); gr.addColorStop(1, rgba(M.low))
+  c.fillStyle = gr; c.fillRect(0, 0, W, 480)
+  /* the bokashi band: a hard-topped wash of deep indigo that fades downward */
+  const band = c.createLinearGradient(0, 0, 0, 150)
+  band.addColorStop(0, rgba(COL.deep, M.band)); band.addColorStop(.35, rgba(COL.deep, M.band * .55)); band.addColorStop(1, rgba(COL.deep, 0))
+  c.fillStyle = band; c.fillRect(0, 0, W, 150)
+  if (M.orb) {
+    const ox = 1010, oy = 104
+    c.fillStyle = M.orb === 'sun' ? 'rgba(246,232,206,.85)' : 'rgba(236,232,214,.95)'
+    c.beginPath(); c.arc(ox, oy, 26, 0, TAU); c.fill()
+    if (M.orb === 'moon') { c.fillStyle = rgba(M.top); c.beginPath(); c.arc(ox + 11, oy - 6, 22, 0, TAU); c.fill() }
+  }
+  c.save(); c.globalAlpha = .6; c.fillStyle = grainFor(c); c.fillRect(0, 0, W, 480); c.restore()
+}
+
+/* ---------- water plate ---------- */
+function inkWater() {
+  const c = pc.water
+  const gr = c.createLinearGradient(0, 430, 0, H)
+  gr.addColorStop(0, rgba(blend(COL.slate, COL.mist, .3))); gr.addColorStop(.18, rgba(blend(COL.indigo, COL.slate, .5))); gr.addColorStop(1, rgba(COL.deep))
+  c.fillStyle = gr; c.fillRect(0, 420, W, H - 420)
+  c.strokeStyle = rgba(COL.deep, .5); c.lineCap = 'round'
+  for (let k = 0; k < 90; k++) {
+    const y = 470 + Math.pow(R(), 1.4) * 380, x = R() * W, ln = 20 + (y - 460) * (.2 + R() * .3)
+    c.lineWidth = .8 + (y - 460) / 200; c.beginPath(); c.moveTo(x, y); c.lineTo(x + ln, y + (R() - .5) * 2); c.stroke()
+  }
+  c.strokeStyle = rgba(COL.mist, .32)
+  for (let k = 0; k < 60; k++) {
+    const y = 478 + Math.pow(R(), 1.8) * 300, x = 520 + R() * 880, ln = 8 + R() * 30
+    c.lineWidth = .9; c.beginPath(); c.moveTo(x, y); c.lineTo(x + ln, y); c.stroke()
+  }
+  c.save(); c.globalAlpha = .7; c.fillStyle = grainFor(c); c.fillRect(0, 420, W, H); c.restore()
+}
+
+/* ---------- greys, red and key: the land, village and bridge ---------- */
+const HOUSES = []
+let FRONT = null
+function inkLand() {
+  /* mountain */
+  const peak = [[560, 470], [690, 330], [790, 236], [860, 168], [905, 140], [958, 176], [1040, 248], [1150, 300], [1260, 360], [1400, 384], [1400, 470]]
+  const mt = smooth(peak, 2)
+  const mg = pc.greys.createLinearGradient(0, 140, 0, 470)
+  mg.addColorStop(0, rgba(COL.snow)); mg.addColorStop(.28, rgba(blend(COL.mist, COL.slate, .25))); mg.addColorStop(.7, rgba(blend(COL.slate, COL.mist, .4), .8)); mg.addColorStop(1, rgba(COL.mist, .2))
+  flat(mt, mg, { grainA: .5 })
+  for (let k = 0; k < 7; k++) {
+    const x0 = 800 + k * 52 + R() * 20, y0 = 190 + k * 18
+    pc.greys.fillStyle = rgba(COL.slate, .4)
+    ink(pc.greys, [[x0, y0], [x0 + 18 + R() * 12, y0 + 60 + R() * 40], [x0 + 10, y0 + 110]], 3, { tip: 1, wob: .8 }, vn, R, 1)
+  }
+  keyline(mt.filter(([x, y]) => y < 330), 1.4, { step: 5 })
+  /* two hill ranges */
+  for (const [base, amp, f, col] of [[408, 34, 7, blend(COL.slate, COL.mist, .45)], [430, 26, 11, blend(COL.slate, COL.mist, .2)]]) {
+    const pts = []
+    for (let x = -10; x <= W + 10; x += 12) pts.push([x, base - amp * (.6 + .4 * Math.sin(x / W * f + base) + .3 * vn(x * .02 + base))])
+    flat(pts.concat([[W + 10, 480], [-10, 480]]), col, { grainA: .6 })
+  }
+  for (let x = 610; x < 1390; x += 26 + R() * 22) cedar(x, bankTop(x) + 4, .55 + R() * .3)
+  /* far bank snowfield */
+  const bank = []; for (let x = 360; x <= W + 10; x += 10) bank.push([x, bankTop(x)])
+  const shore = []; for (let x = W + 10; x >= 360; x -= 10) shore.push([x, farBank(x)])
+  flat(bank.concat(shore), COL.snow, { grain: false })
+  keyline(bank.filter(([x]) => x < 620), 1.2, { step: 5 })
+  /* back row of houses on the slope */
+  const back = [[598, 84, 1.05, 1], [706, 104, 1.12, 1, 1], [940, 92, 1.1, 1], [1050, 112, 1.15, 1, 1], [1176, 96, 1.1, 1]]
+  for (const [x, w, s, tall, smoke] of back) { const from = LIT.length; house({ x, w, s, row: 0, tall, smoke }); HOUSES.push({ x, w, row: 0, from, to: LIT.length }) }
+  /* stone embankment: layered courses along the water */
+  const top = [], toe = []
+  for (let x = 600; x <= W + 10; x += 10) { top.push([x, farBank(x) - 11]); toe.push([x, farBank(x) + 16]) }
+  flat(top.concat(toe.slice().reverse()), blend(COL.slate, COL.plaster, .35))
+  keyline(top, 1.1, { step: 5 }); keyline(toe, 1.3, { step: 5 })
+  for (let x = 606; x < W; x += 22 + R() * 14) {
+    keyline([[x, farBank(x) - 10], [x + 1, farBank(x) + 2]], .5, { sharp: 1 })
+    keyline([[x + 9, farBank(x) + 3], [x + 10, farBank(x) + 15]], .5, { sharp: 1 })
+  }
+  keyline(top.map(([x, y]) => [x, y + 12]), .5, { step: 6 })
+  snowOn(600, W + 10, (x) => farBank(x) - 11, 6, 3.3, 2)
+  /* front row along the water: shop fronts with doors, two with vermilion curtains */
+  const front = [[612, 112, 1.3, .25], [740, 96, 1.24, .6, 1], [926, 122, 1.34, .3, 0, 1], [1062, 100, 1.26, .65, 1], [1172, 116, 1.32, .4, 0, 1]]
+  for (const [x, w, s, door, noren, smoke] of front) { const from = LIT.length; house({ x, w, s, row: 1, door, noren, smoke }); HOUSES.push({ x, w, row: 1, from, to: LIT.length }) }
+  /* vermilion banners on poles at the landing */
+  for (const [x, ht] of [[890, 78], [1296, 70]]) {
+    const y = farBank(x) - 10
+    flat(rectPts(x, y - ht, 3, ht), COL.sumi, { grain: false })
+    vermilion([[x + 3, y - ht + 2], [x + 15, y - ht + 2], [x + 15, y - ht * .35], [x + 9, y - ht * .42], [x + 3, y - ht * .35]])
+    keyline([[x + 3, y - ht + 2], [x + 15, y - ht + 2], [x + 15, y - ht * .35]], .7, { sharp: 1 })
+  }
+  /* reflections of the village, cut into the water plate */
+  pc.water.fillStyle = rgba(COL.deep, .35)
+  for (const h of HOUSES) if (h.row) { const y = farBank(h.x + h.w / 2) + 18; pc.water.fillRect(h.x, y, h.w, 26) }
+  /* jetty posts */
+  for (let k = 0; k < 5; k++) { const x = 1120 + k * 16, y = farBank(x) + 14; flat(rectPts(x, y, 4, 26), COL.wood); keyline([[x + 2, y], [x + 2, y + 26]], .6, { sharp: 1 }) }
+
+  /* ice floes drifting in the river */
+  for (let k = 0; k < 11; k++) {
+    const x = 520 + R() * 820, y = 560 + Math.pow(R(), .8) * 200, w = 16 + (y - 540) * .14 + R() * 18, h = w * .16
+    const pts = []; for (let a = 0; a < 12; a++) { const t = a / 12 * TAU; pts.push([x + Math.cos(t) * w * (.8 + .3 * vn(k * 9 + a)), y + Math.sin(t) * h * (.8 + .3 * vn(k * 5 + a + 40))]) }
+    flat(pts, COL.snow, { grain: false }); keyline(pts.filter(([, py]) => py <= y), .8, { sharp: 1 })
+    pc.water.fillStyle = rgba(COL.deep, .4); pc.water.fillRect(x - w * .8, y + h, w * 1.6, 3)
+  }
+  /* near shore along the bottom right: snow, reeds and a moored skiff */
+  { const fp = []; for (let x = 860; x <= W + 10; x += 10) fp.push([x, 846 - 70 * ease((x - 860) / 540) + 6 * vn(x * .03 + 60)])
+    flat(fp.concat([[W + 10, H + 10], [860, H + 10]]), COL.snow, { grain: false })
+    keyline(fp, 1.6, { step: 5 })
+    for (let k = 0; k < 34; k++) { const x = 900 + R() * 500, y = 846 - 70 * ease((x - 860) / 540) + 2; keyline([[x, y], [x + (R() - .6) * 12, y - 24 - R() * 34]], .9, { tip: 1 }) }
+    pc.greys.fillStyle = rgba(blend(COL.snow, COL.slate, .3), .8)
+    for (let k = 0; k < 5; k++) { pc.greys.beginPath(); pc.greys.ellipse(1060 + R() * 320, 836 - k * 6, 30 + R() * 30, 3, 0, 0, TAU); pc.greys.fill() }
+    const sk = [[930, 812], [1050, 812], [1066, 800], [918, 802]]
+    flat(sk, COL.wood); keyline([[918, 802], [930, 812], [1050, 812], [1066, 800]], 1.2, { sharp: 1 })
+    snowOn(924, 1060, () => 801, 5, 31.7, 2)
+  }
+  /* near bank, lower left: a snowy bluff where the bridge lands */
+  const nb = []; for (let x = -10; x <= 520; x += 8) nb.push([x, nearEdge(x)])
+  const nbTop = [[-10, 560]].concat(nb.filter(([, y]) => y < H + 40))
+  flat(nbTop.concat([[nbTop[nbTop.length - 1][0], H + 10], [-10, H + 10]]), COL.snow, { grain: false })
+  pc.greys.fillStyle = rgba(blend(COL.snow, COL.slate, .3), .8)
+  for (let k = 0; k < 9; k++) { const x = R() * 360, y = 650 + R() * 190; pc.greys.beginPath(); pc.greys.ellipse(x, y, 20 + R() * 40, 3 + R() * 3, 0, 0, TAU); pc.greys.fill() }
+  keyline(nbTop.slice(1), 1.8, { step: 5 })
+  for (let k = 0; k < 26; k++) {
+    const x = 330 + R() * 210, y = nearEdge(Math.min(x, 470)) - 4
+    if (y > H) continue
+    keyline([[x, y], [x + (R() - .3) * 10, y - 22 - R() * 26]], .9, { tip: 1 })
+  }
+  /* stone lantern on the near bank */
+  { const x = 84, y = 640
+    flat(rectPts(x - 7, y - 44, 14, 44), blend(COL.slate, COL.plaster, .3))
+    flat(rectPts(x - 14, y - 64, 28, 18), [70, 66, 62])
+    flat([[x - 26, y - 64], [x, y - 86], [x + 26, y - 64]], COL.roof)
+    snowOn(x - 26, x + 26, (px) => y - 64 - 22 * (1 - Math.abs(px - x) / 26), 7, 8.8, 2)
+    keyline(rectPts(x - 7, y - 44, 14, 44).concat([[x - 7, y - 44]]), 1, { sharp: 1, taper: 0 })
+    keyline(rectPts(x - 14, y - 64, 28, 18).concat([[x - 14, y - 64]]), 1, { sharp: 1, taper: 0 })
+    LIT.push({ x: x - 9, y: y - 61, w: 18, h: 12, rank: .05, lv: 0, front: false, stone: true })
+  }
+  willow(392, 668, 1.15)
+
+  /* the bridge, in perspective: piles, deck, far railing, then the near railing on its own sheet */
+  const N = 60, deckT = [], deckB = [], farRail = []
+  for (let i = 0; i <= N; i++) { const t = i / N, x = bX(t), y = bDeck(t), s = bS(t); deckT.push([x, y]); deckB.push([x, y + 18 * s]); farRail.push([x + 4 * s, y - 30 * s]) }
+  for (let i = 1; i < 10; i++) {
+    const t = i / 10, x = bX(t), y = bDeck(t) + 14 * bS(t), s = bS(t), wb = bWater(t)
+    for (const dx of [-7 * s, 9 * s]) { flat(rectPts(x + dx, y, 7 * s, wb - y), blend(COL.wood, COL.sumi, .35)); keyline([[x + dx, y], [x + dx, wb]], .8 * s + .3, { sharp: 1 }) }
+    flat(rectPts(x - 9 * s, lerp(y, wb, .45), 27 * s, 4 * s), COL.wood)
+    pc.water.fillStyle = rgba(COL.deep, .45); pc.water.fillRect(x - 8 * s, wb, 26 * s, 30 * s)
+  }
+  for (let i = 0; i <= N; i += 3) { const t = i / N, s = bS(t); flat(rectPts(farRail[i][0] - 1.5 * s, farRail[i][1], 3 * s, 30 * s), blend(COL.wood, COL.slate, .4)) }
+  flat(farRail.concat(farRail.slice().reverse().map(([x, y], j) => [x, y + 4 * bS(1 - j / N)])), blend(COL.wood, COL.slate, .4))
+  keyline(farRail, 1)
+  flat(deckT.concat(deckB.slice().reverse()), COL.wood)
+  snowOn(bX(0), bX(1), (x) => bDeck(tAt(x)) + 1, 6, 12.1, 2)
+  keyline(deckB, 1.6); keyline(deckT, 1.1)
+  for (let i = 0; i < N; i += 2) { const t = i / N, s = bS(t); keyline([[bX(t), bDeck(t) + 4 * s], [bX(t), bDeck(t) + 17 * s]], .45, { sharp: 1 }) }
+  /* near railing */
+  FRONT = document.createElement('canvas'); FRONT.width = W; FRONT.height = H
+  const f = FRONT.getContext('2d'), nearRail = [], postsAt = []
+  for (let i = 0; i <= N; i++) { const t = i / N; nearRail.push([bX(t) - 6 * bS(t), bDeck(t) + 14 * bS(t) - 38 * bS(t)]) }
+  for (let i = 0; i <= N; i += 4) postsAt.push(i)
+  f.fillStyle = rgba(COL.wood)
+  for (const i of postsAt) { const t = i / N, s = bS(t), [x, y] = nearRail[i]; f.fillRect(x - 2.5 * s, y, 5 * s, 40 * s) }
+  const railTop = nearRail, railLow = nearRail.map(([x, y], i) => [x, y + 6 * bS(i / N)])
+  f.fill(shapePath(railTop.concat(railLow.slice().reverse())))
+  const midRail = nearRail.map(([x, y], i) => [x, y + 20 * bS(i / N)])
+  f.fill(shapePath(midRail.concat(midRail.map(([x, y], i) => [x, y + 3 * bS(i / N)]).reverse())))
+  f.fillStyle = rgba(COL.sumi)
+  ink(f, railTop, 1.1, {}, vn, R, 1); ink(f, railLow, 1, {}, vn, R, 1)
+  for (const i of postsAt) { const t = i / N, s = bS(t), [x, y] = nearRail[i]; ink(f, [[x - 2.5 * s, y], [x - 2.5 * s, y + 40 * s]], .7, { sharp: 1 }, vn, R, 1); ink(f, [[x + 2.5 * s, y], [x + 2.5 * s, y + 40 * s]], .7, { sharp: 1 }, vn, R, 1) }
+  const rs = moundTop(nearRail[0][0], nearRail[N][0], (x) => { const t = tAt(x + 6 * bS(tAt(x))); return bDeck(t) + 14 * bS(t) - 38 * bS(t) + 1 }, 5, 21.4, vn)
+  f.fillStyle = rgba(COL.snow); f.fill(shapePath(rs.concat(railTop.slice().reverse().map(([x, y]) => [x, y + 2]))))
+  f.fillStyle = rgba(COL.sumi); ink(f, rs, 1, { step: 4 }, vn, R, 1)
+  for (const i of postsAt) { const s = bS(i / N), [x, y] = nearRail[i]; f.fillStyle = rgba(COL.snow); f.beginPath(); f.ellipse(x, y - 2 * s, 5 * s, 3.5 * s, 0, 0, TAU); f.fill() }
+}
+
+/* composite of the pulled plates, re-made when the hour changes */
+const COMP = document.createElement('canvas'); COMP.width = W; COMP.height = H
+const PREV = document.createElement('canvas'); PREV.width = W; PREV.height = H
+function merge(into) {
+  const c = into.getContext('2d')
+  c.fillStyle = rgba(COL.paper); c.fillRect(0, 0, W, H)
+  for (const n of ORDER) c.drawImage(plates[n], SHIFT[n][0], SHIFT[n][1])
+  const t = MOODS[mood].tint
+  if (t) { c.globalCompositeOperation = 'multiply'; c.fillStyle = rgba(t, 1); c.globalAlpha = t[3] * 2.2; c.fillRect(0, 0, W, H); c.globalAlpha = 1; c.globalCompositeOperation = 'source-over' }
+}
+function bake() {
+  GRAIN = grainTile(256, 256, rand(77), [250, 246, 236], [24, 34, 54])
+  inkSky(mood); inkWater(); inkLand(); bakePine()
+  merge(COMP)
+}
+bake()
+
+/* ---------- live state ---------- */
+let clock = 0, pull = CAPTURING ? 0 : 0
+const S = {
+  flakes: [], clumps: [], puffs: [], smoke: [], crows: [],
+  walkers: [
+    { kind: 'parasol', t: .18, v: .021, dir: 1 },
+    { kind: 'load', t: .86, v: .016, dir: -1 },
+  ],
+  bankers: [
+    { kind: 'hat', x: 700, v: 9, dir: 1 }, { kind: 'parasol', x: 1180, v: 7, dir: -1 }, { kind: 'load', x: 980, v: 6, dir: 1 }, { kind: 'child', x: 1240, v: 11, dir: -1 },
+  ],
+  boat: { x: 1080, y: 690, v: -14 }, far: { x: 700, y: 548, v: 9 },
+  wind: 0, gust: 0, sway: 0, swayV: 0, shake: 0, dropped: 0, toggles: 0, tapped: new Map(),
+}
+const DEPTH = [{ n: 150, r: .9, v: 22, a: .55 }, { n: 150, r: 1.6, v: 40, a: .75 }, { n: 70, r: 2.7, v: 66, a: .95 }]
+DEPTH.forEach((d, z) => { for (let i = 0; i < d.n; i++) S.flakes.push({ z, x: RUN() * W, y: RUN() * H, ph: RUN() * TAU }) })
+for (const ch of CHIMNEYS) for (let k = 0; k < 6; k++) S.smoke.push({ ch, age: k / 6 * 5, x: 0, y: 0 })
+const HAND = { down: false, x: 0, y: 0, t0: 0, held: 0, lx: 0, ly: 0, moved: 0, touched: false }
+
+/* ---------- figures ---------- */
+function figure(c, kind, x, y, s, ph, dir) {
+  const step = Math.sin(ph) * 3 * s, bob = Math.abs(Math.cos(ph)) * 1.2 * s
+  c.save(); c.translate(x, y - bob); c.scale(dir < 0 ? -s : s, s)
+  c.fillStyle = rgba(COL.sumi)
+  c.beginPath(); c.moveTo(-2, -2); c.lineTo(-2 + step / s, 0); c.lineTo(-.6 + step / s, 0); c.lineTo(0, -3); c.lineTo(.6 - step / s, 0); c.lineTo(2 - step / s, 0); c.lineTo(2, -2); c.fill()
+  if (kind === 'child') { c.scale(.72, .72) }
+  /* robe */
+  c.fillStyle = rgba(kind === 'hat' ? COL.straw : kind === 'load' ? [72, 80, 96] : [58, 66, 92])
+  c.beginPath(); c.moveTo(-5, -2); c.quadraticCurveTo(-6.5, -14, -3.2, -23); c.lineTo(3.2, -23); c.quadraticCurveTo(6.5, -14, 5, -2); c.closePath(); c.fill()
+  c.fillStyle = rgba(COL.sumi); c.fill(new Path2D('M-5 -2L5 -2L4.6 -4.2L-4.6 -4.2Z'))
+  c.fillStyle = rgba([226, 204, 178]); c.beginPath(); c.arc(0, -26, 2.8, 0, TAU); c.fill()
+  if (kind === 'hat' || kind === 'load') {
+    c.fillStyle = rgba(COL.straw); c.beginPath(); c.moveTo(-7.5, -26.5); c.quadraticCurveTo(0, -34, 7.5, -26.5); c.closePath(); c.fill()
+    c.fillStyle = rgba(COL.snow); c.beginPath(); c.moveTo(-5, -28.5); c.quadraticCurveTo(0, -33, 5, -28.5); c.closePath(); c.fill()
+  }
+  if (kind === 'load') {
+    c.strokeStyle = rgba(COL.sumi); c.lineWidth = 1; c.beginPath(); c.moveTo(-12, -21); c.lineTo(12, -24); c.stroke()
+    c.fillStyle = rgba(COL.wood); c.fillRect(-14, -21, 5, 7); c.fillRect(9, -24, 5, 7)
+  }
+  if (kind === 'parasol' || kind === 'child') {
+    c.strokeStyle = rgba(COL.sumi); c.lineWidth = .9; c.beginPath(); c.moveTo(1.5, -18); c.lineTo(3, -38); c.stroke()
+    c.fillStyle = rgba(kind === 'child' ? [70, 90, 120] : COL.verm)
+    c.beginPath(); c.moveTo(-9, -33); c.quadraticCurveTo(3, -48, 15, -35); c.quadraticCurveTo(3, -38, -9, -33); c.fill()
+    c.fillStyle = rgba(COL.snow); c.beginPath(); c.moveTo(-5, -37); c.quadraticCurveTo(3, -46, 11, -38.5); c.quadraticCurveTo(3, -41, -5, -37); c.fill()
+    c.strokeStyle = rgba(COL.sumi, .55); c.lineWidth = .5
+    for (const k of [-.5, 0, .5]) { c.beginPath(); c.moveTo(3, -40); c.lineTo(3 + k * 12, -34.5); c.stroke() }
+  }
+  c.restore()
+}
+function boat(c, b, s) {
+  c.save(); c.translate(b.x, b.y + Math.sin(clock * 1.4) * 1.6); c.rotate(Math.sin(clock * 1.1) * .02); c.scale(s, s)
+  c.fillStyle = rgba(COL.deep, .4); c.fillRect(-56, 6, 112, 6)
+  c.fillStyle = rgba(COL.wood); c.beginPath(); c.moveTo(-60, -4); c.quadraticCurveTo(-56, 6, -40, 7); c.lineTo(46, 7); c.quadraticCurveTo(58, 4, 66, -9); c.lineTo(50, -3); c.lineTo(-48, -3); c.closePath(); c.fill()
+  c.fillStyle = rgba(COL.sumi); c.fillRect(-46, -4, 94, 2)
+  /* straw cabin with snow */
+  c.fillStyle = rgba(COL.straw); c.beginPath(); c.moveTo(-34, -3); c.quadraticCurveTo(-30, -26, -4, -27); c.quadraticCurveTo(20, -26, 22, -3); c.closePath(); c.fill()
+  c.fillStyle = rgba(COL.snow); c.beginPath(); c.moveTo(-31, -15); c.quadraticCurveTo(-26, -29, -4, -29.5); c.quadraticCurveTo(18, -29, 20, -14); c.quadraticCurveTo(-6, -22, -31, -15); c.fill()
+  c.fillStyle = rgba(COL.sumi, .7); c.fillRect(-20, -12, 26, 8)
+  c.restore()
+  figure(c, 'hat', b.x + 38 * s, b.y - 3 * s, s, clock * 1.2, -1)
+  c.strokeStyle = rgba(COL.sumi); c.lineWidth = 1.4
+  const lean = Math.sin(clock * .9) * 8
+  c.beginPath(); c.moveTo(b.x + (30 + lean) * s, b.y - 46 * s); c.lineTo(b.x + (52 - lean) * s, b.y + 26 * s); c.stroke()
+}
+function crow(c, x, y, ph) {
+  const f = Math.sin(ph) * 5
+  c.strokeStyle = rgba(COL.sumi); c.lineWidth = 1.6; c.beginPath(); c.moveTo(x - 9, y - f); c.quadraticCurveTo(x - 4, y - 2, x, y); c.quadraticCurveTo(x + 4, y - 2, x + 9, y - f); c.stroke()
+}
+
+/* ---------- pine geometry on screen ---------- */
+function pineXY(px, py, a) { const x = px * PS, y = (py - PINE_OY) * PS, ca = Math.cos(a), sa = Math.sin(a); return [PIVOT[0] + x * ca - y * sa, PIVOT[1] + x * sa + y * ca] }
+function dropFromPine(n, power) {
+  for (let k = 0; k < n; k++) {
+    const cl = CLUSTERS[(RUN() * CLUSTERS.length) | 0], [x, y] = pineXY(cl[0], cl[1] - cl[2] * .2, S.sway)
+    S.clumps.push({ x: x + (RUN() - .5) * cl[2] * PS, y, vx: (RUN() - .5) * 30 + S.wind * 20, vy: -RUN() * 40 * power, r: 2 + RUN() * 4, life: 0 })
+  }
+  S.dropped += n
+}
+
+/* ---------- pointer: drag is wind, press and hold shakes the pine, tap a house to light it ---------- */
+const toCanvas = (e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height] }
+function touched() { if (!HAND.touched) { HAND.touched = true; setTimeout(() => $('#hint').classList.add('dim'), 1200) } }
+function press(x, y) { HAND.down = true; HAND.x = HAND.lx = x; HAND.y = HAND.ly = y; HAND.t0 = clock; HAND.held = 0; HAND.moved = 0 }
+function drag(x, y, dt) {
+  const dx = x - HAND.lx; HAND.moved += Math.hypot(dx, y - HAND.ly)
+  S.wind = clamp(S.wind + dx * .045, -9, 9); S.gust = Math.min(1, S.gust + Math.abs(dx) * .004)
+  S.swayV += dx * .00012
+  HAND.lx = HAND.x = x; HAND.ly = HAND.y = y
+}
+function release() {
+  if (!HAND.down) return
+  HAND.down = false
+  if (HAND.held > .35) { dropFromPine(Math.round(10 + HAND.held * 26), 1); S.swayV -= .02; say('shake') }
+  else if (HAND.moved < 8) tapAt(HAND.x, HAND.y)
+  HAND.held = 0
+}
+function tapAt(x, y) {
+  for (const h of HOUSES) {
+    const cx = h.x + h.w / 2, gy = h.row ? farBank(cx) - 12 : bankTop(cx) + 16
+    if (x > h.x - 10 && x < h.x + h.w + 10 && y > gy - 90 && y < gy + 6) {
+      const on = !(S.tapped.get(h) ?? (LIT[h.from] && LIT[h.from].lv > .5))
+      S.tapped.set(h, on); S.toggles++; say(on ? 'lit' : 'dark'); return true
+    }
+  }
+  dropFromPine(4, .5)
+  return false
+}
+cv.addEventListener('pointerdown', (e) => { cv.setPointerCapture?.(e.pointerId); const [x, y] = toCanvas(e); press(x, y); touched() })
+cv.addEventListener('pointermove', (e) => { if (!HAND.down) return; const [x, y] = toCanvas(e); drag(x, y) })
+cv.addEventListener('pointerup', release)
+cv.addEventListener('pointercancel', release)
+
+/* ---------- the hour seal ---------- */
+let fade = 1
+function setMood(m) {
+  mood = ((m % 4) + 4) % 4
+  const pctx = PREV.getContext('2d'); pctx.clearRect(0, 0, W, H); pctx.drawImage(COMP, 0, 0)
+  inkSky(mood); merge(COMP); fade = 0
+  $('#moodName').textContent = MOOD_NAMES[mood] || ''
+  $('#orb').style.transform = `rotate(${mood * 60}deg)`
+  S.tapped.clear(); say('hour')
+}
+$('#hour').addEventListener('click', () => { setMood(mood + 1); touched() })
+$('#moodName').textContent = MOOD_NAMES[mood] || ''
+$('#orb').style.transform = `rotate(${mood * 60}deg)`
+
+/* ---------- simulation ---------- */
+function tick(dt) {
+  clock += dt; pull += dt
+  const slow = calm ? .35 : 1
+  if (HAND.down) {
+    HAND.held = clock - HAND.t0
+    if (HAND.held > .25) { S.shake = Math.min(1, S.shake + dt * 1.6); if (RUN() < dt * 18 * S.shake) dropFromPine(1, .3) }
+  } else S.shake = Math.max(0, S.shake - dt * 1.2)
+  S.wind *= Math.pow(.35, dt); S.gust = Math.max(0, S.gust - dt * .4)
+  /* the limb is a damped spring: wind leans it, holding rattles it */
+  const breeze = calm ? 0 : .006 * Math.sin(clock * .7) + .004 * Math.sin(clock * 1.9 + 1)
+  const target = breeze + S.wind * .003
+  S.swayV += ((target - S.sway) * 14 - S.swayV * 2.6) * dt
+  S.swayV += S.shake * Math.sin(clock * 31) * .05 * dt * 60 * .02
+  S.sway += S.swayV * dt * 60 * .5
+  for (const f of S.flakes) {
+    const d = DEPTH[f.z]
+    let vx = (Math.sin(clock * .8 + f.ph) * 6 + S.wind * (8 + f.z * 6)) * slow, vy = d.v * slow
+    if (HAND.down && HAND.held > .25) {
+      const dx = HAND.x - f.x, dy = HAND.y - f.y, r2 = dx * dx + dy * dy
+      if (r2 < 40000) { const k = (1 - r2 / 40000) * 120 * S.shake; vx += -dy / 200 * k + dx / 200 * k * .3; vy += dx / 200 * k + dy / 200 * k * .3 }
+    }
+    f.x += vx * dt; f.y += vy * dt
+    if (f.y > H + 4) { f.y = -4; f.x = RUN() * W }
+    if (f.x < -6) f.x += W + 12; else if (f.x > W + 6) f.x -= W + 12
+  }
+  for (let i = S.clumps.length - 1; i >= 0; i--) {
+    const c = S.clumps[i]; c.life += dt; c.vy += 260 * dt; c.vx += S.wind * 4 * dt; c.x += c.vx * dt; c.y += c.vy * dt
+    if (c.y > 470 + c.r * 40 || c.life > 3) { for (let k = 0; k < 3; k++) S.puffs.push({ x: c.x, y: c.y, vx: (RUN() - .5) * 30, vy: -RUN() * 20, life: 0 }); S.clumps.splice(i, 1) }
+  }
+  for (let i = S.puffs.length - 1; i >= 0; i--) { const p = S.puffs[i]; p.life += dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.life > .9) S.puffs.splice(i, 1) }
+  if (S.clumps.length > 260) S.clumps.splice(0, S.clumps.length - 260)
+  for (const w of S.walkers) {
+    w.t += w.v * w.dir * dt * slow * (1 + S.gust)
+    if (w.t > 1.02 || w.t < -.02) { w.dir *= -1; w.t = clamp(w.t, -.02, 1.02) }
+  }
+  for (const b of S.bankers) {
+    b.x += b.v * b.dir * dt * slow
+    if (b.x > 1280 || b.x < 600) { b.dir *= -1; b.x = clamp(b.x, 600, 1280) }
+  }
+  S.far.x += (S.far.v + S.wind * 1.5) * dt * slow; if (S.far.x > 1300) S.far.x = 560; if (S.far.x < 550) S.far.x = 1290
+  S.boat.x += (S.boat.v + S.wind * 3) * dt * slow
+  if (S.boat.x < 560) S.boat.x = 1460; if (S.boat.x > 1470) S.boat.x = 570
+  for (const p of S.smoke) { p.age += dt * slow; if (p.age > 5) p.age -= 5 }
+  if (!calm && RUN() < dt * .12 && S.crows.length < 3) S.crows.push({ x: -20, y: 150 + RUN() * 120, v: 60 + RUN() * 40, ph: RUN() * 6 })
+  for (let i = S.crows.length - 1; i >= 0; i--) { const c = S.crows[i]; c.x += c.v * dt; c.ph += dt * 9; c.y += Math.sin(c.ph * .2) * .2; if (c.x > W + 30) S.crows.splice(i, 1) }
+  const M = MOODS[mood]
+  for (const h of HOUSES) {
+    const forced = S.tapped.get(h)
+    for (let i = h.from; i < h.to; i++) { const L = LIT[i]; const on = forced == null ? L.rank < M.lit : forced; L.lv += ((on ? 1 : 0) - L.lv) * Math.min(1, dt * (on ? 1.6 + L.rank : 3)) }
+  }
+  for (const L of LIT) if (L.stone) L.lv += ((M.lit > .5 ? 1 : 0) - L.lv) * Math.min(1, dt * 1.2)
+  fade = Math.min(1, fade + dt * 1.1)
+}
+
+/* ---------- drawing ---------- */
+const GLOW = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'), gr = x.createRadialGradient(32, 32, 0, 32, 32, 32); gr.addColorStop(0, 'rgba(255,214,140,.55)'); gr.addColorStop(1, 'rgba(255,214,140,0)'); x.fillStyle = gr; x.fillRect(0, 0, 64, 64); return c })()
+function drawPull() {
+  /* the entrance: blocks pressed onto the paper one after another */
+  g.fillStyle = rgba(COL.paper); g.fillRect(0, 0, W, H)
+  const span = .55
+  for (let i = 0; i < ORDER.length; i++) {
+    const a = clamp((pull - .15 - i * span) / span, 0, 1)
+    if (a <= 0) continue
+    const n = ORDER[i], e = ease(a)
+    g.globalAlpha = e; g.drawImage(plates[n], SHIFT[n][0] + (1 - e) * 14, SHIFT[n][1])
+  }
+  g.globalAlpha = 1
+}
+const PULL_END = .15 + ORDER.length * .55
+function render() {
+  if (pull < PULL_END) drawPull()
+  else if (fade < 1) { g.drawImage(PREV, 0, 0); g.globalAlpha = ease(fade); g.drawImage(COMP, 0, 0); g.globalAlpha = 1 }
+  else g.drawImage(COMP, 0, 0)
+  const appear = clamp((pull - 1.4) / 1.2, 0, 1)
+  const night = mood === 3 ? 1 : mood === 2 ? .5 : 0
+  /* lights and their reflections */
+  g.globalCompositeOperation = 'lighter'
+  for (const L of LIT) {
+    if (L.lv < .02) continue
+    const a = L.lv * appear
+    g.globalAlpha = a * (.5 + .5 * night); g.drawImage(GLOW, L.x + L.w / 2 - L.w * 1.8, L.y + L.h / 2 - L.w * 1.8, L.w * 3.6, L.w * 3.6)
+    if (L.front) { const ry = farBank(L.x) + 22; g.globalAlpha = a * .45; g.fillStyle = rgba(COL.warm); for (let k = 0; k < 5; k++) g.fillRect(L.x + L.w * .3 + Math.sin(clock * 2 + k * 1.7 + L.x) * 2, ry + k * 7, L.w * .4, 3) }
+  }
+  g.globalCompositeOperation = 'source-over'
+  for (const L of LIT) {
+    if (L.lv < .02) continue
+    g.globalAlpha = L.lv * appear; g.fillStyle = rgba(COL.warm); g.fillRect(L.x, L.y, L.w, L.h)
+    g.fillStyle = rgba(COL.sumi); g.fillRect(L.x + L.w / 2 - .5, L.y, 1, L.h); g.fillRect(L.x, L.y + L.h / 2 - .5, L.w, 1)
+  }
+  g.globalAlpha = 1
+  /* smoke */
+  g.fillStyle = rgba(COL.mist, .16)
+  for (const p of S.smoke) {
+    const k = p.age / 5, x = p.ch.x + k * 40 * p.ch.s + S.wind * k * 14 + Math.sin(p.age * 1.3 + p.ch.ph) * 4, y = p.ch.y - k * 70 * p.ch.s
+    g.globalAlpha = (1 - k) * appear; g.beginPath(); g.arc(x, y, (4 + k * 14) * p.ch.s, 0, TAU); g.fill()
+  }
+  g.globalAlpha = 1
+  for (const c of S.crows) crow(g, c.x, c.y, c.ph)
+  if (appear > 0) {
+    g.globalAlpha = appear
+    for (const b of S.bankers) figure(g, b.kind, b.x, farBank(b.x) - 11, 1.2, b.x * .18, b.dir)
+    boat(g, S.far, .55)
+    boat(g, S.boat, 1.15)
+    for (const w of S.walkers) figure(g, w.kind, bX(w.t), bDeck(w.t) + 1, 2.3 * bS(w.t), w.t * 160, w.dir)
+    g.globalAlpha = 1
+  }
+  if (pull >= PULL_END - .55) { g.globalAlpha = clamp((pull - PULL_END + .55) / .55, 0, 1); g.drawImage(FRONT, SHIFT.key[0], SHIFT.key[1]); g.globalAlpha = 1 }
+  /* the pine limb in the corner */
+  const pa = clamp((pull - .9) / .8, 0, 1)
+  if (pa > 0) { g.save(); g.globalAlpha = pa; g.translate(PIVOT[0], PIVOT[1]); g.rotate(S.sway); g.scale(PS, PS); g.drawImage(PINE, 0, -PINE_OY); g.restore() }
+  /* falling clumps and puffs */
+  g.fillStyle = rgba(COL.snow)
+  g.beginPath(); for (const c of S.clumps) { g.moveTo(c.x + c.r, c.y); g.arc(c.x, c.y, c.r, 0, TAU) } g.fill()
+  for (const p of S.puffs) { g.globalAlpha = 1 - p.life / .9; g.beginPath(); g.arc(p.x, p.y, 3 + p.life * 10, 0, TAU); g.fill() }
+  g.globalAlpha = 1
+  /* snowfall in three depths, one path per depth */
+  const fl = mood === 3 ? .75 : 1
+  for (let z = 0; z < 3; z++) {
+    const d = DEPTH[z]; g.fillStyle = rgba(COL.snow, d.a * fl); g.beginPath()
+    for (const f of S.flakes) if (f.z === z) { g.moveTo(f.x + d.r, f.y); g.arc(f.x, f.y, d.r, 0, TAU) }
+    g.fill()
+  }
+  /* the held hand: a ring of gathered snow */
+  if (HAND.down && S.shake > .05) { g.strokeStyle = rgba(COL.snow, .5 * S.shake); g.lineWidth = 1.5; g.beginPath(); g.arc(HAND.x, HAND.y, 22 + S.shake * 30, 0, TAU); g.stroke() }
+}
+
+/* ---------- loop ---------- */
+let last = 0
+function frame(now) {
+  const dt = last ? Math.min(.05, (now - last) / 1000) : 1 / 60; last = now
+  tick(dt); render()
+  requestAnimationFrame(frame)
+}
+
+/* ---------- test and capture hooks ---------- */
+const COVER = { fired: new Set() }
+const once = (id, when, fn) => { if (when && !COVER.fired.has(id)) { COVER.fired.add(id); fn() } }
+window.__scene = {
+  slug: 'snow-bridge',
+  ready: true,
+  cover: { fps: 24, frames: 384, posterAt: 6 },
+  plates: () => plates, order: () => ORDER.slice(), size: () => [W, H],
+  mood: () => mood, setMood,
+  walkers: () => S.walkers, flakes: () => S.flakes, lit: () => LIT, houses: () => HOUSES,
+  R, vn, ink, moundTop, shapePath, smooth,
+  /* step(n, dt): advance n whole frames and draw; step(dt) with one fractional argument advances by dt */
+  step(a = 1, b) {
+    if (b === undefined && !Number.isInteger(a)) { tick(a); render(); return }
+    for (let k = 0; k < a; k++) tick(b || 1 / 60)
+    render()
+  },
+  script(t) {
+    if (t >= 3 && t <= 4.4) { const u = (t - 3) / 1.4, x = lerp(280, 1150, u), y = 300 + 60 * Math.sin(u * PI); if (!HAND.down) press(x, y); drag(x, y) }
+    once('dragEnd', t > 4.4, () => { HAND.moved = 99; release() })
+    once('hold', t >= 6, () => press(330, 150))
+    once('let', t >= 8, () => release())
+    once('house', t >= 10, () => tapAt(1190, farBank(1190) - 40))
+    once('hour', t >= 12, () => setMood(3))
+  },
+  press, drag, release, tap: tapAt,
+  pineAngle: () => S.sway,
+  state: () => ({
+    mood, wind: S.wind, shake: S.shake, sway: S.sway, dropped: S.dropped, clumps: S.clumps.length, toggles: S.toggles,
+    litOn: LIT.filter((l) => l.lv > .5).length, walkerT: S.walkers.map((w) => w.t), boatX: S.boat.x, farBoatX: S.far.x, pulled: pull >= PULL_END,
+  }),
+  inspect: () => ({ errors: errs.length }),
+}
+if (CAPTURING) { tick(1 / 60); render() } else { render(); requestAnimationFrame(frame) }
+</script>
+</body>
+</html>

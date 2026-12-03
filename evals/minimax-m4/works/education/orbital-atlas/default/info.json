@@ -1,0 +1,18 @@
+{
+ "skill": "orbital-atlas",
+ "title": "Orbital Atlas: Solar Journeys",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 19.0,
+ "cost_usd": 0.2821,
+ "tokens": {
+  "input": 2587312,
+  "cached_input": 2532544,
+  "output": 36029,
+  "reasoning": 20800
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/orbital-atlas"
+}

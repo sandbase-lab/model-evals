@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries; the closed-form
+J2000 almanac, twilight-band chart and meridian-arc dial are authored for the
+daylight-ledger Skill. Page copy, station list and legends in this example are
+original. Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daylight Ledger</title>
+<style>
+  :root {
+    --pale: #fff3c4; --sun: #f5b70a; --org: #ef8609; --nau: #92506b;
+    --blue: #1e2f66; --navy: #0c1229; --ink: #14122a; --paper: #f6f0de;
+    --fade: #6d6486; --rule: #cfc3a4;
+    --sans: "Helvetica Neue", Helvetica, Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    --serif: Georgia, "Songti SC", "SimSun", serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  html { background: var(--paper) }
+  body {
+    background: var(--paper); color: var(--ink); font-family: var(--sans);
+    display: flex; justify-content: center; padding: 0 14px 34px;
+  }
+  /* our own paper grain: a pre-generated noise canvas, tiled, multiply */
+  #grain {
+    position: fixed; inset: 0; pointer-events: none; z-index: 60;
+    opacity: .09; mix-blend-mode: multiply;
+  }
+  .sheet { width: min(1220px, 100%) }
+
+  /* ---------- top strip ---------- */
+  .strip {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 18px;
+    padding: 13px 2px 10px; border-bottom: 2.5px solid var(--ink);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .strip .sweep { color: var(--blue); letter-spacing: .14em }
+  .strip .formula {
+    font-family: var(--serif); font-style: italic; font-weight: 400;
+    font-size: 13.5px; letter-spacing: .02em; text-transform: none; white-space: nowrap;
+  }
+  @media (max-width: 720px) { .strip .formula { display: none } }
+
+  /* ---------- masthead ---------- */
+  .mast {
+    display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+    column-gap: 42px; align-items: end; padding: 18px 2px 16px;
+  }
+  @media (max-width: 880px) { .mast { grid-template-columns: 1fr; row-gap: 10px } }
+  h1 {
+    font-size: clamp(38px, 5.2vw, 72px); line-height: .92; font-weight: 800;
+    letter-spacing: -.03em; white-space: nowrap;
+  }
+  h1 .w { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: .08em; margin-bottom: -.08em }
+  h1 .w > i { display: inline-block; font-style: normal; transform: translateY(110%);
+              animation: rise .8s cubic-bezier(.2,.8,.2,1) forwards }
+  h1 .w:nth-child(2) > i { animation-delay: .07s }
+  h1 .w:nth-child(3) > i { animation-delay: .14s }
+  h1 .w:nth-child(4) > i { animation-delay: .21s }
+  @keyframes rise { to { transform: translateY(0) } }
+  .lede {
+    font-family: var(--serif); font-style: italic; font-size: 14.5px; line-height: 1.5;
+    color: var(--blue); max-width: 58ch;
+    opacity: 0; animation: fadein .9s .3s ease forwards;
+  }
+  @keyframes fadein { to { opacity: 1 } }
+
+  /* ---------- stage ---------- */
+  .stage {
+    display: grid; grid-template-columns: 252px minmax(0, 1fr); gap: 30px;
+    border-top: 1.5px solid var(--ink); padding-top: 14px;
+  }
+  @media (max-width: 880px) { .stage { grid-template-columns: 1fr } }
+  .dial { min-width: 0; animation: fadein .9s .18s ease both }
+  .dial .tag {
+    display: flex; justify-content: space-between;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--blue);
+  }
+  #cvDial { width: 100%; aspect-ratio: 1/1; display: block; margin: 0 0 0 -4px; cursor: grab; touch-action: none }
+  #cvDial:active { cursor: grabbing }
+  .latread {
+    display: flex; align-items: baseline; gap: 10px;
+    border-top: 1.5px solid var(--ink); padding-top: 8px;
+  }
+  .latread b { font-size: 27px; font-weight: 800; letter-spacing: -.01em }
+  .latread span { font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fade) }
+  .hint { margin-top: 4px; font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fade) }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; list-style: none; margin-top: 10px }
+  .chip {
+    appearance: none; background: transparent; border: 1.5px solid var(--ink); color: var(--ink);
+    padding: 5px 8px 4px; font-family: var(--sans); font-size: 10px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase; cursor: pointer; line-height: 1;
+    transition: background .25s ease, box-shadow .25s ease, transform .25s ease;
+  }
+  .chip i { font-style: normal; opacity: .55; margin-left: 4px }
+  .chip:hover { background: rgba(245,183,10,.3); transform: translateY(-1px); box-shadow: 0 2px 0 var(--ink) }
+  .chip[aria-pressed="true"] { background: var(--sun); box-shadow: 2.5px 2.5px 0 var(--ink) }
+
+  /* ---------- main column ---------- */
+  .main { min-width: 0 }
+  .read { display: flex; align-items: flex-end; gap: 26px; flex-wrap: wrap; animation: fadein .9s .26s ease both }
+  .big { font-size: clamp(52px, 6vw, 84px); font-weight: 800; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums }
+  .big i { font-style: normal; font-size: .42em; letter-spacing: 0; margin: 0 .06em }
+  .meta { padding-bottom: 6px }
+  .meta .k { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--blue) }
+  .delta {
+    font-family: var(--serif); font-style: italic; font-size: clamp(17px, 1.8vw, 24px);
+    margin-top: 4px; display: flex; align-items: center; gap: 9px;
+  }
+  .delta svg { flex: none }
+  .delta.up svg .tri { fill: var(--org) }
+  .delta.down svg { transform: rotate(180deg) }
+  .delta.flat svg { display: none }
+  .ss { display: flex; gap: 18px; margin-top: 6px; font-size: 10.5px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--blue) }
+  .ss b { color: var(--ink); margin-left: 5px; font-variant-numeric: tabular-nums }
+  .ss .lst { color: var(--fade); font-weight: 700 }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 4px 15px; list-style: none;
+    margin: 8px 0 4px; font-size: 10px; font-weight: 700; letter-spacing: .13em;
+    text-transform: uppercase; color: var(--blue);
+    animation: fadein .9s .34s ease both;
+  }
+  .legend li { display: flex; align-items: center; gap: 6px }
+  .legend u { width: 15px; height: 9px; display: block; text-decoration: none; border: 1px solid rgba(12,18,41,.4) }
+  .chartbox { position: relative; animation: fadein .9s .4s ease both }
+  #cvChart { display: block; width: 100%; height: 420px; cursor: ew-resize; touch-action: none }
+  @media (max-width: 880px) { #cvChart { height: 340px } }
+
+  /* date scrubber */
+  .scrub { position: relative; height: 34px; touch-action: none; cursor: ew-resize; user-select: none }
+  .scrub::before { content: ""; position: absolute; left: 0; right: 0; top: 8px; height: 1.5px; background: var(--ink) }
+  .scrub-h { position: absolute; top: 0; left: 0; width: 0; will-change: transform }
+  .scrub-h::before { content: ""; position: absolute; left: -6px; top: 0; border: 6px solid transparent; border-bottom: 8px solid var(--ink); border-top: 0 }
+  .scrub-l {
+    position: absolute; top: 11px; left: 0; background: var(--ink); color: var(--pale);
+    padding: 5px 8px 4px; white-space: nowrap; line-height: 1;
+    font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  }
+  .foot {
+    display: flex; justify-content: space-between; align-items: center; margin-top: 8px;
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .foot .kb { color: var(--fade) }
+  .today {
+    appearance: none; background: transparent; border: 1.5px solid var(--ink);
+    padding: 6px 12px 5px 10px; display: inline-flex; align-items: center; gap: 7px;
+    cursor: pointer; color: var(--ink); font-family: var(--sans);
+    font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+    transition: background .25s ease, transform .25s ease, box-shadow .25s ease;
+  }
+  .today::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--org); box-shadow: 0 0 0 1.5px var(--ink) }
+  .today:hover { transform: translateY(-1px); box-shadow: 0 2px 0 var(--ink); background: rgba(245,183,10,.3) }
+  .today[aria-pressed="true"] { background: var(--sun) }
+
+  .colophon {
+    margin-top: 16px; padding-top: 9px; border-top: 1.5px solid var(--ink);
+    display: flex; justify-content: space-between; gap: 14px;
+    font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--fade);
+  }
+  /* while a pointer grip is held, nothing on the sheet can be selected */
+  .gripping, .gripping * { -webkit-user-select: none; user-select: none }
+  #cvChart, #cvDial { -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent }
+</style>
+</head>
+<body>
+<div id="grain"></div>
+<div class="sheet">
+  <div class="strip">
+    <span id="edition"></span>
+    <span class="sweep" id="sweep"></span>
+    <span class="formula" id="formula"></span>
+  </div>
+  <div class="mast">
+    <h1 id="h1" aria-label=""></h1>
+    <p class="lede" id="lede"></p>
+  </div>
+  <section class="stage">
+    <aside class="dial">
+      <div class="tag"><span id="dialTag"></span><span id="dialArc"></span></div>
+      <canvas id="cvDial" tabindex="0" role="slider" aria-label=""></canvas>
+      <div class="latread"><b id="latBig">—</b><span id="latPlace">—</span></div>
+      <div class="hint" id="dialHint"></div>
+      <ul class="chips" id="chips"></ul>
+    </aside>
+    <div class="main">
+      <div class="read">
+        <p class="big"><span id="nh">—</span><i id="hsuf">h</i><span id="nm">—</span><i id="msuf">m</i></p>
+        <div class="meta">
+          <div class="k" id="metaK"></div>
+          <div class="delta" id="delta">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path class="tri" d="M8 1.8l6.4 11.6H1.6z" fill="#ef8609" stroke="#0c1229" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <span id="deltaT"></span>
+          </div>
+          <div class="ss">
+            <span><span id="ssRiseLab"></span><b id="tRise">—</b></span>
+            <span><span id="ssSetLab"></span><b id="tSet">—</b></span>
+            <span class="lst" id="ssLst"></span>
+          </div>
+        </div>
+      </div>
+      <ul class="legend" id="legend"></ul>
+      <div class="chartbox"><canvas id="cvChart" tabindex="0" role="slider" aria-label=""></canvas></div>
+      <div class="scrub" id="scrub" tabindex="0" role="slider" aria-label="">
+        <div class="scrub-h" id="scrubH"><span class="scrub-l" id="scrubL">—</span></div>
+      </div>
+      <div class="foot">
+        <span><span id="chartHint"></span><span class="kb" id="keysHint"></span></span>
+        <button class="today" id="todayBtn" type="button" aria-pressed="false"></button>
+      </div>
+    </div>
+  </section>
+  <div class="colophon"><span id="colo-l"></span><span id="colo-r"></span></div>
+</div>
+
+<script type="module">
+/* daylight-ledger — solar almanac: a closed-form model of the year.
+ * The mechanism, rewritten:
+ *
+ *   decl(d)    — solar declination for day-of-year d, a compact J2000
+ *                approximation (mean anomaly → ecliptic longitude →
+ *                obliquity tilt). Not a lookup, an actual orbit.
+ *   half(lat, δ, sinAlt) — the half-day-arc in hours for which the sun
+ *                stays above a given altitude: the standard
+ *                cos H = (sin alt − sin φ·sin δ)/(cos φ·cos δ).
+ *                c ≥ 1 → sun never rises (0 h); c ≤ −1 → never sets (24/2
+ *                reported as the full 12 for the chart's ±half form).
+ *   dayLen(lat, d) = 2·half(lat, decl(d), −0.833°) — the official
+ *                sunrise definition (upper limb + refraction).
+ *
+ * Four altitude thresholds (−0.833/−6/−12/−18) paint daylight plus the
+ * three twilight bands. Solstices/equinoxes fall out of decl() itself:
+ * extrema and sign-crossings, no hardcoded dates. The latitude×day heat
+ * field is the same formula evaluated on a grid, with marching-squares
+ * isolines at 6/9/12/15/18 h.
+ */
+
+const TAU = Math.PI * 2
+const RAD = Math.PI / 180
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+
+/* Altitude thresholds: official sunrise −0.833°, civil −6°,
+ * nautical −12°, astronomical −18°. */
+const SINALT = [-0.833, -6, -12, -18].map(a => Math.sin(a * RAD))
+
+/* Days from J2000 (noon 1 Jan of `year`) — parameterised so tests can
+ * pin a year. The page uses the current year. */
+const N0 = (year) =>
+  (Date.UTC(year, 0, 1, 12) - Date.UTC(2000, 0, 1, 12)) / 864e5
+
+/* Solar declination, radians, day-of-year d ∈ [0,365).
+ * Low-precision almanac series: mean anomaly g and mean longitude q (deg),
+ * ecliptic longitude λ = q + equation of centre, then sin δ = sin ε · sin λ. */
+const meanAnomaly = n => 357.528 + 0.9856003 * n
+const meanLongitude = n => 280.46 + 0.9856474 * n
+const obliquity = n => 23.439 - 4e-7 * n
+const makeDecl = (year) => {
+  const n0 = N0(year)
+  return (d) => {
+    const n = n0 + d, g = meanAnomaly(n) * RAD
+    const lambda = (meanLongitude(n) + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD
+    return Math.asin(Math.sin(obliquity(n) * RAD) * Math.sin(lambda))
+  }
+}
+
+/* Half the time (hours) the sun is above altitude `sinAlt` at
+ * latitude `lat` (degrees) when declination is `dec` (radians).
+ * Product-to-sum form of cos H = (sin a − sin φ sin δ)/(cos φ cos δ):
+ * with u = cos(φ−δ), v = cos(φ+δ), sin φ sin δ = (u−v)/2 and
+ * cos φ cos δ = (u+v)/2, so cos H = (2 sin a − u + v)/(u + v).
+ * H comes from atan2(√(1−k²), k), which equals acos(k) on (−1, 1). */
+function half(lat, dec, sinAlt) {
+  const phi = RAD * Math.min(89.99, Math.max(-89.99, lat))
+  const u = Math.cos(phi - dec), v = Math.cos(phi + dec)
+  const k = (2 * sinAlt - u + v) / (u + v)
+  if (k >= 1) return 0
+  if (k <= -1) return 12
+  return Math.atan2(Math.sqrt(1 - k * k), k) * (12 / Math.PI)
+}
+
+/* Root of f on [a,b] (sign change assumed) by bisection. */
+const bisect = (f, a, b) => {
+  const negA = f(a) < 0
+  for (let n = 0; n < 48; n++) {
+    const m = (a + b) / 2
+    if ((f(m) < 0) === negA) a = m; else b = m
+  }
+  return (a + b) / 2
+}
+/* Arg-max of a unimodal f on [a,b] by golden-section search. */
+const goldenMax = (f, a, b) => {
+  const r = (Math.sqrt(5) - 1) / 2
+  let x1 = b - r * (b - a), x2 = a + r * (b - a), f1 = f(x1), f2 = f(x2)
+  while (b - a > 1e-4) {
+    if (f1 < f2) { a = x1; x1 = x2; f1 = f2; x2 = a + r * (b - a); f2 = f(x2) }
+    else { b = x2; x2 = x1; f2 = f1; x1 = b - r * (b - a); f1 = f(x1) }
+  }
+  return (a + b) / 2
+}
+
+/* The Almanac: a whole year of twilight bands for one latitude. */
+class Almanac {
+  constructor(year = new Date().getFullYear(), S = 730) {
+    this.year = year
+    this.S = S
+    this.decl = makeDecl(year)
+    /* declination per sample day, and per-threshold half-arc tables */
+    this.DEC = Float64Array.from({ length: S + 1 }, (_, i) => this.decl(i * 365 / S))
+    this.H = SINALT.map(() => new Float32Array(S + 1))
+    this.lat = NaN
+    /* solstices/equinoxes derived from decl() itself: whole-day scan to
+     * bracket each sign change and extremum, then refine numerically */
+    const f = this.decl, daily = Array.from({ length: 366 }, (_, d) => f(d))
+    const crossings = []
+    for (let d = 0; d < 365; d++) if ((daily[d] < 0) !== (daily[d + 1] < 0)) crossings.push(bisect(f, d, d + 1))
+    let hi = 0, lo = 0
+    daily.forEach((v, d) => { if (v > daily[hi]) hi = d; if (v < daily[lo]) lo = d })
+    const north = goldenMax(f, Math.max(0, hi - 1), hi + 1)
+    const south = goldenMax(d => -f(d), Math.max(0, lo - 1), lo + 1)
+    this.events = [
+      { d: Math.round(crossings[0]), kind: 'equinox' },
+      { d: Math.round(north), kind: 'solstice' },
+      { d: Math.round(crossings[1]), kind: 'equinox' },
+      { d: Math.round(south), kind: 'solstice' },
+    ]
+  }
+  /* Fill the four half-arc tables for `lat` (degrees). No-op if same. */
+  sample(lat) {
+    if (this.lat === lat) return false
+    this.lat = lat
+    this.DEC.forEach((dec, i) => {
+      SINALT.forEach((sa, k) => { this.H[k][i] = half(lat, dec, sa) })
+    })
+    return true
+  }
+  dayLen(lat, d) { return 2 * half(lat, this.decl(d), SINALT[0]) }
+  /* Longest run of samples satisfying `test` — used for midnight-sun /
+   * polar-night labelling (returns [i0,i1] or null). A running streak
+   * length is kept; the first strictly longest streak wins. */
+  run(k, test) {
+    let streak = 0, bestLen = 0, bestEnd = -1
+    this.H[k].forEach((v, i) => {
+      streak = test(v) ? streak + 1 : 0
+      if (streak > bestLen) { bestLen = streak; bestEnd = i }
+    })
+    return bestLen ? [bestEnd - bestLen + 1, bestEnd] : null
+  }
+}
+
+/* The latitude×day field for the heat map: dayLen over a ND×NL grid
+ * (rows run 90°N → 90°S in half-degree steps), plus isolines. */
+function heatField(declFn, ND = 365, NL = 361) {
+  const decs = Array.from({ length: ND }, (_, i) => declFn(i))
+  const V = new Float32Array(ND * NL)
+  for (let j = 0; j < NL; j++) {
+    const row = V.subarray(j * ND, (j + 1) * ND), latDeg = 90 - j / 2
+    decs.forEach((dec, i) => { row[i] = 2 * half(latDeg, dec, SINALT[0]) })
+  }
+  return { V, ND, NL }
+}
+/* Edge-first contouring: every grid edge's crossing of level L is solved
+ * once (NaN if none); each cell then joins the crossings on its edges,
+ * taken top → right → bottom → left, two at a time. */
+function isolines(V, ND, NL, levels) {
+  const at = (i, j) => V[j * ND + i]
+  const cut = (p, q, L) => ((p >= L) !== (q >= L) ? (L - p) / (q - p) : NaN)
+  return levels.map(L => {
+    const across = new Float32Array(ND * NL).fill(NaN)   /* edge (i,j)→(i+1,j) */
+    const down = new Float32Array(ND * NL).fill(NaN)     /* edge (i,j)→(i,j+1) */
+    for (let j = 0; j < NL; j++) for (let i = 0; i < ND; i++) {
+      if (i + 1 < ND) across[j * ND + i] = cut(at(i, j), at(i + 1, j), L)
+      if (j + 1 < NL) down[j * ND + i] = cut(at(i, j), at(i, j + 1), L)
+    }
+    const out = []
+    for (let j = 0; j + 1 < NL; j++) for (let i = 0; i + 1 < ND; i++) {
+      const hits = []
+      const top = across[j * ND + i], right = down[j * ND + i + 1]
+      const bottom = across[(j + 1) * ND + i], left = down[j * ND + i]
+      if (top === top) hits.push(i + top, j)
+      if (right === right) hits.push(i + 1, j + right)
+      if (bottom === bottom) hits.push(i + bottom, j + 1)
+      if (left === left) hits.push(i, j + left)
+      for (let k = 0; k + 3 < hits.length; k += 4) out.push(hits[k], hits[k + 1], hits[k + 2], hits[k + 3])
+    }
+    return new Float32Array(out)
+  })
+}
+
+const CUM = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334, 365]
+const MON = ['January', 'February', 'March', 'April', 'May', 'June',
+                    'July', 'August', 'September', 'October', 'November', 'December']
+const dayOfYear = (m, d) => CUM[m] + d - 1
+const md = i => {
+  const k = ((Math.round(i) % 365) + 365) % 365
+  const m = CUM.findIndex(c => c > k) - 1
+  return [m, k - CUM[m] + 1]
+}
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "title": "The Star-Fixer’s Ledger — a year of usable light",
+  "caption": "A field-book page: every hour the Survey can work, four twilights deep.",
+  "colophon": "field book page · closed-form J2000 sun",
+  "edition": "Field Book IX · The Meridian Survey",
+  "sweep": "66°S — 66°N · 365 days · 24 hours",
+  "formula": "cos ω = (sin h − sin φ sin δ) / (cos φ cos δ)",
+  "headline": "Star-Fixer’s Ledger",
+  "lede": "Every fix the Survey takes begins as a negotiation with the sun. Walk the line while the disc is up; set the instrument in civil twilight; keep a horizon through nautical dusk; wait for true dark before you trust a star. Slide the bead along the meridian arc and the whole ribbon redraws itself — taut at the Meridian Post, swollen at Tarn How, turned over south of the line.",
+  "dialTag": "station latitude",
+  "dialArc": "meridian arc",
+  "dialHint": "drag the bead · ↑ ↓ keys",
+  "gaining": "lengthening",
+  "losing": "shortening",
+  "aDay": "per day",
+  "steady": "holding steady",
+  "midnightSun": "no sunset — the sun circles the sky",
+  "polarNight": "no sunrise — the sun stays under the horizon",
+  "dayLength": "daylight span",
+  "today": "today",
+  "sunrise": "sunrise",
+  "sunset": "sunset",
+  "solarTime": "local solar time",
+  "legend": [
+   [
+    "daylight",
+    "#F5B70A",
+    ""
+   ],
+   [
+    "civil twilight",
+    "#EF8609",
+    "6°"
+   ],
+   [
+    "nautical twilight",
+    "#92506B",
+    "12°"
+   ],
+   [
+    "astronomical twilight",
+    "#1E2F66",
+    "18°"
+   ],
+   [
+    "night",
+    "#0C1229",
+    ""
+   ]
+  ],
+  "chartHint": "drag along the year",
+  "keysHint": "← → keys",
+  "todayBtn": "today",
+  "cities": [
+   [
+    "Tarn How",
+    66
+   ],
+   [
+    "Corvane Firth",
+    64.1
+   ],
+   [
+    "Harrowmere",
+    58.3
+   ],
+   [
+    "Lintel Hollow",
+    51.5
+   ],
+   [
+    "Brackwater",
+    44.2
+   ],
+   [
+    "Oster Ledge",
+    35.7
+   ],
+   [
+    "Kiln Reach",
+    23.4
+   ],
+   [
+    "Meridian Post",
+    0
+   ],
+   [
+    "Vesper Bay",
+    -33.9
+   ],
+   [
+    "Cape Lantern",
+    -54.8
+   ],
+   [
+    "Hollow Ice",
+    -66
+   ]
+  ],
+  "places": {
+   "npole": "the north pole",
+   "spole": "the south pole",
+   "arctic": "Arctic Circle",
+   "antarctic": "Antarctic Circle",
+   "ntemp": "temperate north",
+   "stemp": "temperate south",
+   "ntrop": "tropical north",
+   "strop": "tropical south",
+   "equator": "the Equator"
+  },
+  "words": {
+   "equinox": "equinox",
+   "solstice": "solstice",
+   "midnightSunBand": "NO SUNSET",
+   "polarNightBand": "NO SUNRISE",
+   "noon": "NOON"
+  },
+  "minute": "min",
+  "second": "s",
+  "hourSuffix": "h",
+  "minuteSuffix": "m",
+  "colophonR": "four sun heights · 365 days",
+  "aria": {
+   "dial": "station latitude",
+   "chart": "day of year",
+   "scrub": "day of year"
+  },
+  "calendar": {
+   "months": [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December"
+   ],
+   "monthsShort": [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec"
+   ],
+   "monthInitials": [
+    "J",
+    "F",
+    "M",
+    "A",
+    "M",
+    "J",
+    "J",
+    "A",
+    "S",
+    "O",
+    "N",
+    "D"
+   ],
+   "dateLong": "{d} {mon}",
+   "dateShort": "{d} {mon}",
+   "latN": "{v}°N",
+   "latS": "{v}°S",
+   "poleN": "N",
+   "poleS": "S"
+  }
+ }
+}
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+document.documentElement.lang=BRIEF.lang||LANGQ
+if(BRIEF.title)document.title=BRIEF.title
+const CAPTURING=new URLSearchParams(location.search).has('capture')
+const $ = s => document.querySelector(s)
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+/* ---------- copy ---------- */
+$('#edition').textContent = BRIEF.edition || ''
+$('#sweep').textContent = BRIEF.sweep || ''
+$('#formula').textContent = BRIEF.formula || ''
+$('#lede').textContent = BRIEF.lede || ''
+$('#dialTag').textContent = BRIEF.dialTag || ''
+$('#dialArc').textContent = BRIEF.dialArc || ''
+$('#dialHint').textContent = BRIEF.dialHint || ''
+$('#colo-l').textContent = BRIEF.colophon || ''
+$('#colo-r').textContent = BRIEF.colophonR || 'four altitudes · one year'
+for (const [id, k] of [['cvDial', 'dial'], ['cvChart', 'chart'], ['scrub', 'scrub']])
+  $('#' + id).setAttribute('aria-label', (BRIEF.aria && BRIEF.aria[k]) || (k === 'dial' ? 'latitude' : 'day of year'))
+$('#hsuf').textContent = BRIEF.hourSuffix || 'h'
+$('#msuf').textContent = BRIEF.minuteSuffix || 'm'
+$('#ssRiseLab').textContent = BRIEF.sunrise || ''
+$('#ssSetLab').textContent = BRIEF.sunset || ''
+$('#ssLst').textContent = BRIEF.solarTime || ''
+$('#chartHint').textContent = BRIEF.chartHint || ''
+$('#keysHint').textContent = ' · ' + (BRIEF.keysHint || '')
+$('#todayBtn').textContent = BRIEF.todayBtn || ''
+{
+  const h1 = $('#h1'), words = (BRIEF.headline || '').split(/\s+/).filter(Boolean)
+  h1.setAttribute('aria-label', words.join(' '))
+  for (const w of words) {
+    const s = document.createElement('span'); s.className = 'w'
+    const i = document.createElement('i'); i.textContent = w
+    s.appendChild(i); h1.appendChild(s); h1.appendChild(document.createTextNode(' '))
+  }
+  const lg = $('#legend')
+  for (const [name, col, deg] of (BRIEF.legend || [])) {
+    const li = document.createElement('li')
+    const u = document.createElement('u'); u.style.background = col
+    li.appendChild(u); li.appendChild(document.createTextNode(name + (deg ? ' ' + deg : '')))
+    lg.appendChild(li)
+  }
+}
+
+/* ---------- motion channels ----------
+   Each animated value (latitude, day) is a Channel holding a queue of
+   legs. A leg glides from wherever the value is when the leg begins. */
+const cubicOut = u => 1 - (1 - u) ** 3
+const cubicInOut = u => (u < .5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2)
+class Channel {
+  constructor(v, lo, hi) { this.v = v; this.lo = lo; this.hi = hi; this.queue = []; this.leg = null }
+  halt() { this.queue.length = 0; this.leg = null; return this }
+  jump(v) { this.halt(); this.v = clamp(v, this.lo, this.hi); wake(); return this }
+  glide(to, ms, curve, wait) { return this.halt().add(to, ms, curve, wait) }
+  add(to, ms, curve = cubicOut, wait = 0, done) {
+    to = clamp(to, this.lo, this.hi)
+    if (REDUCED || !ms) { this.queue.length = 0; this.leg = null; this.v = to; if (done) done(); wake(); return this }
+    this.queue.push({ to, ms, curve, wait, done }); wake(); return this
+  }
+  get busy() { return this.leg !== null || this.queue.length > 0 }
+  step(now) {
+    if (!this.leg && this.queue.length) {
+      const q = this.queue.shift()
+      this.leg = Object.assign({ from: this.v, at: now + q.wait }, q)
+    }
+    const L = this.leg
+    if (!L) return false
+    const u = clamp((now - L.at) / L.ms, 0, 1)
+    this.v = L.from + (L.to - L.from) * L.curve(u)
+    if (u === 1) { this.leg = null; if (L.done) L.done() }
+    return this.busy
+  }
+}
+const LAT_LO = -66, LAT_HI = 66            // dial arc span (chart works past it too)
+const YEAR = new Date().getFullYear()
+const alm = new Almanac(YEAR)
+const nowD = new Date()
+const TODAY = (() => {
+  const m = nowD.getMonth(), len = CUM[m + 1] - CUM[m]
+  return clamp(CUM[m] + Math.min(nowD.getDate(), len) - 1, 0, 364)
+})()
+const latC = new Channel(REDUCED ? 51.5 : 0, LAT_LO, LAT_HI)
+const dayC = new Channel(TODAY, 0, 364)
+let intro = false
+let pending = 0
+function wake() { if (!pending) pending = requestAnimationFrame(tick) }
+function tick(now) {
+  pending = 0
+  const moving = [latC.step(now), dayC.step(now)].some(Boolean)
+  render()
+  if (moving) wake()
+}
+const endIntro = () => { if (intro) { intro = false; latC.halt() } }
+/* direct latitude input (dial drag): tenth-degree steps, snapping onto a city */
+function pointLat(v) {
+  endIntro()
+  const tenth = clamp(Math.round(v * 10) / 10, LAT_LO, LAT_HI)
+  const near = BRIEF.cities.find(c => Math.abs(c[1] - tenth) < .31)
+  latC.jump(near ? near[1] : tenth)
+}
+
+/* ---------- formatting ---------- */
+const W = BRIEF.words || {}
+const pad2 = n => String(n).padStart(2, '0')
+const clock = h => { const t = Math.round(clamp(h, 0, 24) * 60); return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60) }
+/* dates and latitudes: month names and formats come from the brief, else the engine's English */
+const CAL = BRIEF.calendar || {}
+const monLong = m => (CAL.months && CAL.months[m]) || MON[m]
+const monShort = m => (CAL.monthsShort && CAL.monthsShort[m]) || MON[m].slice(0, 3)
+const monInitial = m => (CAL.monthInitials && CAL.monthInitials[m]) || MON[m][0]
+const dateFmt = (f, d, mon) => f.replace('{d}', d).replace('{mon}', mon)
+const dLong = i => { const [m, d] = md(i); return dateFmt(CAL.dateLong || '{d} {mon}', d, monLong(m)) }
+const dShort = i => { const [m, d] = md(i); return dateFmt(CAL.dateShort || '{d} {mon}', d, monShort(m)) }
+const latFmt = (v, l) => ((l > 0 ? CAL.latN : CAL.latS) || (l > 0 ? '{v}°N' : '{v}°S')).replace('{v}', v)
+const latName = l => (Math.abs(l) < .05 ? '0.0°' : latFmt(Math.abs(l).toFixed(1), l))
+function fmtDelta(sec) {
+  sec = Math.round(Math.abs(sec))
+  if (sec >= 3600) return Math.floor(sec / 3600) + ' h ' + pad2(Math.round(sec % 3600 / 60)) + ' ' + (BRIEF.minute || 'min')
+  if (sec >= 60) return Math.floor(sec / 60) + ' ' + (BRIEF.minute || 'min') + ' ' + pad2(sec % 60) + ' ' + (BRIEF.second || 's')
+  return sec + ' ' + (BRIEF.second || 's')
+}
+/* zone names by |latitude| threshold, north/south key pairs */
+const ZONES = [[89.5, 'npole', 'spole'], [66.56, 'arctic', 'antarctic'], [23.44, 'ntemp', 'stemp'], [.5, 'ntrop', 'strop']]
+function place(l) {
+  const city = BRIEF.cities.find(c => Math.abs(c[1] - l) < .26)
+  if (city) return city[0]
+  const P = BRIEF.places || {}, z = ZONES.find(z => Math.abs(l) >= z[0])
+  return z ? P[z[l > 0 ? 1 : 2]] : P.equator
+}
+
+/* ---------- canvases ---------- */
+const C = { pale: '#FFF3C4', sun: '#F5B70A', org: '#EF8609', nau: '#92506B',
+            blue: '#1E2F66', navy: '#0C1229' }
+const chart = { cv: $('#cvChart'), ctx: null, w: 0, h: 0, dpr: 1 }
+const dial = { cv: $('#cvDial'), ctx: null, w: 0, h: 0, dpr: 1 }
+chart.ctx = chart.cv.getContext('2d'); dial.ctx = dial.cv.getContext('2d')
+function fit(o) {
+  const r = o.cv.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1)
+  o.w = Math.max(10, Math.round(r.width)); o.h = Math.max(10, Math.round(r.height)); o.dpr = d
+  const Wp = Math.round(o.w * d), Hp = Math.round(o.h * d)
+  if (o.cv.width !== Wp || o.cv.height !== Hp) { o.cv.width = Wp; o.cv.height = Hp }
+}
+const txt = (c, px, ls, wt) => {
+  c.font = (wt || 700) + ' ' + px + 'px "Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif'
+  if ('letterSpacing' in c) c.letterSpacing = (ls || 0) + 'px'
+}
+/* stroke a list of [x0,y0,x1,y1] segments in one path */
+function strokeSegs(c, segs, style, width = 1, dash = null) {
+  c.strokeStyle = style; c.lineWidth = width; c.setLineDash(dash || [])
+  c.beginPath()
+  for (const s of segs) { c.moveTo(s[0], s[1]); c.lineTo(s[2], s[3]) }
+  c.stroke(); c.setLineDash([])
+}
+const disc = (c, x, y, r, fill) => { c.beginPath(); c.arc(x, y, r, 0, TAU); c.fillStyle = fill; c.fill() }
+
+/* our own PRNG: xorshift32 with a Weyl-sequence seed scramble */
+const xorshift = seed => {
+  let s = (seed * 2654435761) >>> 0 || 1
+  return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s / 4294967296 }
+}
+/* stars: a jittered 25 × 12 lattice over (day, hour), so the field is even */
+const STARS = []
+{
+  const r = xorshift(97), cols = 25, rows = 12
+  for (let k = 0; k < cols * rows; k++) {
+    const day = ((k % cols) + r()) * 365 / cols, hour = (Math.floor(k / cols) + r()) * 24 / rows
+    STARS.push({ day, hour, size: .4 + r() * r(), alpha: .3 + r() * .55 })
+  }
+}
+
+/* paper grain tile */
+const grainTile = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 140
+  const g = c.getContext('2d'), im = g.createImageData(140, 140), r = xorshift(41)
+  for (let i = 0; i < im.data.length; i += 4) {
+    const v = 108 + r() * 96
+    im.data[i] = v * .75; im.data[i + 1] = v * .72; im.data[i + 2] = v * .6; im.data[i + 3] = 255 * (0.5 + r() * .5)
+  }
+  g.putImageData(im, 0, 0); return c
+})()
+$('#grain').style.background = 'url(' + grainTile.toDataURL() + ')'
+
+/* ---------- main chart ----------
+   plate = the night rectangle; dx/hy map day and hour into it. */
+const plate = { left: 50, top: 26, width: 10, height: 10, small: false }
+const dx = d => plate.left + plate.width * d / 365
+const hy = h => plate.top + plate.height * h / 24
+const crisp = v => Math.round(v) + .5
+let holdK = 0   /* 0..1 press-hold swell on the hairline's daylight span */
+function layoutPlate(w, h) {
+  plate.small = w < 560
+  plate.left = plate.small ? 26 : 50
+  plate.top = plate.small ? 20 : 26
+  plate.width = w - plate.left - (plate.small ? 4 : 12)
+  plate.height = h - plate.top - 22
+}
+/* closed outline of band k: walk 0..2S+1, out along the top edge
+   (noon − half) and back along the bottom edge (noon + half) */
+function bandPath(k) {
+  const arc = alm.H[k], n = alm.S, p = new Path2D()
+  for (let j = 0; j <= 2 * n + 1; j++) {
+    const back = j > n, i = back ? 2 * n + 1 - j : j
+    const x = dx(i * 365 / n), y = hy(12 + (back ? arc[i] : -arc[i]))
+    if (j) p.lineTo(x, y); else p.moveTo(x, y)
+  }
+  p.closePath()
+  return p
+}
+const hourSegs = () => [3, 6, 9, 12, 15, 18, 21].map(h => [plate.left, crisp(hy(h)), plate.left + plate.width, crisp(hy(h))])
+const monthSegs = () => CUM.slice(1, 12).map(c => [crisp(dx(c)), plate.top, crisp(dx(c)), plate.top + plate.height])
+const eventSegs = () => alm.events.map(e => [crisp(dx(e.d)), plate.top, crisp(dx(e.d)), plate.top + plate.height])
+function paintNightSky(c) {
+  c.fillStyle = C.navy
+  c.fillRect(plate.left, plate.top, plate.width, plate.height)
+  c.fillStyle = C.pale
+  for (const s of STARS) {
+    const lit = alm.H[3][Math.round(s.day * alm.S / 365)] + .3
+    if (Math.abs(s.hour - 12) < lit) continue      /* stars in true night only */
+    c.globalAlpha = s.alpha
+    c.beginPath(); c.arc(dx(s.day), hy(s.hour), s.size, 0, TAU); c.fill()
+  }
+  c.globalAlpha = 1
+}
+function paintBands(c) {
+  const grid = [...hourSegs(), ...monthSegs()], marks = eventSegs()
+  strokeSegs(c, grid, 'rgba(255,243,196,.08)')
+  strokeSegs(c, marks, 'rgba(255,243,196,.5)', 1, [2, 3])
+  ;[[3, C.blue], [2, C.nau], [1, C.org]].forEach(([k, col]) => { c.fillStyle = col; c.fill(bandPath(k)) })
+  const day = bandPath(0), sky = c.createLinearGradient(0, plate.top, 0, plate.top + plate.height)
+  sky.addColorStop(0, '#F9C22E'); sky.addColorStop(.45, '#FDD979'); sky.addColorStop(1, C.sun)
+  c.fillStyle = sky; c.fill(day)
+  /* inside daylight the rules turn ink-side, plus the noon rule */
+  c.save(); c.clip(day)
+  strokeSegs(c, grid, 'rgba(12,18,41,.12)')
+  strokeSegs(c, marks, 'rgba(12,18,41,.55)', 1, [2, 3])
+  strokeSegs(c, [[plate.left, crisp(hy(12)), plate.left + plate.width, crisp(hy(12))]], 'rgba(12,18,41,.3)')
+  c.restore()
+}
+/* centred band label over a sample run, skipped if it will not fit */
+function labelRun(c, run, text, y, col) {
+  if (!run) return
+  const a = dx(run[0] * 365 / alm.S), b = dx(run[1] * 365 / alm.S)
+  if (b - a >= c.measureText(text).width + 16) { c.fillStyle = col; c.fillText(text, (a + b) / 2, y) }
+}
+/* three nested discs: navy rim, pale ring, orange core */
+const ring3 = (c, x, y, r) => [[2.1, C.navy], [.9, C.pale], [-.7, C.org]].forEach(([o, col]) => disc(c, x, y, r + o, col))
+function paintSelection(c, lat, day, nowH, isToday) {
+  if (!isToday) {
+    const tx = crisp(dx(TODAY))
+    strokeSegs(c, [[tx, plate.top, tx, plate.top + plate.height]], 'rgba(255,243,196,.7)', 1, [1, 3])
+    ring3(c, tx, hy(nowH), 3)
+  }
+  holdK = clamp(holdK + (gripOn(chart.cv) ? .09 : -.07), 0, 1)
+  if (holdK > 0) wake()
+  const x = dx(day), arc = half(lat, alm.decl(day), SINALT[0]) * (1 + holdK * .045)
+  const lw = 1.5 + holdK * .8
+  strokeSegs(c, [[x, plate.top, x, plate.top + plate.height]], C.pale, lw)
+  if (arc > 0) strokeSegs(c, [[x, hy(12 - arc), x, hy(12 + arc)]], C.navy, lw)
+  if (holdK > .02) {
+    /* lens rings around the press point at the hairline's noon crossing */
+    const ny = hy(12), grow = holdK * 7
+    c.lineWidth = 2; c.strokeStyle = 'rgba(255,243,196,.9)'
+    c.beginPath(); c.arc(x, ny, 15 + grow, 0, TAU); c.stroke()
+    c.lineWidth = 1; c.strokeStyle = 'rgba(12,18,41,.8)'
+    c.beginPath(); c.arc(x, ny, 20 + grow, 0, TAU); c.stroke()
+    ring3(c, x, ny, 3.4 + holdK * 1.2)
+  }
+  if (arc > .02 && arc < 11.98) clockTags(c, x, arc)
+  if (isToday) ring3(c, x, hy(nowH), 4.4)
+}
+/* sunrise / sunset beads on the hairline with haloed clock text */
+function clockTags(c, x, arc) {
+  const onRight = x < plate.left + plate.width - 64
+  txt(c, 10, .5); c.textAlign = onRight ? 'left' : 'right'; c.lineJoin = 'round'
+  for (const hour of [12 - arc, 12 + arc]) {
+    const y = hy(hour), sgn = Math.sign(hour - 12)
+    c.beginPath(); c.arc(x, y, 3.1 + holdK * .8, 0, TAU)
+    c.fillStyle = C.pale; c.fill(); c.strokeStyle = C.navy; c.lineWidth = 1.5; c.stroke()
+    const tx = x + (onRight ? 7 : -7), ty = clamp(y + sgn * 11, plate.top + 8, plate.top + plate.height - 8)
+    c.lineWidth = 3.5; c.strokeStyle = 'rgba(12,18,41,.85)'; c.strokeText(clock(hour), tx, ty)
+    c.fillStyle = C.pale; c.fillText(clock(hour), tx, ty)
+  }
+}
+/* axes: hours left, months + tick marks below, event names above */
+function paintAxes(c) {
+  const sm = plate.small, base = plate.top + plate.height
+  c.fillStyle = C.navy; txt(c, sm ? 9 : 10.5, 1.2); c.textAlign = 'right'; c.textBaseline = 'middle'
+  const names = sm ? ['00', '06', '12', '18', '24'] : ['00:00', '06:00', W.noon || 'NOON', '18:00', '24:00']
+  names.forEach((s, q) => c.fillText(s, plate.left - (sm ? 5 : 8), clamp(hy(q * 6), plate.top + 5, base - 5)))
+  c.textAlign = 'center'; c.textBaseline = 'top'
+  MON.forEach((name, m) => c.fillText(monInitial(m), dx((CUM[m] + CUM[m + 1]) / 2) + .5, base + 7))
+  strokeSegs(c, CUM.map((v, m) => { const x = Math.round(dx(v)) + (m === 12 ? -.5 : .5); return [x, base, x, base + 5] }), C.navy)
+  c.textAlign = 'left'; c.textBaseline = 'alphabetic'; txt(c, sm ? 8.5 : 9.5, sm ? .7 : 1.2)
+  for (const ev of alm.events) {
+    const name = sm ? '' : (W[ev.kind] || ev.kind).toUpperCase() + '  '
+    const label = name + dShort(ev.d).toUpperCase(), wide = c.measureText(label).width
+    c.fillText(label, clamp(dx(ev.d) - wide / 2, plate.left, plate.left + plate.width - wide), plate.top - 8)
+    c.fillRect(Math.round(dx(ev.d)), plate.top - 5, 1, 5)
+  }
+}
+function drawChart() {
+  const { ctx: c, w, h, dpr } = chart, lat = latC.v, day = dayC.v
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h)
+  layoutPlate(w, h)
+  c.save()
+  c.beginPath(); c.rect(plate.left, plate.top, plate.width, plate.height); c.clip()
+  paintNightSky(c)
+  paintBands(c)
+  txt(c, plate.small ? 9 : 10.5, plate.small ? 1.5 : 2.2); c.textBaseline = 'middle'; c.textAlign = 'center'
+  labelRun(c, alm.run(0, v => v >= 12), W.midnightSunBand || 'SUN ALL DAY', hy(1.6), C.navy)
+  labelRun(c, alm.run(0, v => v <= 0), W.polarNightBand || 'SUNLESS STRETCH', hy(12.2), 'rgba(255,243,196,.85)')
+  paintSelection(c, lat, day, nowD.getHours() + nowD.getMinutes() / 60, Math.abs(day - TODAY) < .5)
+  c.restore()
+  paintAxes(c)
+}
+
+/* ---------- meridian-arc dial ----------
+   Our own instrument: a sun disc with the terminator rotated by declination,
+   a graticule, the selected parallel split at its day/night crossing, an outer
+   graduated arc (the "meridian") carrying the bead, and a sun-star at the
+   subsolar bearing. lat maps to an angle on the arc — the bead is the control.
+   All points come from pol(r, θ); θ = π + latitude puts 0° on the left. */
+const G = { cx: 0, cy: 0, R: 0, Ra: 0 }
+let dialDrag = false
+const pol = (r, t) => [Math.cos(t) * r, Math.sin(t) * r]
+const onArc = deg => Math.PI + deg * RAD
+const radial = (t, r0, r1) => [...pol(r0, t), ...pol(r1, t)]
+/* graticule: parallel chords every 30°, two meridian ellipses each side
+   traced as polylines, and the central meridian */
+function graticule(c, R, style) {
+  const segs = [[0, -R, 0, R]]
+  for (const a of [-60, -30, 0, 30, 60]) { const [x, y] = pol(R, -a * RAD); segs.push([-x, y, x, y]) }
+  for (const m of [30, 60]) {
+    const rx = R * Math.sin(m * RAD), N = 48
+    for (let q = 0; q < N; q++) {
+      const t0 = q * TAU / N, t1 = (q + 1) * TAU / N
+      segs.push([rx * Math.cos(t0), R * Math.sin(t0), rx * Math.cos(t1), R * Math.sin(t1)])
+    }
+  }
+  strokeSegs(c, segs, style)
+}
+/* day face, terminator strips (civil / nautical / astronomical / night)
+   tilted by declination, and a pale graticule over the dark side */
+function dialFace(c, R, de) {
+  c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip()
+  const glow = c.createRadialGradient(-R * .4, -R * .25, R * .1, 0, 0, R * 1.05)
+  glow.addColorStop(0, '#FDD979'); glow.addColorStop(1, C.sun)
+  c.fillStyle = glow; c.fillRect(-R, -R, 2 * R, 2 * R)
+  graticule(c, R, 'rgba(12,18,41,.18)')
+  c.rotate(de)
+  const edge = deg => R * Math.sin(deg * RAD)
+  const strips = [[0, 6, C.org], [6, 12, C.nau], [12, 18, C.blue]]
+  for (const [a, b, col] of strips) { c.fillStyle = col; c.fillRect(edge(a), -R - 2, edge(b) - edge(a) + .6, 2 * R + 4) }
+  c.fillStyle = C.navy; c.fillRect(edge(18), -R - 2, R + 2, 2 * R + 4)
+  c.beginPath(); c.rect(edge(6), -R - 2, R + 2, 2 * R + 4); c.clip()
+  c.rotate(-de); graticule(c, R, 'rgba(255,243,196,.18)')
+  c.restore()
+}
+/* the selected parallel: night part navy, day part pale, split where
+   the terminator crosses it */
+function dialParallel(c, R, ph, de) {
+  const y = -R * Math.sin(ph), reach = R * Math.cos(ph)
+  const split = clamp(-y * Math.tan(de), -reach, reach)
+  c.save(); c.beginPath(); c.arc(0, 0, R, 0, TAU); c.clip()
+  c.lineCap = 'butt'
+  strokeSegs(c, [[-reach, y, split, y]], C.navy, 3)
+  strokeSegs(c, [[split, y, reach, y]], C.pale, 3)
+  c.restore()
+}
+function dialSun(c, R, de) {
+  const [sx, sy] = pol(R - 12, Math.PI + de)
+  const rays = Array.from({ length: 8 }, (_, q) => { const t = de + q * Math.PI / 4; return [sx + Math.cos(t) * 6, sy + Math.sin(t) * 6, sx + Math.cos(t) * 9, sy + Math.sin(t) * 9] })
+  strokeSegs(c, rays, C.navy, 1.3)
+  disc(c, sx, sy, 4, C.pale); c.stroke()
+}
+/* meridian scale: axis stubs, half-circle arc, 5° ticks, circle marks, labels */
+function dialScale(c, R, Ra) {
+  strokeSegs(c, [[0, -R, 0, -Ra - 4], [0, R, 0, Ra + 4]], C.navy, 1.5)
+  c.lineWidth = 2; c.beginPath(); c.arc(0, 0, Ra, Math.PI / 2, Math.PI * 1.5); c.stroke()
+  const ticks = []
+  for (let a = -90; a <= 90; a += 5) ticks.push(radial(onArc(a), Ra, Ra + (a % 30 ? (a % 10 ? 3 : 5.5) : 8)))
+  strokeSegs(c, ticks, C.navy)
+  strokeSegs(c, [23.44, -23.44, 66.56, -66.56].map(a => radial(onArc(a), Ra - 4, Ra + 1)), C.org, 2.2)
+  c.fillStyle = C.navy; txt(c, 9, .8); c.textBaseline = 'middle'; c.textAlign = 'right'
+  for (const a of [60, 30, 0, -30, -60]) {
+    const [x, y] = pol(Ra + 12, onArc(a))
+    c.fillText(a ? latFmt(Math.abs(a), a) : '0°', x, y)
+  }
+  c.textAlign = 'left'; c.fillText(CAL.poleN || 'N', 6, -Ra - 3); c.fillText(CAL.poleS || 'S', 6, Ra + 4)
+}
+function dialBead(c, R, Ra, latDeg) {
+  const t = onArc(latDeg), [bx, by] = pol(Ra, t), size = dialDrag ? 10.5 : 8.5
+  strokeSegs(c, [radial(t, R, Ra)], C.navy, 1.5)
+  disc(c, bx, by, size + 2.8, C.pale)
+  disc(c, bx, by, size, C.sun)
+  c.lineWidth = 2.4; c.strokeStyle = C.navy; c.stroke()
+  disc(c, bx, by, 2.2, C.navy)
+}
+function drawDial() {
+  const { ctx: c, w, h, dpr } = dial
+  c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, w, h)
+  const R = Math.min(w, h) * .315
+  Object.assign(G, { cx: w * .52, cy: h * .52, R, Ra: R + 15 })
+  const de = alm.decl(dayC.v), ph = clamp(latC.v, -90, 90) * RAD
+  c.save(); c.translate(G.cx, G.cy)
+  dialFace(c, R, de)
+  dialParallel(c, R, ph, de)
+  c.strokeStyle = C.navy; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, R, 0, TAU); c.stroke()
+  dialSun(c, R, de)
+  dialScale(c, R, G.Ra)
+  dialBead(c, R, G.Ra, latC.v)
+  c.restore()
+}
+
+/* ---------- DOM ---------- */
+const chipsEl = $('#chips'), chipEls = []
+for (const [n, l] of BRIEF.cities) {
+  const li = document.createElement('li'), b = document.createElement('button')
+  b.type = 'button'; b.className = 'chip'; b.setAttribute('aria-pressed', 'false')
+  b.innerHTML = n + '<i>' + (Math.abs(l) < .05 ? '0°' : latFmt(Math.abs(l), l)) + '</i>'
+  b.addEventListener('click', () => { intro = false; latC.glide(l, 750, cubicOut) })
+  li.appendChild(b); chipsEl.appendChild(li); chipEls.push([b, l])
+}
+const el = {
+  nh: $('#nh'), nm: $('#nm'), metaK: $('#metaK'), delta: $('#delta'), deltaT: $('#deltaT'),
+  rise: $('#tRise'), set: $('#tSet'), latBig: $('#latBig'), latPlace: $('#latPlace'),
+  scrub: $('#scrub'), scrubH: $('#scrubH'), scrubL: $('#scrubL'), todayBtn: $('#todayBtn'),
+}
+const setT = (n, s) => { if (n.textContent !== s) n.textContent = s }
+let scrubW = 0
+function updateDOM() {
+  const lat = latC.v, day = dayC.v
+  const di = Math.round(day), len = alm.dayLen(lat, day)
+  const t = Math.round(len * 60)
+  setT(el.nh, String(Math.floor(t / 60))); setT(el.nm, pad2(t % 60))
+  setT(el.metaK, (BRIEF.dayLength || '') + ' · ' + dLong(di) + (di === TODAY ? ' · ' + (BRIEF.today || '') : '') + ' · ' + latName(lat))
+  const ds = (alm.dayLen(lat, day + .5) - alm.dayLen(lat, day - .5)) * 3600
+  let s, cls = 'delta'
+  if (len >= 24 && Math.abs(ds) < 1) { s = BRIEF.midnightSun; cls += ' flat' }
+  else if (len <= 0 && Math.abs(ds) < 1) { s = BRIEF.polarNight; cls += ' flat' }
+  else if (Math.abs(ds) < 1) { s = BRIEF.steady; cls += ' flat' }
+  else { s = (ds > 0 ? BRIEF.gaining + ' ' : BRIEF.losing + ' ') + fmtDelta(ds) + (BRIEF.aDay ? ' ' + BRIEF.aDay : ''); if (ds < 0) cls += ' down'; else cls += ' up' }
+  setT(el.deltaT, s); if (el.delta.className !== cls) el.delta.className = cls
+  setT(el.rise, len <= 0 || len >= 24 ? '—' : clock(12 - len / 2))
+  setT(el.set, len <= 0 || len >= 24 ? '—' : clock(12 + len / 2))
+  setT(el.latBig, latName(lat)); setT(el.latPlace, place(lat))
+  for (const [b, l] of chipEls) {
+    const on = Math.abs(l - lat) < .02 ? 'true' : 'false'
+    if (b.getAttribute('aria-pressed') !== on) b.setAttribute('aria-pressed', on)
+  }
+  const x = scrubW * (day / 365)
+  el.scrubH.style.transform = 'translate3d(' + x.toFixed(1) + 'px,0,0)'
+  const lw = el.scrubL.offsetWidth || 60
+  el.scrubL.style.transform = 'translateX(' + clamp(-lw / 2, -x - 2, scrubW - x - lw + 2).toFixed(1) + 'px)'
+  setT(el.scrubL, dShort(di))
+  const tp = di === TODAY ? 'true' : 'false'
+  if (el.todayBtn.getAttribute('aria-pressed') !== tp) el.todayBtn.setAttribute('aria-pressed', tp)
+}
+function render() { alm.sample(latC.v); drawChart(); drawDial(); updateDOM() }
+function resize() {
+  fit(chart); fit(dial)
+  scrubW = el.scrub.getBoundingClientRect().width
+  render()
+}
+
+/* ---------- interaction ----------
+   One pointer manager for every draggable surface: the press is taken on
+   the element, the rest of the gesture is followed on window. While a grip
+   is held the document refuses text selection. */
+let held = null   /* { el, id, spec } */
+const gripOn = node => !!held && held.el === node
+function grip(node, spec) {
+  node.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || held) return
+    held = { el: node, id: e.pointerId, spec }
+    document.documentElement.classList.add('gripping')
+    if (spec.press) spec.press(e)
+    spec.follow(e, true)
+  })
+}
+addEventListener('pointermove', e => { if (held && e.pointerId === held.id) held.spec.follow(e, false) })
+const release = e => {
+  if (!held || e.pointerId !== held.id) return
+  const { spec } = held
+  held = null
+  document.documentElement.classList.remove('gripping')
+  if (spec.lift) spec.lift(e)
+  wake()
+}
+addEventListener('pointerup', release); addEventListener('pointercancel', release)
+document.addEventListener('selectstart', e => { if (held) e.preventDefault() })
+document.addEventListener('dragstart', e => { if (held) e.preventDefault() })
+/* pointer x as a 0..364 day over a horizontal span of the given element */
+const dayFromX = (node, e, inset, span) => {
+  const left = node.getBoundingClientRect().left + inset
+  return clamp(Math.round((e.clientX - left) / span * 365), 0, 364)
+}
+/* dial bead: pointer angle around the arc sets latitude */
+grip(dial.cv, {
+  press: () => { dialDrag = true; endIntro() },
+  follow: e => {
+    const r = dial.cv.getBoundingClientRect()
+    const ux = e.clientX - r.left - G.cx, uy = e.clientY - r.top - G.cy
+    pointLat(Math.atan2(-uy, Math.abs(ux)) / RAD)
+  },
+  lift: () => { dialDrag = false },
+})
+/* chart: horizontal position = day of year; the press sweeps the hairline
+   over in 260 ms, holding swells the daylight span (holdK), dragging
+   keeps it under the pointer */
+grip(chart.cv, {
+  press: endIntro,
+  follow: (e, first) => {
+    const d = dayFromX(chart.cv, e, plate.left, plate.width)
+    if (first) dayC.glide(d, 260, cubicOut); else dayC.jump(d)
+  },
+})
+/* scrubber rail mirrors the chart */
+grip(el.scrub, { press: endIntro, follow: e => dayC.jump(dayFromX(el.scrub, e, 0, el.scrub.getBoundingClientRect().width)) })
+/* keys: arrows step by 1 (latitude°, day), shift by 0.1° / 7 days */
+const arrowSign = k => ({ ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1 })[k] || 0
+dial.cv.addEventListener('keydown', e => {
+  const s = arrowSign(e.key); if (!s) return
+  e.preventDefault(); endIntro()
+  latC.jump(Math.round((latC.v + s * (e.shiftKey ? .1 : 1)) * 10) / 10)
+})
+const stepDay = e => {
+  const s = arrowSign(e.key); if (!s) return
+  e.preventDefault()
+  dayC.jump((Math.round(dayC.v) + s * (e.shiftKey ? 7 : 1) + 365) % 365)
+}
+chart.cv.addEventListener('keydown', stepDay)
+el.scrub.addEventListener('keydown', stepDay)
+el.todayBtn.addEventListener('click', () => dayC.glide(TODAY, 600, cubicOut))
+
+/* ---------- start ---------- */
+resize()
+addEventListener('resize', () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 60) })
+if (!REDUCED && !CAPTURING) {
+  /* choreographed entrance: the bead tours the northern hemisphere, then
+     settles at the default city — the whole band visibly morphs on load. */
+  intro = true
+  latC.halt()
+    .add(64.1, 1050, cubicInOut, 380)
+    .add(51.5, 1000, cubicOut, 140, () => { intro = false })
+}
+
+window.__errs=window.__errs||[];addEventListener('error',e=>window.__errs.push(String(e.message)))
+let vnow=0
+window.__scene = {
+  alm, SINALT, half, clamp, CUM, MON, md, dayOfYear: (m, d) => CUM[m] + d - 1,
+  slug:'daylight-ledger',
+  setLat: l => { intro = false; latC.halt(); latC.v = clamp(l, LAT_LO, LAT_HI); render() },
+  setDay: d => { dayC.halt(); dayC.v = clamp(d, 0, 364); render() },
+  state: () => ({ lat: latC.v, day: dayC.v, len: alm.dayLen(latC.v, dayC.v) }),
+  // deterministic capture contract used by the Lab cover recorder
+  ready:true,
+  cover:{fps:24,frames:288,posterAt:6},
+  script:(t)=>{const cyc=288/24;dayC.halt();dayC.v=(t/cyc*364)%364;latC.halt();latC.v=51.5-30*Math.sin(t/cyc*Math.PI);render()},
+  step:(n=1,dt=1/60)=>{for(let i=0;i<n;i++){vnow+=dt*1000;latC.step(vnow);dayC.step(vnow);render()}},
+  inspect:()=>({errors:window.__errs?.length??0}),
+}
+</script>
+</body>
+</html>

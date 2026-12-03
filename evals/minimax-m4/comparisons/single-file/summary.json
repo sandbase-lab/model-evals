@@ -1,0 +1,94 @@
+{
+ "svg_judge_scores_1_to_5": {
+  "pelican-static": {
+   "minimax-m4 (low effort)": {
+    "subject": 4,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 4
+   },
+   "claude-opus-5.5": {
+    "subject": 4,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 3
+   },
+   "gemini-4-argon": {
+    "subject": 4,
+    "action": 4,
+    "structure": 3,
+    "aesthetics": 4
+   }
+  },
+  "pelican-animated": {
+   "minimax-m4 (low effort)": {
+    "subject": 4,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 3
+   },
+   "claude-opus-5.5": {
+    "subject": 3,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 3
+   },
+   "gemini-4-argon": {
+    "subject": 4,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 3
+   }
+  },
+  "otter-balloon": {
+   "minimax-m4 (low effort)": null,
+   "claude-opus-5.5": {
+    "subject": 4,
+    "action": 3,
+    "structure": 3,
+    "aesthetics": 4
+   },
+   "gemini-4-argon": {
+    "subject": 4,
+    "action": 3,
+    "structure": 4,
+    "aesthetics": 4
+   }
+  },
+  "octopus-dj": {
+   "minimax-m4 (low effort)": {
+    "subject": 4,
+    "action": 4,
+    "structure": 3,
+    "aesthetics": 4
+   },
+   "claude-opus-5.5": {
+    "subject": 4,
+    "action": 4,
+    "structure": 3,
+    "aesthetics": 3
+   },
+   "gemini-4-argon": {
+    "subject": 4,
+    "action": 4,
+    "structure": 3,
+    "aesthetics": 4
+   }
+  }
+ },
+ "webdev_delivered": {
+  "claude-opus-5.5": [
+   "web-aquarium",
+   "web-dashboard",
+   "web-game",
+   "web-landing"
+  ],
+  "gemini-4-argon": [
+   "web-aquarium",
+   "web-dashboard",
+   "web-game",
+   "web-landing"
+  ]
+ },
+ "note": "MiniMax M4 at default effort with a 32K output cap delivered no SVG and no complete web app; see data/results.json. Its low-effort and max-effort (128K) outputs are under works/svg and works/webdev."
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "triform-school-site",
+ "title": "Primary-shape school and workshop site",
+ "category": "branding",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 185.2,
+ "cost_usd": 0.4372,
+ "tokens": {
+  "input": 4827206,
+  "cached_input": 4756088,
+  "output": 45963,
+  "reasoning": 28356
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/triform-school-site"
+}

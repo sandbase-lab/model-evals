@@ -1,0 +1,953 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Soft Set</title>
+<style>
+:root{
+  --candy:#F0426B; --candy2:#B80B48; --plum:#2A1B2E; --milk:#FFF9EE;
+  --sans:"Baloo 2","Cooper Black","Arial Rounded MT Bold","Avenir Next",system-ui,sans-serif;
+  --pop:cubic-bezier(.22,1.9,.44,.92);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;padding:0}
+body{color:var(--milk);font-family:var(--sans);overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;-webkit-tap-highlight-color:transparent}
+.stage{position:fixed;inset:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bg{z-index:0}#fg{z-index:1;cursor:grab;touch-action:none;outline:none}
+#fg.grabbing{cursor:grabbing}
+#fg:focus-visible{box-shadow:0 0 0 3px var(--plum) inset}
+
+/* ---------------- masthead: a designed candy bar ---------------- */
+.mast{position:absolute;inset:0 0 auto 0;z-index:3;pointer-events:none;display:flex;justify-content:space-between;align-items:center;padding:clamp(10px,2vh,18px) clamp(14px,3vw,34px)}
+.brand{pointer-events:none;display:flex;align-items:center;gap:clamp(10px,1.6vw,18px)}
+.logo{display:flex;flex-direction:column;align-items:center;justify-content:center;width:clamp(52px,6.5vw,76px);height:clamp(52px,6.5vw,76px);border-radius:22%;background:linear-gradient(160deg,#FF7A5C,#F0426B);box-shadow:inset 0 -5px 0 rgba(42,27,46,.28),inset 0 3px 0 rgba(255,255,255,.45),0 4px 0 rgba(42,27,46,.22)}
+.logo b{font-size:clamp(26px,3.4vw,40px);line-height:1;color:#FFF9EE;font-weight:800;text-shadow:0 2px 0 rgba(42,27,46,.32)}
+.logo em{font-style:normal;font-size:clamp(6px,.7vw,8px);letter-spacing:.3em;color:#FFE6DC;font-weight:700;text-transform:uppercase}
+.titleblock{display:flex;flex-direction:column;gap:5px}
+.crest{display:flex;align-items:center;gap:6px}
+.crest i{width:10px;height:10px;border-radius:4px;display:inline-block;box-shadow:inset 0 -3px 0 rgba(58,13,51,.25),0 1px 0 rgba(255,255,255,.4)}
+.crest i:nth-child(1){background:#FFC93C}.crest i:nth-child(2){background:#7ED957}.crest i:nth-child(3){background:#4C7DFF}.crest i:nth-child(4){background:#F0426B}
+.crest em{font-style:normal;font-weight:800;font-size:clamp(8px,.95vw,11px);letter-spacing:.28em;text-transform:uppercase;color:#A8496B}
+h1{margin:0;font-weight:800;font-size:clamp(20px,3.2vw,36px);line-height:.92;letter-spacing:-.01em;color:#2A1B2E;text-shadow:0 2px 0 rgba(255,255,255,.75)}
+h1 i{font-style:normal;color:#E0325E}
+.tag{margin:0;font-size:clamp(9px,1.1vw,12px);color:#6E5568;font-weight:600}
+.tools{display:flex;align-items:center;gap:8px;pointer-events:auto}
+.tool{width:clamp(34px,3.6vw,42px);height:clamp(34px,3.6vw,42px);border-radius:50%;border:2px solid rgba(42,27,46,.26);background:rgba(255,255,255,.78);color:#2A1B2E;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:inset 0 -4px 0 rgba(42,27,46,.08),inset 0 2px 0 rgba(255,255,255,.9),0 3px 0 rgba(42,27,46,.18);transition:transform .34s var(--pop)}
+.tool:hover{transform:translateY(-2px)}
+.tool:active{transform:translateY(1px)}
+.tool svg{width:60%;height:60%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.count{pointer-events:none;text-align:right;color:#8A6879;font-weight:700;font-size:clamp(9px,1.05vw,12px);letter-spacing:.12em;text-transform:uppercase;margin-right:4px}
+.count b{display:block;font-size:clamp(24px,3.4vw,38px);color:#2A1B2E;line-height:1;text-shadow:0 2px 0 rgba(255,255,255,.75)}
+
+/* ---------------- flavour rail ---------------- */
+.rail{position:absolute;top:clamp(10px,2vh,18px);right:clamp(14px,3vw,34px);margin-top:clamp(70px,11vh,100px);z-index:3;display:flex;gap:8px;pointer-events:auto}
+.rail .chip{width:28px;height:28px;border-radius:9px;border:2px solid rgba(255,255,255,.9);cursor:pointer;padding:0;transition:transform .34s var(--pop),box-shadow .2s;box-shadow:inset 0 -5px 0 rgba(42,27,46,.2),inset 0 2px 0 rgba(255,255,255,.5),0 2px 0 rgba(42,27,46,.24)}
+.rail .chip[aria-pressed="true"]{transform:translateY(-5px) rotate(-8deg) scale(1.2);box-shadow:inset 0 -5px 0 rgba(42,27,46,.2),0 0 0 3px #2A1B2E,0 5px 0 rgba(42,27,46,.26)}
+
+/* ---------------- candy dock: bold pill buttons ---------------- */
+.dock{position:absolute;left:50%;bottom:clamp(10px,2vh,18px);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:8px;max-width:96vw}
+.tray{display:flex;align-items:center;gap:6px;pointer-events:auto;background:rgba(255,255,255,.7);border:2px solid rgba(42,27,46,.16);padding:8px 14px;border-radius:999px;backdrop-filter:blur(4px);box-shadow:0 4px 0 rgba(42,27,46,.14)}
+.tray .lead{font-size:clamp(9px,1vw,11px);letter-spacing:.14em;text-transform:uppercase;color:#8A6879;font-weight:700;margin-right:8px;white-space:nowrap}
+.sweet{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.pill{font:800 clamp(13px,1.5vw,18px)/1 var(--sans);letter-spacing:.04em;color:#2A1B2E;border:none;cursor:pointer;padding:11px 20px 12px;border-radius:999px;text-transform:lowercase;box-shadow:inset 0 -6px 0 rgba(42,27,46,.18),inset 0 3px 0 rgba(255,255,255,.6),0 4px 0 rgba(42,27,46,.2);transition:transform .34s var(--pop);white-space:nowrap}
+.pill:hover{transform:translateY(-4px) rotate(-2deg)}
+.pill:active{transform:translateY(1px) scale(.95)}
+.sep{color:#B79AA8;font-size:14px;font-weight:800;opacity:.9}
+.hintline{font-size:clamp(8px,1vw,10px);letter-spacing:.18em;text-transform:uppercase;color:#7A6273;opacity:.85;font-weight:600}
+@media (max-width:520px){.tray{flex-wrap:wrap;justify-content:center}.pill{padding:9px 14px 10px}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="bg"></canvas><canvas id="fg" tabindex="0"></canvas>
+  <header class="mast">
+    <div class="brand">
+      <div class="logo"><b>S</b></div>
+      <div class="titleblock">
+        <div class="crest"><i></i><i></i><i></i><i></i><em id="eyebrow"></em></div>
+        <h1 id="ttl"></h1>
+        <p class="tag" id="tagline"></p>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="count"><b id="cnt">0</b><span id="cntL"></span></div>
+      <button class="tool" id="joltBtn" type="button" aria-label=""><svg viewBox="0 0 24 24"><path d="M4 7q2.5-3.4 5 0t5 0 5 0"/><ellipse cx="12" cy="16.5" rx="8.4" ry="3"/><path d="M9 16.6q3 1.3 6 0"/></svg></button>
+    </div>
+  </header>
+  <nav class="rail" id="chips"></nav>
+  <footer class="dock">
+    <div class="tray" id="tray"><span class="lead" id="pourLead"></span><span class="sweet" id="pills"></span></div>
+    <span class="hintline hint" id="hint"></span>
+  </footer>
+</div>
+
+<script type="module">
+/* soft.js — mechanism for jelly-alphabet-soft.
+ * Sixth build, first of the *soft-body* family — not multi-agent, not a
+ * single rigid body: a set of point-mass bodies whose *shape* is a spring
+ * graph. Each jelly letter is a glyph outline resampled to points, held
+ * together by ring + bend + cross-stroke springs, integrated by verlet,
+ * pulled back toward its rest shape by a shape-matching pass, colliding
+ * with the floor/walls and oozing past other jellies. The "rule table"
+ * here is the *constraint set* — same injected-dt skeleton, but the
+ * body's integrity comes from springs, not from a single transform.
+ *
+ * Time is injected: step() advances by the caller's DT; no wall clock
+ * inside, so headless driving is deterministic given a seeded rand. */
+
+const TAU = Math.PI * 2
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v))
+const lerp = (a, b, t) => a + (b - a) * t
+const mulberry = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296 }
+
+const DT = 1 / 120, DT2 = DT * DT
+
+/* --- glyph source: outline `s` + holes `h`, in a 0..10 em square ---
+ * Outline polylines are this family's own em-box drawings: chunky
+ * rounded letterforms traced by hand on a 100-unit grid, scaled /10. */
+const SRC = {
+  A: {w: 9.2, s: ['0.4,10 3.1,0.4 6.1,0.4 8.8,10 5.5,10 5.2,8.4 4.0,8.4 3.7,10'], h: ['4.05,6.3 4.6,3.1 5.15,6.3']},
+  E: {w: 7.2, s: ['0.3,0.3 6.9,0.3 6.9,3.0 3.7,3.0 3.7,3.9 6.3,3.9 6.3,6.1 3.7,6.1 3.7,7.0 6.9,7.0 6.9,9.7 0.3,9.7']},
+  G: {w: 9.0, s: ['2.1,0.2 6.8,0.2 8.8,2.0 8.8,3.3 4.9,3.6 3.8,4.5 3.8,5.5 4.5,6.3 5.6,6.3 5.6,4.4 8.7,4.4 8.7,8.1 6.7,9.8 2.3,9.8 0.2,7.7 0.2,2.3']},
+  J: {w: 6.8, s: ['3.6,0.2 6.8,0.2 6.8,7.4 4.7,9.8 2.0,9.8 0.2,7.7 0.2,5.7 3.6,5.7']},
+  L: {w: 6.8, s: ['0.3,0.3 3.7,0.3 3.7,6.6 6.8,6.6 6.8,9.7 0.3,9.7']},
+  M: {w: 10.6, s: ['0.2,0.4 3.4,0.4 5.3,3.6 7.2,0.4 10.4,0.4 10.4,9.6 7.2,9.6 7.2,6.2 5.3,8.6 3.4,6.2 3.4,9.6 0.2,9.6']},
+  O: {w: 8.6, r: 2.1, s: ['2.3,0.3 6.3,0.3 8.4,2.5 8.4,7.5 6.3,9.7 2.3,9.7 0.2,7.5 0.2,2.5'], h: ['3.8,3.5 4.8,3.5 5.3,4.1 5.3,5.9 4.8,6.5 3.8,6.5 3.3,5.9 3.3,4.1']},
+  S: {w: 7.6, s: ['1.9,0.3 7.4,0.3 7.4,2.9 4.0,2.9 4.0,3.7 5.9,3.7 7.6,5.5 7.6,8.1 5.7,9.7 0.3,9.7 0.3,7.1 4.0,7.1 4.0,6.3 1.9,6.3 0.2,4.5 0.2,2.1']},
+  T: {w: 8.2, s: ['0.2,0.3 8.0,0.3 8.0,3.3 5.9,3.3 5.9,9.7 2.3,9.7 2.3,3.3 0.2,3.3']},
+  W: {w: 11.4, s: ['0.2,0.4 3.4,0.4 4.0,4.8 4.8,1.6 7.2,1.6 8.0,4.8 8.6,0.4 11.4,0.4 9.6,9.6 6.4,9.6 5.7,6.4 4.9,9.6 1.6,9.6']},
+  Y: {w: 9.0, s: ['0.2,0.4 3.8,0.4 4.5,2.8 5.3,0.4 8.8,0.4 6.0,6.0 6.0,9.6 2.7,9.6 2.7,6.0']},
+  B: {w: 8.4, s: ['0.3,0.3 5.8,0.3 8.1,2.0 8.1,3.5 7.0,4.9 8.1,6.2 8.1,8.0 5.8,9.7 0.3,9.7'], h: ['3.7,2.9 5.3,2.9 5.3,4.0 3.7,4.0', '3.7,5.8 5.4,5.8 5.4,7.1 3.7,7.1']},
+  C: {w: 8.6, s: ['2.3,0.3 6.3,0.3 8.4,2.5 8.4,3.6 3.3,3.6 3.3,6.4 8.4,6.4 8.4,7.5 6.3,9.7 2.3,9.7 0.2,7.5 0.2,2.5']},
+  D: {w: 8.8, s: ['0.3,0.3 5.3,0.3 8.5,3.0 8.5,7.0 5.3,9.7 0.3,9.7'], h: ['3.7,3.1 4.8,3.1 5.7,4.0 5.7,6.0 4.8,6.9 3.7,6.9']},
+  F: {w: 7.0, s: ['0.3,0.3 6.9,0.3 6.9,3.0 3.7,3.0 3.7,4.1 6.3,4.1 6.3,6.8 3.7,6.8 3.7,9.7 0.3,9.7']},
+  H: {w: 9.2, s: ['0.3,0.3 3.7,0.3 3.7,3.4 5.5,3.4 5.5,0.3 8.9,0.3 8.9,9.7 5.5,9.7 5.5,6.4 3.7,6.4 3.7,9.7 0.3,9.7']},
+  I: {w: 4.0, s: ['0.3,0.3 3.7,0.3 3.7,9.7 0.3,9.7']},
+  K: {w: 9.2, s: ['0.3,0.3 3.7,0.3 3.7,3.7 5.6,0.3 9.0,0.3 6.2,4.9 9.2,9.7 5.6,9.7 3.7,6.2 3.7,9.7 0.3,9.7']},
+  N: {w: 10.0, s: ['0.3,0.3 3.6,0.3 6.7,2.8 6.7,0.3 10.0,0.3 10.0,9.7 6.7,9.7 3.6,7.2 3.6,9.7 0.3,9.7']},
+  P: {w: 8.2, s: ['0.3,0.3 5.8,0.3 8.1,2.3 8.1,5.2 5.8,7.2 3.7,7.2 3.7,9.7 0.3,9.7'], h: ['3.7,3.0 5.0,3.0 5.4,3.4 5.4,4.1 5.0,4.5 3.7,4.5']},
+  Q: {w: 8.8, s: ['2.3,0.3 6.3,0.3 8.4,2.5 8.4,7.0 9.0,9.7 6.4,9.7 2.3,9.7 0.2,7.5 0.2,2.5'], h: ['3.8,3.5 4.8,3.5 5.3,4.1 5.3,5.9 4.8,6.5 3.8,6.5 3.3,5.9 3.3,4.1']},
+  R: {w: 8.6, s: ['0.3,0.3 5.8,0.3 8.1,2.3 8.1,4.9 6.9,6.4 8.5,9.7 5.0,9.7 3.7,7.4 3.7,9.7 0.3,9.7'], h: ['3.7,3.0 5.0,3.0 5.4,3.4 5.4,4.0 5.0,4.4 3.7,4.4']},
+  U: {w: 10.0, s: ['0.3,0.3 3.7,0.3 3.7,6.1 4.6,7.0 5.4,7.0 6.3,6.1 6.3,0.3 9.7,0.3 9.7,7.3 7.2,9.7 2.8,9.7 0.3,7.3']},
+  V: {w: 9.6, s: ['0.2,0.3 3.7,0.3 4.9,6.4 6.1,0.3 9.6,0.3 6.6,9.7 3.2,9.7']},
+  X: {w: 9.4, s: ['0.2,0.3 3.8,0.3 4.8,2.8 5.8,0.3 9.4,0.3 6.7,4.9 9.5,9.7 5.8,9.7 4.8,7.0 3.8,9.7 0.1,9.7 2.9,4.9']},
+  Z: {w: 8.6, s: ['0.3,0.3 8.3,0.3 8.3,3.0 4.4,6.7 8.3,6.7 8.3,9.7 0.3,9.7 0.3,7.0 4.2,3.3 0.3,3.3']},
+}
+const rotHalf = (str, w) => str.trim().split(/\s+/).map(p => { const a = p.split(','); return (Math.round((w - a[0]) * 100) / 100) + ',' + (Math.round((10 - a[1]) * 100) / 100) }).join(' ')
+SRC['9'] = {w: 7.6, s: SRC['G'].s.map(s => rotHalf(s, 9.0)), h: (SRC['G'].h || []).map(s => rotHalf(s, 9.0))}
+
+const FLAV = [[255, 201, 60], [126, 217, 87], [76, 125, 255], [240, 66, 107]]
+const DEEP = [[226, 142, 6], [52, 150, 40], [30, 70, 200], [186, 20, 68]]
+const CYCLE = [0, 1, 0, 2, 0, 3]
+
+/* --- outline geometry ---
+ * text polyline → corners filleted by quadratic arcs → resampled at equal
+ * arc length (cumulative-length table) → wound outlines one way, holes the
+ * other → rest frame, bubble/glint anchors, springs. */
+const dist = (p, q) => Math.hypot(q[0] - p[0], q[1] - p[1])
+const along = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t]
+const readOutline = str => {
+  const v = str.match(/-?\d+(?:\.\d+)?/g).map(Number), pts = []
+  for (let k = 0; k + 1 < v.length; k += 2) pts.push([v[k], v[k + 1]])
+  return pts
+}
+/* twice the area swept under each edge: positive for a ring that turns
+ * clockwise on a y-down page, i.e. the opposite sign of the shoelace area */
+const sweep = R => R.reduce((acc, p, i) => { const q = R[(i + 1) % R.length]; return acc + (q[0] - p[0]) * (q[1] + p[1]) }, 0)
+
+const FILLET_STEPS = 6
+function filletCorners(P, radius) {
+  const out = [], count = P.length
+  P.forEach((corner, i) => {
+    const back = P[(i + count - 1) % count], fwd = P[(i + 1) % count]
+    const inLen = dist(corner, back), outLen = dist(corner, fwd)
+    const cut = Math.min(radius, inLen / 2, outLen / 2)
+    const entry = along(corner, back, cut / inLen), exit = along(corner, fwd, cut / outLen)
+    /* de Casteljau: two lerps toward the corner, then a lerp between them */
+    for (let st = 0; st <= FILLET_STEPS; st++) { const t = st / FILLET_STEPS; out.push(along(along(entry, corner, t), along(corner, exit, t), t)) }
+  })
+  return out
+}
+/* cumulative arc length at each vertex, closing edge included */
+function arcTable(P) {
+  const acc = new Float64Array(P.length + 1)
+  P.forEach((p, i) => { acc[i + 1] = acc[i] + dist(p, P[(i + 1) % P.length]) })
+  return acc
+}
+function evenRing(P, count) {
+  const acc = arcTable(P), total = acc[P.length], out = []
+  let seg = 0
+  for (let st = 0; st < count; st++) {
+    const want = total * st / count
+    while (acc[seg + 1] < want) seg++
+    const span = acc[seg + 1] - acc[seg]
+    out.push(along(P[seg], P[(seg + 1) % P.length], span > 0 ? (want - acc[seg]) / span : 0))
+  }
+  return out
+}
+/* one rest ring in em units; denser sampling on the outline than in holes */
+function restRing(str, hole, radius) {
+  const smooth = filletCorners(readOutline(str), radius)
+  const len = arcTable(smooth)[smooth.length]
+  const ring = evenRing(smooth, hole ? clamp(Math.round(len / 0.8), 7, 14) : clamp(Math.round(len / 0.9), 14, 56))
+  const turn = sweep(ring)
+  if (hole ? turn < 0 : turn > 0) ring.reverse()
+  return ring.map(([u, v]) => [u / 10, v / 10])
+}
+/* centred rest offsets and the inverse of their 2×2 second-moment matrix,
+ * from raw sums in one pass (central moment = raw − n·mean²) */
+function restFrame(pts) {
+  const n = pts.length
+  let su = 0, sv = 0, suu = 0, suv = 0, svv = 0
+  for (const [u, v] of pts) { su += u; sv += v; suu += u * u; suv += u * v; svv += v * v }
+  const mu = su / n, mv = sv / n
+  const xx = suu - n * mu * mu, xy = suv - n * mu * mv, yy = svv - n * mv * mv, det = xx * yy - xy * xy
+  return {
+    qx: Float32Array.from(pts, p => p[0] - mu),
+    qy: Float32Array.from(pts, p => p[1] - mv),
+    inv: [yy, -xy, xx].map(m => m / det),
+  }
+}
+/* the four nearest outline points by partial insertion (ties keep the lower index) */
+function nearestFour(g, x, y) {
+  const idx = [], d = []
+  for (let i = 0; i < g.n; i++) {
+    const di = Math.hypot(g.qx[i] - x, g.qy[i] - y)
+    if (d.length === 4 && di >= d[3]) continue
+    let at = Math.min(d.length, 3)
+    while (at > 0 && d[at - 1] > di) { d[at] = d[at - 1]; idx[at] = idx[at - 1]; at-- }
+    d[at] = di; idx[at] = i
+  }
+  return { idx, d }
+}
+/* interior bubble anchors: rest positions kept off the boundary, skinned to
+ * their four nearest outline points so a bubble rides whatever the jelly does */
+function seedBubbles(g, ch) {
+  const rnd = mulberry(1 + ch.charCodeAt(0)), found = []
+  for (let tries = 0; found.length < 5 && tries < 300; tries++) {
+    const bx = (rnd() - 0.5) * g.w * 0.62, by = (rnd() - 0.5) * 0.56
+    const near = nearestFour(g, bx, by)
+    if (near.d[0] < 0.085 || found.some(u => Math.hypot(u.x - bx, u.y - by) < 0.11)) continue
+    const raw = near.d.map(v => 1 / (v * v + 1e-4)), total = raw.reduce((a, v) => a + v, 0)
+    found.push({ x: bx, y: by, r: 0.016 + rnd() * 0.03, idx: near.idx, ws: raw.map(v => v / total) })
+  }
+  return found
+}
+/* sparkle sites: a hashed subset of outline points whose rest normal faces
+ * the up-left key light */
+function seedGlints(g) {
+  const out = []
+  g.rings.forEach(r => {
+    if (r.hole) return
+    for (let k = 0; k < r.n; k++) {
+      if ((k * 2654435761) % 97 >= 26) continue
+      const p = r.a + (k + r.n - 2) % r.n, q = r.a + (k + 2) % r.n
+      const ex = g.qx[q] - g.qx[p], ey = g.qy[q] - g.qy[p]
+      if ((ex * 0.78 - ey * 0.62) / (Math.hypot(ex, ey) || 1) > 0.72) out.push({ i: r.a + k, d: 0.028, r: 0.011 + (k % 5) * 0.003, e: 0.4 })
+    }
+  })
+  return out
+}
+const ringsArea = g => g.rings.reduce((acc, r) => {
+  let twice = 0
+  for (let k = 0; k < r.n; k++) { const i = r.a + k, j = r.a + (k + 1) % r.n; twice += (g.qx[j] - g.qx[i]) * (g.qy[j] + g.qy[i]) }
+  return acc + Math.abs(twice) / 2
+}, 0)
+/* springs as flat [i, j, rest, stiffness] quads: ring neighbours, a bend
+ * spring two along, then one cross-stroke brace from each point to its
+ * nearest non-adjacent partner (deduplicated as an unordered pair) */
+function buildSprings(g) {
+  const { n, rings, qx, qy } = g, out = [], used = new Set()
+  const owner = new Int16Array(n)
+  rings.forEach((r, ri) => owner.fill(ri, r.a, r.a + r.n))
+  const rest = (i, j) => Math.hypot(qx[i] - qx[j], qy[i] - qy[j])
+  const tie = (i, j, k) => {
+    const id = Math.min(i, j) * n + Math.max(i, j)
+    if (!used.has(id)) { used.add(id); out.push(i, j, rest(i, j), k) }
+  }
+  const apart = (i, j) => {
+    if (owner[i] !== owner[j]) return true
+    const gap = Math.abs(i - j)
+    return Math.min(gap, rings[owner[i]].n - gap) >= 5
+  }
+  for (const r of rings) {
+    const at = d => r.a + d % r.n
+    for (let k = 0; k < r.n; k++) { tie(r.a + k, at(k + 1), 0.4); if (r.n >= 8) tie(r.a + k, at(k + 2), 0.28) }
+  }
+  for (let i = n - 1; i >= 0; i--) {
+    let pick = -1, reach = 0.56
+    for (let j = n - 1; j >= 0; j--) {
+      if (j === i || !apart(i, j)) continue
+      const d = rest(i, j)
+      if (d < reach) { reach = d; pick = j }
+    }
+    if (pick >= 0) tie(i, pick, 0.2)
+  }
+  return new Float32Array(out)
+}
+
+const GLYPH = {}
+function compile(ch) {
+  if (GLYPH[ch]) return GLYPH[ch]
+  const def = SRC[ch]; if (!def) return null
+  const rings = [], pts = []
+  const lay = (strs, hole, radius) => (strs || []).forEach(str => { const ring = restRing(str, hole, radius); rings.push({ a: pts.length, n: ring.length, hole }); pts.push(...ring) })
+  lay(def.s, false, def.r || 1.15); lay(def.h, true, 0.7)
+  const g = { ch, n: pts.length, rings, ...restFrame(pts), w: def.w / 10 }
+  g.bubbles = def.noBub ? [] : seedBubbles(g, ch)
+  g.glints = seedGlints(g)
+  g.area = ringsArea(g)
+  g.sp = buildSprings(g)
+  return (GLYPH[ch] = g)
+}
+
+/* --- a soft body: n point masses + a rest shape it springs back to --- */
+class Jelly {
+  constructor(ch, cx, cy, s, ang = 0) {
+    const g = compile(ch); if (!g) throw new Error('no glyph ' + ch)
+    this.g = g; this.ch = ch; this.n = g.n; this.s = s; this.ts = s
+    this.x = new Float32Array(this.n); this.y = new Float32Array(this.n)
+    this.px = new Float32Array(this.n); this.py = new Float32Array(this.n)
+    this.nx = new Float32Array(this.n); this.ny = new Float32Array(this.n)
+    const co = Math.cos(ang), si = Math.sin(ang)
+    for (let i = this.n; i-- > 0;) {
+      this.x[i] = this.px[i] = cx + s * (co * g.qx[i] - si * g.qy[i])
+      this.y[i] = this.py[i] = cy + s * (si * g.qx[i] + co * g.qy[i])
+    }
+    this.t00 = s * co; this.t01 = -s * si; this.t10 = s * si; this.t11 = s * co
+    this.cmx = cx; this.cmy = cy; this.home = cx; this.homed = true
+    this.kx = 1; this.ky = 1; this.grabs = 0; this.hit = 0; this.age = 0
+    this.ph = Math.random() * 6.28
+    this.minX = cx - s; this.maxX = cx + s; this.minY = cy - s; this.maxY = cy + s
+    this.fi = 0
+  }
+  bbox() {
+    let a = 1e9, c = -1e9, d = 1e9, e = -1e9
+    for (let i = 0; i < this.n; i++) { const u = this.x[i], v = this.y[i]; if (u < a) a = u; if (u > c) c = u; if (v < d) d = v; if (v > e) e = v }
+    this.minX = a; this.maxX = c; this.minY = d; this.maxY = e
+  }
+  shove(vx, vy) { for (let i = this.n; i-- > 0;) { this.px[i] -= vx * DT; this.py[i] -= vy * DT } }
+  spin(w) { const k = w * DT; for (let i = this.n; i-- > 0;) { this.px[i] += k * (this.y[i] - this.cmy); this.py[i] -= k * (this.x[i] - this.cmx) } }
+}
+
+/* --- the world: gravity + room + the step --- */
+class JellyWorld {
+  constructor(opts = {}) {
+    this.W = opts.W ?? 900; this.H = opts.H ?? 600
+    this.G = opts.G ?? clamp(this.H * 3, 1700, 3100)
+    this.floor = opts.floor ?? this.H - 30
+    this.KS = 4.4e5; this.JIG = 0.008; this.JN = 1.8; this.BETA = 0.42; this.VT = 6
+    this.bodies = []; this.grabs = new Map()
+    this.clock = 0; this.reduced = !!opts.reduced
+  }
+  add(ch, cx, cy, s, ang) { const b = new Jelly(ch, cx, cy, s, ang); b.fi = CYCLE[this.bodies.length % CYCLE.length]; this.bodies.push(b); return b }
+  grab(b, gx, gy, rad) {
+    const w = new Float32Array(b.n)
+    for (let i = 0; i < b.n; i++) { const d = Math.hypot(b.x[i] - gx, b.y[i] - gy); w[i] = Math.max(0, 1 - d / (rad || b.s * .52)) }
+    const ox = new Float32Array(b.n), oy = new Float32Array(b.n)
+    for (let i = 0; i < b.n; i++) { ox[i] = b.x[i] - gx; oy[i] = b.y[i] - gy }
+    const gr = { b, x: gx, y: gy, w, ox, oy, moved: false }; this.grabs.set(gr, gr); b.grabs++
+    return gr
+  }
+  release(gr) { if (this.grabs.delete(gr)) gr.b.grabs-- }
+  step() {
+    this.clock += DT
+    for (const b of this.bodies) this.stepBody(b)
+    /* body↔body collisions, ooze-through allowed */
+    for (let i = 0; i < this.bodies.length; i++) for (let j = i + 1; j < this.bodies.length; j++) this.collide(this.bodies[i], this.bodies[j])
+    for (const gr of [...this.grabs.keys()]) {
+      const b = gr.b
+      if (Math.hypot(gr.x - b.cmx, gr.y - b.cmy) > b.s * 2.4 && gr.moved) { this.release(gr); continue }
+      for (let i = 0; i < b.n; i++) { const w = gr.w[i]; if (w >= 0.02) { b.x[i] += (gr.x + gr.ox[i] - b.x[i]) * w * 0.5; b.y[i] += (gr.y + gr.oy[i] - b.y[i]) * w * 0.5 } }
+    }
+  }
+  stepBody(b) {
+    const n = b.n, x = b.x, y = b.y, px = b.px, py = b.py, g = b.g, qx = g.qx, qy = g.qy
+    b.s += (b.ts - b.s) * 0.05; b.age += DT
+    const s = b.s, damp = 0.9994
+    let axh = 0
+    if (b.homed && !b.grabs) {
+      /* the letter belongs to a laid-out word: pull it back toward its slot
+       * so a shoved or dragged letter regroups; gravity keeps it on the plate */
+      axh = clamp((b.home - b.cmx) * 60, -this.G * 0.8, this.G * 0.8)
+    }
+    const mv = s * 0.42, gx2 = axh * DT2, gy2 = this.G * DT2
+    let cx = 0, cy = 0
+    for (let i = n; i-- > 0;) {
+      let vx = (x[i] - px[i]) * damp, vy = (y[i] - py[i]) * damp
+      if (vx > mv) vx = mv; else if (vx < -mv) vx = -mv; if (vy > mv) vy = mv; else if (vy < -mv) vy = -mv
+      px[i] = x[i]; py[i] = y[i]; x[i] += vx + gx2; y[i] += vy + gy2; cx += x[i]; cy += y[i]
+    }
+    cx /= n; cy /= n
+    /* shape matching: blend best-fit rotation with an area-preserving fit */
+    const kx = b.kx, ky = b.ky
+    let a = 0, bb = 0, c = 0, d = 0
+    for (let i = n; i-- > 0;) { const dx = x[i] - cx, dy = y[i] - cy, ux = qx[i] * kx, uy = qy[i] * ky; a += dx * ux; bb += dx * uy; c += dy * ux; d += dy * uy }
+    const th = Math.atan2(c - bb, a + d), co = Math.cos(th), si = Math.sin(th), I = g.inv
+    let A00 = a * I[0] + bb * I[1], A01 = a * I[1] + bb * I[2], A10 = c * I[0] + d * I[1], A11 = c * I[1] + d * I[2]
+    const det = A00 * A11 - A01 * A10
+    let be = b.grabs ? 0.8 : this.BETA
+    if (det > 1e-4 && kx === 1 && ky === 1) { const f = 1 / Math.sqrt(det); A00 *= f; A01 *= f; A10 *= f; A11 *= f } else be = 0
+    const T00 = s * (be * A00 + (1 - be) * co), T01 = s * (be * A01 - (1 - be) * si), T10 = s * (be * A10 + (1 - be) * si), T11 = s * (be * A11 + (1 - be) * co)
+    b.t00 = T00; b.t01 = T01; b.t10 = T10; b.t11 = T11; b.cmx = cx; b.cmy = cy
+    let kk = clamp(this.KS / s, 1400, 4600) * DT2 * (this.reduced ? 1.4 : 1)
+    if (b.grabs) kk *= 0.5
+    const ku = (b.homed && !b.grabs) ? kk * 0.075 : 0
+    for (let i = n; i-- > 0;) {
+      const ux = qx[i] * kx, uy = qy[i] * ky
+      x[i] += kk * (cx + T00 * ux + T01 * uy - x[i]) + ku * (cx + s * ux - x[i])
+      y[i] += kk * (cy + T10 * ux + T11 * uy - y[i]) + ku * (cy + s * uy - y[i])
+    }
+    /* internal damping vs the body's rigid motion */
+    let mvx = 0, mvy = 0; for (let i = n; i-- > 0;) { mvx += x[i] - px[i]; mvy += y[i] - py[i] } mvx /= n; mvy /= n
+    let L = 0, I2 = 0
+    for (let i = n; i-- > 0;) { const rx = x[i] - cx, ry = y[i] - cy; L += rx * (y[i] - py[i] - mvy) - ry * (x[i] - px[i] - mvx); I2 += rx * rx + ry * ry }
+    const om = L / (I2 || 1)
+    let vr = 0
+    for (let i = n; i-- > 0;) { const rx = x[i] - cx, ry = y[i] - cy, ex = x[i] - px[i] - (mvx - om * ry), ey = y[i] - py[i] - (mvy + om * rx); vr += ex * ex + ey * ey }
+    const jig = (this.reduced ? 0.07 : this.JIG) + Math.min(0.3, this.JN * Math.sqrt(vr / n) / s)
+    const sp = Math.hypot(mvx, mvy), vt = (b.homed ? this.VT : this.VT * 1.7) * s * DT, drag = sp > vt ? (sp - vt) / sp * 0.5 : 0
+    for (let i = n; i-- > 0;) {
+      const rx = x[i] - cx, ry = y[i] - cy
+      px[i] += jig * (x[i] - px[i] - (mvx - om * ry)) + drag * mvx; py[i] += jig * (y[i] - py[i] - (mvy + om * rx)) + drag * mvy
+    }
+    /* springs */
+    const sg = g.sp, soft = b.grabs ? 0.4 : 1, nsp = sg.length
+    for (let k = 0, m = nsp; k < m; k += 4) {
+      const i = sg[k], j = sg[k + 1], dx = x[j] - x[i], dy = y[j] - y[i], l = Math.sqrt(dx * dx + dy * dy) || 1e-4
+      const f = (l - sg[k + 2] * s) / l * 0.5 * sg[k + 3] * soft
+      x[i] += dx * f; y[i] += dy * f; x[j] -= dx * f; y[j] -= dy * f
+    }
+    this.bounds(b, true)
+    b.bbox()
+  }
+  bounds(b, friction) {
+    const x = b.x, y = b.y, px = b.px, py = b.py
+    const sliding = b.homed && !b.grabs && Math.abs(b.home - b.cmx) > b.s * 0.04
+    const fr = friction ? (sliding ? 0.06 : 0.55) : 0
+    let hit = 0
+    for (let i = b.n; i-- > 0;) {
+      if (x[i] < 0) { const v = px[i] - x[i]; if (v > hit) hit = v; x[i] = 0; py[i] += (y[i] - py[i]) * fr * 0.5 }
+      else if (x[i] > this.W) { const v = x[i] - px[i]; if (v > hit) hit = v; x[i] = this.W; py[i] += (y[i] - py[i]) * fr * 0.5 }
+      if (y[i] > this.floor) { const v = y[i] - py[i]; if (v > hit) hit = v; y[i] = this.floor; px[i] += (x[i] - px[i]) * fr }
+      else if (y[i] < 0) { const v = py[i] - y[i]; if (v > hit) hit = v; y[i] = 0; px[i] += (x[i] - px[i]) * fr }
+    }
+    if (friction && hit * 120 > b.hit) b.hit = hit * 120
+  }
+  collide(A, B) {
+    if (A.maxX < B.minX || A.minX > B.maxX || A.maxY < B.minY || A.minY > B.maxY) return
+    const ax = A.x, ay = A.y, bx = B.x, by = B.y, CS = 0.42, rb = B.g.rings
+    let tot = 0
+    const hitI = [], hitR = []
+    for (let ai = 0; ai < A.g.rings.length; ai++) {
+      const ra = A.g.rings[ai]
+      if (ra.hole) continue; tot += ra.n
+      for (let i = ra.a, e = ra.a + ra.n; i != e; i += 1) {
+        const x = ax[i], y = ay[i]
+        if (x < B.minX || x > B.maxX || y < B.minY || y > B.maxY) continue
+        for (let ri = rb.length; ri-- > 0;) {
+          if (rb[ri].hole) continue
+          const s = rb[ri].a, t = s + rb[ri].n; let inside = false
+          for (let j = s, k = t - 1; j < t; k = j++) { const yj = by[j], yk = by[k]; if ((yj > y) !== (yk > y) && x < (bx[k] - bx[j]) * (y - yj) / (yk - yj) + bx[j]) inside = !inside }
+          if (inside) { hitI.push(i); hitR.push(ri); break }
+        }
+      }
+    }
+    if (!hitI.length) return
+    const ghost = hitI.length > Math.max(5, tot * 0.2)
+    let deep = ghost ? hitI.length * A.s * 0.06 : 0
+    if (!ghost) for (let h = 0; h < hitI.length; h++) {
+      const i = hitI[h], r = rb[hitR[h]], s = r.a, t = s + r.n, x = ax[i], y = ay[i]
+      let best = 1e12, bj = s, bk = t - 1, bu = 0, cx2 = x, cy2 = y
+      for (let j = s, k = t - 1; j < t; k = j, j++) {
+        const ex = bx[j] - bx[k], ey = by[j] - by[k], l2 = ex * ex + ey * ey || 1e-6
+        let u = ((x - bx[k]) * ex + (y - by[k]) * ey) / l2; u = u < 0 ? 0 : u > 1 ? 1 : u
+        const qx = bx[k] + ex * u, qy = by[k] + ey * u, dd = (qx - x) * (qx - x) + (qy - y) * (qy - y)
+        if (dd < best) { best = dd; bj = j; bk = k; bu = u; cx2 = qx; cy2 = qy }
+      }
+      const dx = cx2 - x, dy = cy2 - y
+      ax[i] += dx * CS; ay[i] += dy * CS
+      A.px[i] += (ax[i] - A.px[i]) * 0.06; A.py[i] += (ay[i] - A.py[i]) * 0.06
+      bx[bk] -= dx * CS * (1 - bu); by[bk] -= dy * CS * (1 - bu); bx[bj] -= dx * CS * bu; by[bj] -= dy * CS * bu
+      deep += Math.sqrt(best)
+    }
+    let dx = A.cmx - B.cmx, dy = A.cmy - B.cmy
+    const m = Math.min(deep * 0.03, A.s * (ghost ? 0.045 : 0.03))
+    if (A.homed && B.homed && A.home !== B.home) { dx = A.home > B.home ? m : -m; dy = 0 }
+    else { const l = Math.hypot(dx, dy); if (l < 1) { dx = m; dy = 0 } else { dx = dx / l * m; dy = dy / l * m } }
+    for (let i = 0; i < A.n; i++) { ax[i] += dx; ay[i] += dy; A.px[i] += dx; A.py[i] += dy }
+    for (let i = 0; i < B.n; i++) { bx[i] -= dx; by[i] -= dy; B.px[i] -= dx; B.py[i] -= dy }
+  }
+}
+
+
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "copy": {
+   "en": {
+    "docTitle": "Soft Set",
+    "eyebrow": "SPECIMEN Nº 12 · SOFT-SET",
+    "tag": "a jelly typeface · type to pour · pull a letter · slap the slab",
+    "cntL": "letters cast",
+    "hint": "type any letter · drag one to stretch · click the slab to jolt",
+    "stageLabel": "Soft-set jelly letters on a porcelain slab. Typing pours a letter, dragging stretches it, clicking the slab shakes it.",
+    "flavours": [
+     "yuzu",
+     "green apple",
+     "blueberry",
+     "pomegranate"
+    ],
+    "words": [
+     "WOBBLE",
+     "MELT",
+     "SODA",
+     "DRIP"
+    ],
+    "pourLabel": "cast a word:",
+    "joltLabel": "slap the slab"
+   }
+  }
+ }
+}
+const LANGQ = new URLSearchParams(location.search).get('lang') || 'en'
+const BRIEF = BRIEFS[LANGQ] || BRIEFS['zh-CN'] || BRIEFS.en || Object.values(BRIEFS)[0] || { copy: {} }
+const COPY = (BRIEF.copy && (BRIEF.copy[LANGQ] || BRIEF.copy.en || BRIEF.copy[Object.keys(BRIEF.copy)[0]])) || {}
+document.documentElement.lang = BRIEF.lang || LANGQ
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const bg = document.getElementById('bg'), fg = document.getElementById('fg')
+const bctx = bg.getContext('2d'), ctx = fg.getContext('2d')
+const cntEl = document.getElementById('cnt')
+let W = 0, H = 0, DPR = 1
+
+const world = new JellyWorld({ W: innerWidth, H: innerHeight, reduced: RM })
+let flavourMode = -1, seq = 0, calm = 0, shiverOn = true
+const AVAIL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ9'
+const PILL = ['#FFDE85', '#B4EFA0', '#A8C1FF', '#FFA6BC']
+
+/* copy — everything visible comes from the brief */
+const titleTxt = COPY.docTitle || 'Jelly Letters'
+document.title = titleTxt
+document.getElementById('eyebrow').textContent = COPY.eyebrow || ''
+{ const t = titleTxt.split(' '), h = document.getElementById('ttl')
+  h.innerHTML = t.length > 1 ? t.slice(0, -1).join(' ') + ' <i></i>' : '<i></i>'
+  h.querySelector('i').textContent = t[t.length - 1] }
+document.getElementById('tagline').textContent = COPY.tag || ''
+document.getElementById('cntL').textContent = COPY.cntL || ''
+document.getElementById('hint').textContent = COPY.hint || ''
+document.getElementById('pourLead').textContent = COPY.pourLabel || ''
+fg.setAttribute('aria-label', COPY.stageLabel || 'Jelly letters')
+document.getElementById('joltBtn').setAttribute('aria-label', COPY.joltLabel || 'shake the plate')
+
+const chipRail = document.getElementById('chips')
+;(COPY.flavours || ['lemon drop', 'sour apple', 'sea berry', 'clementine']).forEach((name, i) => {
+  const c = document.createElement('button')
+  c.className = 'chip'; c.dataset.f = i; c.title = name; c.setAttribute('aria-pressed', 'false')
+  c.style.background = `rgb(${FLAV[i][0]},${FLAV[i][1]},${FLAV[i][2]})`
+  chipRail.appendChild(c)
+})
+const sweets = document.getElementById('pills')
+;(COPY.words || ['JELLY']).forEach((w, i) => {
+  const b = document.createElement('button')
+  b.className = 'pill'; b.dataset.w = w; b.textContent = (COPY.wordLabels && COPY.wordLabels[i]) || w.toLowerCase()
+  b.style.background = PILL[i % PILL.length]
+  sweets.appendChild(b)
+  const s = document.createElement('span'); s.className = 'sep'; s.textContent = '›'; sweets.appendChild(s)
+})
+if (sweets.lastChild) sweets.removeChild(sweets.lastChild)
+
+/* ---------- backdrop: deep candy field, diagonal dot grid, plate ---------- */
+function measure() {
+  W = Math.max(280, innerWidth); H = Math.max(240, innerHeight)
+  DPR = Math.min(2, devicePixelRatio || 1)
+  for (const c of [bg, fg]) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR) }
+  bctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+  world.W = W; world.H = H; world.G = clamp(H * 3.4, 1800, 3300); world.floor = H - clamp(H * 0.14, 74, 118)
+  paintStage()
+}
+function paintStage() {
+  /* base: saturated candy field, darker toward the bottom-left corner */
+  const base = bctx.createLinearGradient(0, 0, W * 0.4, H)
+  base.addColorStop(0, '#FCF6E9'); base.addColorStop(0.55, '#F6ECDA'); base.addColorStop(1, '#EADCC4')
+  bctx.fillStyle = base; bctx.fillRect(0, 0, W, H)
+  /* diagonal dot field — dots grow toward the top-right lamp */
+  const gap = clamp(Math.min(W, H) / 11, 40, 88), d = Math.SQRT1_2, span = Math.ceil(Math.hypot(W, H) / gap) + 3
+  bctx.fillStyle = 'rgba(128,92,70,.15)'
+  bctx.beginPath()
+  for (let u = -span; u < span; u++) {
+    for (let v = -span; v < span; v++) {
+      const x = W * 0.5 + (u - v) * gap * d * 0.72, y = H * 0.5 + (u + v) * gap * d * 0.72
+      if (x < -gap || x > W + gap || y < -gap || y > H + gap) continue
+      let t = clamp((x / W) * 0.55 + (1 - y / H) * 0.62 - 0.18, 0, 1)
+      const r = gap * (0.05 + 0.38 * t * t)
+      bctx.moveTo(x + r, y); bctx.arc(x, y, r, 0, 6.2832)
+    }
+  }
+  bctx.fill()
+  /* pale pin-dots offset half a cell between the dark ones */
+  bctx.fillStyle = 'rgba(255,255,255,.6)'
+  bctx.beginPath()
+  for (let u = -span; u < span; u++) {
+    for (let v = -span; v < span; v++) {
+      const x = W * 0.5 + (u - v + 0.5) * gap * d * 0.72, y = H * 0.5 + (u + v + 0.5) * gap * d * 0.72
+      if (x < -gap || x > W + gap || y < -gap || y > H + gap) continue
+      let t = clamp((x / W) * 0.5 + (1 - y / H) * 0.5, 0, 1)
+      const r = gap * (0.03 + 0.13 * t)
+      bctx.moveTo(x + r, y); bctx.arc(x, y, r, 0, 6.2832)
+    }
+  }
+  bctx.fill()
+  /* warm light pooling in the top-right corner */
+  const lamp = bctx.createRadialGradient(W * 0.86, H * 0.1, 0, W * 0.86, H * 0.1, Math.max(W, H) * 0.75)
+  lamp.addColorStop(0, 'rgba(255,255,255,.6)'); lamp.addColorStop(0.55, 'rgba(255,255,255,.16)'); lamp.addColorStop(1, 'rgba(255,255,255,0)')
+  bctx.fillStyle = lamp; bctx.fillRect(0, 0, W, H)
+  /* the plate: a saucer of stacked ellipses hugging the floor line */
+  const cx = W / 2, ry = clamp(H * 0.034, 14, 34), cy = world.floor + ry * 0.4, rx = W / 2 - Math.max(10, W * 0.02)
+  const sau = (dy, kx, ky) => { bctx.beginPath(); bctx.ellipse(cx, cy + dy, rx * kx, ry * ky, 0, 0, 6.2832) }
+  sau(ry * 0.9, 0.94, 0.8); bctx.fillStyle = 'rgba(74,48,40,.24)'; bctx.fill()
+  sau(ry * 0.34, 1, 1); bctx.fillStyle = '#D8CBB4'; bctx.fill()
+  sau(0, 1, 1); bctx.fillStyle = '#FFFFFF'; bctx.fill()
+  sau(ry * 0.05, 0.93, 0.6); bctx.fillStyle = '#F3EDE2'; bctx.fill()
+  bctx.lineWidth = 1.5; bctx.strokeStyle = 'rgba(42,27,46,.22)'; bctx.stroke()
+  /* gloss crescents on the rim */
+  bctx.lineCap = 'round'; bctx.strokeStyle = 'rgba(255,255,255,.95)'; bctx.lineWidth = Math.max(2, ry * 0.16)
+  bctx.beginPath(); bctx.ellipse(cx, cy, rx * 0.965, ry * 0.8, 0, Math.PI * 0.62, Math.PI * 0.86); bctx.stroke()
+  bctx.strokeStyle = 'rgba(120,96,80,.22)'; bctx.lineWidth = Math.max(1.5, ry * 0.09)
+  bctx.beginPath(); bctx.ellipse(cx, cy, rx * 0.965, ry * 0.8, 0, Math.PI * 1.7, Math.PI * 1.88); bctx.stroke()
+  /* vignette to seat the stage */
+  const vig = bctx.createRadialGradient(W / 2, H * 0.46, Math.min(W, H) * 0.42, W / 2, H * 0.52, Math.max(W, H) * 0.82)
+  vig.addColorStop(0, 'rgba(122,86,62,0)'); vig.addColorStop(1, 'rgba(122,86,62,.3)')
+  bctx.fillStyle = vig; bctx.fillRect(0, 0, W, H)
+}
+measure(); addEventListener('resize', measure)
+
+/* ---------- pour a word ---------- */
+function pour(word) {
+  const up = word.toUpperCase().split('').filter(c => AVAIL.includes(c))
+  if (!up.length) return
+  /* the word is the hero: lay out each glyph by its real advance width so the
+   * row reads as one composed word spanning most of the frame */
+  const ws = up.map(ch => (compile(ch) || { w: 1 }).w)
+  const total = ws.reduce((a, w) => a + w, 0) + (up.length - 1) * 0.22
+  const s = clamp(Math.min((W * 0.86) / total, H * 0.44), 56, 320)
+  let x = W / 2 - (total * s) / 2
+  up.forEach((ch, i) => {
+    const slot = ws[i] * s, cx = x + slot / 2
+    setTimeout(() => {
+      const b = world.add(ch, cx, world.floor - s * 0.55 - (i % 2) * 10, s, (Math.random() - .5) * .3)
+      b.home = cx; b.fi = (flavourMode < 0 ? CYCLE[seq % CYCLE.length] : flavourMode); seq++
+      cntEl.textContent = world.bodies.length
+    }, i * (RM ? 40 : 130))
+    x += slot + s * 0.22
+  })
+}
+pour('WOBBLE')
+
+/* ---------- interaction ---------- */
+const grabs = new Map()
+function pick(x, y) {
+  let best = null, bd = 1e9
+  for (const b of world.bodies) {
+    if (x < b.minX - 8 || x > b.maxX + 8 || y < b.minY - 8 || y > b.maxY + 8) continue
+    const d = Math.hypot(x - b.cmx, y - b.cmy)
+    if (d < bd) { bd = d; best = b }
+  }
+  return bd < (best ? best.s * 1.2 : 0) ? best : null
+}
+function tableJolt(power = 1) {
+  for (const bb of world.bodies) {
+    const h = bb.s * (0.25 + Math.random() * 0.4) * power, v = Math.sqrt(2 * world.G * h)
+    bb.shove((Math.random() - .5) * v * 0.7, -v); bb.spin((Math.random() - .5) * 4)
+  }
+}
+const on = (el, ev, fn) => el.addEventListener(ev, fn)
+on(fg, 'pointerdown', e => {
+  const r = fg.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top
+  const b = pick(x, y)
+  if (b) { const gr = world.grab(b, x, y); grabs.set(e.pointerId, gr); fg.setPointerCapture(e.pointerId); fg.classList.add('grabbing') }
+  else tableJolt(0.6)
+})
+on(fg, 'pointermove', e => {
+  const gr = grabs.get(e.pointerId); if (!gr) return
+  const r = fg.getBoundingClientRect(); gr.x = e.clientX - r.left; gr.y = e.clientY - r.top; gr.moved = true
+})
+const drop = e => { const gr = grabs.get(e.pointerId); if (gr) { world.release(gr); grabs.delete(e.pointerId) } if (!grabs.size) fg.classList.remove('grabbing') }
+on(fg, 'pointerup', drop); on(fg, 'pointercancel', drop)
+document.getElementById('joltBtn').addEventListener('click', () => tableJolt(1))
+
+document.querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
+  const f = +c.dataset.f, on = c.getAttribute('aria-pressed') === 'true'
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', 'false'))
+  flavourMode = on ? -1 : f
+  if (!on) c.setAttribute('aria-pressed', 'true')
+}))
+document.querySelectorAll('.pill').forEach(c => c.addEventListener('click', () => pour(c.dataset.w)))
+on(window, 'keydown', e => {
+  if (e.key === ' ') { tableJolt(1); e.preventDefault(); return }
+  const ch = e.key.toUpperCase()
+  if (AVAIL.includes(ch)) {
+    const s = clamp(Math.min(W / 9, H * 0.28), 52, 190)
+    const b = world.add(ch, W * .3 + Math.random() * W * .4, -40, s, (Math.random() - .5) * .5)
+    b.homed = false; b.fi = (flavourMode < 0 ? CYCLE[seq % CYCLE.length] : flavourMode); seq++
+    cntEl.textContent = world.bodies.length
+  }
+})
+
+/* ---------- jelly renderer ----------
+ * Every layer below is derived each frame from the live point cloud:
+ * trace → smooth spline skin; normals → outward-facing light bands;
+ * bubbles/glints → ride the shape-match transform, so they deform too. */
+const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`
+const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]
+const WHITE = [255, 255, 255], PLUM = [58, 13, 51]
+
+/* per-point frame of the live outline, refreshed once per body per frame:
+ * spline handles (a sixth of the neighbour chord, Catmull-Rom style) for the
+ * skin, and unit outward normals from a wider chord for the light bands */
+function ringFrame(b) {
+  const { x, y, nx, ny } = b
+  const hx = b.hx || (b.hx = new Float32Array(b.n)), hy = b.hy || (b.hy = new Float32Array(b.n))
+  for (const ring of b.g.rings) {
+    const reach = ring.n >= 16 ? 2 : 1, wrap = d => ring.a + (d + ring.n) % ring.n
+    for (let k = 0; k < ring.n; k++) {
+      const me = ring.a + k, fwd = wrap(k + 1), back = wrap(k - 1)
+      hx[me] = (x[fwd] - x[back]) / 6; hy[me] = (y[fwd] - y[back]) / 6
+      const cx = x[wrap(k + reach)] - x[wrap(k - reach)], cy = y[wrap(k + reach)] - y[wrap(k - reach)]
+      const unit = 1 / (Math.hypot(cx, cy) || 1)
+      nx[me] = cy * unit; ny[me] = -cx * unit
+    }
+  }
+}
+/* skin path: one cubic per outline edge, handles taken from ringFrame */
+function trace(b) {
+  const { x, y, hx, hy } = b
+  ctx.beginPath()
+  for (const { a, n } of b.g.rings) {
+    ctx.moveTo(x[a], y[a])
+    for (let from = a, last = a + n - 1; from <= last; from++) {
+      const to = from === last ? a : from + 1
+      ctx.bezierCurveTo(x[from] + hx[from], y[from] + hy[from], x[to] - hx[to], y[to] - hy[to], x[to], y[to])
+    }
+    ctx.closePath()
+  }
+}
+/* smooth an offset polyline with quadratic midpoints, ending on its last point */
+function softLine(px, py, cnt, begin) {
+  if (begin) ctx.moveTo(px[0], py[0])
+  for (let j = 1; j < cnt - 1; j++) ctx.quadraticCurveTo(px[j], py[j], (px[j] + px[j + 1]) / 2, (py[j] + py[j + 1]) / 2)
+  ctx.lineTo(px[cnt - 1], py[cnt - 1])
+}
+/* a ribbon painted on the lit side of the outline. Each point gets a weight
+ * from how squarely its normal faces the light (0 below `lo`, 1 at `hi`);
+ * every run of lit points, padded by an unlit neighbour at each end, becomes
+ * a closed strip: an edge just inside the skin at depth d0, and a return edge
+ * that dips by up to `wid` where the weight peaks. Rebuilt per frame. */
+const RUN_CAP = 96
+const runIdx = new Int16Array(RUN_CAP), litW = new Float32Array(RUN_CAP)
+const edgeX = new Float32Array(RUN_CAP), edgeY = new Float32Array(RUN_CAP)
+function ribbon(b, cnt, d0, wid) {
+  const { x, y, nx, ny } = b
+  for (let j = 0; j < cnt; j++) { const i = runIdx[j]; edgeX[j] = x[i] - nx[i] * d0; edgeY[j] = y[i] - ny[i] * d0 }
+  softLine(edgeX, edgeY, cnt, true)
+  for (let j = 0; j < cnt; j++) {
+    const i = runIdx[cnt - 1 - j], w = litW[cnt - 1 - j], depth = d0 + wid * (1 - (1 - w) * (1 - w))
+    edgeX[j] = x[i] - nx[i] * depth; edgeY[j] = y[i] - ny[i] * depth
+  }
+  softLine(edgeX, edgeY, cnt, false)
+  ctx.closePath()
+}
+function sheen(b, Lx, Ly, lo, hi, d0, wid) {
+  const { nx, ny } = b, facing = i => (nx[i] * Lx + ny[i] * Ly - lo) / (hi - lo)
+  ctx.beginPath()
+  for (const ring of b.g.rings) {
+    /* start the walk at a point that faces away, so no run straddles the seam */
+    let dark = 0
+    while (dark < ring.n && facing(ring.a + dark) > 0) dark++
+    if (dark === ring.n) continue
+    let cnt = 0
+    for (let step = 1; step <= ring.n; step++) {
+      const i = ring.a + (dark + step) % ring.n, w = step < ring.n ? facing(i) : 0
+      if (w > 0) {
+        if (cnt === 0) { runIdx[0] = ring.a + (dark + step - 1) % ring.n; litW[0] = 0; cnt = 1 }
+        if (cnt < RUN_CAP - 2) { runIdx[cnt] = i; litW[cnt] = w < 1 ? w : 1; cnt++ }
+        continue
+      }
+      if (cnt === 0) continue
+      runIdx[cnt] = i; litW[cnt] = 0; cnt++
+      if (cnt >= 4) ribbon(b, cnt, d0, wid)
+      cnt = 0
+    }
+  }
+  ctx.fill()
+}
+/* horizontal span of the points pressing the plate, or null when airborne */
+function footprint(b, lim) {
+  let lo = Infinity, hi = -Infinity
+  b.y.forEach((v, i) => { if (v > lim) { lo = Math.min(lo, b.x[i]); hi = Math.max(hi, b.x[i]) } })
+  return hi > lo ? [lo, hi] : null
+}
+/* soft pool of flavour-coloured light the jelly casts on the plate (an
+ * elliptical radial gradient drawn through a squashed transform), plus a
+ * tight dark contact shadow right where it touches */
+function drawUnder(b, col) {
+  const plate = world.floor, s = b.s, lift = plate - b.maxY
+  const fade = Math.min(1, 1 - lift / (1.4 * s))
+  if (fade < 0.02 || b.minY > plate) return
+  const reach = 0.575 * (b.maxX - b.minX) + 0.1 * lift
+  const tint = mix(col, WHITE, 0.55)
+  ctx.setTransform(DPR, 0, 0, DPR * 0.16, DPR * ((b.minX + b.maxX) / 2 + 0.05 * s + 0.18 * lift), DPR * (plate + 4))
+  const pool = ctx.createRadialGradient(0, 0, 0, 0, 0, reach)
+  for (const [at, k] of [[0, 0.8], [0.55, 0.4], [1, 0]]) pool.addColorStop(at, rgba(tint, k * fade))
+  ctx.fillStyle = pool
+  ctx.beginPath(); ctx.arc(0, 0, reach, 0, TAU); ctx.fill()
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0)
+  const foot = footprint(b, plate - 0.05 * s)
+  if (!foot) return
+  ctx.fillStyle = rgba(PLUM, 0.3)
+  ctx.beginPath()
+  ctx.ellipse((foot[0] + foot[1]) / 2, plate + 2, (foot[1] - foot[0]) / 2 + 0.03 * s, Math.max(2.4, 0.02 * s), 0, 0, TAU)
+  ctx.fill()
+}
+/* trapped bubbles: blend the four anchor points, then carry the bubble's
+ * offset from their rest-shape blend through the body's shape-match transform */
+function drawBubbles(b) {
+  const { g, s, x, y } = b
+  ctx.lineWidth = Math.max(1, s * 0.008)
+  for (const bub of g.bubbles) {
+    let ax = 0, ay = 0, rx = 0, ry = 0
+    bub.idx.forEach((i, k) => { const w = bub.ws[k]; ax += w * x[i]; ay += w * y[i]; rx += w * g.qx[i]; ry += w * g.qy[i] })
+    const ox = bub.x - rx, oy = bub.y - ry
+    const cx = ax + b.t00 * ox + b.t01 * oy, cy = ay + b.t10 * ox + b.t11 * oy
+    const rad = Math.max(1.6, bub.r * s)
+    ctx.beginPath(); ctx.arc(cx, cy, rad, 0, TAU)
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.fill()
+    ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke()
+    ctx.beginPath(); ctx.arc(cx - 0.32 * rad, cy - 0.32 * rad, 0.26 * rad, 0, TAU)
+    ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill()
+  }
+}
+/* boundary sparkles: tiny ellipses set just inside the rim, long axis along it */
+function drawGlints(b) {
+  const { s, nx, ny } = b
+  ctx.fillStyle = 'rgba(255,255,255,.9)'
+  for (const spot of b.g.glints) {
+    const i = spot.i, inset = spot.d * s, minor = spot.r * s
+    ctx.beginPath()
+    ctx.ellipse(b.x[i] - nx[i] * inset, b.y[i] - ny[i] * inset, minor * spot.e, minor, Math.atan2(-nx[i], ny[i]), 0, TAU)
+    ctx.fill()
+  }
+}
+/* jelly layers, bottom to top: tinted skin fill → (clipped to the skin)
+ * two-tone inner rim, lower-right bounce light, upper-left specular band and
+ * hot core, bubbles, sparkles → dark outline for separation */
+const SHEENS = [
+  { tone: 'bounce', L: [0.5, 0.86], lo: 0.25, hi: 0.9, d0: 0.03, wid: 0.09 },
+  { tone: 'rgba(255,255,255,.3)', L: [-0.62, -0.78], lo: 0.1, hi: 0.85, d0: 0.03, wid: 0.16 },
+  { tone: 'rgba(255,255,255,.85)', L: [-0.62, -0.78], lo: 0.36, hi: 0.97, d0: 0.05, wid: 0.06 },
+]
+function drawBody(b) {
+  const s = b.s, f = flavourMode < 0 ? b.fi : flavourMode, col = FLAV[f], deep = DEEP[f]
+  ringFrame(b)
+  trace(b)
+  const body = ctx.createLinearGradient(0, b.minY, 0, b.maxY)
+  body.addColorStop(0, rgba(mix(col, WHITE, 0.3), 0.85))
+  body.addColorStop(0.5, rgba(col, 0.88))
+  body.addColorStop(1, rgba(mix(col, deep, 0.34), 0.92))
+  ctx.fillStyle = body; ctx.fill('evenodd')
+  ctx.save(); ctx.clip('evenodd')
+  ctx.lineJoin = 'round'
+  for (const [tone, width] of [[rgba(deep, 0.22), 0.2], [rgba(mix(deep, PLUM, 0.3), 0.5), 0.07]]) { ctx.strokeStyle = tone; ctx.lineWidth = s * width; ctx.stroke() }
+  for (const band of SHEENS) {
+    ctx.fillStyle = band.tone === 'bounce' ? rgba(mix(col, WHITE, 0.75), 0.5) : band.tone
+    sheen(b, band.L[0], band.L[1], band.lo, band.hi, band.d0 * s, band.wid * s)
+  }
+  drawBubbles(b)
+  drawGlints(b)
+  ctx.restore()
+  trace(b)
+  ctx.strokeStyle = rgba(mix(deep, PLUM, 0.55), 0.5)
+  ctx.lineWidth = Math.max(1.2, s * 0.011)
+  ctx.stroke()
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H)
+  for (const b of world.bodies) drawUnder(b, FLAV[flavourMode < 0 ? b.fi : flavourMode])
+  let top = null
+  for (const b of world.bodies) { if (b.grabs) top = b; else drawBody(b) }
+  if (top) drawBody(top)
+}
+
+/* ---------- loop ----------
+ * Calm-time trembling: settled jelly is never truly still. Once the world
+ * has been quiet for a beat, each resting body gets a faint periodic
+ * shiver — a tiny alternating shove through the public API, so the membrane
+ * keeps visibly breathing between pokes. */
+let last = performance.now(), acc = 0, shiverT = 0
+function advance(dt) {
+  acc += dt
+  while (acc >= 1 / 120) { world.step(); acc -= 1 / 120 }
+  if (!RM && shiverOn) {
+    let still = true
+    for (const b of world.bodies) {
+      let e = 0
+      for (let i = 0; i < b.n; i++) e += Math.abs(b.x[i] - b.px[i]) + Math.abs(b.y[i] - b.py[i])
+      if (e / b.n > b.s * 0.004) { still = false; break }
+    }
+    calm = still ? calm + dt : 0
+    shiverT += dt
+    if (calm > 0.6 && shiverT > 0.34) {
+      shiverT = 0
+      for (const b of world.bodies) {
+        if (b.grabs) continue
+        const a = Math.sin(b.ph + world.clock * 2.1)
+        b.shove(b.s * 4 * a, -b.s * 3.4)
+        b.spin(Math.sin(b.ph * 1.3) * 0.22)
+      }
+    }
+  }
+  draw()
+}
+function frame(now) {
+  let dt = Math.min(.05, (now - last) / 1000); last = now
+  advance(dt)
+  requestAnimationFrame(frame)
+}
+
+/* ---------- test hooks + capture contract ---------- */
+const CAPTURING = new URLSearchParams(location.search).has('capture')
+window.__errs = window.__errs || []
+addEventListener('error', e => window.__errs.push(String(e.message)))
+let lastPour = -10
+window.__scene = {
+  world,
+  slug: 'jelly-alphabet-soft',
+  state: () => ({ n: world.bodies.length, clock: world.clock, floor: world.floor }),
+  step: (n = 1, dt = 1 / 60) => { for (let i = 0; i < n; i++) advance(dt) },
+  // deterministic capture contract used by the Lab cover recorder
+  ready: true,
+  cover: { fps: 24, frames: 288, posterAt: 6 },
+  script: (t) => {
+    // pour a word, then every ~3 s jolt the plate so the jellies keep wobbling
+    if (t - lastPour > 3 && t > 1.2) { lastPour = t; tableJolt(0.9) }
+  },
+  inspect: () => ({ errors: window.__errs.length }),
+  body: i => { const b = world.bodies[i]; return b ? { ch: b.ch, cmx: b.cmx, cmy: b.cmy, minY: b.minY, maxY: b.maxY, minX: b.minX, maxX: b.maxX, s: b.s, age: b.age, n: b.n, homed: b.homed } : null },
+  pour: w => pour(w),
+  drop: ch => { const s = 90; const b = world.add(ch, world.W * .5, -40, s, 0); b.homed = false; return world.bodies.length - 1 },
+  stretch: (i, dx) => { const b = world.bodies[i]; if (!b) return; /* grab the rightmost point region so the pull actually stretches */ let bi = 0, bx = -1e9; for (let k = 0; k < b.n; k++) if (b.x[k] > bx) { bx = b.x[k]; bi = k } const gr = world.grab(b, b.x[bi], b.y[bi]); gr.x = b.x[bi] + dx; gr.moved = true; return gr },
+  deform: i => { const b = world.bodies[i]; if (!b) return 0; /* mean distance of points from their shape-matched target */ let e = 0; for (let k = 0; k < b.n; k++) { const ux = b.g.qx[k], uy = b.g.qy[k]; e += Math.hypot(b.cmx + b.t00 * ux + b.t01 * uy - b.x[k], b.cmy + b.t10 * ux + b.t11 * uy - b.y[k]) } return e / b.n },
+  shove: (i, vx, vy) => world.bodies[i] && world.bodies[i].shove(vx, vy),
+  /* test seams: park every body (stop the word field) and gate the idle
+   * shiver, so single-body measurements aren't disturbed by neighbours
+   * or by the live loop's calm-time trembling */
+  clear: () => { world.bodies.length = 0; for (const gr of grabs.values()) world.release(gr); grabs.clear(); cntEl.textContent = '0' },
+  shiver: on => { shiverOn = on },
+}
+if (!CAPTURING) requestAnimationFrame(frame)
+</script>
+</body>
+</html>

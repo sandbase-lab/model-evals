@@ -1,0 +1,10 @@
+{
+ "skill": "koi-basin",
+ "title": "Koi Basin",
+ "model": "claude-opus-5.5",
+ "entry": "index.html",
+ "minutes": 15.0,
+ "cost_is_estimate": true,
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/koi-basin"
+}

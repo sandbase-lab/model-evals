@@ -1,0 +1,18 @@
+{
+ "skill": "meadow-isle",
+ "title": "3D Interactive Garden Islands",
+ "category": "games",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 24.8,
+ "cost_usd": 0.4668,
+ "tokens": {
+  "input": 3733116,
+  "cached_input": 3695356,
+  "output": 81231,
+  "reasoning": 44835
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/games/meadow-isle"
+}

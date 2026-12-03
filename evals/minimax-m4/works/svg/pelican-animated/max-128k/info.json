@@ -1,0 +1,17 @@
+{
+ "task": "pelican-animated",
+ "category": "svg",
+ "variant": "max-128k",
+ "reasoning_effort": "max",
+ "max_tokens": 131072,
+ "prompt": "Generate an animated SVG of a pelican riding a bicycle.\nRequirements:\n- Use viewBox=\"0 0 800 600\" with a simple background.\n- Both wheels spin, and the legs move in a pedaling motion that matches the wheels.\n- The rider must sit on the seat with its feet on the pedals and its hands or wings on the handlebars.\n- Use CSS or SMIL animation only, no JavaScript. The animation loops seamlessly.\nReturn only the SVG code, starting with <svg and ending with </svg>.",
+ "entry": "drawing.svg",
+ "minutes": 16.4,
+ "cost_usd": 0.3356,
+ "tokens": {
+  "input": 308,
+  "cached_input": null,
+  "output": 108179,
+  "reasoning": 98874
+ }
+}

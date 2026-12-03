@@ -1,0 +1,14 @@
+{
+ "task": "web-dashboard",
+ "model": "claude-opus-5.5",
+ "category": "webdev",
+ "entry": "index.html",
+ "minutes": 7.8,
+ "cost_usd": 0.9768,
+ "tokens": {
+  "input": 2578,
+  "cached_input": null,
+  "output": 38558,
+  "reasoning": 0
+ }
+}

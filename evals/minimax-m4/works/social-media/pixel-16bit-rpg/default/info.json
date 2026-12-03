@@ -1,0 +1,18 @@
+{
+ "skill": "pixel-16bit-rpg",
+ "title": "16-bit Pixel RPG",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 27.9,
+ "cost_usd": 0.6585,
+ "tokens": {
+  "input": 6095897,
+  "cached_input": 6026904,
+  "output": 97396,
+  "reasoning": 78966
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/pixel-16bit-rpg"
+}

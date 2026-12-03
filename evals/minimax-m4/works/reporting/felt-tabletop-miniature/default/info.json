@@ -1,0 +1,18 @@
+{
+ "skill": "felt-tabletop-miniature",
+ "title": "Felt Tabletop Miniature",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "build/index.html",
+ "minutes": 32.8,
+ "cost_usd": 0.4242,
+ "tokens": {
+  "input": 4057060,
+  "cached_input": 4005156,
+  "output": 58850,
+  "reasoning": 41308
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/felt-tabletop-miniature"
+}

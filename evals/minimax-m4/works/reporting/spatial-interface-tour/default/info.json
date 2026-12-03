@@ -1,0 +1,17 @@
+{
+ "skill": "spatial-interface-tour",
+ "title": "Spatial Interface Tour",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 26.4,
+ "cost_usd": 0.684,
+ "tokens": {
+  "input": 6979295,
+  "cached_input": 6893452,
+  "output": 87299,
+  "reasoning": 61659
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/spatial-interface-tour"
+}

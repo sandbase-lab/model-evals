@@ -1,0 +1,18 @@
+{
+ "skill": "iron-filings-desk",
+ "title": "Iron Filings Desk",
+ "category": "education",
+ "variant": "max",
+ "reasoning_effort": "max",
+ "entry": "index.html",
+ "minutes": 26.5,
+ "cost_usd": 0.4345,
+ "tokens": {
+  "input": 4294237,
+  "cached_input": 4236228,
+  "output": 56851,
+  "reasoning": 40127
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/iron-filings-desk"
+}

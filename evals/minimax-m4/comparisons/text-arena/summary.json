@@ -1,0 +1,9 @@
+{
+ "prompts": 10,
+ "judge": "openai/gpt-6.2-sol",
+ "wins": {
+  "minimax-m4": "23/40",
+  "claude-opus-5.5": "31/40",
+  "gemini-4-argon": "6/40"
+ }
+}

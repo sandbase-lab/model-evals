@@ -1,0 +1,18 @@
+{
+ "skill": "notch-widget-bloom",
+ "title": "Notch Widget Bloom",
+ "category": "product-marketing",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 19.1,
+ "cost_usd": 0.3348,
+ "tokens": {
+  "input": 2946170,
+  "cached_input": 2895796,
+  "output": 48297,
+  "reasoning": 33041
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/notch-widget-bloom"
+}

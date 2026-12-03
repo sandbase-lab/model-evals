@@ -1,0 +1,4322 @@
+[
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-static",
+  "category": "svg",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 6.8,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-animated",
+  "category": "svg",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 7.9,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "otter-balloon",
+  "category": "svg",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 7.8,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "octopus-dj",
+  "category": "svg",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 8.2,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "accelerating-microgames",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 51.6,
+  "cost_usd": 0.3236,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "agent-hub",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "airy-flight-booking",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "alpine-travel-agency",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "amber-scrapbook-suite",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "archival-pan-zoom",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 32.3,
+  "cost_usd": 0.4155,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ascii-pulse",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ashstage-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.9,
+  "cost_usd": 0.5153,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ateliergrain-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.1,
+  "cost_usd": 0.4312,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "attractor-plate-book",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.3,
+  "cost_usd": 0.3677,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "axis-layer-teardown",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 51.0,
+  "cost_usd": 0.7538,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "axonometric-diagram",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 47.0,
+  "cost_usd": 1.3925,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "backlit-shadowbox-layers",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.6,
+  "cost_usd": 0.3101,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "backrooms-vhs-walk",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 39.1,
+  "cost_usd": 0.6581,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "beam-reach",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.6,
+  "cost_usd": 0.2703,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "benefit-card-sequence",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.4,
+  "cost_usd": 0.6169,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "bioluminescent-deep-sea",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.4,
+  "cost_usd": 0.2514,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "blockline-venture-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 11.1,
+  "cost_usd": 0.2469,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "brass-fastener-puppets",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 18.7,
+  "cost_usd": 0.2174,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "broadsheet-wire-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.8,
+  "cost_usd": 0.5941,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "brush-wipe-reveal",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "bubble-scatter-timescrub",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 12.7,
+  "cost_usd": 0.2596,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "burin-plate-engrave",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.1,
+  "cost_usd": 0.4184,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "byzantine-mosaic",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 6.9,
+  "cost_usd": 0.1293,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cadence-marketing",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cam-mechanism-iso",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 72.7,
+  "cost_usd": 0.5308,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "candlestick-chart-build",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 12.0,
+  "cost_usd": 0.2464,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "catalog-bloom-slides",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 17.1,
+  "cost_usd": 0.6058,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cd-case",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cel-anime-80s-reel",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 32.8,
+  "cost_usd": 0.6325,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cell-grid-story",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.6,
+  "cost_usd": 0.2643,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "chrome-blob-spit-type",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.0,
+  "cost_usd": 0.2937,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "city-map-poster",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 8.7,
+  "cost_usd": 0.0896,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "civ-hex",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.3,
+  "cost_usd": 0.2967,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "claim-orbit",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "claybud-toybox-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.7,
+  "cost_usd": 0.5662,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "clipping-dossier",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 37.1,
+  "cost_usd": 0.5895,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cloud-jet-travel",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "clover-circuit",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 59.3,
+  "cost_usd": 0.3779,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "coastal-cycle",
+  "category": "illustration",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.3,
+  "cost_usd": 0.3105,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cobalt-ledger-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 11.8,
+  "cost_usd": 0.1554,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cobalt-serif-freelancer-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.9,
+  "cost_usd": 0.5232,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "coinhaven-crypto",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.6,
+  "cost_usd": 0.9462,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "collatz-kelp-forest",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.9,
+  "cost_usd": 0.2395,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "colorway-campaign-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.0,
+  "cost_usd": 0.7345,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "concept-transformation-film",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.3,
+  "cost_usd": 0.6679,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "conch-cabinet",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.6,
+  "cost_usd": 0.2478,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "confetti-club-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.8,
+  "cost_usd": 0.5739,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "confetti-marketing",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 8.6,
+  "cost_usd": 0.1882,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "connected-technique-reel",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.0,
+  "cost_usd": 0.4468,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "contexa-cms",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.7,
+  "cost_usd": 0.9179,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "copperline-press-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cover-loop-gif",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 9.8,
+  "cost_usd": 0.1652,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "crane-stack",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.6,
+  "cost_usd": 0.2962,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "crate-courier",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 32.5,
+  "cost_usd": 0.4635,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "crayon-storybook-boil",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.8,
+  "cost_usd": 0.3789,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "credit-cutout-titles",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.1,
+  "cost_usd": 0.5492,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cross-stitch-sampler",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 37.1,
+  "cost_usd": 0.4122,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "crosswind-isles",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.3,
+  "cost_usd": 0.4449,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "crt-terminal-boot",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.7,
+  "cost_usd": 0.3054,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cursor-workflow-film",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 87.3,
+  "cost_usd": 0.6962,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cutout-ledger-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 3.8,
+  "cost_usd": 0.0093,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cyanotype-draft-machine",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 46.8,
+  "cost_usd": 0.7596,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "dark-math-proof",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 23.6,
+  "cost_usd": 0.5269,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "daylight-ledger",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.2,
+  "cost_usd": 0.476,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "deduce-mine",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.4,
+  "cost_usd": 0.3332,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "dino-nursery",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.3,
+  "cost_usd": 0.5123,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "dither-term-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.9,
+  "cost_usd": 0.4047,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "doc-to-drawn-diagram",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.9,
+  "cost_usd": 0.4574,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "document-collage-story",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 32.0,
+  "cost_usd": 0.526,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "dojo-octave",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.8,
+  "cost_usd": 0.3615,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "doodle-developer-portfolio",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.8,
+  "cost_usd": 0.99,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "dotted-globe-routes",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.5,
+  "cost_usd": 0.1855,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drawloom-cloth",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 12.5,
+  "cost_usd": 0.205,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drawn-reasoning-board",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.8,
+  "cost_usd": 0.5572,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "driftline-cove",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drum-seismograph",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.4,
+  "cost_usd": 0.3795,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "duskline-watch",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ebru-paper-marbling",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.7,
+  "cost_usd": 0.18,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "editorial-ink",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "editorial-personal-brand",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ember-billboard-slides",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.4,
+  "cost_usd": 0.4353,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ember-drift",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 39.9,
+  "cost_usd": 0.3904,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "emerald-review-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.8,
+  "cost_usd": 0.9128,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "epicycle-studio",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.2,
+  "cost_usd": 0.4394,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "evidence-chart-story",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.4,
+  "cost_usd": 0.4129,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "facet-shard-logo-assemble",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.8,
+  "cost_usd": 0.2677,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "felt-solitaire",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.6,
+  "cost_usd": 0.6261,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "felt-tabletop-miniature",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 32.8,
+  "cost_usd": 0.4242,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "field-lines",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.5,
+  "cost_usd": 0.455,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "film-street",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 109.0,
+  "cost_usd": 0.771,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "finora-banking",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.6,
+  "cost_usd": 0.6551,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "forest-quarterly-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.9,
+  "cost_usd": 0.6324,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "frosted-glass-explode",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.3758,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "fuego-cards",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 11.8,
+  "cost_usd": 0.2864,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "fur-plushie",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 41.7,
+  "cost_usd": 0.5698,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gale-wren-parasols",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.1,
+  "cost_usd": 0.2958,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gilt-briefing-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 21.1,
+  "cost_usd": 0.4944,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "glass-orb-cursor",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.5,
+  "cost_usd": 0.2427,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "glasshouse-garden-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.3,
+  "cost_usd": 0.3752,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "glide-gates",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.9,
+  "cost_usd": 0.2805,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "glowfield-studio-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.5,
+  "cost_usd": 0.4022,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "grainpress-cafe-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.7,
+  "cost_usd": 0.4993,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "grave-rite",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.7,
+  "cost_usd": 0.328,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gridpaper-beverage-brand-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 46.7,
+  "cost_usd": 1.3003,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gridterm-site",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.2,
+  "cost_usd": 0.5324,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "guild-ladder",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 195.1,
+  "cost_usd": 0.5175,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "halftone-reel",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "harbor-saas-suite",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 70.5,
+  "cost_usd": 1.1104,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "harbour-gazette",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.4,
+  "cost_usd": 0.2143,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "hardink-press-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 234.1,
+  "cost_usd": 0.4902,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "harvest-map",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.3949,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "headline-motion",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.0,
+  "cost_usd": 0.3065,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "hopper-cross",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 34.4,
+  "cost_usd": 0.5264,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "horti-console",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.4,
+  "cost_usd": 0.2759,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "house-inspection-cutaway",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 8.3,
+  "cost_usd": 0.1696,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ice-shatter-orbit",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 175.8,
+  "cost_usd": 0.196,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "illustrated-scale-journey",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 41.0,
+  "cost_usd": 0.9428,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "indigo-ledger",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.8,
+  "cost_usd": 0.9,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ink-fluid-trail",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 48.0,
+  "cost_usd": 0.4431,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ink-river",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 40.4,
+  "cost_usd": 0.315,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "inkwalk-community-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.6,
+  "cost_usd": 0.3027,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "iron-filings-desk",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.6,
+  "cost_usd": 0.3552,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "iso-borough",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 58.3,
+  "cost_usd": 0.3026,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "isometric-stack-build",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 21.6,
+  "cost_usd": 0.463,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "jelly-alphabet-soft",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 110.6,
+  "cost_usd": 0.3008,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "jetpack-ridge",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.9,
+  "cost_usd": 0.4083,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "kestrelwick-tally",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 23.3,
+  "cost_usd": 0.3796,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "koi-basin",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 8.3,
+  "cost_usd": 0.2584,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamina-folio",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.6,
+  "cost_usd": 0.471,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamp-lit-hide-puppets",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 31.1,
+  "cost_usd": 0.3225,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "landing-page-system",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 19.1,
+  "cost_usd": 0.381,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lattebench-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.8,
+  "cost_usd": 0.3938,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "leaflettery-books-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 223.1,
+  "cost_usd": 0.7085,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ledgerpress-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.1,
+  "cost_usd": 0.4203,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "letter-beat",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "light-painting",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 28.5,
+  "cost_usd": 0.3162,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lime-frame-designer-portfolio",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.9,
+  "cost_usd": 0.5717,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "limited-toon-classroom",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.2,
+  "cost_usd": 0.3772,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lineart-stage-story",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 2.6,
+  "cost_usd": 0.0036,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "linked-shape-morph",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 76.3,
+  "cost_usd": 0.4247,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "linkedin-inbox-triage",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.2,
+  "cost_usd": 0.2984,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "linkedin-recommendation-writer",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 11.3,
+  "cost_usd": 0.1473,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "linkedin-style-check",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 9.6,
+  "cost_usd": 0.2055,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "litho-wafer-reel",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 28.5,
+  "cost_usd": 0.4387,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "live-architecture-panel",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.3,
+  "cost_usd": 0.4192,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "living-screencast-mascot",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.7,
+  "cost_usd": 0.6831,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "living-scroll",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.5,
+  "cost_usd": 0.328,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "log-rule",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.0,
+  "cost_usd": 0.3431,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "loupe-lighttable-dive",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 87.4,
+  "cost_usd": 0.3702,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lowpoly-island-grow",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 3.7,
+  "cost_usd": 0.0389,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lumen-agency",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.9,
+  "cost_usd": 0.9244,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lyric-pv",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.5,
+  "cost_usd": 0.4052,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "magnet-briefing-wall",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 8.7,
+  "cost_usd": 0.1178,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "magnetic-lattice-hero",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.0,
+  "cost_usd": 0.2695,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "map-route-zoom",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 11.3,
+  "cost_usd": 0.078,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "marker-doodle-brand-studio",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.7,
+  "cost_usd": 0.7639,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "menu-flood",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "microscope-zoom-dive",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 44.0,
+  "cost_usd": 0.7008,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "milestone-track",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.2,
+  "cost_usd": 0.3296,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "miniature-city-timelapse",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 21.2,
+  "cost_usd": 0.2981,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mint-noir-saas-site",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 35.2,
+  "cost_usd": 0.9369,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mirror-wedge-tumbler",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 70.7,
+  "cost_usd": 0.3324,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "misty-valley-journey",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.6,
+  "cost_usd": 0.2846,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "modular-signal-motion",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.7,
+  "cost_usd": 0.8061,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "molten-glass",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mothmark-ledger-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.0,
+  "cost_usd": 0.5507,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mykonos-isle",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.1,
+  "cost_usd": 0.7343,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "nail-thread-string-art",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 45.0,
+  "cost_usd": 0.5843,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "neon-street-title",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 181.3,
+  "cost_usd": 0.1179,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "newsreel-card-explainer",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.1,
+  "cost_usd": 0.3907,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "notch-widget-bloom",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.1,
+  "cost_usd": 0.3348,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "one-time-bundle",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.5,
+  "cost_usd": 0.2771,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "onion-skin-principles",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.7,
+  "cost_usd": 0.5315,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "opsdeck-admin-kit",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.0,
+  "cost_usd": 0.4228,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "orbital-atlas",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.0,
+  "cost_usd": 0.2821,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "orbital-launch-film",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 43.8,
+  "cost_usd": 0.5921,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "painterly-stroke-film",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 190.8,
+  "cost_usd": 0.3834,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "palette-pop",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "paper-texture-resume-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.1,
+  "cost_usd": 0.7297,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "particle-morph-scroll",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 31.9,
+  "cost_usd": 0.432,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pastoral-wind-watercolor",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 11.0,
+  "cost_usd": 0.1304,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "peachwin-club-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.9,
+  "cost_usd": 0.4878,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pencil-chart-annotate",
+  "category": "research",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.8,
+  "cost_usd": 0.5263,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pendulum-choir",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 11.5,
+  "cost_usd": 0.1942,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "persistent-board-short",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 279.6,
+  "cost_usd": 0.2752,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "phosphor-glyph-crt",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 3.8,
+  "cost_usd": 0.023,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "photo-mask-montage",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 3.7,
+  "cost_usd": 0.0245,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "photon-forge",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pictogram-grid-flashcards",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.0,
+  "cost_usd": 0.279,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pinscreen-relief",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 35.3,
+  "cost_usd": 0.4769,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-16bit-rpg",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.9,
+  "cost_usd": 0.6585,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-city-drive",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.5,
+  "cost_usd": 0.2702,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-iso-city",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 47.5,
+  "cost_usd": 0.5546,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-neon-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 12.3,
+  "cost_usd": 0.4331,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pointcloud-scan-condense",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 112.8,
+  "cost_usd": 0.8927,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "popup-book-fold",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 37.4,
+  "cost_usd": 0.5883,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "printed-strand-curtain",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 153.8,
+  "cost_usd": 0.3488,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "procedural-fish-swim",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 29.9,
+  "cost_usd": 0.535,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "procedural-terrain-flythrough",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 49.6,
+  "cost_usd": 0.4748,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "process-flow-film",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.4,
+  "cost_usd": 0.4917,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "projected-intertitle-reel",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 28.9,
+  "cost_usd": 0.294,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "publish-everywhere",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 34.9,
+  "cost_usd": 0.7747,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pulse-ledger-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 25.2,
+  "cost_usd": 0.7098,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "quartz-saas",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.3,
+  "cost_usd": 0.747,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "raked-gravel-court",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.6,
+  "cost_usd": 0.2784,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "redtilt-manifesto-slides",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 12.0,
+  "cost_usd": 0.3856,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "refractive-control-motion",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 6.9,
+  "cost_usd": 0.0781,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "research-project-homepage",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.4,
+  "cost_usd": 0.5263,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rhythm-lane-judgement",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 14.7,
+  "cost_usd": 0.2692,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rhythmic-type-film",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.2,
+  "cost_usd": 0.5267,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ribbon-apsara-mural",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.3,
+  "cost_usd": 0.257,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ribbon-sculpture-scroll",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 31.0,
+  "cost_usd": 0.4336,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rose-glazing",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 186.0,
+  "cost_usd": 0.2179,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "route-trace-map",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 12.0,
+  "cost_usd": 0.2273,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "royal-blue-pet-store",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.4,
+  "cost_usd": 0.5483,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rpg-dialogue-story",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.6,
+  "cost_usd": 0.5352,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rubber-hose-mascot",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.1,
+  "cost_usd": 0.424,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "runway-routes",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.0,
+  "cost_usd": 0.6255,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sage-sneaker-store",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 35.5,
+  "cost_usd": 0.7704,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sandpile-folio",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.0,
+  "cost_usd": 0.2806,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "scattered-cards-magazine",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 23.5,
+  "cost_usd": 0.5516,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "scrapbook-resume-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.7,
+  "cost_usd": 0.8915,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "screen-tunnel",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "self-planning-calendar",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.6,
+  "cost_usd": 0.5248,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "silhouette-papercut-walk",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.2,
+  "cost_usd": 0.3076,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "silver-robot-product-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 36.7,
+  "cost_usd": 0.7934,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sketchnote-pricing",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.1,
+  "cost_usd": 0.354,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "skyline-developer-journal",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "slate-admin-console",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.8,
+  "cost_usd": 0.5044,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "slate-lichen",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 13.9,
+  "cost_usd": 0.3304,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "snow-bridge",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.6,
+  "cost_usd": 0.1635,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "softdesk-studio-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.4965,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "spatial-interface-tour",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.4,
+  "cost_usd": 0.684,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "speaker-overlay-package",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 43.2,
+  "cost_usd": 0.4467,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "spider-cursor",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 15.0,
+  "cost_usd": 0.2821,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "split-flap-board",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 75.9,
+  "cost_usd": 0.2659,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "split-frame-portfolio",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 27.9,
+  "cost_usd": 0.7794,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sprite-diorama-tiltshift",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 41.6,
+  "cost_usd": 0.4997,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "starburst-fair-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.1,
+  "cost_usd": 0.7355,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "starfield-observatory-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.7,
+  "cost_usd": 0.7366,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "starling-marsh",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 11.2,
+  "cost_usd": 0.2638,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "step-print-light-trails",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.9,
+  "cost_usd": 0.3742,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sticker-gifting-app",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 38.2,
+  "cost_usd": 0.7152,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "stickerexpo-hall-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 2.8,
+  "cost_usd": 0.0715,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "storybook-press-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.1,
+  "cost_usd": 0.5597,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "stud-brick-stopmotion",
+  "category": "motion",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 14.6,
+  "cost_usd": 0.2582,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "style-flip-board",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "suminagashi-tray",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.2,
+  "cost_usd": 0.3396,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "sunbaked-craft-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.4,
+  "cost_usd": 0.4683,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "surface-relay",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "swish-shots",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.4,
+  "cost_usd": 0.469,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "swiss-grid-snap",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 22.3,
+  "cost_usd": 0.5792,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "symmetric-dollhouse-whip",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.1,
+  "cost_usd": 0.3913,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "synth-clash",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.9,
+  "cost_usd": 0.5029,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "synthwave-outrun-drive",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.7,
+  "cost_usd": 0.4302,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "tarot-card",
+  "category": "branding",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 39.6,
+  "cost_usd": 0.5652,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "taskmuse-ai",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.6,
+  "cost_usd": 0.7313,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "thread-maze",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.5,
+  "cost_usd": 0.266,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "threejs-character-motion",
+  "category": "games",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 20.9,
+  "cost_usd": 0.3947,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "token-film",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "triband-gazette-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 3.9,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "triform-school-site",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 185.2,
+  "cost_usd": 0.4372,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ui-finishes",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.8,
+  "cost_usd": 0.3713,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "ulam-folio",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.5,
+  "cost_usd": 0.266,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "vaultic-fintech",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 30.8,
+  "cost_usd": 0.7195,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "velvet-script-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 15.2,
+  "cost_usd": 0.281,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "velvetline-estate-site",
+  "category": "web-design",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.8,
+  "cost_usd": 0.4334,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "void-tiles",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 283.4,
+  "cost_usd": 0.3451,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "volt-brief-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 24.5,
+  "cost_usd": 0.5295,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "voxel-paddock",
+  "category": "education",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 51.9,
+  "cost_usd": 0.3262,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "warp-verbs",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "wave-cuboid-carousel",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.8,
+  "cost_usd": 0.3764,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "waveform-audiogram",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.3,
+  "cost_usd": 0.2452,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "waver-poster-slides",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.6,
+  "cost_usd": 0.4414,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "wechat-article-format",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 26.1,
+  "cost_usd": 0.218,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "wheat-before-rain",
+  "category": "education",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 16.7,
+  "cost_usd": 0.1637,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "window-papercut-light",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.1,
+  "cost_usd": 0.3403,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "winter-core",
+  "category": "interactive-3d",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.5,
+  "cost_usd": 0.4496,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "wireframe-portal-type",
+  "category": "motion",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 19.6,
+  "cost_usd": 0.3788,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "wyrmkeep-site",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.7,
+  "cost_usd": 0.3536,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "x-style-check",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 12.3,
+  "cost_usd": 0.2542,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "year-recap-stats",
+  "category": "reporting",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 17.1,
+  "cost_usd": 0.2736,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "yellowline-studio-slides",
+  "category": "branding",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 71.3,
+  "cost_usd": 0.5661,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "yellowpad-fieldnotes-slides",
+  "category": "research",
+  "variant": "default",
+  "delivered": false,
+  "minutes": 22.8,
+  "cost_usd": 0.5197,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "firefly-hollow",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.7,
+  "cost_usd": 0.424,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gearworks-watch",
+  "category": "product-marketing",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.2,
+  "cost_usd": 0.3764,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "jelly-candy",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 21.0,
+  "cost_usd": 0.6692,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "meadow-isle",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 24.8,
+  "cost_usd": 0.4668,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "switchback-defense",
+  "category": "games",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.3727,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "voxel-temple-flight",
+  "category": "social-media",
+  "variant": "default",
+  "delivered": true,
+  "minutes": 20.7,
+  "cost_usd": 0.4259,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-aquarium",
+  "category": "webdev",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 8.1,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-dashboard",
+  "category": "webdev",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 8.5,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-game",
+  "category": "webdev",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 8.2,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-landing",
+  "category": "webdev",
+  "variant": "default-32k",
+  "delivered": false,
+  "minutes": 7.2,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-static",
+  "category": "svg",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 1.5,
+  "cost_usd": 0.0213,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-animated",
+  "category": "svg",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 4.0,
+  "cost_usd": 0.0571,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "otter-balloon",
+  "category": "svg",
+  "variant": "low",
+  "delivered": false,
+  "minutes": 6.5,
+  "cost_usd": 0.1018,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "octopus-dj",
+  "category": "svg",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 4.3,
+  "cost_usd": 0.0716,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-static",
+  "category": "svg",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 6.1,
+  "cost_usd": 0.1252,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-animated",
+  "category": "svg",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 16.4,
+  "cost_usd": 0.3356,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "otter-balloon",
+  "category": "svg",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 10.4,
+  "cost_usd": 0.2156,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "octopus-dj",
+  "category": "svg",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 17.1,
+  "cost_usd": 0.369,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-static",
+  "category": "svg",
+  "variant": "64k",
+  "delivered": true,
+  "minutes": 8.1,
+  "cost_usd": 0.1488,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "pelican-animated",
+  "category": "svg",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 11.4,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "otter-balloon",
+  "category": "svg",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 12.2,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "svg",
+  "skill_or_task": "octopus-dj",
+  "category": "svg",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 13.8,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "workflow-dispatch",
+  "category": "product-marketing",
+  "variant": "launch-brief",
+  "delivered": true,
+  "minutes": null,
+  "cost_usd": 0.1528,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "workflow-dispatch",
+  "category": "product-marketing",
+  "variant": "launch-brief",
+  "delivered": true,
+  "minutes": null,
+  "cost_usd": 0.5116,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "yanwu-arena",
+  "category": "games",
+  "variant": "launch-brief",
+  "delivered": true,
+  "minutes": null,
+  "cost_usd": 1.3046,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lumen-grid",
+  "category": "interactive-3d",
+  "variant": "launch-brief",
+  "delivered": true,
+  "minutes": null,
+  "cost_usd": 0.3185,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cinematic-hero-builder",
+  "category": "web-design",
+  "variant": "launch-brief",
+  "delivered": true,
+  "minutes": null,
+  "cost_usd": 0.9833,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "clipping-dossier",
+  "category": "motion",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 20.6,
+  "cost_usd": 0.3508,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "painterly-stroke-film",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 31.8,
+  "cost_usd": 0.496,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "nail-thread-string-art",
+  "category": "branding",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 19.6,
+  "cost_usd": 0.3804,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "procedural-terrain-flythrough",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 37.8,
+  "cost_usd": 0.6162,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-16bit-rpg",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 24.2,
+  "cost_usd": 0.5814,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rpg-dialogue-story",
+  "category": "motion",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 16.7,
+  "cost_usd": 0.4383,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "bioluminescent-deep-sea",
+  "category": "reporting",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 32.2,
+  "cost_usd": 0.4033,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "waveform-audiogram",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 11.3,
+  "cost_usd": 0.1729,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "split-flap-board",
+  "category": "product-marketing",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 18.1,
+  "cost_usd": 0.2516,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "year-recap-stats",
+  "category": "reporting",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 13.1,
+  "cost_usd": 0.222,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lyric-pv",
+  "category": "product-marketing",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 21.4,
+  "cost_usd": 0.3606,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "benefit-card-sequence",
+  "category": "reporting",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 25.3,
+  "cost_usd": 0.7569,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamp-lit-hide-puppets",
+  "category": "motion",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 334.0,
+  "cost_usd": 0.6011,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "chrome-blob-spit-type",
+  "category": "branding",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 16.2,
+  "cost_usd": 0.3289,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "printed-strand-curtain",
+  "category": "reporting",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 22.0,
+  "cost_usd": 0.4115,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "route-trace-map",
+  "category": "code2video",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 21.4,
+  "cost_usd": 0.5097,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "menu-flood",
+  "category": "code2video",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "agent-hub",
+  "category": "code2video",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "warp-verbs",
+  "category": "code2video",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 0.0,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "light-painting",
+  "category": "code2video",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 46.3,
+  "cost_usd": 0.4055,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "slate-lichen",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 14.1,
+  "cost_usd": 0.2609,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "suminagashi-tray",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 11.9,
+  "cost_usd": 0.2503,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drum-seismograph",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 19.6,
+  "cost_usd": 0.3632,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "iron-filings-desk",
+  "category": "education",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 26.5,
+  "cost_usd": 0.4345,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-iso-city",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 26.5,
+  "cost_usd": 0.4506,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gale-wren-parasols",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 14.5,
+  "cost_usd": 0.354,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamina-folio",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 15.5,
+  "cost_usd": 0.4027,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "raked-gravel-court",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 12.6,
+  "cost_usd": 0.2892,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "log-rule",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 17.5,
+  "cost_usd": 0.4332,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "conch-cabinet",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 14.6,
+  "cost_usd": 0.3348,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mirror-wedge-tumbler",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 11.1,
+  "cost_usd": 0.271,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pendulum-choir",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 10.7,
+  "cost_usd": 0.2797,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "attractor-plate-book",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 16.5,
+  "cost_usd": 0.4912,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pinscreen-relief",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 55.1,
+  "cost_usd": 0.7929,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "fuego-cards",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 16.0,
+  "cost_usd": 0.3665,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "city-map-poster",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 57.2,
+  "cost_usd": 0.6046,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "cd-case",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 60.9,
+  "cost_usd": 0.512,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "resin-diorama",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 60.8,
+  "cost_usd": 0.6977,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gunship-flight",
+  "category": "interactive-3d",
+  "variant": "max",
+  "delivered": true,
+  "minutes": 50.1,
+  "cost_usd": 0.7767,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "voxel-temple-flight",
+  "category": "social-media",
+  "variant": "max",
+  "delivered": false,
+  "minutes": 61.1,
+  "cost_usd": 0.5148,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-aquarium",
+  "category": "webdev",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 7.6,
+  "cost_usd": 0.1101,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-dashboard",
+  "category": "webdev",
+  "variant": "low",
+  "delivered": false,
+  "minutes": 12.9,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-game",
+  "category": "webdev",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 11.2,
+  "cost_usd": 0.1435,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-landing",
+  "category": "webdev",
+  "variant": "low",
+  "delivered": true,
+  "minutes": 6.8,
+  "cost_usd": 0.1189,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-aquarium",
+  "category": "webdev",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 18.3,
+  "cost_usd": 0.3991,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-dashboard",
+  "category": "webdev",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 17.3,
+  "cost_usd": 0.3535,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-game",
+  "category": "webdev",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 17.5,
+  "cost_usd": 0.3646,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-landing",
+  "category": "webdev",
+  "variant": "max-128k",
+  "delivered": true,
+  "minutes": 15.8,
+  "cost_usd": 0.3376,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-aquarium",
+  "category": "webdev",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": null,
+  "cost_usd": null,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-dashboard",
+  "category": "webdev",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 14.4,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-game",
+  "category": "webdev",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 14.5,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "webdev",
+  "skill_or_task": "web-landing",
+  "category": "webdev",
+  "variant": "64k",
+  "delivered": false,
+  "minutes": 12.1,
+  "cost_usd": 0.2034,
+  "assigned_subject": null
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "clipping-dossier",
+  "category": "motion",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 35.5,
+  "cost_usd": 0.6361,
+  "assigned_subject": "a typhoon forming and tracking across the Philippine Sea (meteorology)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "clipping-dossier",
+  "category": "motion",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 40.3,
+  "cost_usd": 0.8941,
+  "assigned_subject": "a neighborhood library’s summer reading challenge"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "painterly-stroke-film",
+  "category": "social-media",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 37.6,
+  "cost_usd": 0.4646,
+  "assigned_subject": "a Moroccan riad courtyard at noon"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "painterly-stroke-film",
+  "category": "social-media",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 41.6,
+  "cost_usd": 0.6181,
+  "assigned_subject": "the life cycle of a sourdough starter"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "nail-thread-string-art",
+  "category": "branding",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 34.1,
+  "cost_usd": 0.7655,
+  "assigned_subject": "a cocoa bean’s journey from Ghana farm to chocolate bar"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "nail-thread-string-art",
+  "category": "branding",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 29.9,
+  "cost_usd": 0.4264,
+  "assigned_subject": "a deep-forest mushroom ecology walk"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "procedural-terrain-flythrough",
+  "category": "social-media",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 61.1,
+  "cost_usd": 0.7679,
+  "assigned_subject": "a city marathon’s water-station volunteers"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "procedural-terrain-flythrough",
+  "category": "social-media",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 40.1,
+  "cost_usd": 0.8021,
+  "assigned_subject": "a robotics club building a line-following robot for a school contest"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-16bit-rpg",
+  "category": "social-media",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 34.9,
+  "cost_usd": 1.1269,
+  "assigned_subject": "a sumo stable’s morning practice"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-16bit-rpg",
+  "category": "social-media",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 25.4,
+  "cost_usd": 0.6629,
+  "assigned_subject": "a skateboard park opening in São Paulo"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rpg-dialogue-story",
+  "category": "motion",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 36.3,
+  "cost_usd": 1.3273,
+  "assigned_subject": "snow leopards in the Himalaya (wildlife)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "rpg-dialogue-story",
+  "category": "motion",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 39.5,
+  "cost_usd": 1.3289,
+  "assigned_subject": "a cricket match in a Mumbai maidan"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "bioluminescent-deep-sea",
+  "category": "reporting",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 41.3,
+  "cost_usd": 0.6048,
+  "assigned_subject": "a volcanic island forming in the Pacific (geology)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "bioluminescent-deep-sea",
+  "category": "reporting",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 49.2,
+  "cost_usd": 0.8579,
+  "assigned_subject": "a ramen shop opening at 5 a.m. for night-shift workers in Osaka"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "waveform-audiogram",
+  "category": "social-media",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 14.8,
+  "cost_usd": 0.3534,
+  "assigned_subject": "a beekeeper’s rooftop hives in Paris"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "waveform-audiogram",
+  "category": "social-media",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 12.0,
+  "cost_usd": 0.2066,
+  "assigned_subject": "a K-pop dance practice room at midnight"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "split-flap-board",
+  "category": "product-marketing",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.2796,
+  "assigned_subject": "a Mongolian eagle-hunter festival"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "split-flap-board",
+  "category": "product-marketing",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 20.6,
+  "cost_usd": 0.4301,
+  "assigned_subject": "a hospital night-shift nurse station (calm, respectful tone)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "year-recap-stats",
+  "category": "reporting",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 21.0,
+  "cost_usd": 0.4879,
+  "assigned_subject": "a glassblowing studio in Murano"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "year-recap-stats",
+  "category": "reporting",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 20.0,
+  "cost_usd": 0.3937,
+  "assigned_subject": "a Mexican street-taco cart’s busiest hour"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lyric-pv",
+  "category": "product-marketing",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 29.3,
+  "cost_usd": 0.5936,
+  "assigned_subject": "a jazz trio’s late set in New Orleans"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lyric-pv",
+  "category": "product-marketing",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 16.0,
+  "cost_usd": 0.3327,
+  "assigned_subject": "a tea harvest on a Darjeeling hillside"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "benefit-card-sequence",
+  "category": "reporting",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 19.4,
+  "cost_usd": 0.4874,
+  "assigned_subject": "a flamenco guitar workshop in Seville"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "benefit-card-sequence",
+  "category": "reporting",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 15.2,
+  "cost_usd": 0.4137,
+  "assigned_subject": "a bicycle repair co-op in Amsterdam"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "chrome-blob-spit-type",
+  "category": "branding",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 13.1,
+  "cost_usd": 0.3146,
+  "assigned_subject": "a recycling sorting facility for e-waste"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "chrome-blob-spit-type",
+  "category": "branding",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 9.7,
+  "cost_usd": 0.1899,
+  "assigned_subject": "a wind-tunnel test of a racing cyclist’s helmet"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "printed-strand-curtain",
+  "category": "reporting",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 6.9,
+  "cost_usd": 0.0252,
+  "assigned_subject": "a Formula Student electric race car pit stop"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "printed-strand-curtain",
+  "category": "reporting",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 31.1,
+  "cost_usd": 0.7739,
+  "assigned_subject": "the migration of monarch butterflies from Canada to Mexico"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "route-trace-map",
+  "category": "code2video",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 15.5,
+  "cost_usd": 0.3029,
+  "assigned_subject": "a Saturday farmers’ market in Vermont"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "route-trace-map",
+  "category": "code2video",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 19.5,
+  "cost_usd": 0.4104,
+  "assigned_subject": "a desert night sky with the Milky Way over Atacama (astronomy)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "slate-lichen",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 24.2,
+  "cost_usd": 0.6213,
+  "assigned_subject": "a hackathon’s final demo hour"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "slate-lichen",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 30.5,
+  "cost_usd": 0.7388,
+  "assigned_subject": "a vertical farm growing basil inside a Singapore tower"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "suminagashi-tray",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 23.1,
+  "cost_usd": 0.6394,
+  "assigned_subject": "a bustling Istanbul spice bazaar"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "suminagashi-tray",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 15.2,
+  "cost_usd": 0.3685,
+  "assigned_subject": "a puppet theatre in Prague rehearsing"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drum-seismograph",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 30.1,
+  "cost_usd": 0.592,
+  "assigned_subject": "an indoor climbing gym’s route setters"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "drum-seismograph",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 28.1,
+  "cost_usd": 0.5711,
+  "assigned_subject": "a Brazilian samba school preparing its carnival float"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "iron-filings-desk",
+  "category": "education",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 50.3,
+  "cost_usd": 1.4637,
+  "assigned_subject": "a pastry chef assembling a croquembouche"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "iron-filings-desk",
+  "category": "education",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 36.0,
+  "cost_usd": 0.9113,
+  "assigned_subject": "a Lunar New Year dumpling-making family table"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-iso-city",
+  "category": "social-media",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 51.8,
+  "cost_usd": 1.6288,
+  "assigned_subject": "a Mars rover’s first sol after landing (fictional mission)"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pixel-iso-city",
+  "category": "social-media",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 37.4,
+  "cost_usd": 0.7348,
+  "assigned_subject": "an alpine cheese dairy in Switzerland in summer pasture"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gale-wren-parasols",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 17.8,
+  "cost_usd": 0.4758,
+  "assigned_subject": "a 3D-printed prosthetic hand being designed"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gale-wren-parasols",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 18.2,
+  "cost_usd": 0.5222,
+  "assigned_subject": "a carbon-capture plant explained simply"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamina-folio",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 16.7,
+  "cost_usd": 0.4997,
+  "assigned_subject": "a chess tournament final in a Lagos community hall"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "lamina-folio",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 24.4,
+  "cost_usd": 0.7766,
+  "assigned_subject": "a Tokyo train network at rush hour"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "raked-gravel-court",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 14.7,
+  "cost_usd": 0.326,
+  "assigned_subject": "a tango milonga in Buenos Aires"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "raked-gravel-court",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 15.1,
+  "cost_usd": 0.4527,
+  "assigned_subject": "a ferry-free mountain cable car commute in La Paz"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "log-rule",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 16.8,
+  "cost_usd": 0.42,
+  "assigned_subject": "a coral reef restoration dive team in the Red Sea"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "log-rule",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 12.3,
+  "cost_usd": 0.3438,
+  "assigned_subject": "an Icelandic geothermal greenhouse growing bananas"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "conch-cabinet",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 21.9,
+  "cost_usd": 0.5877,
+  "assigned_subject": "the history of the bicycle from 1817 to e-bikes"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "conch-cabinet",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 19.5,
+  "cost_usd": 0.6064,
+  "assigned_subject": "a rooftop basketball league in Manila during monsoon season"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mirror-wedge-tumbler",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 18.4,
+  "cost_usd": 0.4012,
+  "assigned_subject": "an origami crane folded step by step"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "mirror-wedge-tumbler",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 14.1,
+  "cost_usd": 0.2869,
+  "assigned_subject": "the anatomy of a hummingbird in flight"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pendulum-choir",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 12.9,
+  "cost_usd": 0.3847,
+  "assigned_subject": "a paper kite festival in Gujarat"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pendulum-choir",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 16.6,
+  "cost_usd": 0.479,
+  "assigned_subject": "a bonsai maple through four seasons"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "attractor-plate-book",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 14.5,
+  "cost_usd": 0.3653,
+  "assigned_subject": "a desert solar farm being built in Morocco"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "attractor-plate-book",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 11.7,
+  "cost_usd": 0.2743,
+  "assigned_subject": "a Nordic cross-country ski relay"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pinscreen-relief",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 9.0,
+  "cost_usd": 0.1601,
+  "assigned_subject": "a vintage arcade restoration workshop"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "pinscreen-relief",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 6.1,
+  "cost_usd": 0.0812,
+  "assigned_subject": "a food-delivery dispatcher’s dashboard on a rainy Friday"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "fuego-cards",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 19.6,
+  "cost_usd": 0.6251,
+  "assigned_subject": "a polar research station’s supply flight in Antarctica"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "fuego-cards",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": true,
+  "minutes": 17.2,
+  "cost_usd": 0.4859,
+  "assigned_subject": "a Kenyan long-distance runners’ training camp"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "city-map-poster",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": true,
+  "minutes": 57.1,
+  "cost_usd": 0.9902,
+  "assigned_subject": "a high-school robotics-free science fair about honeybees"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "city-map-poster",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 39.2,
+  "cost_usd": 0.6001,
+  "assigned_subject": "a vinyl record pressing plant"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gunship-flight",
+  "category": "interactive-3d",
+  "variant": "max-example-1",
+  "delivered": false,
+  "minutes": 60.7,
+  "cost_usd": 1.046,
+  "assigned_subject": "a Finnish sauna village on a frozen lake"
+ },
+ {
+  "kind": "skill",
+  "skill_or_task": "gunship-flight",
+  "category": "interactive-3d",
+  "variant": "max-example-2",
+  "delivered": false,
+  "minutes": 60.7,
+  "cost_usd": 0.9505,
+  "assigned_subject": "a West African kente weaving cooperative"
+ }
+]

@@ -1,0 +1,17 @@
+{
+ "skill": "concept-transformation-film",
+ "title": "Concept Transformation Film",
+ "category": "education",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 26.3,
+ "cost_usd": 0.6679,
+ "tokens": {
+  "input": 6803113,
+  "cached_input": 6743904,
+  "output": 91413,
+  "reasoning": 63638
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/concept-transformation-film"
+}

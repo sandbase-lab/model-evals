@@ -1,0 +1,18 @@
+{
+ "skill": "pendulum-choir",
+ "title": "Pendulum Choir",
+ "category": "interactive-3d",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 11.5,
+ "cost_usd": 0.1942,
+ "tokens": {
+  "input": 1286935,
+  "cached_input": 1249016,
+  "output": 32710,
+  "reasoning": 18715
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/pendulum-choir"
+}

@@ -1,0 +1,18 @@
+{
+ "skill": "finora-banking",
+ "title": "Finora business banking site",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 25.6,
+ "cost_usd": 0.6551,
+ "tokens": {
+  "input": 7434406,
+  "cached_input": 7354256,
+  "output": 72021,
+  "reasoning": 40483
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/web-design/finora-banking"
+}

@@ -1,0 +1,1827 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!--
+Third-party notices
+Original single-file scene. No third-party runtime libraries: the loom
+engine, cell-painter renderer, shuttle animation and all artwork are authored for
+the drawloom-cloth Skill. Runs fully offline.
+-->
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Wrackline Sampler</title>
+<style>
+  :root {
+    --sheet: #ece2c9; --panel: #f6efdb; --grid: #f1e8d3;
+    --walnut: #33291f; --faint: #8f8271;
+    --rule: rgba(51,41,31,.16); --rule2: rgba(51,41,31,.45);
+    --rust: #a8502a; --brass: #bd8334; --slate: #36526c;
+    --sans: "Avenir Next", "Gill Sans", "Trebuchet MS", Verdana, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0 }
+  body {
+    color: var(--walnut);
+    font: 14px/1.5 "Adobe Garamond Pro", "EB Garamond", Garamond, Georgia, serif;
+    background-color: var(--sheet);
+    background-image:
+      repeating-linear-gradient(0deg, rgba(51,41,31,.03) 0 1px, transparent 1px 4px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,.27) 0 1px, transparent 1px 4px),
+      radial-gradient(130% 80% at 50% -10%, rgba(255,250,235,.6), transparent 55%);
+    min-height: 100vh; -webkit-font-smoothing: antialiased;
+  }
+  .grain { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .42; mix-blend-mode: multiply }
+  .bench {
+    position: relative; z-index: 1; max-width: 1360px; margin: 0 auto;
+    display: grid; grid-template-columns: 250px minmax(0,1fr) 196px; gap: 24px;
+    padding: 18px 22px 20px; align-items: start;
+  }
+  .rise { animation: rise .9s cubic-bezier(.2,.75,.25,1) both; animation-delay: calc(var(--i,0) * 90ms) }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px) } }
+
+  .mast { padding-bottom: 11px; border-bottom: 1px solid var(--walnut); position: relative }
+  .mast::after { content: ""; position: absolute; left: 0; right: 0; bottom: -4px; border-bottom: 1px solid var(--rule2) }
+  .mast h1 { font-weight: 500; font-size: 46px; line-height: .9; letter-spacing: -.01em }
+  .mast h1 em { display: block; font-size: .38em; font-style: italic; color: var(--rust); margin: 0 0 6px 2px; letter-spacing: .02em }
+  .mast .sub { margin-top: 9px; font-variant: small-caps; letter-spacing: .22em; font-size: 13px }
+  .mast .sub i { display: inline-block; width: 6px; height: 6px; background: var(--rust); transform: rotate(45deg); margin: 0 8px 1px 0 }
+
+  .side section { padding: 9px 0 10px; border-bottom: 1px solid var(--rule) }
+  .side section:last-child { border-bottom: 0 }
+  .cap { font: 600 9.5px var(--sans); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 7px; display: flex; justify-content: space-between; align-items: baseline }
+  .cap span { font-weight: 400; letter-spacing: .06em; text-transform: none; opacity: .75; font-variant-numeric: tabular-nums }
+  .blurb { font-size: 14px; line-height: 1.45 }
+  .blurb em { color: var(--rust) }
+  .blurb .keys { display: block; margin-top: 6px; font: 10.5px var(--sans); letter-spacing: .04em; opacity: .8 }
+
+  .btn {
+    font: 600 10px var(--sans); letter-spacing: .13em; text-transform: uppercase;
+    color: var(--walnut); background: transparent; border: 1px solid var(--walnut);
+    padding: 7px 8px 6px; cursor: pointer; position: relative; overflow: hidden;
+    transition: color .3s, transform .15s; z-index: 0;
+  }
+  .btn::before { content: ""; position: absolute; inset: 0; background: var(--walnut); transform: scaleY(0); transform-origin: 50% 100%; transition: transform .3s cubic-bezier(.2,.75,.25,1); z-index: -1 }
+  .btn:hover { color: var(--panel) } .btn:hover::before { transform: scaleY(1) }
+  .btn:active { transform: translateY(1px) }
+  .btn.dark { background: var(--walnut); color: var(--panel) }
+  .btn.dark::before { background: var(--rust) }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px }
+  .row { display: flex; gap: 6px }
+  .row .btn { flex: 1 }
+
+  .speed { margin-top: 10px; position: relative; height: 26px; cursor: ew-resize; touch-action: none }
+  .speed .track { position: absolute; left: 0; right: 0; top: 12px; border-top: 1px solid var(--walnut) }
+  .speed .tick { position: absolute; top: 8px; width: 1px; height: 9px; background: var(--rule2) }
+  .speed .knob {
+    position: absolute; top: 6px; width: 30px; height: 14px; margin-left: -15px;
+    background: linear-gradient(#d9a55c, #8a5426);
+    clip-path: polygon(0 50%, 20% 5%, 80% 5%, 100% 50%, 80% 95%, 20% 95%);
+    transition: transform .2s cubic-bezier(.3,1.5,.5,1);
+  }
+  .speed:hover .knob { transform: scale(1.15) }
+  .speed .knob::after { content: ""; position: absolute; left: 50%; top: 50%; width: 9px; height: 5px; margin: -2.5px 0 0 -4.5px; border-radius: 50%; background: var(--panel) }
+  .ends { display: flex; justify-content: space-between; font: 9px var(--sans); letter-spacing: .12em; text-transform: uppercase; opacity: .7 }
+  .ends b { font-weight: 600 }
+
+  .check { display: flex; align-items: center; gap: 8px; margin-top: 9px; font: 10.5px var(--sans); letter-spacing: .06em; cursor: pointer; background: none; border: 0; padding: 2px 0; color: inherit }
+  .check i { width: 12px; height: 12px; border: 1px solid var(--walnut); display: block; position: relative; flex: none }
+  .check i::after { content: ""; position: absolute; inset: 2px; background: var(--walnut); transform: scale(0); transition: transform .25s cubic-bezier(.3,1.5,.5,1) }
+  .check[aria-pressed="true"] i::after { transform: scale(1) }
+
+  .yarnrow { display: grid; grid-template-columns: 34px auto 1fr; gap: 6px 8px; align-items: center }
+  .yarnrow b { font: 600 9.5px var(--sans); letter-spacing: .16em; text-transform: uppercase }
+  .duo { display: flex; gap: 4px }
+  .dot { width: 20px; height: 20px; padding: 0; border: 1px solid var(--walnut); cursor: pointer; position: relative;
+    background-image: repeating-linear-gradient(115deg, rgba(0,0,0,.13) 0 1px, transparent 1px 4px), linear-gradient(90deg, rgba(0,0,0,.18), rgba(255,255,255,.15) 50%, rgba(0,0,0,.2));
+    transition: transform .2s }
+  .dot:hover { transform: translateY(-2px) }
+  .dot.ghost { opacity: .35 }
+  .seg { display: flex; border: 1px solid var(--walnut) }
+  .seg button { flex: 1; font: 600 9px var(--sans); letter-spacing: .08em; text-transform: uppercase; background: transparent; border: 0; border-left: 1px solid var(--rule2); color: var(--walnut); padding: 5px 0 4px; cursor: pointer; transition: background .25s, color .25s }
+  .seg button:first-child { border-left: 0 }
+  .seg button:hover { background: rgba(51,41,31,.1) }
+  .seg button[aria-pressed="true"] { background: var(--walnut); color: var(--panel) }
+  .brush { margin-top: 9px; display: flex; align-items: center; gap: 9px; font: 10px var(--sans); letter-spacing: .05em }
+  .brush span { opacity: .75; line-height: 1.25 }
+  .brush .dot[aria-pressed="true"] { outline: 1px solid var(--walnut); outline-offset: 2px }
+  .brush .dot[aria-pressed="true"]::after { content: ""; position: absolute; left: 50%; top: -8px; width: 5px; height: 5px; margin-left: -2.5px; background: var(--rust); transform: rotate(45deg) }
+
+  .say { font-style: italic; font-size: 15px; line-height: 1.32; margin-bottom: 7px }
+  dl { display: grid; grid-template-columns: 1fr auto; gap: 1px 8px; font: 10.5px var(--sans); letter-spacing: .06em }
+  dt { opacity: .72; text-transform: uppercase; letter-spacing: .14em; font-size: 9px; padding-top: 2px }
+  dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 600 }
+  dd.warn { color: var(--rust) }
+  .gloss { margin-top: 9px; font-size: 13.5px; line-height: 1.5; position: relative }
+  .term { border-bottom: 1px dotted var(--rust); cursor: help; color: var(--slate); font-style: italic }
+  .term::after {
+    content: attr(data-def); position: absolute; left: 0; right: 0; bottom: calc(100% + 6px);
+    background: var(--walnut); color: var(--panel); font: 11px/1.4 var(--sans); letter-spacing: .02em;
+    padding: 9px 11px; opacity: 0; transform: translateY(6px); pointer-events: none;
+    transition: opacity .25s, transform .3s cubic-bezier(.3,1.5,.5,1); z-index: 6; border-left: 3px solid var(--brass);
+  }
+  .term:hover::after, .term:focus::after { opacity: 1; transform: none }
+
+  .draft { position: sticky; top: 16px; min-width: 0 }
+  #stage { position: relative; margin: -14px auto 0; user-select: none; -webkit-user-select: none }
+  #stage canvas { position: absolute; display: block }
+  #overlayCv { left: 0; top: 0; z-index: 2; pointer-events: none }
+  #clothCv { z-index: 1; filter: drop-shadow(0 5px 7px rgba(70,50,20,.18)) }
+  .zone { position: absolute; z-index: 3; touch-action: none; cursor: cell; -webkit-tap-highlight-color: transparent }
+  #zCloth { touch-action: pan-y; cursor: none }
+  #zWarp, #zWeft { cursor: crosshair }
+  .zone:focus-visible { outline: 2px solid var(--rust); outline-offset: 1px }
+
+  #loupe { position: absolute; left: 0; top: 0; z-index: 7; pointer-events: none; border-radius: 50%; opacity: 0; transition: opacity .22s; will-change: transform }
+  #loupe.on { opacity: 1 }
+  #loupe .rim { position: absolute; inset: 0; border-radius: 50%; transform: scale(.62); transition: transform .4s cubic-bezier(.3,1.5,.5,1);
+    background: conic-gradient(from 210deg, #7a5522, #e8c37a, #a5761f, #5d3f12, #bd8334, #f0d492, #8a5c1c, #7a5522);
+    box-shadow: 0 14px 26px rgba(50,30,8,.35), 0 2px 3px rgba(50,30,8,.4), inset 0 0 0 1px rgba(60,35,5,.7);
+  }
+  #loupe.on .rim { transform: none }
+  #loupe .rim::before { content: ""; position: absolute; inset: 4px; border-radius: 50%; border: 1px dashed rgba(60,35,5,.5) }
+  #loupe .rim::after { content: ""; position: absolute; right: -14px; top: 50%; width: 20px; height: 24px; margin-top: -12px; border-radius: 3px 8px 8px 3px;
+    background: linear-gradient(#e8c37a, #8a5c1c 60%, #5d3f12); box-shadow: inset 0 0 0 1px rgba(60,35,5,.6); z-index: -1 }
+  #loupe canvas { position: absolute; left: 10px; top: 10px; border-radius: 50%; transform: scale(.62); transition: transform .4s cubic-bezier(.3,1.5,.5,1); box-shadow: inset 0 0 0 1px #3c2305 }
+  #loupe.on canvas { transform: none }
+  #loupe .glare { position: absolute; inset: 10px; border-radius: 50%;
+    background: radial-gradient(circle at 32% 26%, rgba(255,255,255,.32), transparent 40%), radial-gradient(circle at 50% 50%, transparent 64%, rgba(30,18,4,.3));
+    box-shadow: inset 0 0 0 1px rgba(40,24,4,.8) }
+  #loupe .tag { position: absolute; left: 50%; top: calc(100% + 7px); transform: translateX(-50%); white-space: nowrap;
+    font: 600 9.5px var(--sans); letter-spacing: .13em; text-transform: uppercase;
+    background: var(--walnut); color: var(--panel); padding: 4px 8px 3px; font-variant-numeric: tabular-nums }
+  #loupe .tag.warn { background: var(--rust) }
+
+  .book { position: sticky; top: 16px; min-width: 0 }
+  .book .cap { padding-bottom: 9px; border-bottom: 1px solid var(--walnut); margin-bottom: 11px }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 11px 10px }
+  .card { background: none; border: 0; padding: 0; text-align: left; color: inherit; cursor: pointer; font: inherit; position: relative; transition: transform .3s cubic-bezier(.3,1.5,.5,1) }
+  .card canvas { display: block; width: 100%; height: auto; border: 1px solid var(--walnut); image-rendering: pixelated; transition: box-shadow .3s }
+  .card:hover { transform: translateY(-3px) }
+  .card:hover canvas { box-shadow: 0 8px 12px -4px rgba(70,50,20,.4) }
+  .card:active { transform: translateY(0) scale(.98) }
+  .card em { display: block; font-size: 13.5px; line-height: 1.15; margin-top: 5px }
+  .card small { display: block; font: 8.5px var(--sans); letter-spacing: .13em; text-transform: uppercase; opacity: .7; margin-top: 2px }
+  .card[aria-pressed="true"] em { color: var(--rust) }
+  .card[aria-pressed="true"]::before { content: ""; position: absolute; left: -7px; top: 0; width: 3px; height: 100%; background: var(--rust); transform-origin: 50% 0; animation: mark .45s cubic-bezier(.3,1.5,.5,1) both }
+  @keyframes mark { from { transform: scaleY(0) } }
+  .colophon { margin-top: 14px; padding-top: 9px; border-top: 1px solid var(--rule); font-size: 12.5px; font-style: italic; line-height: 1.45; opacity: .85 }
+
+  @media (max-width: 1180px) {
+    .bench { grid-template-columns: 232px minmax(0,1fr) }
+    .book { grid-column: 2; position: static }
+    .cards { grid-template-columns: repeat(4,1fr) }
+  }
+  @media (max-width: 780px) {
+    .bench { display: flex; flex-direction: column; padding: 14px 12px 26px; gap: 0 }
+    .side { display: contents }
+    .mast { order: 1; align-self: stretch; margin-bottom: 14px }
+    .mast h1 { font-size: 34px }
+    .draft { order: 2; align-self: stretch; position: static }
+    .side section { order: 3; align-self: stretch }
+    .book { order: 4; align-self: stretch; margin-top: 14px }
+    .cards { grid-template-columns: repeat(4,1fr); gap: 10px 8px }
+    .btn { padding: 10px 8px 9px } .dot { width: 25px; height: 25px }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rise, .card[aria-pressed="true"]::before { animation: none }
+    * { transition-duration: .01s !important }
+  }
+</style>
+</head>
+<body>
+<div id="grain" class="grain" aria-hidden="true"></div>
+<main class="bench">
+  <div class="side">
+    <header class="mast rise" style="--i:0">
+      <h1><em id="doct"></em><span id="doctBig"></span></h1>
+      <p class="sub"><i></i><span id="subline"></span></p>
+    </header>
+    <section class="rise" style="--i:1"><p class="blurb hint" id="intro"></p></section>
+    <section class="rise" style="--i:2">
+      <p class="cap"><span id="capLoom"></span><span id="status"></span></p>
+      <div class="row">
+        <button class="btn dark" id="bPlay" type="button"></button>
+        <button class="btn" id="bTop" type="button"></button>
+      </div>
+      <div class="speed" id="speed"><div class="track"></div><div class="knob" id="knob"></div></div>
+      <div class="ends"><span id="spMin"></span><b id="spv"></b><span id="spMax"></span></div>
+    </section>
+    <section style="--i:3" class="rise">
+      <p class="cap"><span id="capGen"></span></p>
+      <div class="pair">
+        <button class="btn" id="gMirror" type="button"></button>
+        <button class="btn" id="gTromp" type="button"></button>
+        <button class="btn" id="gTwill" type="button"></button>
+        <button class="btn" id="gAdv" type="button"></button>
+      </div>
+      <button class="check" id="bMulti" type="button" aria-pressed="false"><i></i><span id="multiLbl"></span></button>
+    </section>
+    <section style="--i:4" class="rise">
+      <p class="cap"><span id="capYarn"></span><span id="yarnNote"></span></p>
+      <div class="yarnrow">
+        <b id="warpLbl"></b><div class="duo"><button class="dot" id="cWA" type="button"></button><button class="dot" id="cWB" type="button"></button></div>
+        <div class="seg" data-seg="warp"></div>
+        <b id="weftLbl"></b><div class="duo"><button class="dot" id="cFA" type="button"></button><button class="dot" id="cFB" type="button"></button></div>
+        <div class="seg" data-seg="weft"></div>
+      </div>
+      <div class="brush"><div class="duo" id="brush"></div><span id="brushLbl"></span></div>
+    </section>
+    <section style="--i:5" class="rise">
+      <div class="pair">
+        <div class="seg" data-seg="view"></div>
+        <button class="btn" id="bSave" type="button"></button>
+      </div>
+    </section>
+    <section style="--i:6" class="rise">
+      <p id="say" class="say"></p>
+      <dl>
+        <dt id="dtS"></dt><dd id="iS"></dd>
+        <dt id="dtT"></dt><dd id="iT"></dd>
+        <dt id="dtR"></dt><dd id="iR"></dd>
+        <dt id="dtF"></dt><dd id="iF"></dd>
+      </dl>
+      <p class="gloss" id="gloss"></p>
+    </section>
+  </div>
+
+  <section class="draft rise" style="--i:1" aria-label="loom bench">
+    <div id="stage">
+      <canvas id="clothCv"></canvas>
+      <canvas id="overlayCv"></canvas>
+      <div class="zone" id="zWarp" tabindex="0"></div>
+      <div class="zone" id="zThr" tabindex="0"></div>
+      <div class="zone" id="zTie" tabindex="0"></div>
+      <div class="zone" id="zCloth" aria-hidden="true"></div>
+      <div class="zone" id="zTrd" tabindex="0"></div>
+      <div class="zone" id="zWeft" tabindex="0"></div>
+      <div id="loupe" aria-hidden="true"><div class="rim"></div><canvas id="loupeCv"></canvas><div class="glare"></div><span class="tag" id="loupeT"></span></div>
+    </div>
+  </section>
+
+  <aside class="book rise" style="--i:2" aria-label="swatch book">
+    <p class="cap"><span id="capBook"></span><span id="bookCount"></span></p>
+    <div id="cards" class="cards"></div>
+    <p class="colophon" id="colophon"></p>
+  </aside>
+</main>
+
+<script type="module">
+const BRIEFS = {
+ "en": {
+  "lang": "en",
+  "copy": {
+   "en": {
+    "docTitle": "The Wrackline Sampler",
+    "subline": "eight crossings, one blanket",
+    "introHtml": "Every cloth on this bench begins as three small grids. <em>Threading</em> says which shaft carries each warp end, <em>treadling</em> says which pedal comes down on each pick, and the <em>tie-up</em> is the knot that binds the two. Change one square and the loom re-weaves only the picks that actually moved.<span class=\"keys\">Draw in any grid &middot; arrow keys and spacebar work too &middot; hold the loupe against the cloth</span>",
+    "capLoom": "Bench",
+    "pick": "pick",
+    "pause": "Pause",
+    "weave": "Weave",
+    "again": "Weave it again",
+    "fromTop": "Unweave",
+    "capGen": "Re-draft",
+    "gMirror": "Mirror the threading",
+    "gTromp": "Treadle as drawn",
+    "gTwill": "Twill from the hat",
+    "gAdv": "Advance",
+    "multi": "Two feet at once",
+    "capYarn": "Yarn",
+    "yarnNote": "tap a skein to change it",
+    "warp": "Warp",
+    "weft": "Weft",
+    "brush": "brush — paint the stripe bars",
+    "save": "Save swatch",
+    "saved": "Saved",
+    "capBook": "Sampler book",
+    "bookCount": "eight drafts",
+    "colophon": "Eight drafts off one bench, re-threaded every time. Nothing here is printed: every square is lifted by the loom.",
+    "dShafts": "Shafts in use",
+    "dTreadles": "Treadles in use",
+    "dRepeat": "Repeat",
+    "dFloat": "Longest float",
+    "perSec": "picks a second",
+    "ppsUnit": "picks per second",
+    "blur": "a blur",
+    "ends": "ends",
+    "picks": "picks",
+    "tooLong": "— will snag",
+    "thisIs": "This is ",
+    "loupe": {
+     "cell": "end {e} · pick {p} · ×4",
+     "float": "a float of {n} — it will snag"
+    },
+    "modes": {
+     "colour": "Colour",
+     "structure": "Structure",
+     "solid": "solid",
+     "1x1": "1·1",
+     "4x4": "4·4",
+     "random": "rand"
+    },
+    "gloss": {
+     "pre": "The ",
+     "warp": "warp",
+     "warpDef": "WARP — the lengthwise threads held taut on the loom. One warp thread is one end.",
+     "mid1": " stays put while the ",
+     "weft": "weft",
+     "weftDef": "WEFT — the thread the shuttle carries across. Each trip edge to edge is one pick.",
+     "mid2": " does the travelling. Every end rides one ",
+     "shaft": "shaft",
+     "shaftDef": "SHAFT — a frame of heddles. Raise it and every end threaded on it rises together.",
+     "mid3": ", each ",
+     "treadle": "treadle",
+     "treadleDef": "TREADLE — a foot pedal tied to shafts. Press it and the shed opens.",
+     "mid4": " lifts a few, and any thread that hops past too many neighbours is a ",
+     "float": "float",
+     "floatDef": "FLOAT — a thread skipping two or more neighbours. Long floats catch and snag.",
+     "post": "."
+    },
+    "ariaBench": "draft sheet and cloth",
+    "ariaBook": "sampler book",
+    "sayEnd": ".",
+    "yarns": [
+     "chalk",
+     "deepwater",
+     "ember",
+     "marigold",
+     "lichen",
+     "peat"
+    ],
+    "brushAria": "brush {c}",
+    "presets": {
+     "tabby": {
+      "name": "Plain tabby",
+      "sub": "one up, one down",
+      "say": "plain tabby — one end up, one down, banded four by four into cottage checks"
+     },
+     "twill": {
+      "name": "2/2 twill",
+      "sub": "straight draw",
+      "say": "a 2/2 twill on a straight draw — two up, two down, stepping one end over on every pick"
+     },
+     "herring": {
+      "name": "Herringbone",
+      "sub": "snapped diagonal",
+      "say": "herringbone — a 2/2 twill whose diagonal snaps back every eight ends"
+     },
+     "goose": {
+      "name": "Goose-eye",
+      "sub": "pointed twill",
+      "say": "goose-eye — a pointed 2/2 twill whose threading and treadling mirror each other"
+     },
+     "rose": {
+      "name": "Rosepath",
+      "sub": "diamonds",
+      "say": "rosepath — an eight-end point twill with a dot set inside each small diamond"
+     },
+     "huck": {
+      "name": "Huck",
+      "sub": "lace blocks",
+      "say": "huck — a plain ground interrupted by paired floats that would pucker into lace"
+     },
+     "over": {
+      "name": "Honeysuckle",
+      "sub": "overshot",
+      "say": "honeysuckle — an overshot: a pattern weft floating over a plain ground"
+     },
+     "shadow": {
+      "name": "Double shadow",
+      "sub": "echo lines",
+      "say": "double shadow — two threads moving together, so every line echoes beside itself"
+     }
+    },
+    "analyse": {
+     "plain": "plain weave — one end up, one down, all the way across",
+     "unnamed": "an unnamed weave on {n} shafts — it needs a name of its own",
+     "snapped": "a {ratio} snapped twill worked over {n} shafts",
+     "diamond": "a {ratio} diamond twill, goose-eye's cousin",
+     "point": "a {ratio} point twill — one long chevron down the warp",
+     "zigzag": "a {ratio} twill whose treadling zigzags",
+     "interrupted": "a {ratio} twill with the treadling interrupted",
+     "straight": "a {ratio} twill on a straight threading"
+    },
+    "genTwill": {
+     "text": "a {ratio} {style} twill off the hat, on {n} shafts",
+     "styles": {
+      "straight": "straight",
+      "point": "pointed",
+      "broken": "broken",
+      "long point": "long-pointed"
+     }
+    },
+    "genAdv": "an advancing twill in runs of {k}, each run starting one shaft further on"
+   }
+  }
+ }
+};
+const LANGQ=(new URLSearchParams(location.search).get('lang')||'en')
+const BRIEF=BRIEFS[LANGQ]||BRIEFS['zh-CN']||BRIEFS.en||Object.values(BRIEFS)[0]
+const CAPTURING=new URLSearchParams(location.search).has('capture')
+document.documentElement.lang=BRIEF.lang||LANGQ
+const copy = (BRIEF && BRIEF.copy && (BRIEF.copy[document.documentElement.lang] || BRIEF.copy.en || BRIEF.copy['zh-CN'] || Object.values(BRIEF.copy)[0])) || {};
+const C = k => copy[k] || {};
+
+/* loom.js — mechanism for drawloom-cloth.
+ * Draft-weave state machine: a loom's draft sheet (threading / tie-up /
+ * treadling) folds into a per-pick lift table; each pick the shuttle
+ * lays a weft and the beat pushes it home, the cloth growing row by row.
+ *
+ * The "body" is the draft (thr/tie/trd + warp/weft colour stripes);
+ * the seam is the lift fold + the pick cycle (phase → BEAT → pick).
+ * Editing any draft cell re-derives lifts and re-weaves from the first
+ * pick whose signature changed.
+ *
+ * Time is injected: step(dt) advances phase; deterministic given the
+ * draft (no rand in the cloth itself — colour stripes may use a
+ * seeded rand for 'random' mode). */
+
+const MAX = 96
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v
+const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2
+const backOut = t => { const k = 1.9; return 1 + (k + 1) * Math.pow(t - 1, 3) + k * Math.pow(t - 1, 2) }
+function mulberry(seed) {
+  let s = seed >>> 0
+  return () => {
+    s = (s + 0x6d2b79f5) | 0
+    let t = Math.imul(s ^ (s >>> 15), 1 | s)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+const hash3 = n => (Math.imul(n + 11, 2654435761) >>> 9) % 3
+
+/* A preset draft: thr (end→shaft 1..), tie (treadle→[shafts]), trd
+ * (pick→treadle), w/f = [colourA, colourB, 'solid'|'1x1'|'4x4'|'random']. */
+const SAY = {
+  tabby: 'Plain tabby: alternate one up, one down, banded four by four in cottage checks.',
+  twill: '2/2 twill, straight-drawn — the same slant you find in denim and suiting.',
+  herring: 'A broken 2/2 twill: the diagonal reverses every few ends into herringbone.',
+  goose: 'Goose-eye, a pointed 2/2 twill whose threading and treadling mirror each other.',
+  rose: 'Rosepath, an eight-end point twill that sets a dot inside each small diamond.',
+  huck: 'Huck: plain ground interrupted by paired five-end floats that pucker into lace.',
+}
+
+const TW = [[1, 2], [2, 3], [3, 4], [4, 1]]
+const overPat = [3, 3, 3, 3, 4, 4, 4, 1, 1, 1, 2, 2, 2, 2, 2, 1, 1, 1, 4, 4, 4]
+const overTrd = []
+overPat.forEach((t, i) => overTrd.push(t, i % 2 ? 6 : 5))
+const shadowLine = [1, 2, 3, 4, 5, 6, 7, 8, 7, 6, 5, 4, 3, 2]
+const shadowThr = []
+shadowLine.forEach(l => shadowThr.push(l, ((l + 3) % 8) + 1))
+
+const PRESETS = [
+  { id: 'tabby', name: 'Plain weave', sub: 'tabby', thr: [1, 2, 3, 4], tie: [[1, 3], [2, 4]], trd: [1, 2], w: [1, 0, '4x4'], f: [1, 0, '4x4'] },
+  { id: 'twill', name: '2/2 twill', sub: 'straight threading', thr: [1, 2, 3, 4], tie: TW, trd: [1, 2, 3, 4], w: [1, 0, 'solid'], f: [0, 1, 'solid'] },
+  { id: 'herring', name: 'Herringbone', sub: 'snapped diagonal', thr: [1, 2, 3, 4, 1, 2, 3, 4, 2, 1, 4, 3, 2, 1, 4, 3], tie: TW, trd: [1, 2, 3, 4], w: [4, 0, 'solid'], f: [0, 4, 'solid'] },
+  { id: 'goose', name: 'Goose-eye', sub: 'pointed twill', thr: [1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2], tie: TW, trd: [1, 2, 3, 4, 1, 2, 3, 4, 3, 2, 1, 4, 3, 2], w: [1, 0, 'solid'], f: [0, 1, 'solid'] },
+  { id: 'rose', name: 'Rosepath', sub: 'diamonds', thr: [1, 2, 3, 4, 1, 4, 3, 2], tie: TW, trd: [1, 2, 3, 4, 1, 4, 3, 2], w: [0, 2, 'solid'], f: [2, 0, 'solid'] },
+  { id: 'huck', name: 'Huck', sub: 'lace blocks', thr: [2, 1, 2, 1, 2, 3, 4, 3, 4, 3], tie: [[1, 3], [2, 4], [4], [1]], trd: [1, 3, 1, 3, 1, 2, 4, 2, 4, 2], w: [3, 0, 'solid'], f: [0, 3, 'solid'] },
+  { id: 'over', name: 'Honeysuckle', sub: 'overshot', thr: [1, 2, 1, 2, 3, 2, 3, 4, 3, 4, 1, 4, 1, 4, 1, 4, 3, 4, 3, 2, 3, 2], tie: [[1, 2], [2, 3], [3, 4], [4, 1], [1, 3], [2, 4]], trd: overTrd, w: [0, 1, 'solid'], f: [1, 0, '1x1'] },
+  { id: 'shadow', name: 'Double shadow', sub: 'echo lines', thr: shadowThr, tie: [0, 1, 2, 3, 4, 5, 6, 7].map(t => [0, 1, 2, 3].map(k => ((t + k) % 8) + 1)), trd: shadowLine, w: [1, 0, '1x1'], f: [1, 0, '1x1'] },
+]
+for (const p of PRESETS) p.say = SAY[p.id]
+
+class Loom {
+  constructor(W = 72, P = 72, seed = 1) {
+    this.W = W; this.P = P
+    this.rand = mulberry(seed)
+    this.thr = new Uint8Array(MAX); this.trd = new Uint8Array(MAX); this.tie = new Uint8Array(8)
+    this.wc = new Uint8Array(MAX); this.fc = new Uint8Array(MAX)
+    this.lifts = new Uint8Array(MAX)
+    this.maxFloat = 0
+    this.sig = []
+    this.warpA = 1; this.warpB = 0; this.warpMode = 'solid'
+    this.weftA = 0; this.weftB = 1; this.weftMode = 'solid'
+    this.multi = false; this.edited = false; this.label = ''; this.activeId = ''
+    /* weave progress */
+    this.woven = 0; this.phase = 0; this.beaten = false
+    this.beatT = -1e9; this.beatAmp = 0; this.now = 0
+    this.pps = 14; this.catchUp = false; this.paused = false
+    this.FLY = .6; this.BEAT = .8
+    this.events = []
+    this.onBeat = null; this.onPick = null; this.onDone = null
+  }
+  up(p, e) { return (this.lifts[p] >> this.thr[e]) & 1 }
+
+  /* fold draft → lifts[p] (which shafts rise on pick p) + float lengths. */
+  recalc() {
+    const { P, W, trd, tie, lifts, thr } = this
+    const M = MAX
+    for (let p = 0; p < M; p++) { let l = 0; for (let t = 0; t < 8; t++) if (trd[p] >> t & 1) l |= tie[t]; lifts[p] = l }
+    let maxFloat = 0
+    const fl = this.fl || (this.fl = new Uint8Array(M * M))
+    for (let p = 0; p < P; p++) {
+      let s = 0
+      for (let e = 0; e < W + 1; e++) {
+        if (e === W || this.up(p, e)) { const n = e - s; if (n > 0) { for (let k = s; k < e; k++) fl[p * M + k] = n; if (n > maxFloat) maxFloat = n } s = e + 1 }
+      }
+    }
+    for (let e = 0; e < W; e++) {
+      let s = 0
+      for (let p = 0; p < P + 1; p++) {
+        if (p === P || !this.up(p, e)) { const n = p - s; if (n > 0) { for (let k = s; k < p; k++) fl[k * M + e] = n; if (n > maxFloat) maxFloat = n } s = p + 1 }
+      }
+    }
+    this.maxFloat = maxFloat
+    this.fl = fl
+  }
+  signatures() {
+    const { W, P, wc, fc } = this
+    let w = ''; for (let e = 0; e < W; e++) w += wc[e]
+    const out = []
+    for (let p = 0; p < P; p++) { let s = fc[p] + ':'; for (let e = 0; e < W; e++) s += this.up(p, e); out.push(s + w) }
+    return out
+  }
+  period(arr, n) {
+    for (let k = 1; k < n; k++) { let ok = true; for (let i = k; i < n; i++) if (arr[i] !== arr[i - k]) { ok = false; break } if (ok) return k }
+    return n
+  }
+  fillRep(arr, rep, f) { for (let i = 0; i < MAX; i++) arr[i] = f(rep[i % rep.length]) }
+  stripes(arr, a, b, mode) {
+    const r = this.rand
+    if (mode === 'random') {
+      let i = 0, col = a
+      while (i < MAX) { let n = 1 + Math.floor(r() * r() * 9); const cc = r() < .12 ? (a + 2 + Math.floor(r() * 3)) % 5 : col; while (n-- && i < MAX) arr[i++] = cc; col = col === a ? b : a }
+      return
+    }
+    for (let i = 0; i < MAX; i++) arr[i] = mode === 'solid' ? a : mode === '1x1' ? (i % 2 ? b : a) : ((i >> 2) % 2 ? b : a)
+  }
+  buildDraft(pr) {
+    const d = { thr: new Uint8Array(MAX), trd: new Uint8Array(MAX), tie: new Uint8Array(8), wc: new Uint8Array(MAX), fc: new Uint8Array(MAX) }
+    this.fillRep(d.thr, pr.thr, v => v - 1); this.fillRep(d.trd, pr.trd, v => 1 << (v - 1))
+    pr.tie.forEach((sh, t) => sh.forEach(s => d.tie[t] |= 1 << (s - 1)))
+    this.stripes(d.wc, pr.w[0], pr.w[1], pr.w[2]); this.stripes(d.fc, pr.f[0], pr.f[1], pr.f[2])
+    return d
+  }
+  loadPreset(pr) {
+    const d = this.buildDraft(pr)
+    this.thr.set(d.thr); this.trd.set(d.trd); this.tie.set(d.tie)
+    this.wc.set(d.wc); this.fc.set(d.fc)
+    ;[this.warpA, this.warpB, this.warpMode] = pr.w
+    ;[this.weftA, this.weftB, this.weftMode] = pr.f
+    this.label = pr.say; this.activeId = pr.id; this.edited = false
+    this.paused = false
+    this.recalc(); this.sig = this.signatures()
+    this.woven = 0; this.phase = 0; this.beaten = false; this.catchUp = false
+    this.events.push('the ' + pr.name + ' draft is beamed on')
+  }
+  /* edit one draft cell, then re-weave only from the first changed pick. */
+  act(name, x, y) {
+    const { thr, tie, trd, wc, fc } = this
+    if (name === 'thr') { const v = 7 - y; if (thr[x] === v) return false; thr[x] = v }
+    else if (name === 'tie') { const bit = 1 << (7 - y); tie[x] ^= bit }
+    else if (name === 'trd') {
+      const bit = 1 << x
+      if (this.multi) trd[y] ^= bit
+      else { if (trd[y] === bit) return false; trd[y] = bit }
+    }
+    else if (name === 'warp') { if (wc[x] === this.brush) return false; wc[x] = this.brush }
+    else if (name === 'weft') { if (fc[y] === this.brush) return false; fc[y] = this.brush }
+    this.edited = true; this.activeId = ''
+    this.recalc()
+    const ns = this.signatures(); let k = 0
+    while (k < this.P && ns[k] === this.sig[k]) k++
+    this.sig = ns
+    if (k < this.P) this.reweave(Math.max(0, k - 1), true)
+    return true
+  }
+  reweave(k, fast) {
+    const d = this.drawn()
+    if (k < d) { this.woven = k; this.phase = 0; this.beaten = false; this.catchUp = fast }
+    else if (!fast) this.catchUp = false
+  }
+  drawn() { return Math.min(this.P, this.woven + (this.beaten ? 1 : 0)) }
+
+  /* one injected step: phase → BEAT paints the pick → next pick. */
+  step(dt) {
+    this.now += dt * 1000
+    if (this.paused || this.woven >= this.P) return false
+    const rate = this.catchUp ? Math.max(this.pps, 110) : this.pps
+    this.phase += dt * rate
+    let active = false
+    for (let guard = 16; guard > 0; guard--) {
+      if (!this.beaten && this.phase >= this.BEAT) {
+        this.beaten = true; this.beatT = this.now
+        this.beatAmp = Math.min(1, 9 / rate)
+        if (this.onBeat) this.onBeat(this.woven)
+        active = true
+      }
+      if (this.phase >= 1) {
+        this.phase -= 1; this.woven++; this.beaten = false
+        if (this.onPick) this.onPick(this.woven)
+        if (this.woven >= this.P) { this.woven = this.P; this.phase = 0; this.catchUp = false; if (this.onDone) this.onDone(); break }
+        active = true
+      } else break
+    }
+    if (this.phase > 1) this.phase = .99
+    return active
+  }
+  /* a plain-language guess at the weave's name, in our own words. */
+  /* Classify the draft: { kind: 'plain' } | { kind: 'twill', ratio, n, style } | { kind: 'unnamed', n }.
+   * analyse() phrases it in English; the page phrases it from the brief. */
+  classify() {
+    const { W, P, thr, trd } = this
+    let plain = true; const b = this.up(0, 0)
+    for (let p = 0; p < P && plain; p++) for (let e = 0; e < W; e++) if (this.up(p, e) !== ((p + e + b) & 1)) { plain = false; break }
+    if (plain) return { kind: 'plain' }
+    let n = 0, used = 0
+    for (let e = 0; e < W; e++) if (thr[e] + 1 > n) n = thr[e] + 1
+    let single = true
+    for (let p = 0; p < P; p++) { used |= trd[p]; if (trd[p] & (trd[p] - 1)) single = false }
+    if (n >= 3 && used > 0 && used < (1 << n)) {
+      const mask = (1 << n) - 1
+      const rot = (v, k) => ((v << k) | (v >> (n - k))) & mask
+      let base = -1, ok = true
+      for (let t = 0; t < n; t++) {
+        if (used >> t & 1) {
+          const b0 = rot(this.tie[t] & mask, (n - t) % n)
+          if (base < 0) base = b0; else if (b0 !== base) ok = false
+        }
+      }
+      if (ok && base > 0 && base !== mask && base < mask) {
+        let bits = ''; for (let s = 0; s < n; s++) bits += base >> s & 1
+        while (!(bits[0] === '1' && bits[n - 1] === '0')) bits = bits.slice(1) + bits[0]
+        const ratio = bits.match(/1+|0+/g).map(r => r.length).join('/')
+        /* tally the steps between neighbours on the shaft ring: step 1 climbs one
+         * shaft, step n-1 drops one, any other step snaps the line. Snaps above 4 %
+         * of the run mean broken; climbs and drops together mean a point. */
+        const trend = vals => {
+          const tally = new Map()
+          vals.reduce((a, b) => { const k = (b - a + n) % n; tally.set(k, (tally.get(k) || 0) + 1); return b })
+          const climbs = tally.get(1) || 0, drops = tally.get(n - 1) || 0
+          const snaps = vals.length - 1 - climbs - drops
+          if (snaps > vals.length * .04) return 'broken'
+          return climbs && drops ? 'point' : 'straight'
+        }
+        const a = trend(Array.from(thr.subarray(0, W)))
+        const t2 = single ? trend(Array.from(trd.subarray(0, P), v => 31 - Math.clz32(v || 1))) : 'broken'
+        const style = a === 'broken' ? 'snapped' : a === 'point' ? (t2 === 'point' ? 'diamond' : 'point')
+          : t2 === 'point' ? 'zigzag' : t2 === 'broken' ? 'interrupted' : 'straight'
+        return { kind: 'twill', ratio, n, style }
+      }
+    }
+    return { kind: 'unnamed', n }
+  }
+  analyse() {
+    const c = this.classify(), r = c.ratio, n = c.n
+    if (c.kind === 'plain') return 'plain weave: every other end, up and down, start to finish'
+    if (c.kind === 'unnamed') return 'an unnamed weave on ' + n + ' shafts — this one needs a christening'
+    return {
+      snapped: 'a ' + r + ' snapped twill worked out over ' + n + ' shafts',
+      diamond: 'a ' + r + ' diamond twill, kin to goose-eye',
+      point: 'a ' + r + ' point twill — one long chevron down the warp',
+      zigzag: 'a ' + r + ' twill whose treadling zigzags across the warp',
+      interrupted: 'a ' + r + ' twill with the treadling interrupted',
+      straight: 'a ' + r + ' twill woven on a straight threading',
+    }[c.style]
+  }
+}
+;
+
+/* ============ palette (ours) ============ */
+const YARN = ['#ECE0C8', '#33465E', '#B4552D', '#C98A34', '#7D8471', '#3B332B'];
+const YNAME = C('yarns').length === 6 ? C('yarns') : ['ecru', 'slate', 'persimmon', 'ochre', 'sage', 'soot'];
+const hx = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+const blend = (ca, cb, t) => { const A = hx(ca), B = hx(cb); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})` };
+const DARK = '#1c1208', PALE = '#fff6e0';
+const DIMMED = YARN.map(c0 => blend(c0, DARK, .5));
+const INKC = '#33291f', PAPERCELL = '#f1e8d3';
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ============ copy ============ */
+const putText = (id, v) => { const n = document.getElementById(id); if (n) n.textContent = v };
+const title = C('docTitle') || 'Warp & Shuttle';
+document.title = title;
+{ const m = /^(the|a)\s+(.+)$/i.exec(title);
+  if (m && m[2].length > 3) { putText('doct', m[1]); putText('doctBig', m[2]) }
+  else { putText('doct', ''); putText('doctBig', title) } }
+putText('subline', C('subline') || 'cloth grown from a little diagram');
+putText('capLoom', C('capLoom') || 'Loom');
+putText('bPlay', C('pause') || 'Pause'); putText('bTop', C('fromTop') || 'Start over');
+putText('capGen', C('capGen') || 'Generate');
+putText('gMirror', C('gMirror') || 'Flip the threading');
+putText('gTromp', C('gTromp') || 'Treadle as drawn');
+putText('gTwill', C('gTwill') || 'Twill from the hat');
+putText('gAdv', C('gAdv') || 'Advance');
+putText('multiLbl', C('multi') || 'Press several treadles at once');
+putText('capYarn', C('capYarn') || 'Yarn');
+putText('yarnNote', C('yarnNote') || 'tap a skein to recolour it');
+putText('warpLbl', C('warp') || 'Warp'); putText('weftLbl', C('weft') || 'Weft');
+putText('brushLbl', C('brush') || 'brush — colour the stripe bars');
+putText('bSave', C('save') || 'Save swatch');
+putText('capBook', C('capBook') || 'Swatch book'); putText('bookCount', C('bookCount') || 'eight patterns');
+putText('colophon', C('colophon') || 'Eight swatches off one loom, re-threaded each time. None of it is printed; every cell is lifted.');
+putText('dtS', C('dShafts') || 'Shafts at work'); putText('dtT', C('dTreadles') || 'Treadles at work');
+putText('dtR', C('dRepeat') || 'Repeat'); putText('dtF', C('dFloat') || 'Float record');
+putText('spMin', '2 ' + (C('perSec') || 'a second')); putText('spMax', C('blur') || 'blur');
+{ const st = document.querySelector('.draft'), bk = document.querySelector('.book');
+  if (C('ariaBench').length) st.setAttribute('aria-label', C('ariaBench'));
+  if (C('ariaBook').length) bk.setAttribute('aria-label', C('ariaBook')) }
+/* brief phrasing for preset names, generator labels and the weave name */
+const fill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => (k in o ? o[k] : m));
+const presetCopy = pr => (C('presets') || {})[pr.id] || {};
+function weaveName() {
+  if (!loom.edited && loom.label) return loom.label;
+  const c = loom.classify(), tpl = (C('analyse') || {})[c.kind === 'twill' ? c.style : c.kind];
+  return tpl ? fill(tpl, c) : loom.analyse();
+}
+document.getElementById('intro').innerHTML = C('introHtml') ||
+  'A weaver’s draft is a loom program in three grids. <em>Threading</em> decides which shaft carries each end, <em>treadling</em> which foot goes down on each pick, and the <em>tie-up</em> binds them. The cloth below is the product of all three.<span class="keys">Sketch in any grid &middot; arrow keys and spacebar work too &middot; press the lens to the fabric</span>';
+const G = C('gloss') || {};
+function termTag(label, def) { return `<span class="term" tabindex="0" data-def="${def}">${label}</span>` }
+document.getElementById('gloss').innerHTML =
+  ('pre' in G ? G.pre : 'The ') + termTag(G.warp || 'warp', G.warpDef || 'WARP — the lengthwise threads held taut on the loom; one warp thread is one end.') +
+  (G.mid1 || ' stays put while the ') + termTag(G.weft || 'weft', G.weftDef || 'WEFT — the thread the shuttle carries across; each trip edge to edge is one pick.') +
+  (G.mid2 || ' does the travelling. Every end rides one ') + termTag(G.shaft || 'shaft', G.shaftDef || 'SHAFT — a frame of heddles; raise it and every end on it rises together.') +
+  (G.mid3 || ', each ') + termTag(G.treadle || 'treadle', G.treadleDef || 'TREADLE — a foot pedal tied to shafts; press it and the shed opens.') +
+  (G.mid4 || ' lifts a few, and any thread that hops past too many neighbours is a ') + termTag(G.float || 'float', G.floatDef || 'FLOAT — a thread skipping two or more neighbours; long floats catch and snag.') +
+  (G.post || '.');
+
+/* ============ engine ============ */
+let W = 72, P = 72;
+const loom = new Loom(96, 96, 7);
+loom.brush = 2;
+
+/* ============ stage geometry ============ */
+const stage = document.getElementById('stage');
+const clothCv = document.getElementById('clothCv'), clothCtx = clothCv.getContext('2d');
+const overlayCv = document.getElementById('overlayCv'), ovCtx = overlayCv.getContext('2d');
+const loupeEl = document.getElementById('loupe'), loupeCv = document.getElementById('loupeCv'), loupeCtx = loupeCv.getContext('2d'), loupeTag = document.getElementById('loupeT');
+function q(id) { return document.getElementById(id) }
+const Z = { warp: q('zWarp'), thr: q('zThr'), tie: q('zTie'), cloth: q('zCloth'), trd: q('zTrd'), weft: q('zWeft') };
+
+const geo = { c: 10, dpr: 1, cs: 10, x0: 18, yTop: 0, yCloth: 0, xTr: 0, xBar: 0, w: 0, h: 0, mg: 8, md: 8, loupeD: 190, shutHalf: 24 };
+let flat = false;
+const loupe = { on: false, fx: 0, fy: 0, touch: false };
+let hov = null, dirty = true, animUntil = 0;
+const popT = { thr: new Float64Array(MAX), trd: new Float64Array(MAX), tie: new Float64Array(8) };
+
+/* ============ thread capsule cache ============ */
+const capsuleCache = new Map();
+function capsule(px, ci, vertical, openA, openB, vari) {
+  const key = px + ':' + ci + ':' + (vertical | 0) + (openA | 0) + (openB | 0) + vari;
+  const hit = capsuleCache.get(key);
+  if (hit) return hit;
+  if (capsuleCache.size > 800) capsuleCache.clear();
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = px;
+  const g = cv.getContext('2d');
+  if (vertical < 1) g.transform(0, 1, 1, 0, 0, 0);
+  const col = YARN[ci];
+  const tw = px * (.86 + .05 * vari);
+  const left = (px - tw) / 2 + (vari - 1) * px * .012;
+  const yA = openA ? 0 : -px, yB = openB ? px : 2 * px;
+  rounded(g, left, yA, tw, yB - yA, tw * .38);
+  g.save(); g.clip();
+  const shade = g.createLinearGradient(left, 0, left + tw, 0);
+  shade.addColorStop(0, blend(col, DARK, .5));
+  shade.addColorStop(.22, blend(col, DARK, .08));
+  shade.addColorStop(.48, blend(col, PALE, ci === 0 ? .45 : .18));
+  shade.addColorStop(.76, blend(col, DARK, .14));
+  shade.addColorStop(1, blend(col, DARK, .55));
+  g.fillStyle = shade;
+  g.fillRect(0, 0, px, px);
+  g.lineWidth = Math.max(1, px * .05); g.lineCap = 'round';
+  for (let i = 0; i < 6; i++) {
+    const yy = (i - 1) * px / 4 + px * .18;
+    g.strokeStyle = 'rgba(28,18,8,.16)';
+    g.beginPath(); g.moveTo(left, yy + tw * .33); g.lineTo(left + tw, yy - tw * .33); g.stroke();
+    g.strokeStyle = 'rgba(255,246,224,.12)';
+    g.beginPath(); g.moveTo(left, yy + px / 8 + tw * .33); g.lineTo(left + tw, yy + px / 8 - tw * .33); g.stroke();
+  }
+  if (openA) {
+    const sg = g.createLinearGradient(0, yA, 0, yA + px * .34);
+    sg.addColorStop(0, 'rgba(15,9,4,.4)'); sg.addColorStop(1, 'rgba(15,9,4,0)');
+    g.fillStyle = sg; g.fillRect(0, 0, px, px * .5);
+  }
+  if (openB) {
+    const sg = g.createLinearGradient(0, yB, 0, yB - px * .34);
+    sg.addColorStop(0, 'rgba(15,9,4,.4)'); sg.addColorStop(1, 'rgba(15,9,4,0)');
+    g.fillStyle = sg; g.fillRect(0, px * .5, px, px * .5);
+  }
+  g.restore();
+  capsuleCache.set(key, cv);
+  return cv;
+}
+/* a pill outline: four quarter arcs swept clockwise from the top-right corner;
+   arc() joins each quarter to the next with the straight edge. */
+function rounded(g, x, y, w, h, r) {
+  const k = Math.min(r, w / 2, h / 2), quarter = Math.PI / 2;
+  const hubs = [[x + w - k, y + k], [x + w - k, y + h - k], [x + k, y + h - k], [x + k, y + k]];
+  g.beginPath();
+  hubs.forEach(([hx, hy], i) => g.arc(hx, hy, k, (i - 1) * quarter, i * quarter));
+  g.closePath();
+}
+
+/* ============ pick painting into any context ============ */
+function drawPick(g, p, px, ox, oy, mono, e0, e1) {
+  const rowLift = loom.lifts[p];
+  const upPrev = p > 0 ? loom.lifts[p - 1] : 255;
+  const upNext = p < P - 1 ? loom.lifts[p + 1] : 255;
+  const vari = hash3(p * 7 + 3);
+  for (let e = e0; e !== e1; ++e) {
+    const shaft = loom.thr[e];
+    const x = ox + e * px;
+    const warpUp = (rowLift >> shaft) & 1;
+    if (mono) {
+      g.fillStyle = PAPERCELL;
+      g.fillRect(x, oy, px, px);
+      if (warpUp) { g.fillStyle = INKC; g.fillRect(x, oy, px - 1, px - 1) }
+      continue;
+    }
+    if (warpUp) {
+      g.fillStyle = DIMMED[loom.fc[p]];
+      g.fillRect(x, oy, px, px);
+      g.drawImage(capsule(px, loom.wc[e], 1, !((upPrev >> shaft) & 1), !((upNext >> shaft) & 1), hash3(e)), x, oy);
+    } else {
+      g.fillStyle = DIMMED[loom.wc[e]];
+      g.fillRect(x, oy, px, px);
+      const lA = e > 0 ? (rowLift >> loom.thr[e - 1]) & 1 : 0;
+      const lB = e < W - 1 ? (rowLift >> loom.thr[e + 1]) & 1 : 0;
+      g.drawImage(capsule(px, loom.fc[p], 0, lA, lB, vari), x, oy);
+    }
+  }
+}
+function drawSelvedge(g, p, px, ox, oy) {
+  const col = YARN[loom.fc[p]];
+  g.lineCap = 'butt';
+  const pass = (lw, st) => { g.lineWidth = lw; g.strokeStyle = st; g.stroke() };
+  if (p === 0) {
+    g.beginPath();
+    g.moveTo(ox - px * .62, oy + px * .2);
+    g.quadraticCurveTo(ox - px * .3, oy + px * .5, ox + 1, oy + px * .5);
+    pass(px * .56, blend(col, DARK, .55));
+    pass(px * .38, col);
+    return;
+  }
+  const onRight = (p - 1) % 2 === 0;
+  const edgeX = onRight ? ox + W * px : ox;
+  g.beginPath();
+  if (onRight) g.ellipse(edgeX - 1, oy, px * .36, px / 2, 0, -Math.PI / 2, Math.PI / 2);
+  else g.ellipse(edgeX + 1, oy, px * .36, px / 2, 0, Math.PI / 2, Math.PI * 1.5);
+  pass(px * .56, blend(col, DARK, .55));
+  pass(px * .38, blend(col, DARK, .08));
+  pass(px * .12, blend(col, PALE, .3));
+}
+function drawLooseWarp(g, px, ox, yA, yB, e0, e1, mono) {
+  for (let e = e1 - 1; e >= e0; e--) {
+    const x = ox + e * px;
+    if (mono) {
+      g.fillStyle = 'rgba(51,41,31,.16)';
+      g.fillRect(x + px * .5 - .5, yA, 1, yB - yA);
+      continue;
+    }
+    const col = YARN[loom.wc[e]];
+    g.fillStyle = blend(col, DARK, .5); g.fillRect(x + px * .25, yA, px * .5, yB - yA);
+    g.fillStyle = blend(col, DARK, .06); g.fillRect(x + px * .29, yA, px * .36, yB - yA);
+    g.fillStyle = blend(col, PALE, .3); g.fillRect(x + px * .38, yA, px * .12, yB - yA);
+  }
+}
+
+/* ============ layout ============ */
+function layout() {
+  const host = stage.parentElement;
+  const aw = host.clientWidth, vh = window.innerHeight;
+  const small = aw < 460;
+  const oW = W, oP = P;
+  geo.dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = small ? 30 : aw < 700 ? 48 : 72;
+  const rm = small ? 2 : 14, lm = small ? 14 : 18;
+  let cell = clamp(Math.floor((aw - lm - rm - 6) / (W + 10)), 5, 12);
+  if (window.innerWidth >= 860) {
+    const ah = Math.max(500, vh - 40);
+    cell = clamp(Math.min(cell, Math.floor((ah - 6) / 52)), 5, 12);
+    P = clamp(Math.floor((ah - 6) / cell - 12.6), 36, MAX);
+  } else P = small ? 42 : 56;
+  geo.c = cell;
+  geo.cs = Math.round(cell * geo.dpr);
+  geo.x0 = lm;
+  geo.yTop = cell + 5;
+  geo.yCloth = geo.yTop + 9 * cell;
+  geo.xTr = geo.x0 + (W + 1) * cell;
+  geo.xBar = geo.xTr + 8 * cell + 5;
+  geo.w = geo.xBar + cell + rm;
+  geo.h = Math.round(geo.yCloth + P * cell + 2.4 * cell);
+  geo.mg = Math.round(cell * .7);
+  geo.md = Math.round(geo.mg * geo.dpr);
+  geo.shutHalf = clamp(cell * 2.4, 16, 28);
+  stage.style.width = geo.w + 'px';
+  stage.style.height = geo.h + 'px';
+  overlayCv.width = Math.round(geo.w * geo.dpr);
+  overlayCv.height = Math.round(geo.h * geo.dpr);
+  overlayCv.style.width = geo.w + 'px';
+  overlayCv.style.height = geo.h + 'px';
+  clothCv.width = W * geo.cs + 2 * geo.md;
+  clothCv.height = Math.round((P + 2.4) * geo.cs);
+  clothCv.style.width = (W * cell + 2 * geo.mg) + 'px';
+  clothCv.style.height = ((P + 2.4) * cell) + 'px';
+  clothCv.style.left = (geo.x0 - geo.mg) + 'px';
+  clothCv.style.top = geo.yCloth + 'px';
+  // hit zones over the draft quadrants: [element, left, top, width, height] in CSS px
+  const hitBoxes = [
+    [Z.warp, geo.x0, 0, W * cell, cell + 3],
+    [Z.thr, geo.x0, geo.yTop, W * cell, 8 * cell],
+    [Z.tie, geo.xTr, geo.yTop, 8 * cell, 8 * cell],
+    [Z.cloth, geo.x0, geo.yCloth, W * cell, P * cell],
+    [Z.trd, geo.xTr, geo.yCloth, 8 * cell, P * cell],
+    [Z.weft, geo.xBar - 2, geo.yCloth, cell + 4, P * cell],
+  ];
+  const BOX_KEYS = ['left', 'top', 'width', 'height'];
+  for (const [el, ...v] of hitBoxes) BOX_KEYS.forEach((k, i) => { el.style[k] = v[i] + 'px' });
+  geo.loupeD = small ? 130 : 196;
+  loupeEl.style.width = loupeEl.style.height = geo.loupeD + 'px';
+  const inner = geo.loupeD - 20;
+  loupeCv.width = loupeCv.height = Math.round(inner * geo.dpr);
+  loupeCv.style.width = loupeCv.style.height = inner + 'px';
+  if (oW !== W || oP !== P) loom.woven = Math.min(loom.woven, P);
+  if (reduced) loom.woven = P;
+  loom.recalc();
+  loom.sig = loom.signatures();
+  repaintCloth();
+  info();
+  dirty = true;
+}
+function eraseBelow(k) {
+  const g = clothCtx, full = clothCv.height, cs = geo.cs;
+  const ym = k ? Math.round((k - .5) * cs) : 0;
+  g.resetTransform();
+  g.clearRect(geo.md, k * cs, W * cs, full);
+  g.clearRect(0, ym, geo.md, full);
+  g.clearRect(geo.md + W * cs, ym, geo.md + 2, full);
+  drawLooseWarp(g, cs, geo.md, k * cs, full, 0, W, flat);
+  const fy = P * cs + cs * 0.6;
+  g.globalCompositeOperation = g.globalCompositeOperation === 'destination-out' ? 'destination-out' : 'destination-out';
+  const fade = g.createLinearGradient(0, fy, 0, full);
+  fade.addColorStop(0, 'rgba(0,0,0,0)');
+  fade.addColorStop(1, 'rgba(0,0,0,1)');
+  g.fillStyle = fade;
+  g.fillRect(0, fy, clothCv.width, full - fy);
+  g.globalCompositeOperation = 'source-over' /* normal ink */;
+}
+function stampPick(p) {
+  drawPick(clothCtx, p, geo.cs, geo.md, p * geo.cs, flat, 0, W);
+  if (!flat) drawSelvedge(clothCtx, p, geo.cs, geo.md, p * geo.cs);
+}
+function repaintCloth() {
+  const d = loom.drawn();
+  eraseBelow(0);
+  for (let p = 0; p < d; p++) stampPick(p);
+  dirty = true;
+}
+
+/* ============ overlay: paper, ink cells, shuttle ============ */
+const HAIR = ['rgba(51,41,31,.2)', 'rgba(51,41,31,.45)', 'rgba(51,41,31,.9)'];
+/* ruling weight of line i of n: every 8th (and the closing edge) is a bar line,
+   every 4th a half-bar, the rest hairlines. Bit tests stand in for modulo. */
+const ruleWeight = (i, n) => (i === n || !(i & 7)) ? 2 : (i & 3) ? 0 : 1;
+function ruledPaper(x, y, cols, rows) {
+  const g = ovCtx, c = geo.c, thin = geo.dpr > 1 ? .5 : 1;
+  // one pass over every ruling: the first cols+1 are verticals, the rest horizontals
+  for (let n = 0, all = cols + rows + 2; n < all; n++) {
+    const upright = n <= cols, i = upright ? n : n - cols - 1;
+    const wt = ruleWeight(i, upright ? cols : rows), bar = wt === 2;
+    const along = i * c - (bar ? .5 : 0), thick = bar ? 1 : thin;
+    g.fillStyle = HAIR[wt];
+    if (upright) g.fillRect(x + along, y, thick, rows * c);
+    else g.fillRect(x, y + along, cols * c + (bar ? .5 : 0), thick);
+  }
+}
+/* ink cells pop in over 300 ms with an overshoot; scale 0 = not yet inked. */
+const popScale = age => age <= 0 ? 0 : age >= 300 ? 1 : backOut(age / 300);
+function inkCell(x, y, birth, now) {
+  const k = popScale(now - birth);
+  if (!k) return;
+  const half = (geo.c - 2) * k / 2, mid = geo.c / 2;
+  ovCtx.fillRect(x + mid - half, y + mid - half, half * 2, half * 2);
+}
+/* the shuttle hull: one quarter's control points mirrored round the four
+   quadrants; quarters heading back to a tip take the points in reverse. */
+const HULL_TIP = [.6, .95], HULL_MID = [.34, 1];
+const HULL_QUARTERS = [[-1, -1, false], [1, -1, true], [1, 1, false], [-1, 1, true]];
+function boatPath(g, hl, hh) {
+  g.beginPath();
+  g.moveTo(-hl, 0);
+  for (const [sx, sy, toTip] of HULL_QUARTERS) {
+    const [a, b] = toTip ? [HULL_MID, HULL_TIP] : [HULL_TIP, HULL_MID];
+    const ex = toTip ? sx * hl : 0, ey = toTip ? 0 : sy * hh;
+    g.bezierCurveTo(sx * a[0] * hl, sy * a[1] * hh, sx * b[0] * hl, sy * b[1] * hh, ex, ey);
+  }
+  g.closePath();
+}
+function paintShuttle(x, y, rot, ci) {
+  const g = ovCtx;
+  const hl = geo.shutHalf, hh = Math.max(4.4, geo.c * .58);
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.save();
+  g.translate(1.5, hh * .7);
+  g.fillStyle = 'rgba(50,32,10,.24)';
+  boatPath(g, hl, hh * .9);
+  g.fill();
+  g.restore();
+  const wood = g.createLinearGradient(0, -hh, 0, hh);
+  wood.addColorStop(0, '#E2B96F');
+  wood.addColorStop(.5, '#B07B30');
+  wood.addColorStop(1, '#6E421D');
+  boatPath(g, hl, hh);
+  g.fillStyle = wood;
+  g.fill();
+  g.lineWidth = .8;
+  g.strokeStyle = 'rgba(58,34,10,.85)';
+  g.stroke();
+  g.fillStyle = INKC;
+  g.beginPath();
+  g.moveTo(-hl, 0); g.lineTo(-hl * .82, -hh * .32); g.lineTo(-hl * .82, hh * .32);
+  g.closePath(); g.fill();
+  g.beginPath();
+  g.moveTo(hl, 0); g.lineTo(hl * .82, -hh * .32); g.lineTo(hl * .82, hh * .32);
+  g.closePath(); g.fill();
+  rounded(g, -hl * .48, -hh * .48, hl * .96, hh * .96, hh * .48);
+  g.fillStyle = '#39240f'; g.fill();
+  rounded(g, -hl * .38, -hh * .3, hl * .76, hh * .6, hh * .3);
+  g.fillStyle = YARN[ci]; g.fill();
+  g.strokeStyle = 'rgba(28,18,8,.3)'; g.lineWidth = .7;
+  g.beginPath();
+  for (let i = -3; i <= 3; i++) { g.moveTo(i * hl * .11, -hh * .28); g.lineTo(i * hl * .11 + 1.2, hh * .28) }
+  g.stroke();
+  g.strokeStyle = 'rgba(255,240,200,.5)'; g.lineWidth = .8;
+  g.beginPath();
+  g.moveTo(-hl * .68, -hh * .5);
+  g.quadraticCurveTo(0, -hh * .95, hl * .68, -hh * .5);
+  g.stroke();
+  g.restore();
+}
+function paintOverlay(now) {
+  const g = ovCtx, c = geo.c;
+  const d = loom.drawn();
+  const weaving = loom.woven < P && !loom.paused;
+  g.setTransform(geo.dpr, 0, 0, geo.dpr, 0, 0);
+  g.clearRect(0, 0, geo.w, geo.h);
+  const p = Math.min(loom.woven, P - 1);
+  const glow = weaving && !reduced ? 1 - .55 * loom.phase : 0;
+  const lift = glow ? loom.lifts[p] : 0;
+  const tr = glow ? loom.trd[p] : 0;
+
+  loom.wc.forEach ? null : 0;
+  for (let e = W - 1; e >= 0; e--) {
+    g.fillStyle = YARN[loom.wc[e]];
+    g.fillRect(geo.x0 + e * c, 0, c, c);
+  }
+  for (let q2 = 0; q2 < P; q2++) {
+    g.fillStyle = YARN[loom.fc[q2]];
+    g.fillRect(geo.xBar, geo.yCloth + q2 * c, c, c);
+  }
+  g.strokeStyle = HAIR[2]; g.lineWidth = 1;
+  g.strokeRect(geo.x0 - .5, .5, W * c + 1, c - 1);
+  g.strokeRect(geo.xBar - .5, geo.yCloth - .5, c + 1, P * c + 1);
+  g.fillStyle = 'rgba(51,41,31,.26)';
+  for (let e = 1; e < W; e++) g.fillRect(geo.x0 + e * c, 1, geo.dpr > 1 ? .5 : 1, c - 1);
+  for (let q2 = 1; q2 < P; q2++) g.fillRect(geo.xBar, geo.yCloth + q2 * c, c, geo.dpr > 1 ? .5 : 1);
+
+  g.fillStyle = PAPERCELL;
+  g.fillRect(geo.x0, geo.yTop, W * c, 8 * c);
+  g.fillRect(geo.xTr, geo.yTop, 8 * c, 8 * c);
+  g.fillRect(geo.xTr, geo.yCloth, geo.xBar + c - geo.xTr, P * c);
+  if (glow) {
+    for (let s = 0; s < 8; s++) if (lift >> s & 1) {
+      g.fillStyle = 'rgba(201,138,52,' + (.5 * glow) + ')';
+      g.fillRect(geo.x0, geo.yTop + (7 - s) * c, W * c, c);
+      g.fillRect(geo.xTr, geo.yTop + (7 - s) * c, 8 * c, c);
+    }
+    for (let t = 0; t < 8; t++) if (tr >> t & 1) {
+      g.fillStyle = 'rgba(201,138,52,' + (.42 * glow) + ')';
+      g.fillRect(geo.xTr + t * c, geo.yTop, c, 8 * c);
+      g.fillRect(geo.xTr + t * c, geo.yCloth, c, (p + 1) * c);
+    }
+    g.fillStyle = 'rgba(201,138,52,' + (.75 * glow) + ')';
+    g.fillRect(geo.xTr, geo.yCloth + p * c, 8 * c + 5 + c, c);
+  }
+
+  for (let e = W - 1; e >= 0; e--) {
+    const s = loom.thr[e];
+    g.fillStyle = (lift >> s & 1) ? blend(INKC, YARN[2], glow) : INKC;
+    inkCell(geo.x0 + e * c, geo.yTop + (7 - s) * c, popT.thr[e], now);
+  }
+  for (let t = 0; t < 8; t++) for (let s = 0; s < 8; s++) {
+    if (loom.tie[t] >> s & 1) {
+      g.fillStyle = (tr >> t & 1) ? blend(INKC, YARN[2], glow) : INKC;
+      inkCell(geo.xTr + t * c, geo.yTop + (7 - s) * c, popT.tie[t], now);
+    }
+  }
+  for (let q2 = 0; q2 < P; q2++) {
+    const m = loom.trd[q2];
+    if (!m) continue;
+    g.fillStyle = glow && q2 === p ? blend(INKC, YARN[2], glow) : INKC;
+    for (let t = 0; t < 8; t++) if (m >> t & 1) inkCell(geo.xTr + t * c, geo.yCloth + q2 * c, popT.trd[q2], now);
+  }
+  ruledPaper(geo.x0, geo.yTop, W, 8);
+  ruledPaper(geo.xTr, geo.yTop, 8, 8);
+  ruledPaper(geo.xTr, geo.yCloth, 8, P);
+  if (flat) {
+    g.strokeStyle = HAIR[2]; g.lineWidth = 1;
+    g.strokeRect(geo.x0 - .5, geo.yCloth - .5, W * c + 1, d * c + 1);
+  }
+
+  const fs = clamp(c - 2.5, 5.5, 8.5);
+  g.font = '600 ' + fs + 'px "Avenir Next","Trebuchet MS",sans-serif';
+  g.textBaseline = 'middle';
+  g.fillStyle = 'rgba(51,41,31,.78)';
+  g.textAlign = 'right';
+  for (let s = 0; s < 8; s++) g.fillText(String(s + 1), geo.x0 - 4, geo.yTop + (7 - s) * c + c / 2 + .5);
+  g.textAlign = 'center';
+  for (let t = 0; t < 8; t++) g.fillText(String(t + 1), geo.xTr + t * c + c / 2, c / 2 + 1);
+  if (c >= 8) {
+    for (let e = 8; e <= W; e += 8) g.fillText(String(e), geo.x0 + e * c - c / 2, geo.yTop + 8 * c + c / 2 + 1);
+    if (geo.w - geo.xBar - c > 12) {
+      g.textAlign = 'left';
+      for (let q2 = 8; q2 <= P; q2 += 8) g.fillText(String(q2), geo.xBar + c + 3, geo.yCloth + q2 * c - c / 2 + .5);
+    }
+  }
+
+  if (hov) {
+    g.strokeStyle = YARN[2]; g.lineWidth = 1.4;
+    g.strokeRect(geo.x0 + hov.e * c, .5, c, geo.yTop + 8 * c - .5);
+    g.strokeRect(geo.xTr, geo.yCloth + hov.p * c, geo.xBar + c - geo.xTr, c);
+  }
+
+  if (!reduced && (!flat || weaving)) {
+    const xl = geo.x0, xr = geo.x0 + W * c;
+    const parkL = Math.max(geo.x0 - c * 1.1, geo.shutHalf + 2), parkR = xr + c * 1.5;
+    let sx, sy, reedY, rot = 0, ci = loom.fc[p];
+    if (weaving) {
+      const dir = p % 2 === 0 ? 1 : -1, rowY = geo.yCloth + p * c + c / 2;
+      const FLY = loom.FLY, BEAT = loom.BEAT, ph = loom.phase;
+      const u = ease(clamp(ph / FLY, 0, 1));
+      sx = dir > 0 ? parkL + u * (parkR - parkL) : parkR - u * (parkR - parkL);
+      const rest = Math.min(rowY + c * 2.3, geo.h - 3), hitY = rowY + c * .5;
+      if (ph < FLY) reedY = rest;
+      else if (ph < BEAT) {
+        const k = (ph - FLY) / (BEAT - FLY);
+        reedY = rest + (hitY - rest) * k * k;
+      } else {
+        const k = (ph - BEAT) / (1 - BEAT);
+        reedY = hitY + (rest - hitY) * (1 - (1 - k) * (1 - k));
+      }
+      sy = Math.min(rowY + c * 1.15, geo.h - c * .8);
+      rot = dir * .05 * Math.sin(u * Math.PI) + Math.sin(u * 19) * .012;
+      const ty = Math.min(sy, reedY - c * .3);
+      const startX = dir > 0 ? xl : xr, tail = sx - dir * geo.shutHalf * .4;
+      const col = YARN[ci];
+      // the weft strand as a list of stops: [x, y] is a straight run, [cx, cy, x, y] a bend
+      const farX = dir > 0 ? xr : xl, stops = [];
+      if (loom.beaten) stops.push([farX, rowY], [tail, sy]);
+      else {
+        stops.push([startX, p ? rowY - c : rowY]);
+        if (ph < FLY) stops.push([startX + (tail - startX) * .2, ty + c * .2, tail, sy]);
+        else stops.push([startX, ty, startX + dir * c, ty], [farX, ty], [tail, sy]);
+      }
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      // shadow ply first, then the yarn itself on top
+      for (const [wid, ink] of [[Math.max(2.4, c * .44), blend(col, DARK, .6)], [Math.max(1.4, c * .28), col]]) {
+        g.beginPath();
+        stops.forEach((s, i) => {
+          if (!i) g.moveTo(s[0], s[1]);
+          else if (s.length > 2) g.quadraticCurveTo(s[0], s[1], s[2], s[3]);
+          else g.lineTo(s[0], s[1]);
+        });
+        g.lineWidth = wid; g.strokeStyle = ink; g.stroke();
+      }
+    } else {
+      sx = (P % 2 === 0) ? parkL : parkR;
+      sy = geo.h - c * 1.05;
+      reedY = -1; ci = loom.fc[P - 1]; rot = P % 2 === 0 ? -.05 : .05;
+    }
+    if (reedY > 0) {
+      const bw = W * c + c, bx = xl - c * .5;
+      g.fillStyle = 'rgba(51,41,31,.3)';
+      for (let e = 0; e <= W; e++) g.fillRect(xl + e * c - .5, reedY - c * .75, 1, c * .75);
+      g.fillStyle = '#6E421D'; g.fillRect(bx, reedY - 1, bw, 3.4);
+      g.fillStyle = '#E2B96F'; g.fillRect(bx, reedY - 1, bw, 1);
+      g.fillStyle = INKC;
+      g.fillRect(bx - 2, reedY - 2.5, 3, 6.4);
+      g.fillRect(bx + bw - 1, reedY - 2.5, 3, 6.4);
+    }
+    paintShuttle(sx, sy, rot, ci);
+  }
+
+  if (focused && kbd) {
+    const cu = cursors[focused];
+    let x, y;
+    if (focused === 'thr') { x = geo.x0 + cu[0] * c; y = geo.yTop + cu[1] * c }
+    else if (focused === 'tie') { x = geo.xTr + cu[0] * c; y = geo.yTop + cu[1] * c }
+    else if (focused === 'trd') { x = geo.xTr + cu[0] * c; y = geo.yCloth + cu[1] * c }
+    else if (focused === 'warp') { x = geo.x0 + cu[0] * c; y = 0 }
+    else { x = geo.xBar; y = geo.yCloth + cu[1] * c }
+    g.strokeStyle = PAPERCELL; g.lineWidth = 4;
+    g.strokeRect(x - 1, y - 1, c + 2, c + 2);
+    g.strokeStyle = YARN[2]; g.lineWidth = 2;
+    g.strokeRect(x - 1, y - 1, c + 2, c + 2);
+  }
+}
+function paintLoupe() {
+  const g = loupeCtx, n = loupeCv.width, px = 4 * geo.cs, d = loom.drawn();
+  g.resetTransform();
+  g.fillStyle = '#e6dcc4';
+  g.fillRect(0, 0, n, n);
+  const ox = Math.round(n / 2 - loupe.fx * px), oy = Math.round(n / 2 - loupe.fy * px);
+  const half = n / 2 / px;
+  const e0 = Math.max(0, Math.floor(loupe.fx - half)), e1 = Math.min(W, Math.ceil(loupe.fx + half));
+  const p0 = Math.max(0, Math.floor(loupe.fy - half)), p1 = Math.min(P, Math.ceil(loupe.fy + half));
+  let worst = 0;
+  const pe = Math.min(p1, d);
+  if (pe < p1 + 2) drawLooseWarp(g, px, ox, oy + Math.max(pe, 0) * px, n, e0, e1, false);
+  for (let p = p0; p < pe; p++) drawPick(g, p, px, ox, oy + p * px, flat, e0, e1);
+  if (!flat) for (let p = p0; p < pe; p++) {
+    if (e0 === 0 || e1 === W) {
+      g.save(); g.beginPath();
+      if (e0 === 0) g.rect(0, 0, ox, n);
+      if (e1 === W) g.rect(ox + W * px, 0, n, n);
+      g.clip();
+      drawSelvedge(g, p, px, ox, oy + p * px);
+      g.restore();
+    }
+  }
+  const fl = loom.fl;
+  if (fl) for (let p = p0; p < pe; p++) for (let e = e0; e < e1; e++) {
+    const f = fl[p * MAX + e];
+    if (f > 7) {
+      const x = ox + e * px, y = oy + p * px;
+      if (f > worst) worst = f;
+      g.fillStyle = 'rgba(180,85,45,.6)';
+      if (loom.up(p, e)) g.fillRect(x + px * .1, y, px * .8, px); else g.fillRect(x, y + px * .1, px, px * .8);
+      g.fillStyle = 'rgba(255,236,214,.75)';
+      if (loom.up(p, e)) g.fillRect(x + px * .47, y, px * .06, px); else g.fillRect(x, y + px * .47, px, px * .06);
+    }
+  }
+  const e = clamp(Math.floor(loupe.fx), 0, W - 1), p = clamp(Math.floor(loupe.fy), 0, P - 1);
+  const words = C('loupe') || {};
+  const txt = worst
+    ? (words.float || 'a float of {n} — it will snag').replace('{n}', worst)
+    : (words.cell || 'end {e} · pick {p} · ×4').replace('{e}', e + 1).replace('{p}', p + 1);
+  if (loupeTag.textContent !== txt) {
+    loupeTag.textContent = txt;
+    loupeTag.classList.toggle('warn', !!worst);
+  }
+}
+
+/* ============ frame loop ============ */
+let last = performance.now(), lastWeaving = null;
+const statusEl = q('status'), sayEl = q('say'), bPlay = q('bPlay');
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000);
+  last = now;
+  const wasDrawn = loom.drawn();
+  const active = loom.step(dt);
+  if (active) {
+    const d = loom.drawn();
+    for (let p = wasDrawn; p < d; p++) stampPick(p);
+  }
+  const bt = (now - loom.beatT) / 1000;
+  let moving = active;
+  if (bt < .45) {
+    const bump = -Math.min(2.4, geo.c * .22) * loom.beatAmp * Math.exp(-bt * 13) * Math.cos(bt * 40);
+    clothCv.style.transform = 'translateY(' + bump.toFixed(2) + 'px)';
+    moving = true;
+  } else if (clothCv.style.transform) clothCv.style.transform = '';
+  if (now < animUntil) moving = true;
+  if (moving || dirty) {
+    dirty = false;
+    paintOverlay(now);
+    if (loupe.on) paintLoupe();
+    const t = (C('pick') || 'pick') + ' ' + loom.drawn() + ' / ' + P;
+    if (t !== statusEl.textContent) statusEl.textContent = t;
+    const wv = loom.woven < P;
+    if (wv !== lastWeaving) { lastWeaving = wv; playLabel() }
+  }
+  requestAnimationFrame(frame);
+}
+function playLabel() {
+  const t = loom.woven >= P ? (C('again') || 'Weave again') : loom.paused ? (C('weave') || 'Weave') : (C('pause') || 'Pause');
+  if (bPlay.textContent !== t) bPlay.textContent = t;
+}
+
+/* ============ read card ============ */
+function info() {
+  let usedS = 0, usedT = 0;
+  for (let e = W - 1; e >= 0; e--) usedS |= 1 << loom.thr[e];
+  for (let p = P - 1; p >= 0; p--) usedT |= loom.trd[p];
+  const pop = v => { let k = 0; while (v) { k += v & 1; v >>= 1 } return k };
+  putText('iS', pop(usedS) + ' / 8');
+  putText('iT', pop(usedT) + ' / 8');
+  const pe = loom.period(loom.thr, W), pp = loom.period(loom.trd, P);
+  putText('iR', (pe >= W ? '—' : pe + ' ' + (C('ends') || 'ends')) + ' × ' + (pp >= P ? '—' : pp + ' ' + (C('picks') || 'picks')));
+  const f = q('iF');
+  f.textContent = loom.maxFloat + (loom.maxFloat > 7 ? ' ' + (C('tooLong') || '— too long') : '');
+  f.classList.toggle('warn', loom.maxFloat > 7);
+  sayEl.textContent = (C('thisIs') || 'This is ') + weaveName() + (C('sayEnd') || '.');
+}
+
+/* ============ editing ============ */
+const cursors = { thr: [0, 7], tie: [0, 7], trd: [0, 0], warp: [0, 0], weft: [0, 0] };
+let focused = null, kbd = false;
+function zoneDims(name) {
+  if (name === 'thr') return [W, 8];
+  if (name === 'tie') return [8, 8];
+  if (name === 'trd') return [8, P];
+  if (name === 'warp') return [W, 1];
+  return [1, P];
+}
+function applyEdit(name, x, y) {
+  if (!loom.act(name, x, y)) return false;
+  const now = +performance.now() | 0;
+  if (name === 'thr') popT.thr[x] = now;
+  else if (name === 'tie') popT.tie[x] = now;
+  else if (name === 'trd') popT.trd[y] = now;
+  animUntil = now + 500;
+  eraseBelow(loom.woven);
+  repaintCloth();
+  info();
+  syncCards();
+  dirty = true;
+  return true;
+}
+for (const name of ['thr', 'tie', 'trd', 'warp', 'weft']) {
+  const el = Z[name];
+  let st = null;
+  const toCell = ev => {
+    const r = el.getBoundingClientRect(), dims = zoneDims(name);
+    return [
+      clamp(Math.floor((ev.clientX - r.left) / r.width * dims[0]), 0, dims[0] - 1),
+      clamp(Math.floor((ev.clientY - r.top) / r.height * dims[1]), 0, dims[1] - 1),
+    ];
+  };
+  el.addEventListener('pointerdown', ev => {
+    if (ev.button) return;
+    kbd = false;
+    st = {};
+    try { el.setPointerCapture(ev.pointerId) } catch (_) { }
+    const cell = toCell(ev);
+    cursors[name] = cell;
+    applyEdit(name, cell[0], cell[1]);
+  });
+  el.addEventListener('pointermove', ev => {
+    if (!st) return;
+    const cell = toCell(ev);
+    if (cell[0] !== cursors[name][0] || cell[1] !== cursors[name][1]) {
+      cursors[name] = cell;
+      applyEdit(name, cell[0], cell[1]);
+    }
+  });
+  const release = () => { st = null };
+  el.addEventListener('pointerup', release);
+  el.addEventListener('pointercancel', release);
+  el.addEventListener('focus', () => { focused = name; dirty = true });
+  el.addEventListener('blur', () => { if (focused === name) focused = null; dirty = true });
+  el.onkeydown = ev => {
+    const k = ev.key, cu = cursors[name], dims = zoneDims(name);
+    let used = true;
+    if (k === 'ArrowLeft') cu[0] = Math.max(0, cu[0] - 1);
+    else if (k === 'ArrowRight') cu[0] = Math.min(dims[0] - 1, cu[0] + 1);
+    else if (k === 'ArrowUp') cu[1] = Math.max(0, cu[1] - 1);
+    else if (k === 'ArrowDown') cu[1] = Math.min(dims[1] - 1, cu[1] + 1);
+    else if (k === ' ' || k === 'Enter') applyEdit(name, cu[0], cu[1]);
+    else used = false;
+    if (used) { ev.preventDefault(); kbd = true; dirty = true }
+  };
+}
+
+/* loupe answers hover, press-hold and drag across the cloth */
+{
+  const el = Z.cloth;
+  const follow = ev => {
+    const r = el.getBoundingClientRect();
+    loupe.touch = ev.pointerType === 'touch';
+    const px2 = ev.clientX - r.left, py2 = ev.clientY - r.top;
+    const x = clamp(px2, 0, r.width), y = clamp(py2, 0, r.height);
+    loupe.fx = x / geo.c;
+    loupe.fy = y / geo.c;
+    loupe.on = true;
+    hov = { e: clamp(Math.floor(loupe.fx), 0, W - 1), p: clamp(Math.floor(loupe.fy), 0, P - 1) };
+    const liftY = loupe.touch ? geo.loupeD * .72 : 0;
+    const lx = geo.x0 + x - geo.loupeD / 2, ly = geo.yCloth + y - geo.loupeD / 2 - liftY;
+    loupeEl.style.transform = 'translate(' + lx.toFixed(1) + 'px,' + ly.toFixed(1) + 'px)';
+    loupeEl.classList.add('on');
+    dirty = true;
+  };
+  const away = () => {
+    loupe.on = false; hov = null;
+    loupeEl.classList.remove('on');
+    dirty = true;
+  };
+  el.addEventListener('pointermove', follow);
+  el.addEventListener('pointerdown', follow);
+  el.addEventListener('pointerleave', away);
+  el.addEventListener('pointercancel', away);
+  el.addEventListener('pointerup', ev => { if (ev.pointerType === 'touch') away() });
+}
+
+/* ============ generators ============ */
+function snapshotDraft() {
+  return { thr: loom.thr.slice(), trd: loom.trd.slice(), tie: loom.tie.slice() };
+}
+/* cells that changed pop in as a wave: per draft lane, [cell count, lead ms, ms per cell]. */
+function rippleIn(prev) {
+  const t0 = performance.now();
+  const lanes = { thr: [W, 0, 420 / W], trd: [P, 80, 420 / P], tie: [8, 0, 45] };
+  for (const key in lanes) {
+    const [count, lead, gap] = lanes[key], was = prev[key], is = loom[key], when = popT[key];
+    for (let i = 0; i < count; i++) if (was[i] !== is[i]) when[i] = t0 + lead + i * gap;
+  }
+  animUntil = t0 + 900;
+}
+function regen(fn) {
+  const prev = snapshotDraft();
+  fn();
+  rippleIn(prev);
+  loom.edited = true;
+  loom.activeId = '';
+  loom.recalc();
+  const ns = loom.signatures();
+  let k = 0;
+  while (k < P && ns[k] === loom.sig[k]) k++;
+  loom.sig = ns;
+  if (k < P) loom.reweave(Math.max(0, k - 1), true);
+  eraseBelow(loom.woven);
+  repaintCloth();
+  info();
+  syncCards();
+}
+q('gMirror').addEventListener('click', () => regen(() => {
+  const per = loom.period(loom.thr, W);
+  const n = per < W ? per : Math.min(W, 12);
+  const head = Array.from(loom.thr.slice(0, n));
+  const seq = head.concat(head.slice(1, n - 1).reverse());
+  let same = true;
+  for (let i = 0; i < W; i++) if (loom.thr[i] !== seq[i % seq.length]) same = false;
+  if (same) {
+    const hi = Math.max(...head) + 1;
+    for (let i = 0; i < hi; i++) seq.push((seq[seq.length - 1] + hi - 1) % hi);
+  }
+  for (let i = 0; i < MAX; i++) loom.thr[i] = seq[i % seq.length];
+}));
+q('gTromp').addEventListener('click', () => regen(() => {
+  const per = loom.period(loom.thr, W);
+  for (let p = 0; p < MAX; p++) loom.trd[p] = 1 << loom.thr[p % per];
+}));
+q('gTwill').addEventListener('click', () => {
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+  const n = pick([4, 4, 6, 8, 8, 8]);
+  const pat = pick({
+    4: ['1100', '1110', '1000'],
+    6: ['111000', '110100', '110010', '111100'],
+    8: ['11110000', '11100100', '11010010', '11101000', '11100010', '11011000', '11001000'],
+  }[n]);
+  const style = pick(['straight', 'point', 'point', 'broken', 'long point']);
+  const ratio = (pat.match(/1+|0+/g) || []).map(r => r.length).join('/');
+  regen(() => {
+    loom.tie.fill(0);
+    for (let t = 0; t < n; t++) for (let s = 0; s < n; s++) {
+      if (pat[(s - t + n) % n] === '1') loom.tie[t] |= 1 << s;
+    }
+    const seq = [];
+    if (style === 'straight') {
+      for (let i = 0; i < n; i++) seq.push(i);
+    } else if (style === 'point') {
+      for (let i = 0; i < n; i++) seq.push(i);
+      for (let i = n - 2; i > 0; i--) seq.push(i);
+    } else if (style === 'long point') {
+      const up2 = n * 2 + Math.floor(Math.random() * n);
+      for (let i = 0; i < up2; i++) seq.push(i % n);
+      const peak = seq[seq.length - 1];
+      for (let i = 1; i < up2 - 1; i++) seq.push(((peak - i) % n + n) % n);
+    } else {
+      for (let i = 0; i < n * 2; i++) seq.push(i % n);
+      for (let i = 0; i < n * 2; i++) seq.push(((n / 2 - 1 - i) % n + n) % n);
+    }
+    for (let i = 0; i < MAX; i++) loom.thr[i] = seq[i % seq.length];
+    const tromp = Math.random() < .7 || style === 'straight';
+    for (let p = 0; p < MAX; p++) loom.trd[p] = 1 << (tromp ? seq[p % seq.length] : p % n);
+  });
+  const gt = C('genTwill') || {};
+  loom.label = gt.text
+    ? fill(gt.text, { ratio, n, style: (gt.styles || {})[style] || style })
+    : 'a ' + ratio + ' ' + (style === 'long point' ? 'stretched point' : style) + ' twill from the family hat, ' + n + ' shafts';
+});
+q('gAdv').addEventListener('click', () => {
+  let n = 4;
+  for (let t = 0; t < 8; t++) for (let s = 0; s < 8; s++) {
+    if (loom.tie[t] >> s & 1 && s + 1 > n) n = s + 1;
+  }
+  const runLen = n + 1;
+  regen(() => {
+    for (let i = 0; i < MAX; i++) {
+      const k = Math.floor(i / runLen), j = i % runLen;
+      loom.thr[i] = (k + j) % n;
+    }
+    for (let p = 0; p < MAX; p++) loom.trd[p] = 1 << loom.thr[p];
+  });
+  loom.label = C('genAdv').length ? fill(C('genAdv'), { k: runLen }) : 'an advancing twill in runs of ' + runLen + ', each run starting one shaft over';
+});
+q('bMulti').addEventListener('click', ev => {
+  loom.multi = !loom.multi;
+  ev.currentTarget.setAttribute('aria-pressed', loom.multi);
+});
+
+/* ============ transport ============ */
+bPlay.addEventListener('click', () => {
+  if (loom.woven >= P) {
+    loom.paused = false; loom.woven = 0; loom.phase = 0; loom.beaten = false;
+    eraseBelow(0);
+  } else loom.paused = !loom.paused;
+  playLabel();
+  dirty = true;
+});
+q('bTop').addEventListener('click', () => {
+  loom.paused = false; loom.woven = 0; loom.phase = 0; loom.beaten = false; loom.catchUp = false;
+  eraseBelow(0);
+  playLabel();
+  dirty = true;
+});
+const speedEl = q('speed'), knobEl = q('knob');
+for (let i = 1; i < 8; i++) {
+  const t = document.createElement('div');
+  t.className = 'tick';
+  t.style.left = (i / 8 * 100) + '%';
+  speedEl.appendChild(t);
+}
+function setSpeedFrac(fr) {
+  const f = clamp(fr, 0, 1);
+  loom.pps = 2 * Math.pow(75, f);
+  loom.catchUp = false;
+  knobEl.style.left = (f * 100) + '%';
+  putText('spv', loom.pps > 100 ? (C('blur') || 'blur') : Math.round(loom.pps) + ' ' + (C('ppsUnit') || 'picks per second'));
+}
+let speedDrag = false;
+const fracAt = ev => {
+  const r = speedEl.getBoundingClientRect();
+  setSpeedFrac((ev.clientX - r.left) / r.width);
+};
+speedEl.addEventListener('pointerdown', ev => {
+  speedDrag = true;
+  try { speedEl.setPointerCapture(ev.pointerId) } catch (_) { }
+  fracAt(ev);
+});
+speedEl.addEventListener('pointermove', ev => { if (speedDrag) fracAt(ev) });
+speedEl.addEventListener('pointerup', () => { speedDrag = false });
+speedEl.addEventListener('pointercancel', () => { speedDrag = false });
+setSpeedFrac(.45);
+
+/* ============ yarn controls ============ */
+const MODEKEYS = [['solid', 'solid'], ['1x1', '1·1'], ['4x4', '4·4'], ['random', 'rand']];
+const modeTxt = C('modes') || {};
+document.querySelectorAll('.seg[data-seg]').forEach(sg => {
+  const which = sg.dataset.seg;
+  const items = which === 'view'
+    ? [['colour', modeTxt.colour || 'Colour'], ['structure', modeTxt.structure || 'Structure']]
+    : MODEKEYS.map(([v, d0]) => [v, modeTxt[v] || d0]);
+  for (const [v, lab] of items) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.v = v;
+    b.textContent = lab;
+    sg.appendChild(b);
+  }
+});
+function syncUI() {
+  // yarn swatches: [button id, yarn index, greyed when the stripe is solid]
+  const swatches = [
+    ['cWA', loom.warpA, false], ['cWB', loom.warpB, loom.warpMode === 'solid'],
+    ['cFA', loom.weftA, false], ['cFB', loom.weftB, loom.weftMode === 'solid'],
+  ];
+  for (const [id, yarn, ghost] of swatches) {
+    const btn = q(id);
+    Object.assign(btn, { title: YNAME[yarn] });
+    btn.style.backgroundColor = YARN[yarn];
+    btn.classList.toggle('ghost', ghost);
+  }
+  document.querySelectorAll('.seg').forEach(sg => {
+    const v = sg.dataset.seg === 'warp' ? loom.warpMode
+      : sg.dataset.seg === 'weft' ? loom.weftMode
+      : (flat ? 'structure' : 'colour');
+    sg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === v));
+  });
+  document.querySelectorAll('#brush .dot').forEach((b, i) => b.setAttribute('aria-pressed', i === loom.brush));
+  syncCards();
+}
+const keepState = fn => {
+  const l = loom.label, e = loom.edited, id = loom.activeId;
+  fn();
+  loom.label = l; loom.edited = e; loom.activeId = id;
+  info(); syncUI();
+};
+const repaintStripes = which => keepState(() => {
+  if (which === 'warp') loom.stripes(loom.wc, loom.warpA, loom.warpB, loom.warpMode);
+  else loom.stripes(loom.fc, loom.weftA, loom.weftB, loom.weftMode);
+  loom.recalc();
+  loom.sig = loom.signatures();
+  repaintCloth();
+});
+q('cWA').addEventListener('click', () => {
+  loom.warpA = (loom.warpA + 1) % YARN.length;
+  repaintStripes('warp');
+});
+q('cWB').addEventListener('click', () => {
+  loom.warpB = (loom.warpB + 1) % YARN.length;
+  if (loom.warpMode === 'solid') loom.warpMode = '4x4';
+  repaintStripes('warp');
+});
+q('cFA').addEventListener('click', () => {
+  loom.weftA = (loom.weftA + 1) % YARN.length;
+  repaintStripes('weft');
+});
+q('cFB').addEventListener('click', () => {
+  loom.weftB = (loom.weftB + 1) % YARN.length;
+  if (loom.weftMode === 'solid') loom.weftMode = '4x4';
+  repaintStripes('weft');
+});
+[...document.querySelectorAll('.seg button')].forEach(b => b.addEventListener('click', () => {
+  const which = b.parentElement.dataset.seg, v = b.dataset.v;
+  if (which === 'warp') { loom.warpMode = v; repaintStripes('warp') }
+  else if (which === 'weft') { loom.weftMode = v; repaintStripes('weft') }
+  else { flat = v === 'structure'; repaintCloth(); syncUI() }
+}));
+YARN.forEach((col, i) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'dot';
+  b.style.backgroundColor = col;
+  b.title = YNAME[i];
+  b.setAttribute('aria-label', C('brushAria').length ? fill(C('brushAria'), { c: YNAME[i] }) : 'brush ' + YNAME[i]);
+  b.addEventListener('click', () => { loom.brush = i; syncUI() });
+  q('brush').appendChild(b);
+});
+q('bSave').addEventListener('click', ev => {
+  const px = 16, m = 64, capH = 76;
+  const cv = document.createElement('canvas'), btn = ev.currentTarget;
+  cv.width = W * px + 2 * m;
+  cv.height = P * px + 2 * m + capH;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = YARN[0];
+  g.fillRect(0, 0, cv.width, cv.height);
+  g.fillStyle = 'rgba(51,41,31,.035)';
+  for (let y = 0; y < cv.height; y += 3) g.fillRect(0, y, cv.width, 1);
+  g.shadowColor = 'rgba(70,50,20,.3)';
+  g.shadowBlur = 18; g.shadowOffsetY = 8;
+  g.fillStyle = INKC;
+  g.fillRect(m, m, W * px, P * px);
+  g.shadowColor = 'transparent';
+  for (let p = P - 1; p >= 0; p--) {
+    drawPick(g, p, px, m, m + p * px, flat, 0, W);
+    if (!flat) drawSelvedge(g, p, px, m, m + p * px);
+  }
+  g.fillStyle = INKC;
+  g.textAlign = 'center';
+  g.font = 'italic 30px Garamond, Georgia, serif';
+  g.fillText(title, cv.width / 2, P * px + m + 56);
+  g.font = '600 13px "Avenir Next","Trebuchet MS",sans-serif';
+  g.fillText((W + ' ENDS  ·  ' + P + ' PICKS  ·  FLOAT ' + loom.maxFloat).split('').join(' '), cv.width / 2, P * px + m + 86);
+  cv.toBlob(bl => {
+    if (!bl) return;
+    const a = document.createElement('a'), u = URL.createObjectURL(bl);
+    a.href = u;
+    a.download = 'loom-swatch.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 2000);
+    btn.textContent = C('saved') || 'Saved';
+    setTimeout(() => { btn.textContent = C('save') || 'Save swatch' }, 1500);
+  }, 'image/png');
+});
+
+/* ============ swatch book ============ */
+const cardsBox = q('cards');
+for (const pr of PRESETS) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'card';
+  b.dataset.id = pr.id;
+  b.setAttribute('aria-pressed', 'false');
+  const cv = document.createElement('canvas');
+  const px = 4, cols = 42, rows = 30;
+  cv.width = cols * px;
+  cv.height = rows * px;
+  const g = cv.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  const d = loom.buildDraft(pr);
+  for (let p = rows - 1; p >= 0; p--) {
+    let lft = 0;
+    for (let t = 0; t < 8; t++) if (d.trd[p] >> t & 1) lft |= d.tie[t];
+    for (let e = 0; e < cols; e++) {
+      const up = lft >> d.thr[e] & 1;
+      g.fillStyle = YARN[up ? d.wc[e] : d.fc[p]];
+      g.fillRect(e * px, p * px, px, px);
+      g.fillStyle = 'rgba(28,18,8,.2)';
+      if (up) g.fillRect(e * px + px - 1, p * px, 1, px);
+      else g.fillRect(e * px, p * px + px - 1, px, 1);
+    }
+  }
+  const em = document.createElement('em');
+  em.textContent = presetCopy(pr).name || pr.name;
+  const sm = document.createElement('small');
+  sm.textContent = presetCopy(pr).sub || pr.sub;
+  b.append(cv, em, sm);
+  b.addEventListener('click', () => { loadPreset(pr) });
+  cardsBox.appendChild(b);
+}
+function syncCards() {
+  document.querySelectorAll('.card').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === loom.activeId));
+}
+function loadPreset(pr) {
+  const prev = snapshotDraft();
+  loom.loadPreset(pr);
+  if (presetCopy(pr).say) loom.label = presetCopy(pr).say;
+  loom.W = W;
+  loom.P = P;
+  loom.recalc();
+  loom.sig = loom.signatures();
+  rippleIn(prev);
+  loom.paused = false;
+  eraseBelow(0);
+  repaintCloth();
+  info();
+  syncUI();
+  playLabel();
+  dirty = true;
+}
+
+/* ============ paper grain ============ */
+{
+  const n = 160;
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = n;
+  const g = cv.getContext('2d');
+  const im = g.createImageData(n, n);
+  const rnd = mulberry(41);
+  for (let i = 0; i < n * n; i++) {
+    const v = 150 + rnd() * 105;
+    im.data[i * 4] = v;
+    im.data[i * 4 + 1] = v - 6;
+    im.data[i * 4 + 2] = v - 22;
+    im.data[i * 4 + 3] = rnd() * 44;
+  }
+  g.putImageData(im, 0, 0);
+  document.getElementById('grain').style.backgroundImage = 'url(' + cv.toDataURL() + ')';
+}
+
+/* ============ begin ============ */
+layout();
+loadPreset(PRESETS[3]);   /* goose-eye: a diamond reads the mechanism best */
+let rz = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(rz);
+  rz = setTimeout(layout, 120);
+});
+if(!CAPTURING)requestAnimationFrame(frame);
+
+/* ============ test hook ============ */
+window.__errs=window.__errs||[];addEventListener('error',e=>window.__errs.push(String(e.message)))
+window.__scene = {
+  loom, PRESETS,
+  slug:'drawloom-cloth',
+  step(n = 1, dt = 1 / 60) {
+    for(let i=0;i<n;i++){
+      const w0 = loom.drawn();
+      loom.step(dt);
+      const d = loom.drawn();
+      for (let p = w0; p < d; p++) stampPick(p);
+      paintOverlay(performance.now());
+    }
+  },
+  weaveAll() {
+    let guard = 0;
+    while (loom.woven < P && guard++ < MAX * 4) loom.step(1);
+    return loom.woven;
+  },
+  load(i) {
+    loom.loadPreset(PRESETS[i]);
+    loom.recalc(); loom.sig = loom.signatures();
+    repaintCloth(); info();
+  },
+  act(name, x, y) {
+    const r = loom.act(name, x, y);
+    if (r) { eraseBelow(loom.woven); repaintCloth(); info() }
+    return r;
+  },
+  repaint() { repaintCloth() },
+  state() {
+    let over = 0;
+    for (let p = P - 1; p >= 0; p--) for (let e = W - 1; e >= 0; e--) over += loom.up(p, e);
+    return {
+      woven: loom.woven, drawn: loom.drawn(), P, W,
+      preset: loom.activeId, maxFloat: loom.maxFloat, over,
+      edited: loom.edited, analyse: loom.analyse(),
+      period: [loom.period(loom.thr, W), loom.period(loom.trd, P)],
+    };
+  },
+  // deterministic capture contract used by the Lab cover recorder
+  ready:true,
+  cover:{fps:24,frames:288,posterAt:6},
+  script:(t)=>{const i=Math.min(PRESETS.length-1,Math.floor(t/(288/24/PRESETS.length)));if(PRESETS[i].id!==loom.activeId)__scene.load(i);loom.woven=Math.min(P,Math.floor((t*P/(288/24))%P));loom.phase=0;loom.beaten=false;repaintCloth();paintOverlay(performance.now())},
+  inspect:()=>({errors:window.__errs?.length??0}),
+};
+</script>
+</body>
+</html>

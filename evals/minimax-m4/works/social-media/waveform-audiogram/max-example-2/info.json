@@ -1,0 +1,19 @@
+{
+ "skill": "waveform-audiogram",
+ "title": "Waveform Audiogram",
+ "category": "social-media",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a K-pop dance practice room at midnight",
+ "entry": "index.html",
+ "minutes": 12.0,
+ "cost_usd": 0.2066,
+ "tokens": {
+  "input": 1780754,
+  "cached_input": 1737196,
+  "output": 27376,
+  "reasoning": 17003
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/motion/waveform-audiogram"
+}

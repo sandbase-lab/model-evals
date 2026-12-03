@@ -1,0 +1,18 @@
+{
+ "skill": "bioluminescent-deep-sea",
+ "title": "Bioluminescent Deep Sea",
+ "category": "reporting",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 22.4,
+ "cost_usd": 0.2514,
+ "tokens": {
+  "input": 2386484,
+  "cached_input": 2337424,
+  "output": 30745,
+  "reasoning": 20858
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/education/bioluminescent-deep-sea"
+}

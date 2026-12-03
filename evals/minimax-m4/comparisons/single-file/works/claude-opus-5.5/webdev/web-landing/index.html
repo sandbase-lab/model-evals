@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halo — The AI note-taking ring</title>
+<meta name="description" content="Halo is a titanium ring that listens, transcribes and remembers. Capture any thought with a tap.">
+<script>document.documentElement.classList.add('js')</script>
+<style>
+  :root{
+    --bg:#06060b;
+    --bg-2:#0b0b14;
+    --panel:rgba(255,255,255,.035);
+    --line:rgba(255,255,255,.1);
+    --txt:#edeef5;
+    --mut:#9aa0b5;
+    --v:#7c5cff;
+    --c:#22d3ee;
+    --p:#ff7ab6;
+    --grad:linear-gradient(100deg,var(--v),var(--c) 52%,var(--p));
+    --r:18px;
+    --mx:1180px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--txt);
+    font-family:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;line-height:1.55;overflow-x:hidden;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background:
+      radial-gradient(60vw 60vw at 15% -10%,rgba(124,92,255,.28),transparent 60%),
+      radial-gradient(50vw 50vw at 90% 0%,rgba(34,211,238,.18),transparent 60%),
+      radial-gradient(60vw 60vw at 60% 110%,rgba(255,122,182,.14),transparent 60%);
+    filter:blur(10px);
+  }
+  body::after{
+    content:"";position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.5;
+    background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);
+    background-size:64px 64px;
+    -webkit-mask-image:radial-gradient(70% 60% at 50% 0%,#000,transparent 75%);
+            mask-image:radial-gradient(70% 60% at 50% 0%,#000,transparent 75%);
+  }
+  .wrap{position:relative;z-index:2;width:min(100% - 2.5rem,var(--mx));margin-inline:auto}
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{line-height:1.08;letter-spacing:-.03em;margin:0}
+  p{margin:0}
+
+  /* ---------- nav ---------- */
+  header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(6,6,11,.62);border-bottom:1px solid transparent;transition:border-color .3s}
+  header.stuck{border-bottom-color:var(--line)}
+  .nav{display:flex;align-items:center;gap:1.6rem;height:70px}
+  .brand{display:flex;align-items:center;gap:.6rem;font-weight:650;letter-spacing:-.02em;font-size:1.08rem}
+  .brand .mark{width:20px;height:20px;border-radius:50%;background:var(--grad);
+    -webkit-mask:radial-gradient(circle,transparent 46%,#000 47%);mask:radial-gradient(circle,transparent 46%,#000 47%);
+    box-shadow:0 0 18px rgba(124,92,255,.8)}
+  nav.links{margin-left:auto;display:flex;gap:1.5rem;font-size:.92rem;color:var(--mut)}
+  nav.links a:hover{color:#fff}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;border-radius:999px;padding:.72rem 1.25rem;
+    font-weight:600;font-size:.92rem;border:1px solid var(--line);color:#fff;transition:.25s;white-space:nowrap;cursor:pointer;background:transparent;font-family:inherit}
+  .btn:hover{border-color:rgba(255,255,255,.35);transform:translateY(-1px)}
+  .btn.primary{background:var(--grad);border:none;color:#08080e;box-shadow:0 10px 30px -10px rgba(124,92,255,.9)}
+  .btn.primary:hover{box-shadow:0 16px 40px -12px rgba(124,92,255,1)}
+  .btn.lg{padding:.95rem 1.7rem;font-size:1rem}
+
+  /* ---------- hero ---------- */
+  .hero{display:grid;grid-template-columns:1.05fr .95fr;gap:3rem;align-items:center;padding:clamp(3rem,7vw,6.5rem) 0 clamp(3rem,6vw,5rem)}
+  .pill{display:inline-flex;align-items:center;gap:.55rem;border:1px solid var(--line);background:var(--panel);
+    border-radius:999px;padding:.4rem .85rem;font-size:.8rem;color:var(--mut);margin-bottom:1.5rem}
+  .dot{width:7px;height:7px;border-radius:50%;background:#49f7a3;box-shadow:0 0 10px #49f7a3;animation:blink 2s infinite}
+  @keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+  h1{font-size:clamp(2.6rem,6.2vw,4.5rem);font-weight:680}
+  .shine{background:linear-gradient(100deg,#fff 10%,var(--c) 38%,var(--v) 60%,var(--p) 80%,#fff 95%);
+    background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:slide 7s linear infinite}
+  @keyframes slide{to{background-position:-220% 0}}
+  .lead{color:var(--mut);font-size:clamp(1rem,1.5vw,1.16rem);max-width:46ch;margin-top:1.3rem}
+  .cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2.1rem}
+  .meta{display:flex;flex-wrap:wrap;gap:1.4rem;margin-top:2rem;font-size:.82rem;color:var(--mut)}
+  .meta span{display:flex;align-items:center;gap:.45rem}
+  .tick{width:15px;height:15px;flex:none;color:var(--c)}
+
+  /* ---------- 3D ring render ---------- */
+  .stage{position:relative;height:clamp(340px,44vw,480px);display:grid;place-items:center;perspective:1100px}
+  .halo-glow{position:absolute;width:min(78%,420px);aspect-ratio:1;border-radius:50%;
+    background:radial-gradient(circle,rgba(124,92,255,.55),rgba(34,211,238,.18) 45%,transparent 70%);filter:blur(42px);animation:breathe 6s ease-in-out infinite}
+  @keyframes breathe{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.14);opacity:1}}
+  .float{animation:float 7s ease-in-out infinite;position:relative}
+  @keyframes float{0%,100%{transform:translateY(-10px)}50%{transform:translateY(10px)}}
+  .ring3d{
+    position:relative;width:min(62vw,290px);aspect-ratio:1;transform-style:preserve-3d;
+    transform:rotateX(66deg) rotateZ(0deg);animation:spin 16s linear infinite;
+  }
+  @keyframes spin{to{transform:rotateX(66deg) rotateZ(360deg)}}
+  .ring3d i{
+    position:absolute;inset:0;border-radius:50%;display:block;
+    background:conic-gradient(from 0deg,#2a2b3d,#d9dcf0 12%,#7c5cff 25%,#5a5d78 38%,#f2f4ff 50%,#22d3ee 62%,#3a3c52 74%,#cfd3ea 86%,#2a2b3d);
+    -webkit-mask:radial-gradient(circle,transparent 69%,#000 70%);mask:radial-gradient(circle,transparent 69%,#000 70%);
+    transform:translateZ(calc(var(--i) * 2.1px));
+    filter:brightness(calc(.42 + var(--i) * .05));
+  }
+  .ring3d i:last-child{filter:brightness(1.15) saturate(1.1)}
+  .ring3d .seam{
+    background:conic-gradient(from 90deg,transparent,rgba(255,255,255,.95) 6%,transparent 14%,transparent 50%,rgba(34,211,238,.9) 56%,transparent 64%);
+    -webkit-mask:radial-gradient(circle,transparent 73%,#000 74%,#000 92%,transparent 93%);mask:radial-gradient(circle,transparent 73%,#000 74%,#000 92%,transparent 93%);
+    transform:translateZ(36px);mix-blend-mode:screen;opacity:.9;
+  }
+  .sensor{position:absolute;top:50%;left:4%;width:14px;height:14px;margin-top:-7px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#fff,var(--c) 55%,#0b6b7c);transform:translateZ(38px);
+    box-shadow:0 0 14px var(--c);animation:pulse 2.2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 10px var(--c)}50%{box-shadow:0 0 26px var(--c)}}
+
+  .orbit{position:absolute;inset:-8%;border-radius:50%;border:1px dashed rgba(255,255,255,.12);
+    transform:rotateX(70deg);animation:spin2 22s linear infinite}
+  @keyframes spin2{to{transform:rotateX(70deg) rotateZ(360deg)}}
+  .orbit b{position:absolute;top:-4px;left:50%;width:8px;height:8px;border-radius:50%;background:var(--p);box-shadow:0 0 14px var(--p)}
+
+  .wave{position:absolute;bottom:4%;left:50%;transform:translateX(-50%);display:flex;align-items:flex-end;gap:5px;height:44px}
+  .wave span{width:4px;border-radius:3px;background:linear-gradient(to top,rgba(124,92,255,.25),var(--c));animation:bar 1.1s ease-in-out infinite}
+  @keyframes bar{0%,100%{height:8px;opacity:.5}50%{height:38px;opacity:1}}
+
+  .note-card{position:absolute;right:-2%;top:12%;width:min(68%,230px);border:1px solid var(--line);border-radius:14px;
+    background:rgba(13,13,22,.78);backdrop-filter:blur(10px);padding:.85rem .95rem;font-size:.78rem;color:var(--mut);
+    box-shadow:0 24px 60px -24px #000;animation:float 7s ease-in-out infinite reverse}
+  .note-card b{display:block;color:#fff;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;margin-bottom:.45rem;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .typing{display:inline-block;overflow:hidden;white-space:nowrap;border-right:2px solid var(--c);
+    animation:type 5.5s steps(42) infinite, caret .7s step-end infinite;max-width:100%}
+  @keyframes type{0%{width:0}55%,100%{width:19ch}}
+  @keyframes caret{50%{border-color:transparent}}
+
+  /* ---------- marquee ---------- */
+  .ticker{overflow:hidden;border-block:1px solid var(--line);padding:1rem 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+  .track{display:flex;gap:3.5rem;width:max-content;animation:run 26s linear infinite;color:var(--mut);
+    font-size:.82rem;letter-spacing:.22em;text-transform:uppercase;white-space:nowrap}
+  @keyframes run{to{transform:translateX(-50%)}}
+
+  /* ---------- sections ---------- */
+  section{padding:clamp(4rem,9vw,7rem) 0}
+  .eyebrow{font-size:.74rem;letter-spacing:.26em;text-transform:uppercase;color:var(--c);margin-bottom:.9rem}
+  .h2{font-size:clamp(1.9rem,4vw,3rem);font-weight:660;max-width:18ch}
+  .sub{color:var(--mut);margin-top:1rem;max-width:56ch}
+  .head{margin-bottom:3rem}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.1rem}
+  .card{position:relative;border:1px solid var(--line);border-radius:var(--r);background:var(--panel);padding:1.6rem;overflow:hidden;transition:.3s}
+  .card::after{content:"";position:absolute;inset:0;border-radius:var(--r);opacity:0;transition:.35s;
+    background:radial-gradient(400px 200px at var(--mxp,50%) var(--myp,0%),rgba(124,92,255,.22),transparent 70%)}
+  .card:hover{transform:translateY(-4px);border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06)}
+  .card:hover::after{opacity:1}
+  .card h3{font-size:1.08rem;margin:1rem 0 .5rem;font-weight:620}
+  .card p{color:var(--mut);font-size:.92rem}
+  .ico{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;border:1px solid var(--line);
+    background:linear-gradient(145deg,rgba(124,92,255,.22),rgba(34,211,238,.1));color:#fff}
+  .ico svg{width:20px;height:20px}
+  .card.span{grid-column:span 2}
+  .stat{font-size:clamp(2rem,4vw,2.8rem);font-weight:680;letter-spacing:-.04em;
+    background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+
+  /* ---------- pricing ---------- */
+  .toggle{display:inline-flex;align-items:center;gap:.2rem;border:1px solid var(--line);border-radius:999px;padding:.28rem;background:var(--panel);margin-top:1.6rem}
+  .toggle button{border:none;background:transparent;color:var(--mut);font:inherit;font-size:.86rem;font-weight:580;
+    padding:.5rem 1.05rem;border-radius:999px;cursor:pointer;transition:.25s}
+  .toggle button[aria-pressed="true"]{background:#fff;color:#09090f}
+  .save{font-size:.72rem;color:var(--c);margin-left:.5rem}
+  .tiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:1.1rem;align-items:start}
+  .tier{border:1px solid var(--line);border-radius:22px;padding:1.9rem;background:var(--panel);display:flex;flex-direction:column;gap:1rem;transition:.3s}
+  .tier:hover{border-color:rgba(255,255,255,.25)}
+  .tier.hot{border-color:transparent;background:
+      linear-gradient(var(--bg-2),var(--bg-2)) padding-box,
+      var(--grad) border-box;border:1px solid transparent;
+    box-shadow:0 40px 90px -45px rgba(124,92,255,.9);transform:translateY(-6px)}
+  .tier .name{display:flex;align-items:center;justify-content:space-between;font-weight:620}
+  .tag{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;background:var(--grad);color:#08080e;padding:.26rem .6rem;border-radius:999px;font-weight:700}
+  .price{font-size:2.9rem;font-weight:690;letter-spacing:-.045em;line-height:1}
+  .price small{font-size:.9rem;font-weight:500;color:var(--mut);letter-spacing:0}
+  .tier ul{list-style:none;padding:0;margin:.4rem 0 0;display:grid;gap:.65rem;font-size:.9rem;color:var(--mut)}
+  .tier li{display:flex;gap:.6rem;align-items:flex-start}
+  .tier li svg{flex:none;margin-top:3px;width:15px;height:15px;color:var(--c)}
+  .tier .btn{width:100%;margin-top:auto}
+
+  .tablewrap{margin-top:2.5rem;border:1px solid var(--line);border-radius:var(--r);overflow-x:auto;background:var(--panel)}
+  table{border-collapse:collapse;width:100%;min-width:560px;font-size:.9rem}
+  th,td{padding:.95rem 1.2rem;text-align:left;border-bottom:1px solid var(--line)}
+  thead th{font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);font-weight:600}
+  tbody th{font-weight:520;color:var(--txt)}
+  td{color:var(--mut);text-align:center}
+  tr:last-child th,tr:last-child td{border-bottom:none}
+  .yes{color:var(--c);font-weight:700}
+
+  /* ---------- faq ---------- */
+  .faq{display:grid;gap:.7rem;max-width:820px}
+  details{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden;transition:.25s}
+  details[open]{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.22)}
+  summary{list-style:none;cursor:pointer;padding:1.15rem 1.3rem;display:flex;gap:1rem;align-items:center;font-weight:580;font-size:1rem}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"";margin-left:auto;flex:none;width:11px;height:11px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);
+    transform:rotate(45deg) translate(-2px,-2px);transition:.3s}
+  details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px);border-color:var(--c)}
+  .ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease}
+  details[open] .ans{grid-template-rows:1fr}
+  .ans>div{overflow:hidden}
+  .ans p{padding:0 1.3rem 1.25rem;color:var(--mut);font-size:.94rem;max-width:68ch}
+
+  /* ---------- final cta + footer ---------- */
+  .final{position:relative;border:1px solid var(--line);border-radius:28px;padding:clamp(2.4rem,6vw,4.4rem);text-align:center;overflow:hidden;
+    background:radial-gradient(90% 140% at 50% 0%,rgba(124,92,255,.28),transparent 65%),var(--bg-2)}
+  .final h2{font-size:clamp(1.9rem,4.4vw,3.1rem);margin-inline:auto;max-width:16ch}
+  footer{border-top:1px solid var(--line);padding:2.5rem 0 3.5rem;color:var(--mut);font-size:.86rem}
+  .fgrid{display:flex;flex-wrap:wrap;gap:1.6rem;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:1.4rem}
+  footer a:hover{color:#fff}
+
+  /* reveal */
+  .js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.7,.3,1),transform .7s cubic-bezier(.2,.7,.3,1)}
+  .js .reveal.in{opacity:1;transform:none}
+
+  @media(max-width:900px){
+    .hero{grid-template-columns:1fr;gap:1rem}
+    .stage{order:-1;height:min(70vw,360px)}
+    nav.links{display:none}
+    .card.span{grid-column:span 1}
+    .tier.hot{transform:none}
+    .note-card{display:none}
+  }
+  @media(max-width:560px){
+    .nav{height:62px}
+    .btn.lg{width:100%}
+    .cta{flex-direction:column;align-items:stretch}
+  }
+  @media(prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<header id="top">
+  <div class="wrap nav">
+    <a class="brand" href="#top"><span class="mark"></span>Halo</a>
+    <nav class="links">
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <a class="btn primary" href="#pricing">Pre-order</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <span class="pill"><span class="dot"></span> Series One ships March 2027 — 4,112 reserved</span>
+        <h1>Your best ideas<br><span class="shine">never leave your hand.</span></h1>
+        <p class="lead">Halo is a 4-gram titanium ring that listens when you tap it, transcribes on-device, and turns scattered thoughts into structured notes before you reach for your phone.</p>
+        <div class="cta">
+          <a class="btn primary lg" href="#pricing">Reserve for $49 &rarr;</a>
+          <a class="btn lg" href="#features">See how it works</a>
+        </div>
+        <div class="meta">
+          <span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> 9-day battery</span>
+          <span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> On-device AI</span>
+          <span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6 9 17l-5-5"/></svg> 50m water resistant</span>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="halo-glow"></div>
+        <div class="float">
+          <div class="orbit"><b></b></div>
+          <div class="ring3d" role="img" aria-label="Animated render of the Halo titanium ring rotating slowly">
+            <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i>
+            <i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i>
+            <i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i>
+            <i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i>
+            <i style="--i:16"></i>
+            <i class="seam"></i>
+            <span class="sensor"></span>
+          </div>
+        </div>
+        <div class="wave" aria-hidden="true">
+          <span style="animation-delay:0s"></span><span style="animation-delay:.12s"></span>
+          <span style="animation-delay:.24s"></span><span style="animation-delay:.36s"></span>
+          <span style="animation-delay:.48s"></span><span style="animation-delay:.3s"></span>
+          <span style="animation-delay:.18s"></span><span style="animation-delay:.06s"></span>
+        </div>
+        <div class="note-card">
+          <b>Captured · 7:42 am</b>
+          <span class="typing">Ship the pricing page</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TICKER -->
+  <div class="ticker" aria-hidden="true">
+    <div class="track">
+      <span>Wired</span><span>The Verge</span><span>Monocle</span><span>Fast Company</span><span>Dezeen</span><span>Core77</span><span>Hypebeast</span>
+      <span>Wired</span><span>The Verge</span><span>Monocle</span><span>Fast Company</span><span>Dezeen</span><span>Core77</span><span>Hypebeast</span>
+    </div>
+  </div>
+
+  <!-- FEATURES -->
+  <section id="features">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Thought to text</p>
+        <h2 class="h2">A notebook that fits around your finger.</h2>
+        <p class="sub">Six sensors, one microphone array and a 2 TOPS neural core — small enough to forget you're wearing it, fast enough to keep up with you.</p>
+      </div>
+
+      <div class="grid">
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V5a3 3 0 0 1 3-3Z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v4"/></svg></div>
+          <h3>Tap to capture</h3>
+          <p>A double-tap on the band starts recording in 40 ms. No wake word, no unlocking, no awkward pause in the conversation.</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M8 12h8M8 8h5M8 16h6"/></svg></div>
+          <h3>Structure, not transcripts</h3>
+          <p>Halo separates decisions, action items and half-formed ideas, then files each one where it belongs. Rambling in, outline out.</p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>
+          <h3>Private by architecture</h3>
+          <p>Speech never leaves the ring unencrypted. Run fully offline if you like — the neural core handles transcription on-device.</p>
+        </article>
+
+        <article class="card reveal span">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18" /><circle cx="12" cy="12" r="9"/></svg></div>
+          <h3>Recall that actually recalls</h3>
+          <p>Ask “what did I promise Dana about the roof?” and Halo surfaces the moment, the sentence, and the three notes around it. Semantic memory across every capture you've ever made — searchable in under 200 ms.</p>
+          <p style="margin-top:1.2rem"><span class="stat">9 days</span> <span style="color:var(--mut);font-size:.9rem">of battery, charged by the case for six weeks of untethered use.</span></p>
+        </article>
+
+        <article class="card reveal">
+          <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="19" cy="17" r="2.4"/></svg></div>
+          <h3>Sends itself onward</h3>
+          <p>Routes finished notes to Notion, Obsidian, Linear or plain Markdown. Your words, your files, exportable forever.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Pricing</p>
+        <h2 class="h2">One ring. Pick your memory.</h2>
+        <p class="sub">Every Halo includes the ring, charging case and lifetime local transcription. Subscriptions only add cloud recall and sync.</p>
+        <div class="toggle" role="group" aria-label="Billing period">
+          <button id="m" aria-pressed="true">Monthly</button>
+          <button id="y" aria-pressed="false">Yearly <span class="save">−20%</span></button>
+        </div>
+      </div>
+
+      <div class="tiers">
+        <article class="tier reveal">
+          <div class="name">Core</div>
+          <div class="price">$0<small>/mo</small></div>
+          <p style="color:var(--mut);font-size:.9rem">Hardware only, offline forever. Nothing to cancel.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Unlimited on-device capture</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> 30 days of local history</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Markdown export</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> One paired device</li>
+          </ul>
+          <a class="btn" href="#top">Included with ring</a>
+        </article>
+
+        <article class="tier hot reveal">
+          <div class="name">Halo Plus <span class="tag">Most picked</span></div>
+          <div class="price"><span data-m="$12" data-y="$9">$12</span><small>/mo</small></div>
+          <p style="color:var(--mut);font-size:.9rem">Cloud recall, structured summaries and sync everywhere.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Unlimited encrypted history</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Semantic search &amp; ask-anything recall</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Auto action items + daily digest</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Notion, Obsidian &amp; Linear sync</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> 5 paired devices</li>
+          </ul>
+          <a class="btn primary" href="#top">Reserve for $49</a>
+        </article>
+
+        <article class="tier reveal">
+          <div class="name">Studio</div>
+          <div class="price"><span data-m="$29" data-y="$23">$29</span><small>/mo</small></div>
+          <p style="color:var(--mut);font-size:.9rem">For teams who take the same meeting from five angles.</p>
+          <ul>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Everything in Plus</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Shared team memory &amp; permissions</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Speaker attribution across rings</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> Retention policies &amp; audit log</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6 9 17l-5-5"/></svg> API access</li>
+          </ul>
+          <a class="btn" href="#top">Talk to us</a>
+        </article>
+      </div>
+
+      <div class="tablewrap reveal">
+        <table>
+          <caption class="sr-only" style="position:absolute;left:-9999px">Plan comparison</caption>
+          <thead>
+            <tr><th scope="col">Compare</th><th scope="col">Core</th><th scope="col">Plus</th><th scope="col">Studio</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">On-device transcription</th><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th scope="row">History retained</th><td>30 days</td><td>Unlimited</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Semantic recall</th><td>—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+            <tr><th scope="row">Paired devices</th><td>1</td><td>5</td><td>Unlimited</td></tr>
+            <tr><th scope="row">Team memory</th><td>—</td><td>—</td><td class="yes">✓</td></tr>
+            <tr><th scope="row">Support</th><td>Community</td><td>48-hour</td><td>Dedicated</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq">
+    <div class="wrap">
+      <div class="head reveal">
+        <p class="eyebrow">Questions</p>
+        <h2 class="h2">The things everyone asks first.</h2>
+      </div>
+
+      <div class="faq">
+        <details name="faq" class="reveal" open>
+          <summary>Is it always listening?</summary>
+          <div class="ans"><div><p>No. The microphone array is physically gated and only powers on after a deliberate double-tap, which lights the sensor ring so everyone nearby can see you're recording. There is no wake word and no ambient buffer.</p></div></div>
+        </details>
+        <details name="faq" class="reveal">
+          <summary>Where does my audio actually go?</summary>
+          <div class="ans"><div><p>Transcription happens on the ring's neural core. Raw audio is discarded within seconds and never uploaded. If you're on Core, nothing leaves the device at all; on Plus and Studio, only the resulting text syncs, end-to-end encrypted with keys held on your phone.</p></div></div>
+        </details>
+        <details name="faq" class="reveal">
+          <summary>How do I know my size?</summary>
+          <div class="ans"><div><p>Every pre-order ships with a free sizing kit of eight printed titanium dummies. Wear your pick for two days, confirm in the app, and we start machining. Sizes 5–14, including half sizes.</p></div></div>
+        </details>
+        <details name="faq" class="reveal">
+          <summary>What's the battery really like?</summary>
+          <div class="ans"><div><p>Nine days with roughly twenty captures a day, or about six days if you lean on it hard. The case adds five full recharges, and ten minutes on the pad gets you back to a full day.</p></div></div>
+        </details>
+        <details name="faq" class="reveal">
+          <summary>Can I cancel the subscription and keep using it?</summary>
+          <div class="ans"><div><p>Yes. The ring drops back to Core — unlimited local capture, thirty days of history, Markdown export. Your existing notes stay readable and exportable; we don't hold your words hostage.</p></div></div>
+        </details>
+        <details name="faq" class="reveal">
+          <summary>What does the $49 reservation do?</summary>
+          <div class="ans"><div><p>It holds your place in the March 2027 production run and comes off the final price. Fully refundable until your ring enters machining, which we tell you about a week beforehand.</p></div></div>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- FINAL CTA -->
+  <section style="padding-top:0">
+    <div class="wrap">
+      <div class="final reveal">
+        <h2>Stop losing the thought on the way to the phone.</h2>
+        <p class="sub" style="margin:1.2rem auto 2rem">Series One is limited to 10,000 rings. Reserve yours for $49, fully refundable.</p>
+        <div class="cta" style="justify-content:center">
+          <a class="btn primary lg" href="#top">Reserve your Halo &rarr;</a>
+          <a class="btn lg" href="#faq">Read the privacy brief</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap fgrid">
+    <a class="brand" href="#top"><span class="mark"></span>Halo</a>
+    <nav>
+      <a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="#top">Press kit</a><a href="#top">Privacy</a>
+    </nav>
+    <span>© 2027 Halo Devices — a fictional product.</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // sticky header border
+  var h=document.querySelector('header');
+  addEventListener('scroll',function(){h.classList.toggle('stuck',scrollY>8)},{passive:true});
+
+  // scroll reveal
+  if('IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){
+      es.forEach(function(e,i){ if(e.isIntersecting){ e.target.style.transitionDelay=(i*60)+'ms'; e.target.classList.add('in'); io.unobserve(e.target);} });
+    },{rootMargin:'0px 0px -8% 0px',threshold:.12});
+    document.querySelectorAll('.reveal').forEach(function(el){io.observe(el)});
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){el.classList.add('in')});
+  }
+
+  // pointer-follow glow on cards
+  document.querySelectorAll('.card').forEach(function(c){
+    c.addEventListener('pointermove',function(e){
+      var r=c.getBoundingClientRect();
+      c.style.setProperty('--mxp',(e.clientX-r.left)+'px');
+      c.style.setProperty('--myp',(e.clientY-r.top)+'px');
+    });
+  });
+
+  // pricing toggle
+  var m=document.getElementById('m'), y=document.getElementById('y');
+  function set(period){
+    m.setAttribute('aria-pressed', period==='m');
+    y.setAttribute('aria-pressed', period==='y');
+    document.querySelectorAll('[data-m]').forEach(function(el){
+      el.textContent = el.getAttribute('data-'+period);
+    });
+  }
+  m.addEventListener('click',function(){set('m')});
+  y.addEventListener('click',function(){set('y')});
+})();
+</script>
+</body>
+</html>

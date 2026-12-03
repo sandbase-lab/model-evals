@@ -1,0 +1,18 @@
+{
+ "skill": "voxel-temple-flight",
+ "title": "3D Voxel Creature Flight",
+ "category": "social-media",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "entry": "index.html",
+ "minutes": 20.7,
+ "cost_usd": 0.4259,
+ "tokens": {
+  "input": 3155763,
+  "cached_input": 3098228,
+  "output": 72576,
+  "reasoning": 41969
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/voxel-temple-flight"
+}

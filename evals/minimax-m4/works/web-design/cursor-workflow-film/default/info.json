@@ -1,0 +1,17 @@
+{
+ "skill": "cursor-workflow-film",
+ "title": "Cursor Workflow Film",
+ "category": "web-design",
+ "variant": "default",
+ "reasoning_effort": "default",
+ "minutes": 87.3,
+ "cost_usd": 0.6962,
+ "tokens": {
+  "input": 6851468,
+  "cached_input": 6786128,
+  "output": 98274,
+  "reasoning": 69043
+ },
+ "video": "model-rendered film",
+ "skill_page": "https://www.sandbase.ai/skills/product-marketing/cursor-workflow-film"
+}

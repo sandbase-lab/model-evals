@@ -1,0 +1,19 @@
+{
+ "skill": "slate-lichen",
+ "title": "Slate Lichen",
+ "category": "interactive-3d",
+ "variant": "max-example-2",
+ "reasoning_effort": "max",
+ "assigned_subject": "a vertical farm growing basil inside a Singapore tower",
+ "entry": "index.html",
+ "minutes": 30.5,
+ "cost_usd": 0.7388,
+ "tokens": {
+  "input": 7249550,
+  "cached_input": 7159768,
+  "output": 99685,
+  "reasoning": 59594
+ },
+ "video": "screen recording",
+ "skill_page": "https://www.sandbase.ai/skills/interactive-3d/slate-lichen"
+}
