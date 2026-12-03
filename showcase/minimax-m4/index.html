@@ -175,7 +175,7 @@ $('export').onclick = () => {
 };
 const lb = $('lb'), lbv = $('lbv'); let cur = null;
 function openLb(it) {
-  cur = it; lbv.src = it.video; if (it.poster) lbv.poster = it.poster; lbv.play().catch(() => {});
+  cur = it; lbv.src = it.hd || it.video; if (it.poster) lbv.poster = it.poster; lbv.play().catch(() => {});
   $('lbt').textContent = TT(it); $('lbm').textContent = `${meta(it)} · ${BD(it)}`;
   $('lbo').hidden = !it.open; if (it.open) $('lbo').href = it.open; $('lbs').hidden = !it.skill_page; if (it.skill_page) $('lbs').href = it.skill_page;
   lbSel(); lb.classList.add('on'); $('lbc').focus();
