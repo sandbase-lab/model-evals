@@ -54,6 +54,7 @@ section h2 .gsel:hover{color:var(--lime)}
 .card{position:relative;break-inside:avoid;margin-bottom:18px}
 .hit{display:block;width:100%;padding:0;border:0;background:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .media{position:relative;display:block;background:var(--sheet);border:1px solid var(--line);overflow:hidden}
+.media img{position:absolute;inset:0;height:100%!important;object-fit:contain}
 .media img{display:block;width:100%;height:auto}
 .media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:var(--sheet);opacity:0;transition:opacity .2s}
 .card.playing video{opacity:1}
@@ -132,6 +133,11 @@ section h2 .gsel:hover{color:var(--lime)}
   .vact .btn{flex:1;min-height:46px}
 }
 @media (prefers-reduced-motion:reduce){.media video,.ctrl,.selbar{transition:none}}
+@keyframes pulse{0%,100%{background-color:#1c1c1f}50%{background-color:#26262a}}
+.media:not(.ok){animation:pulse 1.4s steps(4,end) infinite}
+.media img{opacity:0;transition:opacity .25s}
+.media.ok img{opacity:1}
+@media (prefers-reduced-motion:reduce){.media:not(.ok){animation:none}.media img{transition:none}}
 </style>
 </head>
 <body>
@@ -252,7 +258,7 @@ function play(card) { const v = card.querySelector('video'); if (!v) return; if 
 function stop(card) { const v = card.querySelector('video'); if (!v) return; v.pause(); card.classList.remove('playing'); }
 function card(it, idx) {
   const el = document.createElement('article'); el.className = 'card' + (sel.has(it.id) ? ' on' : '');
-  el.innerHTML = `<button type="button" class="hit" aria-label="${esc(TT(it))}"><span class="media">${it.poster ? `<img loading="lazy" decoding="async" src="${esc(it.poster)}" alt="">` : ''}${it.video ? `<video muted loop playsinline preload="none" data-src="${esc(it.video)}"></video>` : ''}</span></button>` +
+  el.innerHTML = `<button type="button" class="hit" aria-label="${esc(TT(it))}"><span class="media" style="aspect-ratio:${it.pw || 16}/${it.ph || 10}">${it.poster ? `<img loading="lazy" decoding="async" onload="this.parentNode.classList.add('ok')" onerror="this.parentNode.classList.add('ok')" src="${esc(it.poster)}" alt="">` : ''}${it.video ? `<video muted loop playsinline preload="none" data-src="${esc(it.video)}"></video>` : ''}</span></button>` +
     `${it.pick ? `<span class="rec">${t().rec}</span>` : ''}<button type="button" class="tick" role="checkbox" aria-checked="${sel.has(it.id)}" aria-label="${esc(t().select)}"></button>` +
     `<div class="cap"><b>${esc(TT(it))}</b><span>${esc(meta(it))}</span></div>`;
   el.querySelector('.hit').onclick = () => open(idx);
